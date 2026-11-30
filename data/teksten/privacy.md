@@ -15,7 +15,9 @@ Als je online reserveert, vraagt ons reserveringssysteem Guestplan om je naam, e
 Mail of bel je ons, dan gebruiken we je gegevens om je vraag te beantwoorden. Grondslag: ons gerechtvaardigd belang om vragen te beantwoorden, of de voorbereiding van een overeenkomst (bijvoorbeeld een groepsaanvraag voor De Kluis).
 
 ### Nieuwsbrief
-Alleen als je je daarvoor aanmeldt, sturen we je onze nieuwsbrief. Grondslag: je toestemming. Afmelden kan altijd via de link onderaan elke nieuwsbrief. **[Aanbieder van de nieuwsbrief na de overstap: in te vullen.]**
+Alleen als je je daarvoor aanmeldt, sturen we je onze nieuwsbrief. We gebruiken daarvoor je e-mailadres en je voornaam (voor de aanhef). Grondslag: je toestemming. Afmelden kan altijd via de link onderaan elke nieuwsbrief of met de afmeldknop van je mailprogramma.
+
+Om onze nieuwsbrief te verbeteren, houden we per nieuwsbrief bij of hij is afgeleverd en geopend, en op welke links is geklikt. Ook kijken we of er na een nieuwsbrief een reservering is gemaakt met hetzelfde e-mailadres. We bewaren daarbij geen IP-adres en geen gegevens over je apparaat. **[Grondslag voor dit meten: te bepalen door de eigenaar (toestemming of gerechtvaardigd belang). Het meten van openen en klikken via de nieuwsbrief valt onder de regels voor tracking; laat dit juridisch toetsen.]**
 
 ### Loyaltyprogramma en cadeaukaarten
 Doe je mee aan ons loyaltyprogramma of gebruik je een cadeaukaart, dan verwerken we de gegevens die daarvoor nodig zijn, zoals je naam, e-mailadres, punten en saldo. Grondslag: de uitvoering van de overeenkomst. Zie ook de [voorwaarden van het loyaltyprogramma](/voorwaarden/loyaltyprogramma/).
@@ -31,7 +33,8 @@ We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen 
 
 - **Guestplan** (eTender B.V., Amsterdam): online reserveren. **[Verwerkersovereenkomst: op te vragen/te bevestigen.]**
 - **[Hostingpartij]**: hosting van de website.
-- **[E-mail- en nieuwsbriefdienst]**: e-mail en nieuwsbrief.
+- **Supabase**: database van de nieuwsbrieflijst en de afmeldfunctie, op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
+- **Resend** (Verenigde Staten): het versturen van de nieuwsbrief, via servers in Ierland. **[Verwerkersovereenkomst en eventuele doorgifte buiten de EER: te bevestigen.]**
 - **[Loyalty in a Box / GiveACard / Stripe]**: loyaltyprogramma, cadeaukaarten en betalingen. **[Rol en verwerkersovereenkomsten te bevestigen.]**
 
 **[Te controleren: worden gegevens buiten de Europese Economische Ruimte verwerkt? Zo ja: door wie en op welke grondslag.]**

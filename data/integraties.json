@@ -36,5 +36,9 @@
       { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram." }
     ],
     "versie": 1
+  },
+  "nieuwsbrief": {
+    "_uitleg": "Afmelden loopt via de Supabase-functie nieuwsbrief-afmelden (zie de map nieuwsbrief/ naast de website). De afmeldpagina's staan op /nieuwsbrief/afmelden/ e.d. en posten daarheen.",
+    "afmeldEndpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/nieuwsbrief-afmelden"
   }
 }
