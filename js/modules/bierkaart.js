@@ -144,6 +144,8 @@ function toonEmbedKeuze() {
   const embed = document.querySelector('[data-bierembed]');
   if (!embed || cfg.modus === 'api') return;
   embed.hidden = false;
+  // De korte 'geen gegevens'-tekst (voor zonder JavaScript) is nu dubbel: het kader zegt hetzelfde
+  document.querySelector('[data-bierstatus="geen-data"]')?.setAttribute('hidden', '');
   const knop = embed.querySelector('[data-bierembed-laad]');
   const houder = embed.querySelector('[data-bierembed-houder]');
   knop?.addEventListener('click', () => {

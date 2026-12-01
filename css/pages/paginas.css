@@ -24,7 +24,6 @@
   aspect-ratio: 4 / 3; display: grid; place-items: center; padding: var(--s-6);
   background: var(--c-bosgroen); color: var(--c-creme); border-radius: 0;
   font-family: var(--f-display); font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem); line-height: 0.95; text-align: center;
-  background-image: radial-gradient(circle at 50% 120%, var(--c-bosgroen-2) 0 45%, transparent 46%);
 }
 .arr__typo span { border-bottom: var(--lijn-dik) solid var(--c-goud); padding-bottom: 0.05em; }
 
