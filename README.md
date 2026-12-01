@@ -34,7 +34,8 @@ functions/api/   Cloudflare Pages Function: GET /api/bierkaart
 assets/          fonts (OFL), images (gegenereerd), brand (woordmerk, favicons), icons, og (deelbeelden)
 scripts/         build, dev-server, afbeeldingen, og-beelden, untappd-sync, redirects-berichten, allergenen-import
 tests/           unit/ (node --test), e2e/ (Playwright), lighthouse/ (meetrapporten), meet-cookies.mjs, schermen.mjs
-docs/            01–10: analyse, audit, integraties, juridisch, ontwerp, SEO, testverslag, beheer, open punten
+docs/            01–13: analyse, audit, integraties, juridisch, ontwerp, SEO, testverslag, beheer, open punten,
+                 verbeterronde dec. 2026 (11), fotografie-shotlist (12), benchmark (13)
 ```
 
 ## Configureren
@@ -51,9 +52,9 @@ Zie **`docs/09-beheerhandleiding.md`**: openingstijden, menukaart, allergenen, e
 ## Testen
 
 ```bash
-npm run test:unit               # 8 eenheidstests (Untappd-kern, openingstijden)
+npm run test:unit               # 9 eenheidstests (Untappd-kern, openingstijden, Beermonday-data)
 npx playwright install chromium firefox webkit   # eenmalig
-npx playwright test             # 216 end-to-end tests in 5 browserprofielen (start zelf een server op :4322)
+npx playwright test             # 240 end-to-end tests in 5 browserprofielen (start zelf een server op :4322)
 ```
 
 ## Preview online (GitHub Pages)
@@ -79,6 +80,10 @@ De site is statisch, op één kleine serverfunctie na (`/api/bierkaart`). Cloudf
 Een andere statische host kan ook (Netlify ondersteunt `_headers`/`_redirects` direct). Dan moet `functions/api/bierkaart.js` worden omgezet naar het functieformaat van die host; de kern in `api/lib/untappd.mjs` blijft gelijk.
 
 **Dagelijks verversen (optioneel):** laat de bouw elke ochtend draaien (Cloudflare deploy hook + cron, of GitHub Actions) met `npm run untappd:sync && npm run build:productie`. Zo staan de agenda en de bierkaart ook zonder JavaScript up-to-date.
+
+## Verbeterronde december 2026
+
+Eigen pagina’s voor de **walk-in fridge**, **De Kluis** (met aanvraagformulier) en **High Wine**; Beermonday beheerbaar en altijd met de juiste eerstvolgende datum; kerncijfers (bieren, wijnen, 19 tappunten) op één plek; redirect-vangnet tegen 404’s; papieren menukaart als pdf; meetpunten klaar (zonder tracking). Verslag, testresultaten en open punten: `docs/11-verbeterronde-december-2026.md`.
 
 ## Wat is er beter dan de oude website?
 
