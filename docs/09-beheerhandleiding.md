@@ -9,6 +9,13 @@ Voor medewerkers en de beheerder van de website. Alle inhoud staat in **JSON-bes
 - **Bierkaart:** alleen bijwerken in **Untappd for Business**. De website neemt het automatisch over (zie `03-untappd-integratie.md`).
 - **Reserveringen:** alleen in **Guestplan**.
 
+## Kerncijfers — `data/site.json` → `aanbod`
+
+```json
+"aanbod": { "bieren": "meer dan 200", "wijnen": "zo’n 50", "tappunten": 19 }
+```
+Deze cijfers staan op de homepage, de bierkaart, de walk-in fridge-pagina, Over ons, De Kluis en in Google-omschrijvingen. Pas ze alleen hier aan.
+
 ## Openingstijden — `data/openingstijden.json`
 
 ```json
@@ -59,7 +66,23 @@ Kopieer een bestaand blok onder `evenementen` en pas het aan. (De `//`-uitleg hi
 }
 ```
 - Voorbije evenementen verdwijnen vanzelf (ook als de site een paar dagen niet opnieuw is gebouwd).
-- **Beermonday** komt automatisch elke eerste maandag in de agenda. Brouwerij bekend? Vul onder `terugkerend` → `brouwerijPerDatum` in: `"2026-12-07": "Brouwerij X"`. Valt een Beermonday uit? Zet de datum in `uitzonderingen`.
+- Een **High Wine** krijgt `"reeks": "high-wine"`. Dan staat hij ook groot op `/high-wine/` (met Google-evenementgegevens als `bevestigd: true`). Zonder geplande editie toont die pagina dat de datum nog volgt.
+
+### Beermonday — `data/agenda.json` → `terugkerend`
+
+| Wat je wilt | Wat je doet |
+|---|---|
+| Brouwerij of thema bekendmaken | `"brouwerijPerDatum": { "2027-01-04": "Brouwerij Rolduc" }` |
+| Een editie laten vervallen | Datum in `"uitzonderingen": ["2027-04-05"]` |
+| Een editie verplaatsen (bijv. naar tweede paasdag) | Oude datum in `uitzonderingen`, nieuwe in `"extraData": ["2027-03-29"]` |
+| Beermonday (tijdelijk) helemaal van de site | `"actief": false` |
+| Andere aanvangstijd | `"tijd": "19:30"` |
+
+De site rekent de eerstvolgende editie zelf uit, bij de bouw én in de browser van de bezoeker (tijdzone Kerkrade). Ook als de site een maand niet opnieuw is gebouwd, staat de juiste datum er dus. Op de dag zelf blijft die editie staan.
+
+## Menukaart als pdf
+
+De papieren kaart staat als pdf in `assets/downloads/` en wordt op `/menukaart/` aangeboden (‘De papieren kaart als pdf’). Nieuwe kaart: vervang het bestand, en pas in `data/menukaart.json` → `pdf` het pad, de versie en de grootte aan. Let op: de pdf is een momentopname. De tekstversie op de site (uit `menukaart.json`) is leidend; werk beide tegelijk bij.
 
 ## Seizoensconcepten en arrangementen — `data/arrangementen.json`
 
@@ -93,6 +116,31 @@ Staan in `src/pages/*.mjs` (HTML in JavaScript-templates). Juridische teksten st
 ## Huisstijl
 
 Kleuren, lettertypes, ruimtes en vormen staan op één plek: `css/tokens.css`. Pas daar een kleur aan en hij verandert overal.
+
+## De Kluis: aanvragen
+
+Het formulier op `/de-kluis/#aanvragen` stelt een e-mail op in het mailprogramma van de bezoeker, gericht aan het adres uit `site.json`. Er wordt niets op de website opgeslagen. De keuzes bij ‘Waarvoor?’ staan bovenaan `src/pages/de-kluis.mjs` (`KLUIS_SOORTEN`). Wil je aanvragen later in een systeem ontvangen (bijv. een formulierdienst of Supabase), dan hoeft alleen `js/modules/kluisaanvraag.js` te veranderen, plus een regel in de privacyverklaring.
+
+## Meten (staat klaar, verstuurt niets)
+
+`js/modules/meten.js` zet gebeurtenissen klaar voor een meettool. Zolang er geen tool is (en dus geen toestemming nodig is), gebeurt er niets. Komt er na toestemming Google Tag Manager of iets vergelijkbaars dat `window.dataLayer` aanmaakt, dan komen deze gebeurtenissen vanzelf binnen als `event: 'wieetsjaf_meting'` met een `actie`:
+
+| actie | Wanneer |
+|---|---|
+| `reserveer_klik` | Klik op een reserveerknop (met `bron`, bijv. `home-held`, `actiebalk`, en `dienst` bij arrangementen) |
+| `reserveer_venster_open` | Het Guestplan-venster is echt geopend |
+| `reserveer_terugval` | Het venster opende niet; de bezoeker ging naar de Guestplan-pagina |
+| `bel_klik`, `mail_klik`, `route_klik` | Klik op telefoonnummer, e-mailadres of routelink |
+| `kaart_bekeken`, `kaart_klik` | Menukaart- of bierkaartpagina geopend / link ernaartoe |
+| `menukaart_pdf`, `bierkaart_embed` | Pdf gedownload / Untappd-kaart geladen |
+| `kluis_interesse`, `kluis_aanvraag` | Klik op ‘Vraag De Kluis aan’ / aanvraag opgesteld (met soort en aantal) |
+| `arrangement_interesse` | Klik naar een arrangement, High Wine of Beermonday |
+
+**Let op:** een klik op reserveren is géén reservering. Afgeronde reserveringen ziet alleen Guestplan (zie `05-guestplan-integratie.md`).
+
+## Redirects en verlopen pagina’s
+
+Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wijst een redirect daarheen, dan stuurt de bouw hem automatisch door naar de bovenliggende pagina (bijv. `/arrangementen/`) en meldt dat als waarschuwing. Een redirect vanaf een pad dat weer een echte pagina is (zoals `/walk-in-fridge/`), vervalt vanzelf.
 
 ## Nieuwsbrief, cadeaukaart, tracking
 

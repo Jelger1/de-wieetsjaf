@@ -116,7 +116,7 @@ ${agenda.length ? html`
   <div class="container agenda-blok__raster">
     <div class="agenda-blok__kop">
       <h2 id="agenda-titel">Binnenkort</h2>
-      <p>Elke eerste maandag van de maand is het Beermonday: dan komt er een brouwerij langs om te vertellen en te schenken.</p>
+      ${agenda.some((e) => e.id === 'beermonday') ? '<p>Elke eerste maandag van de maand is het Beermonday: dan komt er een brouwerij langs om te vertellen en te schenken.</p>' : '<p>Evenementen met beperkte plaatsen: reserveren is verplicht, vol is vol.</p>'}
       <p><a class="tekstlink" href="/agenda/">Hele agenda</a></p>
     </div>
     <ol class="agenda" data-agenda data-max="3">${agenda.map((e) => agendaRij(ctx, e))}</ol>
@@ -124,7 +124,7 @@ ${agenda.length ? html`
 </section>` : ''}
 
 ${seizoen ? html`
-<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-meetzone="home-seizoen">
+<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
   ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw' })}
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo')}

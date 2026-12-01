@@ -179,8 +179,8 @@ test.describe('bierkaart', () => {
     await blokkeerExtern(page);
     await page.route('**/api/bierkaart', (r) => r.abort());
     await page.goto('/bierkaart/');
-    await expect(page.locator('a[href="https://untappd.com/v/de-wieetsjaf/685582"]').first()).toBeVisible();
     await expect(page.locator('[data-bierembed]')).toBeVisible();
+    await expect(page.locator('a[href="https://untappd.com/v/de-wieetsjaf/685582"]:visible').first()).toBeVisible();
   });
 });
 

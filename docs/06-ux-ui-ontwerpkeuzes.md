@@ -4,27 +4,26 @@
 
 De site moet voelen als de menukaart en de Instagram-posts van Dé Wieëtsjaf: hetzelfde bureau, dezelfde hand. Daarom is er geen nieuw beeldmerk, kleur of lettertype bedacht. Bestaande onderdelen zijn vertaald naar schermcomponenten (zie `01-huisstijlanalyse.md`, §5).
 
-## Sitemap en navigatie
+## Sitemap en navigatie (bijgewerkt december 2026)
 
 ```
 Home
-├── Menukaart              (lunch, diner, borrel, kids, desserts, allergenen)
-├── Bierkaart              (live Untappd, Sanctus, wijn)
+├── Menukaart              (lunch, diner, borrel, kids, desserts, allergenen; papieren kaart als pdf)
+├── Bierkaart              (19 tappunten via Untappd, Sanctus, wijn)
+├── Walk-in fridge         (eigen pagina: zelf je bier kiezen, ruim 200 bieren, 50 wijnen)
 ├── Agenda                 ── /agenda/beermonday/, /agenda/<evenement>/
-├── Arrangementen          ── /arrangementen/alpine-gondel-dining/, /kerstmenu-2026/, /chefsmenu/
-├── Groepen & De Kluis     (De Kluis, groepen, bedrijven & kerst, verenigingen)
-├── Over ons               (verhaal, impressie, wandelen, nieuwsbrief)
-├── Contact                (adres, route, bellen, openingstijden zaak + keuken)
-├── Reserveren
-└── Voet: Cadeaukaart · Werken bij · Privacy · Cookies · Toegankelijkheid · Voorwaarden (+ loyaltyprogramma) · 404
+├── Arrangementen          ── /arrangementen/alpine-gondel-dining/, /kerstmenu-2026/ … + ‘Steeds terug’
+├── De Kluis               (vergaderen, proeverij, besloten; aanvraagformulier)
+├── Contact
+├── Reserveren (knop)
+└── Tweede lijn (mobiel menu + voet): Over ons · Met een groep (/groepen/) · High Wine (/high-wine/) ·
+    Beermonday · Cadeaukaart · Werken bij · Privacy · Cookies · Toegankelijkheid · Voorwaarden
 ```
 
-Zeven hoofdonderdelen plus een vaste reserveerknop, zonder submenu’s. Gecombineerd waar het de bezoeker helpt:
-- **Drankenkaart + bierkaart + wijnkaart** → één pagina **Bierkaart** (de oude wijnkaart was leeg; wijn staat op dezelfde pagina).
-- **Evenementen + Beermonday + nieuws** → **Agenda**. Nieuwsberichten verouderen; evenementen niet.
-- **Speciale arrangementen + Alpine Gondel Dining + kerstmenu** → **Arrangementen**, aan/uit te zetten per seizoen.
-- **Groepen + verenigingen + De Kluis + kerstborrels** → één pagina.
-- **Impressie + wandelen + nieuwsbrief + links** → **Over ons**.
+Zeven hoofdonderdelen plus een vaste reserveerknop, zonder submenu’s. Wat veranderde ten opzichte van november:
+- **Walk-in fridge** en **De Kluis** zijn hoofdonderdelen: het zijn de twee dingen die alleen Dé Wieëtsjaf heeft, en De Kluis is de zakelijke propositie (vergaderlocatie Kerkrade).
+- **Over ons** en **Groepen** gingen naar de tweede lijn: minder gezocht, en via home, De Kluis en de voet direct bereikbaar.
+- **High Wine** kreeg een eigen pagina die zich vult zodra er een editie in de agenda staat.
 
 ## De negen bezoekersvragen
 
