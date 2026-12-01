@@ -26,14 +26,11 @@ function bierRegel(b) {
 export function bierLijstStatisch(ctx, { max = Infinity, compact = false } = {}) {
   const d = ctx.bierkaart;
   if (!d || !d.secties?.length) {
-    return html`<div class="bierleeg" data-bierstatus="geen-data">
-      ${compact ? `<ul class="biercijfers" aria-label="Ons bieraanbod">
-        <li><span class="biercijfers__getal">200+</span><span>speciaalbieren in de walk-in fridge</span></li>
-        <li><span class="biercijfers__getal">50</span><span>wijnen</span></li>
-        <li><span class="biercijfers__getal">3</span><span>eigen Sanctus-bieren van de tap</span></li>
-      </ul>` : ''}
-      <p>De actuele tap- en flessenlijst houden we bij in Untappd.${compact ? '' : ' Zodra de koppeling actief is, staat hij hier automatisch.'}</p>
-      <p><a class="tekstlink" href="${esc(ctx.integraties.bierkaart.venueUrl)}" rel="noopener">Bekijk ons aanbod op Untappd</a></p>
+    // Geen gegevens bij de bouw: de browser haalt de kaart op (API) of biedt de officiële Untappd-embed aan.
+    return compact
+      ? ''
+      : html`<div class="bierleeg" data-bierstatus="geen-data">
+      <p>We houden de tap- en flessenlijst bij in Untappd. <a href="${esc(ctx.integraties.bierkaart.venueUrl)}" rel="noopener">Bekijk ons aanbod op Untappd</a>.</p>
     </div>`;
   }
   let teller = 0;
@@ -50,12 +47,13 @@ export function bierLijstStatisch(ctx, { max = Infinity, compact = false } = {})
 export default function bierkaart(ctx) {
   const kruimel = [{ label: 'Bierkaart', href: '/bierkaart/' }];
   const b = ctx.integraties.bierkaart;
+  const a = ctx.site.aanbod;
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Bierkaart',
-    lead: 'Meer dan 200 bieren in de walk-in fridge en een wisselend aanbod op de tap. Deze kaart komt rechtstreeks uit Untappd: wat het team daar bijwerkt, staat hier ook.',
+    lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de walk-in fridge liggen er nog eens ${esc(a.bieren)} op fles. Hieronder zie je wat er nu op de kaart staat.`,
     kruimel,
-    extra: '<ul class="springlijst" aria-label="Op deze pagina"><li><a href="#actueel">Nu op de kaart</a></li><li><a href="#sanctus">Sanctus, ons eigen bier</a></li><li><a href="#wijn">Wijn</a></li></ul>',
+    extra: '<ul class="springlijst" aria-label="Op deze pagina"><li><a href="#actueel">Nu op de kaart</a></li><li><a href="#sanctus">Sanctus, ons eigen bier</a></li><li><a href="#wijn">Wijn</a></li><li><a href="/walk-in-fridge/">De walk-in fridge</a></li></ul>',
   })}
 
 <section class="sectie bierkaart" id="actueel" aria-labelledby="actueel-titel">
@@ -75,9 +73,9 @@ ${paginakop(ctx, {
     <div class="bierlijst" data-bierkaart>${bierLijstStatisch(ctx)}</div>
     <div class="bierembed" data-bierembed hidden>
       <div class="kader">
-        <p class="kader__kop">Bekijk de officiële kaart van Untappd</p>
-        <p>We laden de bierkaart pas als je erom vraagt. Untappd registreert daarbij een weergave van de kaart (met het adres van deze pagina). Liever niet? Bekijk ons aanbod dan <a href="${esc(b.venueUrl)}" rel="noopener">direct op Untappd</a>.</p>
-        <p style="margin-top:var(--s-4)"><button class="knop" type="button" data-bierembed-laad>Toon de bierkaart</button></p>
+        <p class="kader__kop">Wat staat er nu op de tap?</p>
+        <p>Onze actuele tap- en flessenlijst staat bij Untappd. Met de knop laad je hem hier op de pagina; Untappd ziet dan dat de kaart bekeken is. Liever niet? <a href="${esc(b.venueUrl)}" rel="noopener">Open ons aanbod op Untappd</a>.</p>
+        <p style="margin-top:var(--s-4)"><button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button></p>
       </div>
       <div class="bierembed__houder" data-bierembed-houder></div>
     </div>
@@ -90,7 +88,7 @@ ${paginakop(ctx, {
     <div class="raster-7-5">
       <div class="stapel">
         <h2 id="sanctus-titel">Sanctus: <span class="accent streep">alleen van de tap</span></h2>
-        <p class="lead">Onze eigen bieren, gebrouwen in opdracht van Dé Wieëtsjaf door Brouwerij Rolduc in Kerkrade. Elk nieuw bier is een volgend hoofdstuk.</p>
+        <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap.</p>
       </div>
       ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 26rem, 90vw' })}
     </div>
@@ -103,8 +101,8 @@ ${paginakop(ctx, {
     ${picture('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 28rem, 90vw' })}
     <div class="stapel">
       <h2 id="wijn-titel">Wijn</h2>
-      <p class="lead">Naast bier liggen er zo’n 50 wijnen in de walk-in fridge. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf, als Pinot Noir en als Chardonnay.</p>
-      <p>Bij verschillende gerechten op de kaart staat een wijntip, zoals de Bodegas Briego Crianza bij de ossenhaas en de Paparuda Chardonnay Reserva bij de zeewolf. Twijfel je? Vraag het ons team. De rest van ons drankaanbod vind je in de drankenkaart in de zaak.</p>
+      <p class="lead">In de walk-in fridge liggen ook ${esc(a.wijnen)} wijnen. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf, als Pinot Noir en als Chardonnay.</p>
+      <p>Bij een aantal gerechten op de menukaart staat een wijntip, zoals de Bodegas Briego Crianza bij de ossenhaas en de Paparuda Chardonnay Reserva bij de zeewolf. Op vaste data organiseren we een <a href="/high-wine/">High Wine</a>: een reeks wijnen, elk met een bijpassend gerechtje. Koffie, cocktails en de rest van ons drankaanbod staan op de drankenkaart in de zaak.</p>
     </div>
   </div>
 </section>
@@ -116,7 +114,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/bierkaart/',
     titel: 'Bierkaart: speciaalbier in Kerkrade',
-    omschrijving: 'De actuele bierkaart van Dé Wieëtsjaf in Kerkrade: wisseltaps, trappisten en 200+ speciaalbieren. Plus Sanctus, ons eigen bier van Brouwerij Rolduc.',
+    omschrijving: `Speciaalbier in Kerkrade: ${a.tappunten} tappunten, ${a.bieren} bieren in de walk-in fridge en Sanctus, ons eigen bier van Brouwerij Rolduc. Bekijk de actuele kaart.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     modules: ['bierkaart'],

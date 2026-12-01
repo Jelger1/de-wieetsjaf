@@ -1,26 +1,29 @@
 import { esc, html, picture, icoon } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, komendeEvenementen, agendaRij, lenzen } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
 import { restaurantJsonLd } from '../templates/seo.mjs';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
+// Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
+// wat is het en waar (held + vandaag-band) → wat eet ik (lunch/diner) → wat maakt het anders (fridge, taps)
+// → wat is er te doen (agenda, seizoen) → met een groep (De Kluis) → hoe kom ik er (bezoek).
 export default function home(ctx) {
   const m = ctx.menu;
-  const lunch = ['Limburgs zuurvlees', 'De Wieëtsjaf burger', 'Hartige muffin'].map((n) => zoekGerecht(m, n)).filter(Boolean);
+  const s = ctx.site;
+  const a = s.aanbod;
+  const lunch = ['Limburgs zuurvlees', 'De Wieëtsjaf burger'].map((n) => zoekGerecht(m, n)).filter(Boolean);
   const diner = ['Gebakken eend', 'Gestoomde zeewolf', 'Gnocchi ricotta & spinazie'].map((n) => zoekGerecht(m, n)).filter(Boolean);
   const plankje = m.kaarten[0].groepen.find((g) => g.id === 'lunchplankje');
   const agenda = komendeEvenementen(ctx, { max: 4 });
-  const seizoen = ctx.arrangementen.find((a) => a.uitgelicht);
-  const s = ctx.site;
+  const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && (!x.tot || x.tot >= ctx.vandaag));
 
   const inhoud = html`
-<section class="held" aria-labelledby="held-titel">
+<section class="held" aria-labelledby="held-titel" data-meetzone="home-held">
   <div class="container held__raster">
     <div class="held__tekst">
-      <p class="ondertitel held__plaats">Markt 47 · Kerkrade · sinds ${s.sinds}</p>
       <h1 class="blokkop" id="held-titel"><span>Welkom bij</span><span>Dé Wieëtsjaf</span></h1>
       <ul class="reeks" aria-label="Wat je bij ons kunt doen"><li>Lunch</li><li>Diner</li><li>Borrel</li><li>Feestzaal</li></ul>
-      <p class="lead">Dé ontmoetingsplek aan de Markt in Kerkrade. Voor een snelle lunch, een uitgebreid diner of een borrel op het terras. In onze walk-in fridge liggen meer dan 200 bieren en 50 wijnen.</p>
+      <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en je bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen.</p>
       <div class="knoppen">
         ${reserveerKnop(ctx, { bron: 'home-held' })}
         <a class="knop knop--rand" href="/menukaart/">Bekijk de menukaart</a>
@@ -30,12 +33,12 @@ export default function home(ctx) {
     <div class="held__beeld">
       ${picture('interieur-bar', { klasse: 'foto foto--43 held__foto', sizes: '(min-width: 64rem) 36rem, 100vw', laden: 'eager', prioriteit: true })}
       ${picture('team-tap', { klasse: 'foto foto--45 foto--scheur held__foto2', sizes: '(min-width: 64rem) 14rem, 40vw' })}
-      <img class="naadlogo held__logo" src="/assets/images/logo-rond-128.png" srcset="/assets/images/logo-rond-128.webp 128w, /assets/images/logo-rond-256.webp 256w" sizes="7.5rem" width="128" height="128" alt="">
+      ${naadlogo('held__logo', { laden: 'eager' })}
     </div>
   </div>
 </section>
 
-<section class="vandaag donker" aria-label="Openingstijden en adres">
+<section class="vandaag donker" aria-label="Openingstijden en adres" data-meetzone="home-vandaag">
   <div class="container vandaag__raster">
     <div class="vandaag__blok">
       <h2 class="ondertitel">Vandaag</h2>
@@ -55,7 +58,7 @@ export default function home(ctx) {
   </div>
 </section>
 
-<section class="sectie eten" aria-labelledby="eten-titel">
+<section class="sectie eten" aria-labelledby="eten-titel" data-meetzone="home-eten">
   <div class="container">
     <h2 class="sr-only" id="eten-titel">Eten bij Dé Wieëtsjaf</h2>
     <div class="eten__raster">
@@ -65,89 +68,99 @@ export default function home(ctx) {
         <div class="paneel">
           <p class="paneel__titel kop">Lunchplankje</p>
           <p class="paneel__prijs"><strong>Kies 3 gerechten</strong> 16,50 <span aria-hidden="true">·</span> <strong>extra gerecht</strong> 5,50</p>
-          <p class="klein">${plankje.items.slice(0, 7).map((i) => esc(i.naam)).join(', ')} en meer.</p>
+          <p class="klein">${plankje.items.slice(0, 6).map((i) => esc(i.naam)).join(', ')} en meer.</p>
         </div>
-        <ul class="gerechten">${lunch.map(gerecht).join('')}</ul>
+        <ul class="gerechten">${lunch.map((i) => gerecht(i))}</ul>
       </div>
       <div class="eten__kaart">
         <p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">Diner</span><span class="kaartkop__tijd">17.00 – 20.00 uur</span></p>
         <h3 class="sr-only">Diner, van 17.00 tot 20.00 uur</h3>
-        <ul class="gerechten">${diner.map(gerecht).join('')}</ul>
+        <ul class="gerechten">${diner.map((i) => gerecht(i))}</ul>
         <p class="eten__meer"><a class="knop" href="/menukaart/">Naar de complete menukaart</a></p>
       </div>
       <figure class="eten__beeld">
-        ${picture('gerechten-tafel', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 22rem, 90vw' })}
+        ${picture('gerechten-tafel', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 20rem, (min-width: 48rem) 40vw, 90vw' })}
       </figure>
     </div>
   </div>
 </section>
 
-<section class="sectie bierblok donker" aria-labelledby="bier-titel">
-  <div class="container">
-    <div class="bierblok__kop">
-      <h2 id="bier-titel">Uit de <span class="accent streep">walk-in fridge</span></h2>
-      <p class="lead">Midden in de zaak staat het kloppende hart van Dé Wieëtsjaf: een walk-in fridge met meer dan 200 bieren en 50 wijnen. Stap gerust binnen. Van frisse witbieren tot volle trappisten en bittere IPA’s, met unieke wisseltaps en seizoensbieren.</p>
+<section class="sectie fridgeblok donker" aria-labelledby="fridge-titel" data-meetzone="home-fridge">
+  <div class="container fridgeblok__raster">
+    <div class="fridgeblok__beelden">
+      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, 80vw' })}
+      ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, 40vw' })}
     </div>
-    <div class="bierblok__raster">
-      <div class="bierblok__tap">
-        <h3 class="bierblok__subkop">Nu op de kaart</h3>
-        <div class="bierpreview" data-bierpreview>${bierLijstStatisch(ctx, { max: 6, compact: true })}</div>
-        <p><a class="knop" href="/bierkaart/">Bekijk de hele bierkaart</a></p>
+    <div class="fridgeblok__tekst stapel">
+      <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>
+      <p class="lead">Midden in de zaak staat onze walk-in fridge: een koelcel vol speciaalbier en wijn waar je gewoon naar binnen loopt. Er liggen ${esc(a.bieren)} bieren, met veel trappisten, en ${esc(a.wijnen)} wijnen.</p>
+      <p>Kijk rond, pak een fles die je nog niet kent, of vraag een van ons om een tip. Wat er ligt, wisselt: we halen steeds nieuwe bieren en wijnen binnen.</p>
+      <div class="knoppen">
+        <a class="knop" href="/walk-in-fridge/">Zo werkt de walk-in fridge</a>
       </div>
-      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur bierblok__foto', sizes: '(min-width: 64rem) 24rem, 90vw' })}
     </div>
-    <div class="bierblok__sanctus">
-      <h3 class="bierblok__subkop">Ons eigen bier, alleen van de tap</h3>
-      <p>De Sanctus-bieren worden in opdracht van Dé Wieëtsjaf gebrouwen door Brouwerij Rolduc. Je drinkt ze alleen van de tap.</p>
-      ${lenzen({ kop: 'h4' })}
+  </div>
+  <div class="container tapblok">
+    <div class="tapblok__tekst stapel">
+      <h3 class="tapblok__kop"><span class="tapblok__getal">${esc(String(a.tappunten))}</span> tappunten aan de bar</h3>
+      <p>Op de tap wisselen de bieren met het seizoen. Ons eigen bier, Sanctus, gebrouwen door Brouwerij Rolduc, drink je alleen hier en alleen van de tap.</p>
+      <div class="bierpreview" data-bierpreview>${bierLijstStatisch(ctx, { max: 6, compact: true })}</div>
+      <p><a class="tekstlink" href="/bierkaart/">Bekijk wat er nu op de tap staat</a></p>
     </div>
+    ${lenzen({ kop: 'h4', compact: true })}
   </div>
 </section>
 
 ${agenda.length ? html`
-<section class="sectie agenda-blok" aria-labelledby="agenda-titel">
+<section class="sectie agenda-blok" aria-labelledby="agenda-titel" data-meetzone="home-agenda">
   <div class="container agenda-blok__raster">
     <div class="agenda-blok__kop">
       <h2 id="agenda-titel">Binnenkort</h2>
-      <p>Van Beermonday tot kerstdiner. Elke eerste maandag van de maand komt er een brouwerij langs.</p>
+      <p>Elke eerste maandag van de maand is het Beermonday: dan komt er een brouwerij langs om te vertellen en te schenken.</p>
       <p><a class="tekstlink" href="/agenda/">Hele agenda</a></p>
     </div>
-    <ol class="agenda" data-agenda>${agenda.map((e) => agendaRij(ctx, e))}</ol>
+    <ol class="agenda" data-agenda data-max="3">${agenda.map((e) => agendaRij(ctx, e))}</ol>
   </div>
 </section>` : ''}
 
 ${seizoen ? html`
-<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel">
+<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-meetzone="home-seizoen">
   ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw' })}
   <div class="naadblok__band">
-    <img class="naadlogo naadblok__logo" src="/assets/images/logo-rond-128.png" srcset="/assets/images/logo-rond-128.webp 128w, /assets/images/logo-rond-256.webp 256w" sizes="7.5rem" width="128" height="128" alt="" loading="lazy">
+    ${naadlogo('naadblok__logo')}
     <div class="container container--smal naadblok__tekst">
       <h2 id="seizoen-titel">${esc(seizoen.titel.split(' ').slice(0, 1).join(' '))}<br><span class="accent streep">${esc(seizoen.titel.split(' ').slice(1).join(' '))}</span></h2>
-      <p class="ondertitel">${esc(seizoen.ondertitel)}</p>
+      <p class="ondertitel">${esc(seizoen.periode || seizoen.ondertitel)}</p>
       <p class="lead">${esc(seizoen.kort)}</p>
       <div class="knoppen naadblok__knoppen">
         ${(seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
           .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
       </div>
-      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">Zo werkt het: menu, tijden en aanbetaling</a>
+      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">Menu, tijden en aanbetaling</a>
     </div>
     <div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>
   </div>
 </section>` : ''}
 
-<section class="sectie groepen-blok" aria-labelledby="groepen-titel">
-  <div class="container raster-5-7">
-    ${picture('interieur-tafel', { klasse: 'foto foto--32', sizes: '(min-width: 56rem) 30rem, 100vw' })}
-    <div class="stapel">
-      <h2 id="groepen-titel">Met een groep? <span class="streep">De Kluis</span></h2>
-      <p class="lead">In de kelder van het oude Rabobank-pand ligt De Kluis: een echte bankkluis waar je met zo’n 30 personen aan een lange tafel zit.</p>
-      <p>Voor een vergadering, een proeverij, een verjaardag of een teamuitje. Je betaalt geen zaalhuur, alleen wat je eet en drinkt. Ook in de zaak zelf schuiven verenigingen en gezelschappen graag aan.</p>
-      <p><a class="knop" href="/groepen/">Mogelijkheden voor groepen</a></p>
+<section class="sectie kluisblok" aria-labelledby="kluis-titel" data-meetzone="home-kluis">
+  <div class="container kluisblok__raster">
+    <div class="kluisblok__tekst stapel">
+      <h2 id="kluis-titel">Vergaderen in de <span class="streep">bankkluis</span></h2>
+      <p class="lead">Onder de zaak ligt nog de kluis van de Rabobank. Je zit er met je groep aan één lange tafel, beneden en apart van de rest.</p>
+      <div class="knoppen">
+        <a class="knop" href="/de-kluis/#aanvragen" data-meet="kluis_interesse">Vraag De Kluis aan</a>
+        <a class="knop knop--rand" href="/groepen/">Met een groep in de zaak</a>
+      </div>
     </div>
+    <dl class="kluisblok__feiten">
+      <div><dt>Tot ± 30</dt><dd>personen aan één lange tafel</dd></div>
+      <div><dt>Geen zaalhuur</dt><dd>je betaalt wat je eet en drinkt</dd></div>
+      <div><dt>Scherm & speakers</dt><dd>zelf te bedienen, met wifi</dd></div>
+    </dl>
   </div>
 </section>
 
-<section class="sectie bezoek" aria-labelledby="bezoek-titel">
+<section class="sectie bezoek" aria-labelledby="bezoek-titel" data-meetzone="home-bezoek">
   <div class="container bezoek__raster">
     <div class="bezoek__tekst stapel">
       <h2 id="bezoek-titel">Aan de Markt in Kerkrade</h2>
@@ -168,7 +181,7 @@ ${seizoen ? html`
   return pagina(ctx, {
     pad: '/',
     titel: 'Dé Wieëtsjaf | Restaurant & speciaalbier aan de Markt in Kerkrade',
-    omschrijving: 'Lunchen, dineren en speciaalbier aan de Markt in Kerkrade. Meer dan 200 bieren en 50 wijnen, een eigen bier van de tap, terras en De Kluis voor groepen. Reserveer online.',
+    omschrijving: `Lunch, diner en speciaalbier in het oude Rabobank-gebouw aan de Markt in Kerkrade. Walk-in fridge met ${a.bieren} bieren, ${a.tappunten} tappunten en De Kluis.`,
     inhoud,
     jsonld: [restaurantJsonLd(ctx)],
     bodyKlasse: 'pagina-home',

@@ -1,6 +1,6 @@
 // Herbruikbare bouwstenen voor pagina's.
 import { esc, html, fmtPrijs, fmtEuro, datumDelen, fmtDatum, picture, icoon } from '../lib/html.mjs';
-import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, volgendeEersteMaandagen } from '../../js/modules/tijden.js';
+import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, terugkerendeData } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
 const VEG_LABEL = { V: 'Vegetarisch', 'V*': 'Vegetarisch mogelijk' };
@@ -69,12 +69,12 @@ export function komendeEvenementen(ctx, { max = 20 } = {}) {
   }
   for (const t of ctx.agenda.terugkerend) {
     if (t.regel !== 'eerste-maandag') continue;
-    const [eerst] = volgendeEersteMaandagen(vandaag, 1, t.uitzonderingen || []);
+    const [eerst] = terugkerendeData(t, vandaag, 1);
     if (eerst) {
       lijst.push({
         id: t.id, soort: 'terugkerend', titel: t.titel, start: `${eerst}T${t.tijd}`, tijd: t.tijd,
-        kort: t.kort, brouwerij: t.brouwerijPerDatum?.[eerst] || null, link: '/agenda/beermonday/',
-        datumTekst: `${fmtDatum(eerst)}, vanaf ${t.tijd.replace(':', '.')} uur`,
+        kort: t.kort, brouwerij: t.brouwerijPerDatum?.[eerst] || null, link: `/agenda/${t.id}/`, bevestigd: t.bevestigd,
+        omschrijving: t.omschrijving, datumTekst: `${fmtDatum(eerst)}, vanaf ${t.tijd.replace(':', '.')} uur`,
       });
     }
   }
@@ -88,11 +88,13 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
   const eindDelen = e.eind && !e.eindOnbekend && e.eind.slice(0, 10) !== e.start.slice(0, 10) ? datumDelen(e.eind) : null;
   const dagTekst = eindDelen ? `${d.dag}–${eindDelen.dag}` : String(d.dag);
   const eindIso = (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10);
-  return html`<li class="agenda__item" data-eind="${eindIso}">
-    <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}">${dagTekst}</span><span class="datumblok__maand">${d.maandKort}</span><span class="datumblok__wd">${d.weekdag}</span></p>
+  // Terugkerende evenementen (Beermonday) werkt de browser bij als de bouw ouder is dan de eerstvolgende editie (js/modules/agenda.js)
+  const bm = e.soort === 'terugkerend' ? ` data-terugkerend="${esc(e.id)}"` : '';
+  return html`<li class="agenda__item${e.soort === 'terugkerend' ? ' agenda__item--vast' : ''}" data-start="${esc(e.start.slice(0, 10))}" data-eind="${eindIso}"${bm}>
+    <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}" data-bm="dag">${dagTekst}</span><span class="datumblok__maand" data-bm="maand">${d.maandKort}</span><span class="datumblok__wd" data-bm="weekdag">${d.weekdag}</span></p>
     <div class="agenda__tekst">
-      <${kop}><a href="${evenementLink(e)}">${esc(e.titel)}${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</a></${kop}>
-      <p class="agenda__meta">${esc(e.datumTekst || fmtDatum(e.start))}${e.prijs ? ` · ${esc(e.prijs)}` : ''}</p>
+      <${kop}><a href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
+      <p class="agenda__meta"><span data-bm="datumtekst">${esc(e.datumTekst || fmtDatum(e.start))}</span>${e.prijs ? ` · ${esc(e.prijs)}` : ''}</p>
       <p>${esc(e.kort)}</p>
     </div>
     ${knop && e.reserveren?.verplicht ? `<div class="agenda__actie">${reserveerLink(ctx, e)}</div>` : ''}
@@ -139,12 +141,17 @@ export const SANCTUS = [
   { id: 'equinox', naam: 'Sanctus Equinox', stijl: 'Brown IPA', abv: '8%', smaak: 'Donker, zacht en hoppig. Mout en hop in balans, zoals dag en nacht' },
 ];
 
-export function lenzen({ kop = 'h3' } = {}) {
-  return html`<ul class="lenzen">
-    ${SANCTUS.map((b) => `<li class="lens">${picture(`lens-${b.id}`, { sizes: '(min-width: 56rem) 13rem, 60vw', alt: `Taplens van ${b.naam}` })}
+export function lenzen({ kop = 'h3', compact = false } = {}) {
+  return html`<ul class="lenzen${compact ? ' lenzen--compact' : ''}">
+    ${SANCTUS.map((b) => `<li class="lens">${picture(`lens-${b.id}`, { sizes: compact ? '(min-width: 64rem) 8rem, 6.5rem' : '(min-width: 56rem) 13rem, 60vw', alt: `Taplens van ${b.naam}` })}
       <${kop}>${b.naam.replace('Sanctus ', 'Sanctus <br>')}</${kop}>
       <p><strong>${b.stijl} · ${b.abv}</strong><br>${b.smaak}</p></li>`)}
   </ul>`;
+}
+
+/** Rond logo 'EAT • DRINK • PARTY' op de naad tussen foto en vlak (zoals in de social posts). Decoratief. */
+export function naadlogo(klasse = '', { laden = 'lazy' } = {}) {
+  return `<img class="naadlogo ${klasse}" src="/assets/images/logo-rond-128.png" srcset="/assets/images/logo-rond-128.webp 128w, /assets/images/logo-rond-256.webp 256w" sizes="7.5rem" width="128" height="128" alt="" loading="${laden}">`;
 }
 
 export function datumBlokTekst(iso) { const d = datumDelen(iso); return `${d.weekdag} ${d.dag} ${d.maand}`; }

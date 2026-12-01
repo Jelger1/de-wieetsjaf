@@ -1,15 +1,19 @@
 {
-  "_uitleg": "Agenda. Een evenement verdwijnt automatisch van de site zodra 'eind' (of 'start') voorbij is. Datum/tijd als 'JJJJ-MM-DDTHH:MM' (lokale tijd Kerkrade). Laat 'tijd' leeg als de tijd onbekend is: dan toont de site alleen de datum. 'bevestigd': alleen bevestigde evenementen krijgen Google-structured data. 'afbeelding' verwijst naar een sleutel in data/afbeeldingen.json. Nieuwe evenementen: kopieer een blok en pas het aan (zie docs/09-beheerhandleiding.md).",
+  "_uitleg": "Agenda. Een evenement verdwijnt automatisch van de site zodra 'eind' (of 'start') voorbij is. Datum/tijd als 'JJJJ-MM-DDTHH:MM' (lokale tijd Kerkrade). Laat 'tijd' leeg als de tijd onbekend is: dan toont de site alleen de datum. 'bevestigd': alleen bevestigde evenementen krijgen Google-structured data. 'afbeelding' verwijst naar een sleutel in data/afbeeldingen.json. Nieuwe evenementen: kopieer een blok en pas het aan (zie docs/09-beheerhandleiding.md). Een nieuwe High Wine? Geef het evenement \"reeks\": \"high-wine\": dan staat het ook groot op /high-wine/ en op de homepage.",
   "terugkerend": [
     {
       "id": "beermonday",
       "titel": "Beermonday",
+      "_beheer": "actief: false haalt Beermonday overal van de site. Valt een editie uit (bijv. feestdag)? Zet de datum in 'uitzonderingen'. Verplaatst naar een andere dag (zoals tweede paasdag)? Zet de oude datum in 'uitzonderingen' en de nieuwe in 'extraData'. Brouwerij of thema bekend? Vul 'brouwerijPerDatum' in. De site rekent de eerstvolgende editie zelf uit, ook in de browser van de bezoeker (tijdzone Kerkrade).",
+      "actief": true,
+      "bevestigd": true,
       "regel": "eerste-maandag",
       "tijd": "20:00",
       "kort": "Elke eerste maandag van de maand. Vrije inloop: een brouwerij komt langs, je krijgt 2 proefglazen en we proeven samen.",
       "omschrijving": "Op Beermonday ontvangen we elke eerste maandag van de maand een brouwerij. Die vertelt over haar bieren en jij proeft mee. Vrije inloop vanaf 20:00 uur, met 2 proefglazen. Welke brouwerij er komt, maken we vooraf bekend op Instagram en Facebook.",
       "bron": "Voorstel Pure Minds (nov. 2026) en bericht 'Beermonday is terug' (aug. 2026)",
       "uitzonderingen": [],
+      "extraData": [],
       "brouwerijPerDatum": {}
     }
   ],
@@ -36,6 +40,7 @@
     },
     {
       "id": "autumn-high-wine-2026",
+      "reeks": "high-wine",
       "titel": "Autumn High Wine",
       "start": "2026-11-28",
       "eind": "2026-11-29",

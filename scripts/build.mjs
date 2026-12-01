@@ -108,7 +108,30 @@ schrijf('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="h
 // Redirects (Cloudflare Pages / Netlify-formaat)
 const redirects = leesJson('data/redirects.json');
 const berichten = fs.existsSync(path.join(root, 'data/redirects-berichten.json')) ? leesJson('data/redirects-berichten.json').regels : [];
-schrijf('_redirects', `${[...redirects.regels, ...berichten].map((r) => `${r.van} ${r.naar} ${r.code || 301}`).join('\n')}\n`);
+// Vangnet: een redirect mag nooit naar een pagina wijzen die (inmiddels) niet meer gebouwd wordt, zoals een
+// verlopen arrangement of evenement. Dan gaat hij naar de dichtstbijzijnde bovenliggende pagina die wel bestaat.
+// Een redirect vanaf een pad dat zelf een pagina is, vervalt (anders is die pagina onbereikbaar of ontstaat een lus).
+const bestaat = new Set(paginas);
+const naarBestaand = (doel) => {
+  if (!doel.startsWith('/')) return doel;
+  const [pad] = doel.split('#');
+  if (bestaat.has(pad)) return doel;
+  const delen = pad.split('/').filter(Boolean);
+  while (delen.length) {
+    delen.pop();
+    const p = `/${delen.join('/')}${delen.length ? '/' : ''}`;
+    if (bestaat.has(p)) return p;
+  }
+  return '/';
+};
+const redirectRegels = [];
+for (const r of [...redirects.regels, ...berichten]) {
+  if (bestaat.has(r.van)) { waarschuwingen.push(`redirect ${r.van} vervalt: dat pad is een pagina.`); continue; }
+  const naar = naarBestaand(r.naar);
+  if (naar !== r.naar) waarschuwingen.push(`redirect ${r.van}: doel ${r.naar} bestaat niet (meer), nu naar ${naar}.`);
+  redirectRegels.push(`${r.van} ${naar} ${r.code || 301}`);
+}
+schrijf('_redirects', `${redirectRegels.join('\n')}\n`);
 
 // Beveiligingsheaders
 const csp = [

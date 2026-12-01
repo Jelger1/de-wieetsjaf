@@ -4,6 +4,12 @@
   "naamZonderAccenten": "De Wieetsjaf",
   "omschrijving": "Restaurant, café en speciaalbierzaak aan de Markt in Kerkrade. Lunch, diner, borrel en feestzaal, met meer dan 200 bieren en 50 wijnen in de walk-in fridge.",
   "sinds": 2008,
+  "aanbod": {
+    "_uitleg": "Kerncijfers die op meerdere pagina's staan (home, bierkaart, walk-in fridge, over ons, Google). Pas ze alleen hier aan. Bron bieren/wijnen: menukaart 2026 ('meer dan 200 bieren en 50 wijnen'). Bron tappunten: briefing november 2026, nog laten bevestigen (docs/10).",
+    "bieren": "meer dan 200",
+    "wijnen": "zo’n 50",
+    "tappunten": 19
+  },
   "url": "https://www.wieetsjaf.nl",
   "adres": {
     "straat": "Markt 47",

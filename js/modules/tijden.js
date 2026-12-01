@@ -82,3 +82,14 @@ export function volgendeEersteMaandagen(vandaagIso, n = 3, uitzonderingen = []) 
   }
   return uit;
 }
+
+/**
+ * Data van een terugkerend evenement (Beermonday): eerste maandagen, min 'uitzonderingen',
+ * plus handmatig toegevoegde 'extraData' (bijv. verplaatst naar tweede paasdag). Leeg als actief === false.
+ */
+export function terugkerendeData(t, vandaagIso, n = 3) {
+  if (!t || t.actief === false) return [];
+  const uit = t.uitzonderingen || [];
+  const extra = (t.extraData || []).filter((d) => d >= vandaagIso && !uit.includes(d));
+  return [...new Set([...volgendeEersteMaandagen(vandaagIso, n + extra.length, uit), ...extra])].sort().slice(0, n);
+}

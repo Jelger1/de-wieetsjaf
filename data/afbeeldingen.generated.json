@@ -545,6 +545,90 @@
   "fallback": "lens-equinox-240.png",
   "ratio": 1.0
  },
+ "fridge-wijnkist": {
+  "varianten": [
+   {
+    "w": 300,
+    "h": 460
+   },
+   {
+    "w": 600,
+    "h": 919
+   }
+  ],
+  "fallback": "fridge-wijnkist-300.jpg",
+  "ratio": 0.6529
+ },
+ "fridge-wijnwand": {
+  "varianten": [
+   {
+    "w": 300,
+    "h": 446
+   },
+   {
+    "w": 600,
+    "h": 892
+   }
+  ],
+  "fallback": "fridge-wijnwand-300.jpg",
+  "ratio": 0.6726
+ },
+ "fridge-fles": {
+  "varianten": [
+   {
+    "w": 300,
+    "h": 442
+   },
+   {
+    "w": 600,
+    "h": 884
+   }
+  ],
+  "fallback": "fridge-fles-300.jpg",
+  "ratio": 0.6787
+ },
+ "wijn-gerechtjes": {
+  "varianten": [
+   {
+    "w": 300,
+    "h": 444
+   },
+   {
+    "w": 600,
+    "h": 887
+   }
+  ],
+  "fallback": "wijn-gerechtjes-300.jpg",
+  "ratio": 0.6764
+ },
+ "wijn-flessen": {
+  "varianten": [
+   {
+    "w": 300,
+    "h": 439
+   },
+   {
+    "w": 600,
+    "h": 878
+   }
+  ],
+  "fallback": "wijn-flessen-300.jpg",
+  "ratio": 0.6834
+ },
+ "highwine-flessen": {
+  "varianten": [
+   {
+    "w": 263,
+    "h": 348
+   },
+   {
+    "w": 526,
+    "h": 697
+   }
+  ],
+  "fallback": "highwine-flessen-263.jpg",
+  "ratio": 0.7547
+ },
  "logo-rond": {
   "varianten": [
    {

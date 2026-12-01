@@ -3,14 +3,24 @@ import { esc, html, icoon, woordmerk } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
 
+// Hoofdmenu: wat bezoekers het vaakst zoeken, plus de twee dingen die alleen Dé Wieëtsjaf heeft.
+// Geen submenu's: alles is met één tik bereikbaar.
 export const NAVIGATIE = [
   { href: '/menukaart/', label: 'Menukaart' },
   { href: '/bierkaart/', label: 'Bierkaart' },
+  { href: '/walk-in-fridge/', label: 'Walk-in fridge' },
   { href: '/agenda/', label: 'Agenda' },
   { href: '/arrangementen/', label: 'Arrangementen' },
-  { href: '/groepen/', label: 'Groepen & De Kluis' },
-  { href: '/over-ons/', label: 'Over ons' },
+  { href: '/de-kluis/', label: 'De Kluis' },
   { href: '/contact/', label: 'Contact' },
+];
+// Tweede lijn: in het mobiele menu en in de voet
+export const NAVIGATIE_EXTRA = [
+  { href: '/over-ons/', label: 'Over ons' },
+  { href: '/groepen/', label: 'Met een groep' },
+  { href: '/high-wine/', label: 'High Wine' },
+  { href: '/agenda/beermonday/', label: 'Beermonday' },
+  { href: '/cadeaukaart/', label: 'Cadeaukaart' },
 ];
 
 function navLink(item, actief, klasse = '') {
@@ -45,6 +55,7 @@ function kop(ctx, actief) {
   </div>
   <nav aria-label="Hoofdmenu (mobiel)">
     <ul class="navpaneel__lijst">${[{ href: '/', label: 'Home' }, ...NAVIGATIE, { href: '/reserveren/', label: 'Reserveren' }].map((n) => navLink(n, actief))}</ul>
+    <ul class="navpaneel__extra">${NAVIGATIE_EXTRA.map((n) => navLink(n, actief))}</ul>
   </nav>
   <div class="navpaneel__voet">
     <span>${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</span>
@@ -88,8 +99,12 @@ function voet(ctx) {
           <li><a href="/reserveren/">Reserveren</a></li>
           <li><a href="/menukaart/">Menukaart</a></li>
           <li><a href="/bierkaart/">Bierkaart</a></li>
-          <li><a href="/agenda/">Agenda & Beermonday</a></li>
-          <li><a href="/groepen/">Groepen & De Kluis</a></li>
+          <li><a href="/walk-in-fridge/">Walk-in fridge</a></li>
+          <li><a href="/agenda/beermonday/">Beermonday</a></li>
+          <li><a href="/high-wine/">High Wine</a></li>
+          <li><a href="/de-kluis/">De Kluis: vergaderen</a></li>
+          <li><a href="/groepen/">Met een groep</a></li>
+          <li><a href="/over-ons/">Over ons</a></li>
           <li><a href="/cadeaukaart/">Cadeaukaart</a></li>
           <li><a href="/werken-bij/">Werken bij</a></li>
           <li><a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a></li>
@@ -132,6 +147,7 @@ export function pagina(ctx, p) {
     consent: ctx.integraties.consent,
     tijden: ctx.tijden,
     telefoon: ctx.site.telefoon,
+    terugkerend: ctx.agenda.terugkerend.map(({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum }) => ({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum })),
     versie: ctx.versie,
   };
   const modules = ['main', ...(p.modules || [])];

@@ -22,7 +22,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
       <h2 class="kop-3" style="margin-top:var(--s-6)">Goed om te weten</h2>
       <ul class="proza">
         <li>Allergieën of dieetwensen? Zet ze bij je reservering, dan houden we er rekening mee.</li>
-        <li>Met een grote groep of voor De Kluis? <a href="/groepen/">Bekijk de mogelijkheden</a> of mail naar <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>.</li>
+        <li>Met een grote groep? <a href="/groepen/">Bekijk de mogelijkheden</a>. Voor een vergadering of besloten gezelschap in <a href="/de-kluis/">De Kluis</a> vraag je de ruimte apart aan.</li>
         <li>Alles over de Alpine gondels en het kerstmenu vind je bij de <a href="/arrangementen/">arrangementen</a>.</li>
         <li>Je reservering wijzigen of annuleren? Bel of mail ons.</li>
       </ul>

@@ -5,6 +5,8 @@
 // - Lukt dat niet binnen de wachttijd, dan gaat de bezoeker alsnog naar de directe link.
 // Documentatie Guestplan: https://docs.guestplan.com/#/websitedevelopers  (zie docs/05-guestplan-integratie.md)
 
+import { meet } from './meten.js';
+
 let laadBelofte = null;
 let laatsteKnop = null;
 
@@ -73,11 +75,13 @@ export function initReserveren(config) {
         paneel = widgetPaneel();
       }
       if (!paneel) throw new Error('widget opende niet');
+      meet('reserveer_venster_open', { bron: link.dataset.bron || '', dienst: service || '' });
       // Toetsenbordgebruikers direct in het reserveringsvenster zetten
       if (paneel.tagName === 'IFRAME') paneel.focus();
       else paneel.querySelector('button, [href], input, select, [tabindex]:not([tabindex="-1"])')?.focus();
       bewaakSluiten();
     } catch {
+      meet('reserveer_terugval', { bron: link.dataset.bron || '' });
       terugval(link);
     } finally {
       link.removeAttribute('aria-busy');

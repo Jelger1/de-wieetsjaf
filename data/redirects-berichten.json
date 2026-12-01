@@ -1,6 +1,6 @@
 {
  "_uitleg": "Automatisch gegenereerd door scripts/redirects-berichten.mjs uit de oude post-sitemap (293 berichten). Niet met de hand bewerken; pas de regels in het script aan.",
- "gegenereerd": "2026-11-24",
+ "gegenereerd": "2026-12-01",
  "regels": [
   {
    "van": "/onze-terras-aanbieding/",
@@ -260,7 +260,7 @@
   },
   {
    "van": "/assortiment-bieren/",
-   "naar": "/bierkaart/"
+   "naar": "/walk-in-fridge/"
   },
   {
    "van": "/guidos-orchestra-2019/",
@@ -611,10 +611,6 @@
    "naar": "/bierkaart/"
   },
   {
-   "van": "/walk-in-fridge/",
-   "naar": "/bierkaart/"
-  },
-  {
    "van": "/seizoenssoep/",
    "naar": "/menukaart/"
   },
@@ -656,7 +652,7 @@
   },
   {
    "van": "/beer-monday/",
-   "naar": "/bierkaart/"
+   "naar": "/agenda/beermonday/"
   },
   {
    "van": "/wist-je-dat-er-nog-maar-10-trappistenbieren-bestaan/",
@@ -796,7 +792,7 @@
   },
   {
    "van": "/high-wine-sommeliers-edition/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/high-wine/"
   },
   {
    "van": "/fruitbierliefhebbers-opgelet-de-smaakvolle-zomer-gaat-gewoon-door/",
@@ -848,7 +844,7 @@
   },
   {
    "van": "/champagnemasterclass-high-wine-sommeliers-edition/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/high-wine/"
   },
   {
    "van": "/ze-zijn-er-weer-onze-kerst-cadeaubonnen/",
@@ -916,7 +912,7 @@
   },
   {
    "van": "/high-wine-sommeliers-edition-2/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/high-wine/"
   },
   {
    "van": "/lunchplankje-dit-zijn-onze-favorieten/",
@@ -948,7 +944,7 @@
   },
   {
    "van": "/high-wine-laat-je-verassen-door-kevin-jamie/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/high-wine/"
   },
   {
    "van": "/onze-wijnen/",
@@ -1064,7 +1060,7 @@
   },
   {
    "van": "/after-summer-high-wine-zondag-6-september/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/high-wine/"
   },
   {
    "van": "/gebakken-kabeljauw/",
@@ -1084,7 +1080,7 @@
   },
   {
    "van": "/er-staat-weer-iets-bijzonders-in-de-fridge/",
-   "naar": "/bierkaart/"
+   "naar": "/walk-in-fridge/"
   },
   {
    "van": "/salade-scampi/",
@@ -1092,7 +1088,7 @@
   },
   {
    "van": "/aftersummer-high-wine/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/high-wine/"
   },
   {
    "van": "/gebakken-ossenhaas/",

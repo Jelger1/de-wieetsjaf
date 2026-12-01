@@ -1,5 +1,6 @@
 import { esc, html, picture, icoon, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { naadlogo } from '../templates/componenten.mjs';
 
 const actueel = (ctx, a) => a.actief !== false && (!a.tot || a.tot >= ctx.vandaag);
 
@@ -15,7 +16,7 @@ export default function arrangementen(ctx) {
   const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }];
   const lijst = ctx.arrangementen.filter((a) => actueel(ctx, a));
   const inhoud = html`
-${paginakop(ctx, { titel: 'Arrangementen', lead: 'Seizoensconcepten, feestmenu’s en het chefsmenu van de maand. Wat er nu te boeken is:', kruimel })}
+${paginakop(ctx, { titel: 'Arrangementen', lead: 'Seizoensconcepten en feestmenu’s met een eigen menu en een eigen reservering. Dit kun je nu boeken:', kruimel })}
 <section class="sectie">
   <div class="container arr-lijst">
     ${lijst.map((a, i) => html`
@@ -31,13 +32,24 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Seizoensconcepten, feestmenu�
         </div>
       </div>
     </article>`)}
+    ${lijst.length ? '' : '<p class="melding">Er staat op dit moment geen arrangement open voor reserveringen. Kijk in de <a href="/agenda/">agenda</a> voor wat er binnenkort gebeurt.</p>'}
+  </div>
+</section>
+<section class="sectie--krap arr-vast" aria-labelledby="vast-titel">
+  <div class="container">
+    <h2 id="vast-titel" class="kop-3">Steeds terug</h2>
+    <ul class="arr-vast__lijst">
+      <li><a href="/agenda/beermonday/">Beermonday</a><span>Elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop.</span></li>
+      <li><a href="/high-wine/">High Wine</a><span>Een reeks wijnen met bijpassende gerechtjes, op vaste data. Reserveren verplicht.</span></li>
+      <li><a href="/de-kluis/">De Kluis</a><span>Vergaderen of een besloten gezelschap in de oude bankkluis, op aanvraag.</span></li>
+    </ul>
   </div>
 </section>`;
 
   return pagina(ctx, {
     pad: '/arrangementen/',
-    titel: 'Arrangementen: Alpine Gondel Dining, kerstmenu en chefsmenu',
-    omschrijving: 'Arrangementen bij Dé Wieëtsjaf in Kerkrade: Alpine Gondel Dining in je eigen privégondel, het kerstmenu en het chefsmenu van de maand.',
+    titel: 'Arrangementen in Kerkrade: seizoensmenu’s en High Wine',
+    omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: ${lijst.map((x) => x.titel).join(', ') || 'seizoensconcepten'}, plus Beermonday en High Wine op vaste data.`.slice(0, 158),
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-arrangementen',
@@ -59,7 +71,7 @@ ${isGondel ? html`
 <section class="gondel-held naadblok donker">
   ${picture(a.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw', laden: 'eager', prioriteit: true })}
   <div class="naadblok__band">
-    <img class="naadlogo naadblok__logo" src="/assets/images/logo-rond-128.png" srcset="/assets/images/logo-rond-128.webp 128w, /assets/images/logo-rond-256.webp 256w" sizes="7.5rem" width="128" height="128" alt="">
+    ${naadlogo('naadblok__logo', { laden: 'eager' })}
     <div class="container container--smal naadblok__tekst">
       <nav class="kruimel" aria-label="Kruimelpad"><ol><li><a href="/">Home</a></li><li><a href="/arrangementen/">Arrangementen</a></li><li aria-current="page">${esc(a.titel)}</li></ol></nav>
       <h1>Alpine<br><span class="accent streep">Gondel Dining</span></h1>

@@ -1,13 +1,14 @@
-import { esc, html, picture, fmtDatum } from '../lib/html.mjs';
+import { esc, html, picture, fmtDatum, datumDelen } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst } from '../templates/componenten.mjs';
-import { volgendeEersteMaandagen } from '../../js/modules/tijden.js';
+import { terugkerendeData } from '../../js/modules/tijden.js';
 
 export default function agenda(ctx) {
   const kruimel = [{ label: 'Agenda', href: '/agenda/' }];
   const lijst = komendeEvenementen(ctx);
-  const bm = ctx.agenda.terugkerend.find((t) => t.id === 'beermonday');
-  const data = bm ? volgendeEersteMaandagen(ctx.vandaag, 4, bm.uitzonderingen) : [];
+  const bmData = ctx.agenda.terugkerend.find((t) => t.id === 'beermonday');
+  const data = terugkerendeData(bmData, ctx.vandaag, 4);
+  const bm = data.length ? bmData : null;
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Agenda',
@@ -32,7 +33,7 @@ ${bm ? html`
     </div>
     <div>
       <h3 class="kop-3" style="color:var(--c-goud)">Volgende data</h3>
-      <ul class="datalijst">${data.map((d) => `<li><span>${esc(datumBlokTekst(d))}</span>${bm.brouwerijPerDatum?.[d] ? `<span>${esc(bm.brouwerijPerDatum[d])}</span>` : '<span class="klein">brouwerij volgt</span>'}</li>`)}</ul>
+      <ul class="datalijst">${data.map((d) => `<li data-eind="${d}"><span>${esc(datumBlokTekst(d))}</span>${bm.brouwerijPerDatum?.[d] ? `<span>${esc(bm.brouwerijPerDatum[d])}</span>` : ''}</li>`)}</ul>
     </div>
   </div>
 </section>` : ''}`;
@@ -51,34 +52,53 @@ ${bm ? html`
 export function paginas(ctx) {
   const uit = [];
   const bm = ctx.agenda.terugkerend.find((t) => t.id === 'beermonday');
-  if (bm) {
+  const bmData = terugkerendeData(bm, ctx.vandaag, 6);
+  if (bm && bmData.length) {
     const kruimel = [{ label: 'Agenda', href: '/agenda/' }, { label: 'Beermonday', href: '/agenda/beermonday/' }];
-    const data = volgendeEersteMaandagen(ctx.vandaag, 6, bm.uitzonderingen);
+    const [eerste, ...daarna] = bmData;
+    const d = datumDelen(eerste);
+    const tijd = bm.tijd.replace(':', '.');
+    const volgende = { id: bm.id, soort: 'terugkerend', titel: bm.titel, start: `${eerste}T${bm.tijd}`, omschrijving: bm.omschrijving, kort: bm.kort, link: '/agenda/beermonday/' };
     uit.push({
       pad: '/agenda/beermonday/',
       html: pagina(ctx, {
         pad: '/agenda/beermonday/',
         actief: '/agenda/',
         titel: 'Beermonday: speciaalbier proeven in Kerkrade',
-        omschrijving: 'Beermonday bij Dé Wieëtsjaf: elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop vanaf 20.00 uur, met 2 proefglazen.',
-        jsonld: [kruimelJsonLd(ctx, kruimel)],
+        omschrijving: `Beermonday bij Dé Wieëtsjaf in Kerkrade: elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop vanaf ${tijd} uur, met 2 proefglazen.`,
+        jsonld: [kruimelJsonLd(ctx, kruimel), ...(bm.bevestigd ? [evenementJsonLd(ctx, volgende)] : [])],
         inhoud: html`
-${paginakop(ctx, { titel: 'Beermonday', lead: esc(bm.kort), kruimel })}
-<section class="sectie">
-  <div class="container raster-7-5">
+${paginakop(ctx, { titel: 'Beermonday', lead: `Elke eerste maandag van de maand, vanaf ${tijd} uur. Een brouwerij komt langs en vertelt over haar bieren, en jij proeft mee.`, kruimel })}
+<section class="sectie bm-volgende" aria-labelledby="bm-volgende-titel" data-meetzone="beermonday">
+  <div class="container bm-volgende__raster">
+    <div class="bm-volgende__blok donker" data-terugkerend="beermonday" data-eind="${eerste}">
+      <h2 class="ondertitel" id="bm-volgende-titel">Eerstvolgende Beermonday</h2>
+      <p class="bm-volgende__datum"><span data-bm="weekdag">${d.weekdag}</span> <span class="bm-volgende__dag" data-bm="dag">${d.dag}</span> <span data-bm="maand">${d.maand}</span></p>
+      <p class="bm-volgende__tijd">Vanaf ${tijd} uur · vrije inloop</p>
+      <p class="bm-volgende__brouwerij"><span class="sr-only">Brouwerij: </span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[eerste] || 'Brouwerij volgt')}</span></p>
+    </div>
     <div class="proza stapel">
       <p class="lead">${esc(bm.omschrijving)}</p>
       <dl class="feiten">
-        <div><dt>Wanneer</dt><dd>Elke eerste maandag van de maand</dd></div>
-        <div><dt>Hoe laat</dt><dd>Vanaf ${bm.tijd.replace(':', '.')} uur</dd></div>
-        <div><dt>Toegang</dt><dd>Vrije inloop, met 2 proefglazen</dd></div>
+        <div><dt>Wanneer</dt><dd>Elke eerste maandag van de maand, vanaf ${tijd} uur</dd></div>
+        <div><dt>Aanmelden</dt><dd>Hoeft niet: het is vrije inloop</dd></div>
+        <div><dt>Je krijgt</dt><dd>2 proefglazen</dd></div>
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
-      <h2>Komende data</h2>
-      <ul class="datalijst datalijst--licht">${data.map((d) => `<li><span>${esc(fmtDatum(d))}</span><span>${bm.brouwerijPerDatum?.[d] ? esc(bm.brouwerijPerDatum[d]) : 'Brouwerij wordt bekendgemaakt'}</span></li>`)}</ul>
-      <p class="klein">Welke brouwerij er komt, delen we vooraf op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a>. Geniet, maar drink met mate. NIX18.</p>
+      ${daarna.length ? html`<h2 class="kop-3">Daarna</h2>
+      <ul class="datalijst datalijst--licht" data-terugkerend-lijst="beermonday">${daarna.map((x) => `<li data-datum="${x}"><span data-bm="datum">${esc(fmtDatum(x))}</span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[x] || '')}</span></li>`)}</ul>` : ''}
+      <p class="klein">Welke brouwerij er komt, maken we vooraf bekend op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a>. Wijkt een datum af, bijvoorbeeld door een feestdag, dan zie je dat hier. Geniet, maar drink met mate. NIX18.</p>
     </div>
-    ${picture('team-tap', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+  </div>
+</section>
+<section class="sectie--krap bm-meer">
+  <div class="container raster-7-5">
+    <div class="stapel">
+      <h2 class="kop-3">Op andere dagen</h2>
+      <p>Ook zonder Beermonday proef je bij ons elke dag speciaalbier. Aan de bar zitten ${ctx.site.aanbod.tappunten} tappunten en in de <a href="/walk-in-fridge/">walk-in fridge</a> liggen ${esc(ctx.site.aanbod.bieren)} bieren.</p>
+      <p><a class="tekstlink" href="/bierkaart/">Bekijk de bierkaart</a></p>
+    </div>
+    ${picture('team-tap', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 24rem, 90vw' })}
   </div>
 </section>`,
       }),

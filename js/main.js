@@ -5,13 +5,15 @@ import { initNavigatie } from './modules/navigatie.js';
 import { initReserveren } from './modules/reserveren.js';
 import { initOpeningsstatus } from './modules/openingsstatus.js';
 import { initAgenda } from './modules/agenda.js';
+import { initMeten } from './modules/meten.js';
 
 const config = leesConfig();
 
 initNavigatie();
 initReserveren(config);
 initOpeningsstatus(config);
-initAgenda();
+initAgenda(config);
+initMeten();
 
 if (config.consent?.actief) {
   import('./modules/consent.js').then((m) => m.initConsent(config.consent));

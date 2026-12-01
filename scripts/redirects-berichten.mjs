@@ -9,9 +9,12 @@ const paden = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1])
 
 // Volgorde = prioriteit
 const REGELS = [
-  [/beermonday/, '/agenda/beermonday/'],
+  [/beermonday|beer-monday/, '/agenda/beermonday/'],
   [/vacature|personeel-gezocht|werken/, '/werken-bij/'],
-  [/kluis|vergader|bedrijfsfeest|personeelsfeest|kerstborrel|feestelijk-afsluiten|vereniging/, '/groepen/'],
+  [/kluis|vergader/, '/de-kluis/'],
+  [/bedrijfsfeest|personeelsfeest|kerstborrel|feestelijk-afsluiten|vereniging/, '/groepen/'],
+  [/high-wine|highwine/, '/high-wine/'],
+  [/fridge|assortiment-bieren/, '/walk-in-fridge/'],
   [/kerst/, '/arrangementen/'],
   [/gondel|gondola|alpine/, '/arrangementen/alpine-gondel-dining/'],
   [/wijn|wine|cuvee|prosecco|champagne/, '/bierkaart/#wijn'],
@@ -27,6 +30,7 @@ for (const p of paden) {
   if (handmatig.has(p)) continue;
   const slug = p.toLowerCase();
   const doel = (REGELS.find(([re]) => re.test(slug)) || [null, '/agenda/'])[1];
+  if (doel.split('#')[0] === p) continue; // de oude URL bestaat weer als pagina (bijv. /walk-in-fridge/)
   regels.push({ van: p, naar: doel });
   telling[doel] = (telling[doel] || 0) + 1;
 }
