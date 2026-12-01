@@ -166,6 +166,8 @@ async function laad() {
   if (!lijstEl && !previewEl) return;
   // Lokale testmodus: de bouwstap zet testdata klaar (nooit in productie)
   const testUrl = document.documentElement.dataset.testdata ? '/api/bierkaart.testdata.json' : null;
+  // Modus 'embed' (bijv. de GitHub Pages-preview, zonder server): geen API-verzoek, direct de Untappd-keuze
+  if (cfg.modus === 'embed' && !testUrl) { if (lijstEl) toonEmbedKeuze(); return; }
   let data = null;
   try {
     const ctrl = new AbortController();

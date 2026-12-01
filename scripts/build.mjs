@@ -24,6 +24,9 @@ const t0 = Date.now();
 const site = leesJson('data/site.json');
 const basisUrl = (process.env.SITE_URL || (productie ? site.url : 'http://localhost:4321')).replace(/\/$/, '');
 const integraties = leesJson('data/integraties.json');
+// Statische preview in een submap (GitHub Pages) heeft geen serverfuncties: daar is /api/bierkaart er niet.
+// Dan meteen de officiële Untappd-embed aanbieden, zonder eerst een verzoek dat toch mislukt.
+if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus === 'auto') integraties.bierkaart.modus = 'embed';
 const tijden = leesJson('data/openingstijden.json');
 const menu = leesJson('data/menukaart.json');
 const agenda = leesJson('data/agenda.json');
