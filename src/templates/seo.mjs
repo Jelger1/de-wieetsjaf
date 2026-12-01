@@ -32,6 +32,7 @@ export function restaurantJsonLd(ctx) {
       result: { '@type': 'FoodEstablishmentReservation', name: `Tafel reserveren bij ${s.naam}` },
     },
   };
+  if (s.bereikbaarheid?.zaakRolstoel) j.amenityFeature = [{ '@type': 'LocationFeatureSpecification', name: 'Rolstoeltoegankelijk', value: true }];
   if (s.juridisch.statutaireNaam) j.legalName = s.juridisch.statutaireNaam;
   if (s.juridisch.kvkNummer) j.identifier = { '@type': 'PropertyValue', propertyID: 'KvK', value: s.juridisch.kvkNummer };
   return j;

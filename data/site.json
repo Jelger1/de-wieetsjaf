@@ -23,6 +23,13 @@
     "lat": 50.86462,
     "lng": 6.06159
   },
+  "bereikbaarheid": {
+    "_uitleg": "Bevestigd door de eigenaar (1-12-2026). Staat op de contactpagina, op /de-kluis/, bij Groepen en in Google (structured data).",
+    "zaakRolstoel": true,
+    "kluisRolstoel": false,
+    "tekstZaak": "De zaak is rolstoelvriendelijk.",
+    "tekstKluis": "De Kluis ligt in de kelder en is alleen via een trap bereikbaar. Voor een rolstoel is De Kluis daarom niet geschikt."
+  },
   "telefoon": {
     "weergave": "045 888 85 42",
     "e164": "+31458888542"

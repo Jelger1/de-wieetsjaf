@@ -176,3 +176,10 @@
 .highwine__groot { width: 100%; }
 .highwine__klein { position: absolute; right: 0; bottom: 0; width: clamp(7.5rem, 42%, 12rem); border: 0.4rem solid var(--c-papier); }
 .highwine-data__leeg { max-width: 42rem; margin-top: var(--s-5); }
+.hw-editie { display: grid; gap: var(--s-7); margin-top: var(--s-6); align-items: start; }
+@media (min-width: 64rem) { .hw-editie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-9); } }
+.hw-editie__titel { font-size: var(--fs-h2); color: var(--c-creme); display: grid; gap: var(--s-2); }
+.hw-editie__titel .ondertitel { font-family: var(--f-tekst); color: var(--c-goud); }
+.hw-editie__datum { font-weight: 700; }
+.hw-editie .feiten { border-color: rgb(245 230 197 / 0.5); }
+.hw-editie .knoppen { margin-top: var(--s-3); }

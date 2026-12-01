@@ -63,7 +63,7 @@ Bewust behouden: ‘Welkom bij Dé Wieëtsjaf’ in blokken (letterlijk de voork
 | Test | Resultaat |
 |---|---|
 | Unit-tests (`npm run test:unit`), incl. 6 nieuwe controles op Beermonday-data | 9 van 9 geslaagd |
-| End-to-end (Playwright, 5 browserprofielen: Chromium, Firefox, WebKit, Pixel 7, iPhone 14), incl. axe-toegankelijkheid op elke pagina en 4 nieuwe tests | 236 geslaagd, 0 mislukt, 4 bewust overgeslagen (linkcontrole draait alleen in Chromium) |
+| End-to-end (Playwright, 5 browserprofielen: Chromium, Firefox, WebKit, Pixel 7, iPhone 14), incl. axe-toegankelijkheid op elke pagina en 5 nieuwe tests | 246 geslaagd, 0 mislukt, 4 bewust overgeslagen (linkcontrole draait alleen in Chromium) |
 | Nieuwe tests | Kluis-aanvraag (verplichte velden, foutmelding, focus, complete mail); Beermonday bij verouderde bouw (klok op 10-01-2027); homepage max. 3 agenda-items, geen statistiekblok; pdf downloadbaar |
 | Schermcontrole: 26 pagina’s × 320, 375, 390, 430, 768, 1024, 1440, 1920 px | 208 schermen: 0× horizontale overflow, 0 console-fouten, overal één H1 (de 404-pagina geeft bewust status 404) |
 | Visuele controle (screenshots bekeken) | Home, walk-in fridge, De Kluis, High Wine, Beermonday, menukaart, bierkaart, groepen, arrangementen, mobiel menu; gevonden problemen opgelost en opnieuw bekeken |
@@ -84,6 +84,13 @@ Bewust behouden: ‘Welkom bij Dé Wieëtsjaf’ in blokken (letterlijk de voork
 | Meetpunten | 🟡 Klaar, maar bewust zonder meettool; eerst consent aanzetten (punt 37) |
 | Kluis-aanvraag | ✅ Via het mailprogramma van de bezoeker; een direct verstuurd formulier vraagt een keuze en privacytekst (punt 36) |
 
+## Aanvulling 1 december 2026 (antwoorden eigenaar)
+
+- **De Kluis** is alleen via een trap bereikbaar, niet geschikt voor een rolstoel; de zaak zelf is rolstoelvriendelijk. Centraal in `site.json` → `bereikbaarheid`, getoond op /de-kluis/, Met een groep en Contact, en als `amenityFeature` in Google.
+- **Wine in Bloom** (High Wine, za 6 en zo 7 maart 2027, € 65 p.p.) staat in de agenda en groot op /high-wine/. De Guestplan-gegevens (publieke widget-API, alleen gelezen) lieten zien dat er **twee** diensten zijn: zaterdagavond `EqvgKbP` en zondagmiddag `9CeSB8Z`; de doorgestuurde link opende alleen de zaterdag. Aanvangstijden, duur, groepsgrootte en ‘uiterlijk een week vooraf’ komen uit Guestplan. De tekst uit het bericht is herschreven tot de feiten.
+- **Beermonday:** proefglazen gratis (ook als `isAccessibleForFree` in Google).
+- **Walk-in fridge:** fles neerzetten, een medewerker waarschuwen, die brengt hem naar je tafel.
+
 ## 12. Te bevestigen door Dé Wieëtsjaf
 
 Zie `10-openstaande-punten.md`, punten 27–38. De belangrijkste: **19 tappunten**; **De Kluis** (capaciteit, geen zaalhuur, techniek, bereikbaarheid, originele details, prijzen vergaderen); **High Wine** (data, prijs, opzet); **Beermonday** (kosten proefglazen); **walk-in fridge** (afrekenen, meenemen); **drankenkaart**; **reserveerbeleid**.
@@ -103,7 +110,7 @@ cd wieetsjaf-website-nieuw
 git switch verbetering/redesign-2026-12
 npm run dev                  # http://localhost:4321, bouwt opnieuw bij elke wijziging
 npm run test:unit            # 9 unit-tests
-npx playwright test          # 240 end-to-end tests (eigen server op :4322)
+npx playwright test          # 250 end-to-end tests (eigen server op :4322)
 node tests/schermen.mjs tmp/schermen 320,390,768,1440   # screenshots + overflow-rapport
 ```
 

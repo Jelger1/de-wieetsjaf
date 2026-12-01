@@ -7,10 +7,12 @@
       "_beheer": "actief: false haalt Beermonday overal van de site. Valt een editie uit (bijv. feestdag)? Zet de datum in 'uitzonderingen'. Verplaatst naar een andere dag (zoals tweede paasdag)? Zet de oude datum in 'uitzonderingen' en de nieuwe in 'extraData'. Brouwerij of thema bekend? Vul 'brouwerijPerDatum' in. De site rekent de eerstvolgende editie zelf uit, ook in de browser van de bezoeker (tijdzone Kerkrade).",
       "actief": true,
       "bevestigd": true,
+      "gratis": true,
+      "_gratis": "Proefglazen kosten niets op een gewone Beermonday (eigenaar, 1-12-2026). Kost een speciale editie wel iets? Maak er dan een los evenement van in 'evenementen'.",
       "regel": "eerste-maandag",
       "tijd": "20:00",
-      "kort": "Elke eerste maandag van de maand. Vrije inloop: een brouwerij komt langs, je krijgt 2 proefglazen en we proeven samen.",
-      "omschrijving": "Op Beermonday ontvangen we elke eerste maandag van de maand een brouwerij. Die vertelt over haar bieren en jij proeft mee. Vrije inloop vanaf 20.00 uur, met 2 proefglazen. Welke brouwerij er komt, maken we vooraf bekend op Instagram en Facebook.",
+      "kort": "Elke eerste maandag van de maand. Vrije inloop: een brouwerij komt langs, je krijgt 2 gratis proefglazen en we proeven samen.",
+      "omschrijving": "Op Beermonday ontvangen we elke eerste maandag van de maand een brouwerij. Die vertelt over haar bieren en jij proeft mee. Vrije inloop vanaf 20.00 uur, met 2 gratis proefglazen. Welke brouwerij er komt, maken we vooraf bekend op Instagram en Facebook.",
       "bron": "Voorstel Pure Minds (nov. 2026) en bericht 'Beermonday is terug' (aug. 2026)",
       "uitzonderingen": [],
       "extraData": [],
@@ -115,6 +117,62 @@
       },
       "afbeelding": "herrezietsong",
       "bron": "wieetsjaf.nl/de-jaarlijkse-dames-en-herrezietsong-ontbijtjes (12 nov. 2026)",
+      "bevestigd": true
+    },
+    {
+      "id": "wine-in-bloom-2027",
+      "reeks": "high-wine",
+      "titel": "Wine in Bloom",
+      "ondertitel": "Spring High Wine",
+      "start": "2027-03-06T20:00",
+      "eind": "2027-03-07T15:30",
+      "tijd": "20:00",
+      "datumTekst": "Zaterdagavond 6 of zondagmiddag 7 maart 2027",
+      "kort": "De voorjaarseditie van onze High Wine: een reeks wijnen, met bij elke wijn een gerecht uit onze keuken. Kies de zaterdagavond of de zondagmiddag.",
+      "omschrijving": "Wine in Bloom is de voorjaarseditie van onze High Wine. Je proeft een reeks wijnen, met bij elke wijn een gerecht uit onze keuken, afgestemd op de eerste smaken van het voorjaar.",
+      "prijs": "€ 65 p.p.",
+      "prijsWaarde": 65,
+      "feiten": [
+        [
+          "Zaterdag 6 maart",
+          "Aanvang tussen 20.00 en 21.00 uur, ongeveer 3 uur. Tot 10 personen per reservering"
+        ],
+        [
+          "Zondag 7 maart",
+          "Aanvang tussen 12.00 en 12.30 uur, ongeveer 3,5 uur. Ook voor grotere gezelschappen"
+        ],
+        [
+          "Prijs",
+          "€ 65 per persoon"
+        ],
+        [
+          "Reserveren",
+          "Verplicht, uiterlijk een week van tevoren. Bij het reserveren betaal je een aanbetaling"
+        ],
+        [
+          "Allergieën",
+          "Geef ze door bij je reservering"
+        ]
+      ],
+      "reserveren": {
+        "verplicht": true,
+        "via": "guestplan",
+        "guestplanService": "EqvgKbP",
+        "diensten": [
+          {
+            "label": "Reserveer zaterdagavond",
+            "kort": "Za 6 maart",
+            "service": "EqvgKbP"
+          },
+          {
+            "label": "Reserveer zondagmiddag",
+            "kort": "Zo 7 maart",
+            "service": "9CeSB8Z"
+          }
+        ]
+      },
+      "afbeelding": "wijn-gerechtjes",
+      "bron": "Bericht Kevin Somers Events (30-11-2026) en Guestplan-diensten EqvgKbP (za, aanvang 20:00-21:00, 180 min, 1-10 p.) en 9CeSB8Z (zo, aanvang 12:00-12:30, 210 min, 1-40 p.), publieke widget-API 1-12-2026. Aanbetaling: zondag EUR 25 p.p.; zaterdag EUR 25 zonder 'per persoon' in Guestplan: te bevestigen.",
       "bevestigd": true
     }
   ]

@@ -41,7 +41,7 @@ ${paginakop(ctx, {
   <div class="container kluis-verwijzing__binnen">
     <div class="stapel">
       <h2 id="kluis-titel" class="kop-3">Liever apart? <span class="accent">De Kluis</span></h2>
-      <p>In de oude bankkluis onder de zaak zit je met tot ongeveer 30 personen aan één lange tafel, met scherm, speakers en wifi. Geen zaalhuur.</p>
+      <p>In de oude bankkluis onder de zaak zit je met tot ongeveer 30 personen aan één lange tafel, met scherm, speakers en wifi. Geen zaalhuur. De Kluis is alleen via een trap bereikbaar; de zaak zelf is rolstoelvriendelijk.</p>
     </div>
     <a class="knop" href="/de-kluis/">Bekijk De Kluis</a>
   </div>

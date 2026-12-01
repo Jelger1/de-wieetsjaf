@@ -34,6 +34,7 @@ ${paginakop(ctx, {
         <div><dt>Techniek</dt><dd>Scherm en speakers die je zelf bedient, plus wifi</dd></div>
         <div><dt>Bestellen</dt><dd>Eten en drinken bestel je via een QR-code aan tafel</dd></div>
         <div><dt>Keuken</dt><dd>${keukenSamenvatting(ctx.tijden).replace(/^Keuken d/, 'D')}</dd></div>
+        <div><dt>Bereikbaarheid</dt><dd>${esc(s.bereikbaarheid.tekstKluis)} De zaak zelf is wel rolstoelvriendelijk.</dd></div>
         <div><dt>Adres</dt><dd>${esc(s.adres.straat)}, ${esc(s.adres.postcode)} ${esc(s.adres.plaats)}</dd></div>
       </dl>
     </div>

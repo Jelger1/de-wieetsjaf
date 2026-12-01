@@ -94,7 +94,7 @@ export default function home(ctx) {
     <div class="fridgeblok__tekst stapel">
       <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>
       <p class="lead">Midden in de zaak staat onze walk-in fridge: een koelcel vol speciaalbier en wijn waar je gewoon naar binnen loopt. Er liggen ${esc(a.bieren)} bieren, met veel trappisten, en ${esc(a.wijnen)} wijnen.</p>
-      <p>Kijk rond, pak een fles die je nog niet kent, of vraag een van ons om een tip. Wat er ligt, wisselt: we halen steeds nieuwe bieren en wijnen binnen.</p>
+      <p>Kijk rond, pak een fles die je nog niet kent, of vraag een van ons om een tip. Gekozen? Zet de fles neer en laat het ons weten: we brengen hem naar je tafel en regelen de rest.</p>
       <div class="knoppen">
         <a class="knop" href="/walk-in-fridge/">Zo werkt de walk-in fridge</a>
       </div>

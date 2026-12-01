@@ -58,7 +58,7 @@ export function paginas(ctx) {
     const [eerste, ...daarna] = bmData;
     const d = datumDelen(eerste);
     const tijd = bm.tijd.replace(':', '.');
-    const volgende = { id: bm.id, soort: 'terugkerend', titel: bm.titel, start: `${eerste}T${bm.tijd}`, omschrijving: bm.omschrijving, kort: bm.kort, link: '/agenda/beermonday/' };
+    const volgende = { id: bm.id, soort: 'terugkerend', titel: bm.titel, start: `${eerste}T${bm.tijd}`, omschrijving: bm.omschrijving, kort: bm.kort, link: '/agenda/beermonday/', gratis: bm.gratis };
     uit.push({
       pad: '/agenda/beermonday/',
       html: pagina(ctx, {
@@ -74,14 +74,14 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: `Elke eerste maandag van de maand,
     <div class="bm-volgende__blok donker" data-terugkerend="beermonday" data-eind="${eerste}">
       <h2 class="ondertitel" id="bm-volgende-titel">Eerstvolgende Beermonday</h2>
       <p class="bm-volgende__datum"><span data-bm="weekdag">${d.weekdag}</span> <span class="bm-volgende__dag" data-bm="dag">${d.dag}</span> <span data-bm="maandlang">${d.maand}</span></p>
-      <p class="bm-volgende__tijd">Vanaf ${tijd} uur · vrije inloop</p>
+      <p class="bm-volgende__tijd">Vanaf ${tijd} uur · vrije inloop${bm.gratis ? ' · gratis proefglazen' : ''}</p>
       <p class="bm-volgende__brouwerij"><span class="sr-only">Brouwerij: </span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[eerste] || 'Brouwerij volgt')}</span></p>
     </div>
     <div class="proza stapel">
       <dl class="feiten">
         <div><dt>Wanneer</dt><dd>Elke eerste maandag van de maand, vanaf ${tijd} uur</dd></div>
         <div><dt>Aanmelden</dt><dd>Hoeft niet: het is vrije inloop</dd></div>
-        <div><dt>Je krijgt</dt><dd>2 proefglazen</dd></div>
+        <div><dt>Je krijgt</dt><dd>2 proefglazen${bm.gratis ? ', gratis' : ''}</dd></div>
         <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke, maken we vooraf bekend op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
@@ -125,13 +125,15 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(e.datumTekst || fmtDatum(e.sta
     <div class="proza stapel">
       <p class="lead">${esc(e.omschrijving)}</p>
       <dl class="feiten">
+        ${e.feiten ? e.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') : html`
         <div><dt>Wanneer</dt><dd>${esc(e.datumTekst || fmtDatum(e.start))}</dd></div>
         ${e.prijs ? `<div><dt>Prijs</dt><dd>${esc(e.prijs)}</dd></div>` : ''}
-        <div><dt>Reserveren</dt><dd>${e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>
+        <div><dt>Reserveren</dt><dd>${e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
+      ${e.reeks === 'high-wine' ? '<p class="klein">Meer over de opzet: <a href="/high-wine/">High Wine bij Dé Wieëtsjaf</a>.</p>' : ''}
       <div class="knoppen">
-        ${reserveerKnop(ctx, { tekst: 'Reserveer', service: e.reserveren?.guestplanService, bron: `evenement-${e.id}` })}
+        ${(e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }]).map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
         ${e.link ? `<a class="knop knop--rand" href="${esc(e.link)}">Bekijk het menu</a>` : ''}
         <a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>
       </div>

@@ -23,6 +23,7 @@ ${paginakop(ctx, {
       <h2 id="hoe-titel">Stap gerust binnen</h2>
       <p class="lead">De walk-in fridge staat bij de bar. Het is een koelcel met schappen tot aan het plafond, vol flessen speciaalbier en wijn.</p>
       <p>Loop naar binnen, kijk rond en pak wat je aanspreekt, gerust ook een bier dat je nog nooit hebt gedronken. Zo zie je wat er is, in plaats van dat je een lange lijst moet lezen.</p>
+      <p>Gekozen? Zet de fles neer en laat het een van ons weten. Wij brengen hem naar je tafel en regelen de rest.</p>
       <p>Weet je niet waar je moet beginnen? Vraag het een van ons. We vertellen je graag wat er ligt en wat bij jouw smaak past.</p>
     </div>
     <div class="fridge-intro__beelden">

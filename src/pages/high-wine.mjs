@@ -47,8 +47,16 @@ ${paginakop(ctx, {
   <div class="container">
     <h2 id="data-titel">Volgende <span class="accent streep">editie</span></h2>
     ${volgende ? html`
-    <ol class="agenda agenda--donker" data-agenda>${edities.map((e) => agendaRij(ctx, e))}</ol>
-    <p class="melding" data-agenda-leeg hidden>De volgende High Wine is nog niet gepland.</p>` : html`
+    <article class="hw-editie" data-eind="${esc((volgende.eind || volgende.start).slice(0, 10))}">
+      <div class="hw-editie__tekst stapel">
+        <h3 class="hw-editie__titel">${esc(volgende.titel)}${volgende.ondertitel ? ` <span class="ondertitel">${esc(volgende.ondertitel)}</span>` : ''}</h3>
+        <p class="hw-editie__datum">${esc(volgende.datumTekst)}${volgende.prijs ? ` · ${esc(volgende.prijs)}` : ''}</p>
+        <p class="lead">${esc(volgende.omschrijving)}</p>
+        <div class="knoppen">${(volgende.reserveren?.diensten || [{ label: 'Reserveer', service: volgende.reserveren?.guestplanService }]).map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
+      </div>
+      ${volgende.feiten ? `<dl class="feiten">${volgende.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    </article>
+    ${edities.length > 1 ? html`<h3 class="kop-3" style="margin-top:var(--s-8)">Daarna</h3><ol class="agenda agenda--donker" data-agenda>${edities.slice(1).map((e) => agendaRij(ctx, e))}</ol>` : ''}` : html`
     <div class="highwine-data__leeg stapel">
       <p class="lead">De volgende High Wine staat nog niet in de agenda. Zodra de datum bekend is, staat hij hier en in de <a href="/agenda/">agenda</a>.</p>
       <p>Wil je het als eerste weten? Volg ons op <a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a> of <a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a>, of vraag ernaar via <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>

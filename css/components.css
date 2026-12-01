@@ -169,7 +169,7 @@
 .agenda__tekst h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .agenda__tekst p { margin-top: var(--s-2); }
 .agenda__meta { font-size: var(--fs-sm); font-weight: 600; color: var(--c-olijf); }
-.agenda__actie { grid-column: 2; }
+.agenda__actie { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--s-2); }
 @media (min-width: 48rem) { .agenda__actie { grid-column: 3; } }
 
 /* --------------------------------------------------------- Feitenlijst */

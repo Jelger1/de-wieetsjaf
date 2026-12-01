@@ -20,6 +20,7 @@ ${paginakop(ctx, { titel: 'Contact & openingstijden', lead: 'Je vindt ons midden
         <a class="knop knop--rand" href="${esc(s.kaartUrl)}" rel="noopener">Op de kaart</a>
       </div>
       <p class="klein">De knoppen openen Google Maps in een nieuw venster. Er wordt op deze pagina geen kaart van Google geladen.</p>
+      <p class="klein">${esc(s.bereikbaarheid.tekstZaak)} Alleen De Kluis in de kelder is via een trap bereikbaar.</p>
     </div>
     <div class="contact__blok stapel">
       <h2 class="kop-3">Bellen of mailen</h2>

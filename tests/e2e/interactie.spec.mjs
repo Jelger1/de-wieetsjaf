@@ -251,3 +251,16 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     expect(r.headers()['content-type']).toContain('pdf');
   });
 });
+
+test('High Wine: volgende editie met beide Guestplan-diensten; Beermonday gratis in structured data', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/high-wine/');
+  const knoppen = page.locator('.hw-editie a[data-reserveer]');
+  await expect(knoppen).toHaveCount(2);
+  await expect(knoppen.nth(0)).toHaveAttribute('data-service', 'EqvgKbP');
+  await expect(knoppen.nth(1)).toHaveAttribute('data-service', '9CeSB8Z');
+  await expect(knoppen.nth(1)).toHaveAttribute('href', /widget\.guestplan\.com\/\?id=9CeSB8Z0/);
+  await page.goto('/agenda/beermonday/');
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+  expect(ld.find((j) => j['@type'] === 'Event')?.isAccessibleForFree).toBe(true);
+});

@@ -73,7 +73,7 @@ export function komendeEvenementen(ctx, { max = 20 } = {}) {
     if (eerst) {
       lijst.push({
         id: t.id, soort: 'terugkerend', titel: t.titel, start: `${eerst}T${t.tijd}`, tijd: t.tijd,
-        kort: t.kort, brouwerij: t.brouwerijPerDatum?.[eerst] || null, link: `/agenda/${t.id}/`, bevestigd: t.bevestigd,
+        kort: t.kort, brouwerij: t.brouwerijPerDatum?.[eerst] || null, link: `/agenda/${t.id}/`, bevestigd: t.bevestigd, gratis: t.gratis,
         omschrijving: t.omschrijving, datumTekst: `${fmtDatum(eerst)}, vanaf ${t.tijd.replace(':', '.')} uur`,
       });
     }
@@ -103,6 +103,10 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
 
 function reserveerLink(ctx, e) {
   const g = ctx.integraties.reserveren.guestplan;
+  const diensten = e.reserveren?.diensten;
+  if (diensten?.length > 1) {
+    return diensten.map((d) => `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(d.kort || d.label)}<span class="sr-only">: reserveer ${esc(e.titel)}</span></a>`).join('');
+  }
   const service = e.reserveren?.guestplanService;
   const href = service ? g.serviceLink.replace('{service}', service).replace('{accessKey}', g.accessKey) : g.directeLink;
   return `<a class="knop knop--rand" href="${esc(href)}" data-reserveer${service ? ` data-service="${esc(service)}"` : ''} data-bron="agenda-${esc(e.id)}" rel="noopener">Reserveer<span class="sr-only"> voor ${esc(e.titel)}</span></a>`;
@@ -122,6 +126,7 @@ export function evenementJsonLd(ctx, e) {
     url: ctx.basisUrl + evenementLink(e),
   };
   if (e.eind && !e.eindOnbekend) j.endDate = tijd(e.eind);
+  if (e.gratis) j.isAccessibleForFree = true;
   if (e.prijsWaarde != null) j.offers = { '@type': 'Offer', price: e.prijsWaarde.toFixed(2), priceCurrency: 'EUR', url: ctx.basisUrl + evenementLink(e), availability: 'https://schema.org/InStock' };
   return j;
 }

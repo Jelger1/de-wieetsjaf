@@ -50,11 +50,11 @@ Op volgorde van belang. Waar ‘staat al op de site’ staat, is de tekst gebase
 | # | Punt | Waar aanpassen |
 |---|---|---|
 | 27 | **19 tappunten** bevestigen (bron: briefing, staat al op de site) | `data/site.json` → `aanbod.tappunten` |
-| 28 | **De Kluis**: kloppen ± 30 personen, geen zaalhuur, scherm/speakers/wifi en bestellen via QR? Is De Kluis zonder trap bereikbaar (rolstoel, kinderwagen)? Welke originele details van de bankkluis zijn er nog (kluisdeur, wanden, kluisjes)? Die maken het verhaal concreet Wat kost koffie met vlaai of een lunchplank per persoon voor een vergadering? | `src/pages/de-kluis.mjs` |
+| 28 | ~~**De Kluis**: bereikbaarheid~~ ✔ beantwoord (1-12-2026): alleen via een trap, niet geschikt voor een rolstoel; de zaak zelf is rolstoelvriendelijk. Staat op de site. **Nog open:** kloppen ± 30 personen, geen zaalhuur, scherm/speakers/wifi en bestellen via QR? Welke originele details van de bankkluis zijn er nog? Wat kost koffie met vlaai of een lunchplank per persoon voor een vergadering? | `src/pages/de-kluis.mjs` |
 | 29 | **Foto’s van De Kluis** (er zijn er geen): zie `12-fotografie-shotlist.md`. Tot die tijd toont de site geen beeld van de ruimte zelf | `data/afbeeldingen.json` |
-| 30 | **High Wine**: datum, prijs, aantal wijnen en groepsgrootte van de volgende editie. Zodra die in de agenda staan (met `"reeks": "high-wine"`), staat de editie groot op `/high-wine/` | `data/agenda.json` |
-| 31 | **Beermonday**: zijn de 2 proefglazen gratis of betaal je ervoor? Is er een vaste prijs? Dat staat nu nergens | `data/agenda.json` → `terugkerend` |
-| 32 | **Walk-in fridge**: hoe reken je af als je een fles pakt (aan tafel, aan de bar)? Kun je flessen ook meenemen naar huis? Nu staat er bewust niets over | `src/pages/walk-in-fridge.mjs` |
+| 30 | ~~**High Wine**: datum en prijs~~ ✔ Wine in Bloom, za 6 en zo 7 maart 2027, € 65 p.p., staat op de site met beide Guestplan-diensten (EqvgKbP en 9CeSB8Z). **Nog open:** de aanbetaling staat in Guestplan op zondag als € 25 *per persoon*, op zaterdag als € 25 zonder ‘per persoon’. Bedoeling? (Pas in Guestplan aan; de site noemt geen bedrag.) Hoeveel wijnen en gerechten? | `data/agenda.json` |
+| 31 | ~~**Beermonday**: kosten proefglazen~~ ✔ gratis op een gewone Beermonday; staat op de site en in Google (`isAccessibleForFree`) | – |
+| 32 | ~~**Walk-in fridge**: afrekenen~~ ✔ fles neerzetten, een medewerker waarschuwen, die brengt hem naar je tafel en regelt de rest; staat op de site. **Nog open:** kun je flessen ook meenemen naar huis? | `src/pages/walk-in-fridge.mjs` |
 | 33 | **Drankenkaart** (koffie, fris, cocktails, sterke drank, wijn per glas, met prijzen): aanleveren, dan komt er een digitale drankenkaart naast de menukaart | nieuw `data/drankenkaart.json` |
 | 34 | **Untappd-tapnummers**: zet in Untappd bij elk tapbier het tapnummer (1–19). De site toont die nummers automatisch zodra de API-koppeling actief is (punt 8) | Untappd for Business |
 | 35 | **Pdf van de papieren kaart** (oktober 2026): is dit nog de actuele kaart? Bij een nieuwe kaart het bestand vervangen | `assets/downloads/`, `data/menukaart.json` → `pdf` |
