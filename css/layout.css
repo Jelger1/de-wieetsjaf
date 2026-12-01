@@ -4,6 +4,9 @@
 .container--smal { max-width: calc(52rem + 2 * var(--goot)); }
 .sectie { padding-block: var(--sectie); }
 .sectie--krap { padding-block: calc(var(--sectie) * 0.6); }
+.sectie--compact { padding-block: calc(var(--sectie) * 0.75); }
+/* Direct na een paginakop (met lijn eronder) is minder lucht nodig */
+.paginakop + .sectie:not(.donker) { padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
 .stapel > * + * { margin-top: var(--s-4); }
 .stapel-l > * + * { margin-top: var(--s-6); }
 

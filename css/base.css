@@ -86,7 +86,7 @@ hr { border: 0; border-top: 1px solid var(--c-lijn); }
 [hidden] { display: none !important; }
 .alleen-js { display: none !important; }
 .js .alleen-js { display: revert !important; }
-.js .alleen-js.menukaart__gereedschap { display: grid !important; }
+.js .alleen-js.menukaart__gereedschap, .js .alleen-js.aanvraag { display: grid !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

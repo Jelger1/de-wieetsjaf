@@ -43,7 +43,7 @@ ${paginakop(ctx, {
   </div>
 </section>
 
-<section class="sectie donker highwine-data" aria-labelledby="data-titel" data-meetzone="high-wine">
+<section class="sectie sectie--compact donker highwine-data" aria-labelledby="data-titel" data-meetzone="high-wine">
   <div class="container">
     <h2 id="data-titel">Volgende <span class="accent streep">editie</span></h2>
     ${volgende ? html`

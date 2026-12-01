@@ -59,7 +59,8 @@
   .eten__beeld img { object-position: 50% 60%; }
 }
 .eten__kaart .paneel { margin-bottom: var(--s-6); }
-.paneel__prijs { text-align: center; margin-bottom: var(--s-2); }
+.paneel__prijs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s-4); text-align: center; margin-bottom: var(--s-2); }
+.paneel__prijs span { white-space: nowrap; }
 .eten__kaart .paneel .klein { text-align: center; }
 .eten__meer { margin-top: var(--s-6); }
 
@@ -78,8 +79,8 @@
   border-top: 1px solid rgb(245 230 197 / 0.2);
 }
 @media (min-width: 64rem) { .tapblok { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--s-8); align-items: center; } }
-.tapblok__kop { font-size: var(--fs-h2); color: var(--c-creme); display: flex; align-items: baseline; gap: 0.25em; flex-wrap: wrap; }
-.tapblok__getal { color: var(--c-goud); font-size: 1.6em; line-height: 0.8; }
+.tapblok__kop { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); color: var(--c-creme); display: flex; align-items: baseline; gap: 0.25em; flex-wrap: wrap; }
+.tapblok__getal { color: var(--c-goud); font-size: 1.5em; line-height: 0.8; }
 .tapblok__tekst > p { max-width: 34rem; }
 .bierpreview:empty { display: none; }
 
@@ -112,4 +113,5 @@
 @media (min-width: 64rem) { .bezoek__raster { grid-template-columns: 1.1fr 1fr 0.8fr; } }
 .bezoek__adres { font-style: normal; font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.05; color: var(--c-olijf); }
 .bezoek__foto { max-width: 22rem; }
-@media (max-width: 47.99rem) { .bezoek__foto { display: none; } }
+/* Mobiel: de voet direct hieronder toont de tijden al; hier alleen adres, route en bellen */
+@media (max-width: 47.99rem) { .bezoek__foto, .bezoek__tijden { display: none; } }

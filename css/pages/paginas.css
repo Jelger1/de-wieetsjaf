@@ -113,3 +113,67 @@
 
 /* 404 */
 .niet-gevonden .kaartkop__woord { font-size: clamp(6rem, 4rem + 10vw, 12rem); }
+
+/* Agenda op donkere ondergrond (High Wine) */
+.agenda--donker { border-color: rgb(245 230 197 / 0.25); margin-top: var(--s-6); }
+.agenda--donker .agenda__item { border-color: rgb(245 230 197 / 0.25); }
+.agenda--donker .datumblok, .agenda--donker .agenda__meta { color: var(--c-creme); }
+
+/* Beermonday: eerstvolgende editie groot, als het datumblok op een poster */
+.bm-volgende__raster { display: grid; gap: var(--s-7); align-items: start; }
+@media (min-width: 56rem) { .bm-volgende__raster { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s-8); } }
+.bm-volgende__blok { padding: var(--s-6) clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: var(--s-2); border-top: 6px solid var(--c-goud); }
+.bm-volgende__blok .ondertitel { color: var(--c-goud); font-family: var(--f-tekst); font-size: var(--fs-xs); }
+.bm-volgende__datum { font-family: var(--f-display); font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); line-height: 0.95; display: grid; }
+.bm-volgende__dag { font-size: clamp(6rem, 4rem + 8vw, 9rem); line-height: 0.8; color: var(--c-creme); }
+.bm-volgende__tijd { font-weight: 700; }
+.bm-volgende__brouwerij { font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-goud); margin-top: var(--s-2); }
+.bm-meer { padding-bottom: var(--sectie); }
+
+/* Arrangementen: steeds terug */
+.arr-vast { border-top: 1px solid var(--c-lijn); padding-bottom: var(--sectie); }
+.arr-vast__lijst { list-style: none; padding: 0; margin-top: var(--s-5); display: grid; gap: 0; border-top: 1px solid var(--c-lijn); }
+.arr-vast__lijst li { display: grid; gap: var(--s-1) var(--s-6); padding-block: var(--s-4); border-bottom: 1px solid var(--c-lijn); }
+@media (min-width: 48rem) { .arr-vast__lijst li { grid-template-columns: 14rem 1fr; align-items: baseline; } }
+.arr-vast__lijst a { font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-olijf); text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
+
+/* Walk-in fridge */
+.fridge-intro__raster { display: grid; gap: var(--s-7); align-items: start; }
+@media (max-width: 55.99rem) { .fridge-intro__beelden { order: -1; max-width: 22rem; } }
+@media (min-width: 56rem) { .fridge-intro__raster { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: var(--s-9); } }
+.fridge-intro__beelden { max-width: 26rem; }
+.fridge-aanbod__kop { max-width: 44rem; }
+.fridge-aanbod__raster { display: grid; gap: var(--s-6); margin-top: var(--s-8); }
+@media (min-width: 56rem) { .fridge-aanbod__raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7); } }
+.fridge-aanbod__kolom { border-top: var(--lijn-dik) solid var(--c-goud); padding-top: var(--s-4); display: grid; gap: var(--s-3); align-content: start; }
+.fridge-aanbod__kolom h3 { color: var(--c-creme); }
+.fridge-galerij { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-8); }
+@media (max-width: 40rem) { .fridge-galerij { grid-template-columns: 1fr 1fr; } .fridge-galerij li:last-child { display: none; } }
+.fridge-cta { background: var(--c-paneel); }
+.fridge-cta__binnen { display: grid; gap: var(--s-4); justify-items: start; max-width: 46rem; }
+
+/* De Kluis */
+.kluis-gebruik__raster { display: grid; gap: var(--s-7); margin-top: var(--s-6); align-items: start; }
+@media (min-width: 56rem) { .kluis-gebruik__raster { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s-8); } }
+.kluis-gebruik__lijst { display: grid; gap: var(--s-2); max-width: 38rem; }
+.kluis-gebruik__lijst h3 { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--c-lijn); }
+.kluis-gebruik__lijst h3:first-child { margin-top: 0; }
+.kluis-gebruik__beelden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.kluis-gebruik__beelden figure:last-child { margin-top: var(--s-8); }
+.kluis-aanvraag { background: var(--c-paneel); scroll-margin-top: 1rem; }
+.aanvraag { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
+.aanvraag__raster { display: grid; gap: var(--s-4); }
+@media (min-width: 36rem) { .aanvraag__raster { grid-template-columns: 1fr 1fr; } }
+.kluis-aanvraag__bel { align-self: start; background: var(--c-papier); }
+.kluis-verwijzing__binnen { display: grid; gap: var(--s-5); align-items: center; }
+@media (min-width: 48rem) { .kluis-verwijzing__binnen { grid-template-columns: 1fr auto; gap: var(--s-7); } }
+.kluis-verwijzing p { max-width: 40rem; }
+@media (max-width: 40rem) { .pagina-kluis .kluis__typo { max-width: 13rem; margin-inline: auto; } }
+
+/* High Wine */
+.highwine__raster { display: grid; gap: var(--s-7); align-items: start; }
+@media (min-width: 64rem) { .highwine__raster { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--s-9); } }
+.highwine__beelden { position: relative; padding: 0 clamp(3.5rem, 22%, 7rem) clamp(3rem, 10vw, 5rem) 0; max-width: 30rem; }
+.highwine__groot { width: 100%; }
+.highwine__klein { position: absolute; right: 0; bottom: 0; width: clamp(7.5rem, 42%, 12rem); border: 0.4rem solid var(--c-papier); }
+.highwine-data__leeg { max-width: 42rem; margin-top: var(--s-5); }

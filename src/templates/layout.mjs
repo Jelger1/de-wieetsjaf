@@ -102,7 +102,7 @@ function voet(ctx) {
           <li><a href="/walk-in-fridge/">Walk-in fridge</a></li>
           <li><a href="/agenda/beermonday/">Beermonday</a></li>
           <li><a href="/high-wine/">High Wine</a></li>
-          <li><a href="/de-kluis/">De Kluis: vergaderen</a></li>
+          <li><a href="/de-kluis/">De Kluis</a></li>
           <li><a href="/groepen/">Met een groep</a></li>
           <li><a href="/over-ons/">Over ons</a></li>
           <li><a href="/cadeaukaart/">Cadeaukaart</a></li>

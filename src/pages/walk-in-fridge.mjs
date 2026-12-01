@@ -73,12 +73,12 @@ ${paginakop(ctx, {
 </section>
 
 <section class="sectie--krap fridge-cta" data-meetzone="fridge-cta">
-  <div class="container fridge-cta__binnen">
+  <div class="container"><div class="fridge-cta__binnen">
     <p class="kop kop-3">Kom kiezen</p>
     <p>Je hoeft niet te reserveren om de fridge in te lopen. Wil je zeker zijn van een tafel, voor een borrel of om te eten? Reserveer dan.</p>
     <div class="knoppen">${reserveerKnop(ctx, { bron: 'walk-in-fridge' })}<a class="knop knop--rand" href="/contact/#openingstijden">Openingstijden</a></div>
     <p class="klein nix">Geniet, maar drink met mate. NIX18: we schenken geen alcohol aan jongeren onder de 18 jaar.</p>
-  </div>
+  </div></div>
 </section>`;
 
   return pagina(ctx, {

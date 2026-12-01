@@ -67,7 +67,7 @@ export default function home(ctx) {
         <h3 class="sr-only">Lunch, van 11.00 tot 17.00 uur</h3>
         <div class="paneel">
           <p class="paneel__titel kop">Lunchplankje</p>
-          <p class="paneel__prijs"><strong>Kies 3 gerechten</strong> 16,50 <span aria-hidden="true">·</span> <strong>extra gerecht</strong> 5,50</p>
+          <p class="paneel__prijs"><span><strong>Kies 3 gerechten</strong> 16,50</span> <span><strong>Extra gerecht</strong> 5,50</span></p>
           <p class="klein">${plankje.items.slice(0, 6).map((i) => esc(i.naam)).join(', ')} en meer.</p>
         </div>
         <ul class="gerechten">${lunch.map((i) => gerecht(i))}</ul>
@@ -100,7 +100,7 @@ export default function home(ctx) {
       </div>
     </div>
   </div>
-  <div class="container tapblok">
+  <div class="container"><div class="tapblok">
     <div class="tapblok__tekst stapel">
       <h3 class="tapblok__kop"><span class="tapblok__getal">${esc(String(a.tappunten))}</span> tappunten aan de bar</h3>
       <p>Op de tap wisselen de bieren met het seizoen. Ons eigen bier, Sanctus, gebrouwen door Brouwerij Rolduc, drink je alleen hier en alleen van de tap.</p>
@@ -108,7 +108,7 @@ export default function home(ctx) {
       <p><a class="tekstlink" href="/bierkaart/">Bekijk wat er nu op de tap staat</a></p>
     </div>
     ${lenzen({ kop: 'h4', compact: true })}
-  </div>
+  </div></div>
 </section>
 
 ${agenda.length ? html`

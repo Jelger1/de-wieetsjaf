@@ -220,6 +220,7 @@
 /* -------------------------------------------------------- Proza-pagina’s */
 .proza { max-width: var(--max-tekst); }
 .proza h2 { font-size: var(--fs-h3); margin-top: var(--s-7); margin-bottom: var(--s-3); }
+.proza > h2:first-child { margin-top: 0; }
 .proza h3 { font-family: var(--f-tekst); font-size: var(--fs-h4); font-weight: 700; margin-top: var(--s-5); margin-bottom: var(--s-2); line-height: 1.3; }
 .proza ul, .proza ol { padding-left: 1.25rem; margin-top: var(--s-3); }
 .proza li + li { margin-top: var(--s-1); }
@@ -257,3 +258,16 @@
   .lens h3 br, .lens h4 br { display: none; }
   .lens p { margin-top: 0; align-self: start; }
 }
+
+/* Compacte lenzen (homepage, fridge-pagina): klein en naast elkaar, zonder dat ze de pagina domineren */
+.lenzen--compact { gap: var(--s-4); }
+.lenzen--compact .lens picture { width: min(100%, 8rem); }
+.lenzen--compact .lens h3, .lenzen--compact .lens h4 { font-size: 1.5rem; margin-top: var(--s-3); }
+.lenzen--compact .lens p { font-size: var(--fs-xs); }
+
+/* Formulier: optioneel-label, foutmelding, ongeldige velden */
+.optioneel { font-weight: 400; color: var(--c-olijf); }
+textarea.invoer { min-height: 7rem; resize: vertical; line-height: 1.5; }
+select.invoer { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--c-olijf) 50%), linear-gradient(135deg, var(--c-olijf) 50%, transparent 50%); background-position: calc(100% - 1.2rem) 55%, calc(100% - 0.85rem) 55%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; padding-right: 2.5rem; }
+.invoer[aria-invalid="true"] { border-color: var(--c-fout); border-width: 2px; }
+.aanvraag__fout { color: var(--c-fout); font-weight: 700; }

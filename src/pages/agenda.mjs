@@ -78,16 +78,16 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: `Elke eerste maandag van de maand,
       <p class="bm-volgende__brouwerij"><span class="sr-only">Brouwerij: </span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[eerste] || 'Brouwerij volgt')}</span></p>
     </div>
     <div class="proza stapel">
-      <p class="lead">${esc(bm.omschrijving)}</p>
       <dl class="feiten">
         <div><dt>Wanneer</dt><dd>Elke eerste maandag van de maand, vanaf ${tijd} uur</dd></div>
         <div><dt>Aanmelden</dt><dd>Hoeft niet: het is vrije inloop</dd></div>
         <div><dt>Je krijgt</dt><dd>2 proefglazen</dd></div>
+        <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke, maken we vooraf bekend op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
       ${daarna.length ? html`<h2 class="kop-3">Daarna</h2>
       <ul class="datalijst datalijst--licht" data-terugkerend-lijst="beermonday">${daarna.map((x) => `<li data-datum="${x}"><span data-bm="datum">${esc(fmtDatum(x))}</span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[x] || '')}</span></li>`)}</ul>` : ''}
-      <p class="klein">Welke brouwerij er komt, maken we vooraf bekend op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a>. Wijkt een datum af, bijvoorbeeld door een feestdag, dan zie je dat hier. Geniet, maar drink met mate. NIX18.</p>
+      <p class="klein">Wijkt een datum af, bijvoorbeeld door een feestdag, dan zie je dat hier. Geniet, maar drink met mate. NIX18.</p>
     </div>
   </div>
 </section>
