@@ -52,9 +52,12 @@ ${paginakop(ctx, {
       <div class="zoekveld">${icoon('zoek')}<input class="invoer" id="menuzoek" type="search" autocomplete="off" placeholder="Bijvoorbeeld burger of zalm" data-menuzoek></div>
     </div>
     <label class="filter"><input type="checkbox" data-menuveg><span>Alleen vegetarisch (mogelijk)</span></label>
-    <button class="knop knop--rand geen-print" type="button" data-print>Print de kaart</button>
     <p class="klein" aria-live="polite" data-menuteller></p>
   </div>
+  <p class="menukaart__extra klein geen-print">
+    ${m.pdf?.pad ? `<a href="${esc(m.pdf.pad)}" data-meet="menukaart_pdf" download>De papieren kaart als pdf</a> <span>(${esc(m.pdf.versie)}, ${esc(m.pdf.grootte)})</span>` : ''}
+    <button class="linkknop alleen-js" type="button" data-print>Deze kaart printen</button>
+  </p>
 
   <dl class="legenda" aria-label="Uitleg van de tekens">
     <div><dt>${icoon('hart', 'merk-hart')}<span class="sr-only">Hartje</span></dt><dd>Favoriet van het huis</dd></div>

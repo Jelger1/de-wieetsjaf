@@ -99,7 +99,7 @@ ${isGondel ? html`
     <p class="ondertitel" style="margin-top:var(--s-3)">2 gangen · € 49,50 p.p.</p>
     <ol class="gondel-gangen">${a.gangen.map((g) => `<li><p class="ondertitel">${esc(g.label)}</p><h3>${esc(g.titel)}</h3><p>${esc(g.tekst)}</p></li>`)}</ol>
     <div class="gondel-extras">
-      <h3 class="kop-3">Maak het compleet</h3>
+      <h3 class="kop-3">Extra’s bij het menu</h3>
       <ul class="reeks" aria-label="Extra’s">${a.extras.map((x) => `<li>${esc(x)}</li>`)}</ul>
       <p class="klein">Dranken en extra’s worden apart berekend.</p>
     </div>

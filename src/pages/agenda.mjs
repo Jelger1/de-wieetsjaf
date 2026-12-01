@@ -73,7 +73,7 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: `Elke eerste maandag van de maand,
   <div class="container bm-volgende__raster">
     <div class="bm-volgende__blok donker" data-terugkerend="beermonday" data-eind="${eerste}">
       <h2 class="ondertitel" id="bm-volgende-titel">Eerstvolgende Beermonday</h2>
-      <p class="bm-volgende__datum"><span data-bm="weekdag">${d.weekdag}</span> <span class="bm-volgende__dag" data-bm="dag">${d.dag}</span> <span data-bm="maand">${d.maand}</span></p>
+      <p class="bm-volgende__datum"><span data-bm="weekdag">${d.weekdag}</span> <span class="bm-volgende__dag" data-bm="dag">${d.dag}</span> <span data-bm="maandlang">${d.maand}</span></p>
       <p class="bm-volgende__tijd">Vanaf ${tijd} uur · vrije inloop</p>
       <p class="bm-volgende__brouwerij"><span class="sr-only">Brouwerij: </span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[eerste] || 'Brouwerij volgt')}</span></p>
     </div>

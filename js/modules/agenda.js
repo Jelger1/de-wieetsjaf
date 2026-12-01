@@ -25,6 +25,7 @@ function vul(el, t, iso) {
   el.dataset.eind = iso;
   zet(el, 'dag', String(p.d));
   zet(el, 'maand', p.maandKort);
+  zet(el, 'maandlang', p.maand);
   zet(el, 'weekdag', p.wd);
   zet(el, 'datum', `${p.wd} ${p.d} ${p.maand}`);
   zet(el, 'datumtekst', `${p.wd} ${p.d} ${p.maand} ${p.j}, vanaf ${t.tijd.replace(':', '.')} uur`);

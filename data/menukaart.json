@@ -3,6 +3,12 @@
   "versie": "2026-10",
   "bijgewerkt": "2026-10-05",
   "prijsnotitie": "Prijzen in euro, inclusief btw.",
+  "pdf": {
+    "_uitleg": "De papieren kaart als pdf (de 9 kaartpagina's uit de zaak). Nieuwe kaart? Vervang het bestand in assets/downloads/ en pas pad en versie hier aan. Zet pad op null om de downloadlink weg te halen.",
+    "pad": "/assets/downloads/menukaart-oktober-2026.pdf",
+    "versie": "oktober 2026",
+    "grootte": "1,4 MB"
+  },
   "intro": "Welkom bij Dé Wieëtsjaf, dé ontmoetingsplek van Kerkrade. Of je nu komt voor een snelle lunch, uitgebreid diner, borrel of een feestje, bij ons voel je je altijd thuis.",
   "kaarten": [
     {

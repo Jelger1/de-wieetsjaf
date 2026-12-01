@@ -25,7 +25,7 @@ export function gerecht(item, { allergenen = false } = {}) {
     item.streek ? `<span class="gerecht__merk" title="Lokaal recept">${icoon('pin', 'merk-pin')}<span class="sr-only">Lokaal recept</span></span>` : '',
   ].join('');
   const zoek = [item.naam, item.omschrijving].filter(Boolean).join(' ').toLowerCase();
-  return html`<li class="gerecht" data-zoek="${esc(zoek)}" data-veg="${item.veg || ''}">
+  return html`<li class="gerecht${item.prijzen ? ' gerecht--varianten' : ''}" data-zoek="${esc(zoek)}" data-veg="${item.veg || ''}">
     <span class="gerecht__naam">${merken}${esc(item.naam)} ${vegTeken(item.veg)}</span>
     <span class="gerecht__prijs">${prijsHtml(item)}</span>
     ${item.omschrijving ? `<span class="gerecht__oms">${esc(item.omschrijving)}</span>` : ''}

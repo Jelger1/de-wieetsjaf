@@ -54,3 +54,17 @@
   .menudeel__foto { display: none; }
   .menudeel .kaartkop__woord { font-size: 3.6rem; }
 }
+
+/* Papieren kaart (pdf) en printen: klein, onder het zoekvak */
+.menukaart__extra { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-5); margin: calc(var(--s-4) * -1) 0 var(--s-5); }
+.menukaart__extra a { font-weight: 700; }
+.menukaart__extra .linkknop { font-weight: 700; min-height: 24px; }
+
+/* Smalle schermen: gerechten met twee prijzen (normaal/klein, hele/halve) krijgen de prijzen op een eigen regel,
+   zodat de naam niet tussen de prijzen in gedrukt wordt. */
+@media (max-width: 34rem) {
+  .gerecht--varianten { grid-template-columns: 1fr; }
+  .gerecht--varianten .gerecht__prijs { grid-row: 2; text-align: left; white-space: normal; }
+  .gerecht--varianten .gerecht__oms { grid-row: 3; }
+  .menukaart__gereedschap { padding: var(--s-4); gap: var(--s-3); }
+}

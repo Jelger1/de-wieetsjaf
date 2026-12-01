@@ -15,8 +15,8 @@ ${paginakop(ctx, {
 <section class="sectie verhaal">
   <div class="container verhaal__raster">
     <div class="proza stapel">
-      <p class="lead">Dé Wieëtsjaf is de ontmoetingsplek van Kerkrade. Of je nu komt voor een snelle lunch, een uitgebreid diner, een borrel of een feestje: bij ons voel je je thuis.</p>
-      <p>Midden in de zaak staat de walk-in fridge, het kloppende hart van Dé Wieëtsjaf. Daar liggen meer dan 200 bieren en 50 wijnen, uitgezocht uit de beste smaken van het moment. Stap gerust binnen, laat je inspireren en kies je eigen drankje.</p>
+      <p class="lead">Je komt bij ons lunchen, dineren of een biertje drinken, en veel Kerkraadse verenigingen hebben hier hun vaste plek. Tegenwoordig zitten we in het voormalige Rabobank-gebouw. De kluis van de bank ligt nog in de kelder: daar vergaderen en eten nu <a href="/de-kluis/">groepen</a>.</p>
+      <p>Midden in de zaak staat de <a href="/walk-in-fridge/">walk-in fridge</a>, een koelcel met ${esc(s.aanbod.bieren)} bieren en ${esc(s.aanbod.wijnen)} wijnen. Je loopt er zelf naar binnen om je fles uit te kiezen. Aan de bar zitten ${s.aanbod.tappunten} tappunten.</p>
       <p>Op de kaart staan klassiekers als het Limburgs zuurvlees naar lokaal recept en de Wieëtsjaf burger van Heuvel Angus, naast gerechten die met het seizoen meegaan. Ons brood komt van huisbakkerij Curfs.</p>
       <p>We zijn echte bier- en wijnfanaten. Daarom hebben we met Brouwerij Rolduc onze eigen Sanctus-bieren laten brouwen, en schenken we twee eigen wijnen: de Cuvée Dé Wieëtsjaf.</p>
     </div>
@@ -84,7 +84,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/over-ons/',
     titel: 'Over ons: sinds 2008 aan de Markt in Kerkrade',
-    omschrijving: 'Sinds 2008 de ontmoetingsplek aan de Markt in Kerkrade: restaurant, café en een walk-in fridge met meer dan 200 bieren en 50 wijnen.',
+    omschrijving: `Sinds 2008 aan de Markt in Kerkrade, nu in het oude Rabobank-gebouw: restaurant, café, De Kluis en een walk-in fridge met ${s.aanbod.bieren} bieren.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-over',

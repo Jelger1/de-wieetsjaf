@@ -46,6 +46,8 @@ if (form) {
     ].filter((r) => r !== null);
     const onderwerp = `Aanvraag De Kluis: ${datumTekst(v.datum)}, ${v.aantal} personen`;
     meet('kluis_aanvraag', { soort: v.soort, aantal: Number(v.aantal) });
-    window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(regels.join('\n'))}`;
+    const url = `mailto:${form.dataset.email}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(regels.join('\n'))}`;
+    form.dataset.mailto = url; // zo is ook te controleren wat er is opgesteld (tests)
+    window.location.href = url;
   });
 }

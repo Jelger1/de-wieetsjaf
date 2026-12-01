@@ -101,7 +101,8 @@ test.describe('navigatie', () => {
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.locator('#hoofdnav a[href="/menukaart/"]')).toBeVisible();
-    await expect(page.locator('.tijden').first()).toBeVisible();
+    // Openingstijden zonder JavaScript: in de voet (op mobiel staat de tabel niet dubbel op de homepage)
+    await expect(page.locator('.site-voet__tijden')).toBeVisible();
     await ctx.close();
   });
 });
@@ -189,4 +190,64 @@ test('geen JavaScript-fouten op de homepage', async ({ page }) => {
   await page.goto('/');
   await page.waitForTimeout(500);
   expect(fouten.filter((f) => !f.includes('Failed to load resource'))).toEqual([]);
+});
+
+test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
+  test('De Kluis: aanvraag controleert verplichte velden en stelt een complete mail op', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/de-kluis/#aanvragen');
+    const form = page.locator('[data-kluisaanvraag]');
+    await form.getByRole('button', { name: 'Aanvraag opstellen' }).click();
+    await expect(page.locator('[data-kluisfout]')).toContainText('naam');
+    await expect(page.locator('#kl-naam')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#kl-naam')).toBeFocused();
+    await page.fill('#kl-naam', 'Test Persoon');
+    await page.fill('#kl-datum', '2027-03-10');
+    await page.fill('#kl-aantal', '14');
+    await page.selectOption('#kl-soort', 'Proeverij (bier of wijn)');
+    await page.fill('#kl-wensen', 'Scherm nodig');
+    // De opgestelde mail opvangen zodra het script hem klaarzet (sommige browsers verlaten daarna de pagina voor de mailto-link)
+    let opgesteld = '';
+    await page.exposeFunction('__vangMail', (url) => { opgesteld = url; });
+    await page.evaluate(() => {
+      const f = document.querySelector('[data-kluisaanvraag]');
+      new MutationObserver(() => f.dataset.mailto && window.__vangMail(f.dataset.mailto)).observe(f, { attributes: true, attributeFilter: ['data-mailto'] });
+    });
+    await form.getByRole('button', { name: 'Aanvraag opstellen' }).click({ noWaitAfter: true });
+    await expect.poll(() => opgesteld).toMatch(/^mailto:info@wieetsjaf\.nl\?subject=/);
+    const mail = decodeURIComponent(opgesteld);
+    expect(mail).toContain('Aanvraag De Kluis: woensdag 10 maart 2027, 14 personen');
+    expect(mail).toContain('Waarvoor: Proeverij (bier of wijn)');
+    expect(mail).toContain('Scherm nodig');
+    expect(await page.evaluate(() => document.querySelector('[data-kluisfout]')?.hidden ?? true)).toBe(true);
+  });
+
+  test('Beermonday: de browser rekent de eerstvolgende editie uit, ook als de bouw verouderd is', async ({ page }) => {
+    await blokkeerExtern(page);
+    // Stel: de site is begin december gebouwd en een bezoeker kijkt op 10 januari 2027
+    await page.clock.setFixedTime(new Date('2027-01-10T12:00:00+01:00'));
+    await page.goto('/agenda/beermonday/');
+    const blok = page.locator('.bm-volgende__blok');
+    await expect(blok.locator('[data-bm="dag"]')).toHaveText('1');
+    await expect(blok.locator('[data-bm="maandlang"]')).toHaveText('februari');
+    await expect(page.locator('[data-terugkerend-lijst] li').first()).toContainText('1 maart 2027');
+    await page.goto('/');
+    const rij = page.locator('.agenda [data-terugkerend="beermonday"]');
+    await expect(rij.locator('[data-bm="datumtekst"]')).toContainText('1 februari 2027');
+  });
+
+  test('homepage toont hooguit drie agenda-items en geen statistiekblok', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/');
+    await expect(page.locator('.agenda-blok .agenda > li:visible')).toHaveCount(3);
+    await expect(page.locator('.biercijfers')).toHaveCount(0);
+  });
+
+  test('menukaart: papieren kaart als pdf is te downloaden', async ({ page, request }) => {
+    await page.goto('/menukaart/');
+    const href = await page.locator('a[data-meet="menukaart_pdf"]').getAttribute('href');
+    const r = await request.get(href);
+    expect(r.status()).toBe(200);
+    expect(r.headers()['content-type']).toContain('pdf');
+  });
 });
