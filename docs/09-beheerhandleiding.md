@@ -66,6 +66,7 @@ Kopieer een bestaand blok onder `evenementen` en pas het aan. (De `//`-uitleg hi
 }
 ```
 - Voorbije evenementen verdwijnen vanzelf (ook als de site een paar dagen niet opnieuw is gebouwd).
+- **Uitverkocht?** Zet `"uitverkocht": true` in het blok. De reserveerknop verdwijnt overal (agenda, homepage, eigen pagina) en er staat ‘Uitverkocht’. Google krijgt dat ook door. Bij een evenement met meerdere diensten (zoals zaterdag en zondag) kan het ook per dienst: zet dan `"uitverkocht": true` bij die ene dienst in `diensten`.
 - Een **High Wine** krijgt `"reeks": "high-wine"`. Dan staat hij ook groot op `/high-wine/` (met Google-evenementgegevens als `bevestigd: true`). Zonder geplande editie toont die pagina dat de datum nog volgt.
 
 ### Beermonday — `data/agenda.json` → `terugkerend`

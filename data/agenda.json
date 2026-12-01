@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Agenda. Een evenement verdwijnt automatisch van de site zodra 'eind' (of 'start') voorbij is. Datum/tijd als 'JJJJ-MM-DDTHH:MM' (lokale tijd Kerkrade). Laat 'tijd' leeg als de tijd onbekend is: dan toont de site alleen de datum. 'bevestigd': alleen bevestigde evenementen krijgen Google-structured data. 'afbeelding' verwijst naar een sleutel in data/afbeeldingen.json. Nieuwe evenementen: kopieer een blok en pas het aan (zie docs/09-beheerhandleiding.md). Een nieuwe High Wine? Geef het evenement \"reeks\": \"high-wine\": dan staat het ook groot op /high-wine/ en op de homepage.",
+  "_uitleg": "Agenda. Een evenement verdwijnt automatisch van de site zodra 'eind' (of 'start') voorbij is. Datum/tijd als 'JJJJ-MM-DDTHH:MM' (lokale tijd Kerkrade). Laat 'tijd' leeg als de tijd onbekend is: dan toont de site alleen de datum. 'bevestigd': alleen bevestigde evenementen krijgen Google-structured data. 'uitverkocht': true zet 'Uitverkocht' in plaats van de reserveerknop (kan ook per dienst in 'diensten'). 'afbeelding' verwijst naar een sleutel in data/afbeeldingen.json. Nieuwe evenementen: kopieer een blok en pas het aan (zie docs/09-beheerhandleiding.md). Een nieuwe High Wine? Geef het evenement \"reeks\": \"high-wine\": dan staat het ook groot op /high-wine/ en op de homepage.",
   "terugkerend": [
     {
       "id": "beermonday",
@@ -81,6 +81,7 @@
     },
     {
       "id": "dameszietsong-ontbijt-2027",
+      "uitverkocht": true,
       "titel": "Dameszietsong-ontbijt",
       "start": "2027-01-24T09:00",
       "eind": "2027-01-24T12:00",
@@ -101,6 +102,7 @@
     },
     {
       "id": "herrezietsong-ontbijt-2027",
+      "uitverkocht": true,
       "titel": "Herrezietsong-ontbijt",
       "start": "2027-01-31T09:00",
       "eind": "2027-01-31T12:00",

@@ -1,6 +1,6 @@
 import { esc, html, picture } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
-import { agendaRij, evenementJsonLd } from '../templates/componenten.mjs';
+import { agendaRij, evenementJsonLd, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 
 // High Wine: terugkerend arrangement op vaste data. De edities zelf staan in data/agenda.json met "reeks": "high-wine".
 // Bekend uit de oude site: Autumn High Wine (28-29 nov. 2026: 5 wijnen, elk met een bijpassend gerechtje, vol = vol),
@@ -52,7 +52,7 @@ ${paginakop(ctx, {
         <h3 class="hw-editie__titel">${esc(volgende.titel)}${volgende.ondertitel ? ` <span class="ondertitel">${esc(volgende.ondertitel)}</span>` : ''}</h3>
         <p class="hw-editie__datum">${esc(volgende.datumTekst)}${volgende.prijs ? ` · ${esc(volgende.prijs)}` : ''}</p>
         <p class="lead">${esc(volgende.omschrijving)}</p>
-        <div class="knoppen">${(volgende.reserveren?.diensten || [{ label: 'Reserveer', service: volgende.reserveren?.guestplanService }]).map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
+        <div class="knoppen">${isUitverkocht(volgende) ? uitverkochtLabel() : (volgende.reserveren?.diensten || [{ label: 'Reserveer', service: volgende.reserveren?.guestplanService }]).map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
       </div>
       ${volgende.feiten ? `<dl class="feiten">${volgende.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     </article>

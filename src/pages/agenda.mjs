@@ -1,6 +1,6 @@
 import { esc, html, picture, fmtDatum, datumDelen } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
-import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst } from '../templates/componenten.mjs';
+import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 
 export default function agenda(ctx) {
@@ -109,6 +109,7 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: `Elke eerste maandag van de maand,
     const voorbij = eind < ctx.vandaag;
     if (voorbij) continue; // voorbije evenementen worden niet meer gebouwd (oude URL's: zie redirects)
     const kruimel = [{ label: 'Agenda', href: '/agenda/' }, { label: e.titel, href: `/agenda/${e.id}/` }];
+    const uitverkocht = isUitverkocht(e);
     uit.push({
       pad: `/agenda/${e.id}/`,
       html: pagina(ctx, {
@@ -128,14 +129,15 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(e.datumTekst || fmtDatum(e.sta
         ${e.feiten ? e.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') : html`
         <div><dt>Wanneer</dt><dd>${esc(e.datumTekst || fmtDatum(e.start))}</dd></div>
         ${e.prijs ? `<div><dt>Prijs</dt><dd>${esc(e.prijs)}</dd></div>` : ''}
-        <div><dt>Reserveren</dt><dd>${e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}
+        <div><dt>Reserveren</dt><dd>${uitverkocht ? 'Uitverkocht' : e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
       ${e.reeks === 'high-wine' ? '<p class="klein">Meer over de opzet: <a href="/high-wine/">High Wine bij Dé Wieëtsjaf</a>.</p>' : ''}
+      ${uitverkocht ? `<p class="uitverkocht-melding">${uitverkochtLabel()} Alle plaatsen zijn vergeven.</p>` : ''}
       <div class="knoppen">
-        ${(e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }]).map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
+        ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : (e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }]).map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
         ${e.link ? `<a class="knop knop--rand" href="${esc(e.link)}">Bekijk het menu</a>` : ''}
-        <a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>
+        ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>
     </div>
     ${e.afbeelding ? picture(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' }) : ''}

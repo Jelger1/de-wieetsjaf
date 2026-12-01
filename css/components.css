@@ -33,6 +33,16 @@
 }
 .donker .label { background: var(--c-creme); color: var(--c-bosgroen); }
 
+/* Uitverkocht: een stempel op de plek van de reserveerknop (zelfde hoogte, geen knop) */
+.uitverkocht {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0.55rem 1rem 0.4rem;
+  border: 2px solid currentColor; border-radius: var(--r-label);
+  font-family: var(--f-display); font-size: 1.35rem; letter-spacing: 0.06em; line-height: 1;
+  color: var(--c-oker-tekst); white-space: nowrap;
+}
+.donker .uitverkocht { color: var(--c-goud); }
+.uitverkocht-melding { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-weight: 600; }
+
 /* Kop in blokken, zoals 'WELKOM BIJ / DE WIEËTSJAF' op de voorkant van de kaart */
 .blokkop { display: flex; flex-direction: column; align-items: flex-start; gap: 0.18em; font-size: var(--fs-h1); }
 .blokkop span {

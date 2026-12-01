@@ -97,15 +97,23 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
       <p class="agenda__meta"><span data-bm="datumtekst">${esc(e.datumTekst || fmtDatum(e.start))}</span>${e.prijs ? ` · ${esc(e.prijs)}` : ''}</p>
       <p>${esc(e.kort)}</p>
     </div>
-    ${knop && e.reserveren?.verplicht ? `<div class="agenda__actie">${reserveerLink(ctx, e)}</div>` : ''}
+    ${knop && (e.reserveren?.verplicht || isUitverkocht(e)) ? `<div class="agenda__actie">${isUitverkocht(e) ? uitverkochtLabel() : reserveerLink(ctx, e)}</div>` : ''}
   </li>`;
 }
+
+/* Uitverkocht: zet "uitverkocht": true op een evenement in data/agenda.json, of op één dienst in 'diensten'.
+   Dan verdwijnt de reserveerknop en staat er 'Uitverkocht' (ook voor Google). */
+export function isUitverkocht(e) {
+  const diensten = e.reserveren?.diensten;
+  return Boolean(e.uitverkocht || (diensten?.length && diensten.every((d) => d.uitverkocht)));
+}
+export const uitverkochtLabel = (tekst = 'Uitverkocht') => `<span class="uitverkocht">${esc(tekst)}</span>`;
 
 function reserveerLink(ctx, e) {
   const g = ctx.integraties.reserveren.guestplan;
   const diensten = e.reserveren?.diensten;
   if (diensten?.length > 1) {
-    return diensten.map((d) => `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(d.kort || d.label)}<span class="sr-only">: reserveer ${esc(e.titel)}</span></a>`).join('');
+    return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(`${d.kort || d.label}: uitverkocht`) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(d.kort || d.label)}<span class="sr-only">: reserveer ${esc(e.titel)}</span></a>`).join('');
   }
   const service = e.reserveren?.guestplanService;
   const href = service ? g.serviceLink.replace('{service}', service).replace('{accessKey}', g.accessKey) : g.directeLink;
@@ -127,7 +135,7 @@ export function evenementJsonLd(ctx, e) {
   };
   if (e.eind && !e.eindOnbekend) j.endDate = tijd(e.eind);
   if (e.gratis) j.isAccessibleForFree = true;
-  if (e.prijsWaarde != null) j.offers = { '@type': 'Offer', price: e.prijsWaarde.toFixed(2), priceCurrency: 'EUR', url: ctx.basisUrl + evenementLink(e), availability: 'https://schema.org/InStock' };
+  if (e.prijsWaarde != null) j.offers = { '@type': 'Offer', price: e.prijsWaarde.toFixed(2), priceCurrency: 'EUR', url: ctx.basisUrl + evenementLink(e), availability: `https://schema.org/${isUitverkocht(e) ? 'SoldOut' : 'InStock'}` };
   return j;
 }
 

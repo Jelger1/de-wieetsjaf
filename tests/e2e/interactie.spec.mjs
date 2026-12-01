@@ -271,3 +271,18 @@ test('High Wine: volgende editie met beide Guestplan-diensten; Beermonday gratis
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
   expect(ld.find((j) => j['@type'] === 'Event')?.isAccessibleForFree).toBe(true);
 });
+
+test('uitverkochte evenementen: geen reserveerknop, wel "Uitverkocht", ook voor Google', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/agenda/');
+  for (const titel of ['Dameszietsong-ontbijt', 'Herrezietsong-ontbijt']) {
+    const rij = page.locator('.agenda__item', { hasText: titel });
+    await expect(rij.locator('.uitverkocht')).toHaveText('Uitverkocht');
+    await expect(rij.locator('[data-reserveer]')).toHaveCount(0);
+  }
+  await page.goto('/agenda/dameszietsong-ontbijt-2027/');
+  await expect(page.locator('main [data-reserveer]')).toHaveCount(0);
+  await expect(page.locator('main .uitverkocht')).toBeVisible();
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+  expect(ld.find((j) => j['@type'] === 'Event')?.offers?.availability).toBe('https://schema.org/SoldOut');
+});
