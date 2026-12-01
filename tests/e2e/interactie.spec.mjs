@@ -85,6 +85,13 @@ test.describe('navigatie', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     const knop = page.locator('.navknop');
+    // De menuknop staat rechtsboven, niet tegen het logo aan
+    const plek = await page.evaluate(() => {
+      const k = document.querySelector('.navknop').getBoundingClientRect();
+      const c = document.querySelector('.site-kop__binnen');
+      return { rechts: c.getBoundingClientRect().right - parseFloat(getComputedStyle(c).paddingRight) - k.right };
+    });
+    expect(Math.abs(plek.rechts)).toBeLessThan(2);
     await knop.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#navpaneel')).toBeVisible();

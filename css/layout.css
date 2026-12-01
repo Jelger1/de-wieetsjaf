@@ -44,8 +44,10 @@
   .hoofdnav { margin-left: 0; width: 100%; padding-bottom: var(--s-3); }
   .site-kop__acties .knop--reserveer { display: none; }
   .js .hoofdnav { display: none; }
+  /* Het menu verdwijnt uit de rij, dus de knoppen zelf naar rechts duwen */
+  .js .site-kop__acties { margin-left: auto; }
   .js .navknop {
-    display: inline-flex; align-items: center; gap: var(--s-2); margin-left: auto;
+    display: inline-flex; align-items: center; gap: var(--s-2);
     min-height: 44px; padding: var(--s-2) var(--s-3);
     background: transparent; border: 1px solid var(--c-olijf); border-radius: var(--r-label);
     font-weight: 700; font-size: var(--fs-sm); color: var(--c-olijf);
