@@ -1,7 +1,7 @@
 import { esc, html, picture, icoon } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
 import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
-import { restaurantJsonLd } from '../templates/seo.mjs';
+import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
@@ -183,7 +183,7 @@ ${seizoen ? html`
     titel: 'Dé Wieëtsjaf | Restaurant & speciaalbier aan de Markt in Kerkrade',
     omschrijving: `Lunch, diner en speciaalbier in het oude Rabobank-gebouw aan de Markt in Kerkrade. Walk-in fridge met ${a.bieren} bieren, ${a.tappunten} tappunten en De Kluis.`,
     inhoud,
-    jsonld: [restaurantJsonLd(ctx)],
+    jsonld: [websiteJsonLd(ctx), restaurantJsonLd(ctx)],
     bodyKlasse: 'pagina-home',
     modules: ['bierkaart'],
     preload: '<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/images/interieur-bar-400.avif 400w, /assets/images/interieur-bar-800.avif 800w" imagesizes="(min-width: 64rem) 36rem, 100vw" fetchpriority="high">',

@@ -10,7 +10,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 2 | **Privacyverklaring** afronden: hostingpartij, nieuwsbriefdienst, bewaartermijnen, doorgifte buiten de EER. Daarna het concept-label weghalen | Eigenaar (+ jurist) | `data/teksten/privacy.md`, `src/pages/juridisch.mjs` |
 | 3 | **Verwerkersovereenkomsten** met Guestplan, hosting, nieuwsbriefdienst, Loyalty in a Box en GiveACard/Stripe | Eigenaar | – |
 | 4 | **Voorwaarden bij aanbetalingen** (gondel € 100, kerst € 25 p.p.): annuleringsbeleid, ‘geen herroepingsrecht’, voorwaarden in Guestplan instellen | Eigenaar | Guestplan-instellingen |
-| 5 | **Hosting kiezen** en de domeinoverstap plannen (advies: Cloudflare Pages; zie README). DNS pas omzetten na akkoord | Eigenaar / Pure Minds | – |
+| 5 | **Hosting kiezen** en de domeinoverstap plannen (advies: Cloudflare Pages; zie README). DNS pas omzetten na akkoord | Eigenaar / JelgersDesign | – |
 | 6 | **Menukaart controleren**: prijzen, gerechten en de redactionele correcties (Caesar, Focaccia, Cannelloni, Gnocchi, Gruyère; ‘opgelsagen’ → ‘opgeslagen’) | Keuken | `data/menukaart.json` |
 
 ## Midden
@@ -20,7 +20,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 7 | ✅ **Allergenen per gerecht**: de controlelijst laten invullen door de keuken | Keuken → `docs/allergenen-controlelijst.csv` |
 | 8 | ✅ **Untappd**: Premium is bevestigd (25-11-2026). Nog nodig: een **read-only API-token** van de primaire gebruiker, plus het e-mailadres van die gebruiker en het **menu-ID** van de bierkaart (stappen in 03, ‘Toegang krijgen’) | Eigenaar |
 | 9 | **Keukentijden**: is de keuken op maandag vanaf 12.00 open? Desserts tot 21.00 terwijl de keuken om 20.00 sluit? | Eigenaar |
-| 10 | ✅ **Nieuwsbriefdienst** kiezen (MailPoet werkt alleen met WordPress) en de 6.000 adressen met toestemmingsbewijs overzetten | Eigenaar / Pure Minds |
+| 10 | ✅ **Nieuwsbriefdienst** kiezen (MailPoet werkt alleen met WordPress) en de 6.000 adressen met toestemmingsbewijs overzetten | Eigenaar / JelgersDesign |
 | 11 | ✅ **Cadeaukaart**: GiveACard-shoplink en voorwaarden (herroepingsrecht, herroepingsknop) | Eigenaar |
 | 12 | **De Kluis**: kloppen ‘± 30 personen’, ‘geen zaalhuur’, ‘scherm, speakers, wifi’ en ‘bestellen via QR’? (bron: intakegesprek) | Eigenaar |
 | 13 | **Vacature**: staat ‘Medewerker bediening met passie voor speciaalbier’ nog open? | Eigenaar |

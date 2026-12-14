@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { root, leesJson } from '../src/lib/html.mjs';
 import { nuInKerkrade } from '../js/modules/tijden.js';
+import { MAKER } from '../src/templates/layout.mjs';
 
 const args = new Set(process.argv.slice(2));
 const productie = args.has('--productie') || process.env.SITE_ENV === 'productie';
@@ -108,6 +109,22 @@ schrijf('robots.txt', productie
   : 'User-agent: *\nDisallow: /\n');
 schrijf('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paginas.filter((p) => p !== '/404/').map((p) => `  <url><loc>${basisUrl}${p}</loc><lastmod>${vandaag}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
+// Wie de site gemaakt heeft (gelinkt vanuit de <head> van elke pagina, zie layout.mjs)
+schrijf('humans.txt', `/* TEAM */
+    Opdrachtgever: ${site.naam}
+    Site: ${site.url}
+    Locatie: ${site.adres.straat}, ${site.adres.plaats}
+
+    Ontwerp en realisatie: ${MAKER.naam} (${MAKER.persoon})
+    Site: ${MAKER.url.replace(/\/$/, '')}
+    Locatie: Kerkrade
+
+/* SITE */
+    Taal: Nederlands
+    Techniek: HTML, CSS, JavaScript (zonder framework), Node.js-bouwscript, Cloudflare Pages Functions
+    Lettertypen: Bebas Neue, Hanken Grotesk
+`);
+
 // Redirects (Cloudflare Pages / Netlify-formaat)
 const redirects = leesJson('data/redirects.json');
 const berichten = fs.existsSync(path.join(root, 'data/redirects-berichten.json')) ? leesJson('data/redirects-berichten.json').regels : [];
@@ -165,6 +182,8 @@ ${productie ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
   Cache-Control: public, max-age=31536000, immutable
 /api/*
   X-Robots-Tag: noindex
+/humans.txt
+  Content-Type: text/plain; charset=utf-8
 `);
 
 // ------------------------------------------------- Submap (GitHub Pages)

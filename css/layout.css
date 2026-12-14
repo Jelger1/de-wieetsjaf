@@ -129,6 +129,11 @@
 }
 .site-voet__onder ul { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
 .site-voet__nix { font-weight: 700; letter-spacing: 0.04em; }
+/* Makersvermelding (JelgersDesign): eigen regel onderaan, links uitgelijnd */
+.site-voet__maker { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.site-voet .site-voet__maker-merk { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--c-creme); }
+.site-voet .site-voet__maker-merk:hover { color: var(--c-goud); }
+.site-voet__maker-logo { width: 1.25rem; height: 1.25rem; flex: none; }
 
 /* ---------------------------------------------------------- Rasters ---- */
 .raster-2 { display: grid; gap: var(--s-7) var(--s-8); }

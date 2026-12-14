@@ -1,5 +1,6 @@
 // Structured data (schema.org). Alleen echte, geverifieerde gegevens; geen reviews of ratings.
 import { schemaOpeningHours } from '../../js/modules/tijden.js';
+import { MAKER } from './layout.mjs';
 
 export function restaurantJsonLd(ctx) {
   const s = ctx.site;
@@ -36,6 +37,26 @@ export function restaurantJsonLd(ctx) {
   if (s.juridisch.statutaireNaam) j.legalName = s.juridisch.statutaireNaam;
   if (s.juridisch.kvkNummer) j.identifier = { '@type': 'PropertyValue', propertyID: 'KvK', value: s.juridisch.kvkNummer };
   return j;
+}
+
+// De website zelf: sitenaam voor Google, met het restaurant als uitgever en JelgersDesign als maker.
+export function websiteJsonLd(ctx) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${ctx.basisUrl}/#website`,
+    url: `${ctx.basisUrl}/`,
+    name: ctx.site.naam,
+    alternateName: ctx.site.naamZonderAccenten,
+    inLanguage: 'nl',
+    publisher: { '@id': `${ctx.basisUrl}/#restaurant` },
+    creator: {
+      '@type': 'Organization',
+      name: MAKER.naam,
+      url: MAKER.url,
+      founder: { '@type': 'Person', name: MAKER.persoon },
+    },
+  };
 }
 
 export function menuJsonLd(ctx) {

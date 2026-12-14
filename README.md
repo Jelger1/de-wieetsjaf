@@ -2,6 +2,8 @@
 
 Nieuwe website van **Dé Wieëtsjaf**, restaurant en speciaalbiercafé aan de Markt in Kerkrade. Ze is volledig op maat gebouwd in de huisstijl van de menukaart en de social media: statische HTML, moderne CSS en een beetje vanilla JavaScript, zonder frameworks en zonder WordPress.
 
+**Ontwerp en realisatie: [JelgersDesign](https://jelgersdesign.nl/)** (Jelger Sieler, Kerkrade).
+
 - **Snel:** Lighthouse 97–100 op alle gemeten pagina’s; ±13 kB JavaScript per pagina.
 - **Toegankelijk:** axe-core zonder fouten op alle pagina’s, WCAG 2.2 AA als doel.
 - **Privacyvriendelijk:** geen cookies, geen trackers, lettertypes zelf gehost.
@@ -100,6 +102,17 @@ Eigen pagina’s voor de **walk-in fridge**, **De Kluis** (met aanvraagformulier
 | Mobiel: inzoomen op plaatjes | Mobile first, met een vaste actiebalk Bel · Route · Reserveer |
 | Huisstijl van de site week af van het drukwerk | Dezelfde letters, kleuren en vormen als de menukaart en de social posts |
 | Bierkaart: Untappd-iframe direct geladen (met tracking) | Eigen weergave via de officiële API zodra Premium-toegang er is; anders de officiële embed pas na een klik |
+
+## Makersvermelding
+
+Ontwerp en realisatie: **JelgersDesign** (https://jelgersdesign.nl/). Dat staat op vier plekken, net als bij de website van Brouwerij Rolduc:
+
+- **Onderaan elke footer:** "Ontwerp en realisatie: JelgersDesign", met het JS-icoon en een link naar https://jelgersdesign.nl/ (`voet()` in `src/templates/layout.mjs`, opmaak `.site-voet__maker` in `css/layout.css`). Bewust `rel="noopener"` zonder `noreferrer`, zodat bezoeken vanaf deze site in de statistieken van jelgersdesign.nl als verwijzing zichtbaar zijn.
+- **`humans.txt`:** gemaakt door `scripts/build.mjs` en gelinkt vanuit de `<head>` van elke pagina (`<link rel="author">`).
+- **Gegevens voor Google:** schema.org `WebSite` op de homepage, met Dé Wieëtsjaf als uitgever en JelgersDesign als maker (`websiteJsonLd()` in `src/templates/seo.mjs`).
+- **Deze README.**
+
+Naam, link en persoon staan op één plek: `MAKER` in `src/templates/layout.mjs`. Komt er een case op jelgersdesign.nl, voeg dan in de footer een link "Bekijk de case" toe, zoals bij Rolduc.
 
 ## Licenties
 

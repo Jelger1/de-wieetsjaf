@@ -65,6 +65,12 @@ function kop(ctx, actief) {
 </div>`;
 }
 
+// Makersvermelding: ontwerp en realisatie door JelgersDesign (zelfde opzet als bij Brouwerij Rolduc).
+// Bewust rel="noopener" zonder "noreferrer", zodat bezoeken vanaf deze site in de statistieken van
+// jelgersdesign.nl als verwijzing zichtbaar zijn.
+export const MAKER = { naam: 'JelgersDesign', url: 'https://jelgersdesign.nl/', persoon: 'Jelger Sieler' };
+const MAKER_LOGO = '<svg class="site-voet__maker-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#080a0d"/><g transform="translate(91 102.2) scale(1.3043)"><path fill="#03bcca" d="M244.05,41.54l-56.7,39.7-9.35-4.97-21.23-11.27-13.63-7.23c-.8-.43-1.77-.37-2.52.15l-12.5,8.75-.19-.1-57.35-30.45,13.72-9.6,17.93-12.56c23.79-16.66,54.91-18.57,80.56-4.95l15.74,8.36,14.93,7.93,21.23,11.27,9.35,4.97Z"/><path fill="#f3fffd" d="M253,149.99l-56.77,39.75-27.91,19.54-17.95,12.57c-23.79,16.66-54.91,18.57-80.56,4.95l-23.48-12.46-27.9-14.81-9.35-4.96,56.72-39.72,9.35,4.96,26.6,14.12c.8.43,1.77.37,2.52-.15l23.47-16.43c1.48-1.03,1.34-3.27-.25-4.11l-24.41-12.96-9.35-4.96-21.23-11.27,56.77-39.75,21.23,11.27,9.35,4.96,27.9,14.81,65.28,34.65Z"/><polygon fill="#f10067" points="114.31 76.36 57.54 116.11 0 85.57 56.77 45.81 114.31 76.36"/></g></svg>';
+
 function voet(ctx) {
   const s = ctx.site;
   const j = s.juridisch;
@@ -122,6 +128,10 @@ function voet(ctx) {
         ${ctx.integraties.consent.actief ? '<li><button type="button" class="linkknop" data-consent-open>Cookievoorkeuren</button></li>' : ''}
       </ul>
       <p class="site-voet__nix">Geniet, maar drink met mate. NIX18</p>
+      <p class="site-voet__maker">
+        <span>Ontwerp en realisatie:</span>
+        <a class="site-voet__maker-merk" href="${MAKER.url}" target="_blank" rel="noopener">${MAKER_LOGO}${MAKER.naam}<span class="sr-only"> (opent in een nieuw tabblad)</span></a>
+      </p>
     </div>
   </div>
 </footer>
@@ -174,6 +184,7 @@ export function pagina(ctx, p) {
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="author" href="/humans.txt">
 <link rel="preload" href="/assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 ${p.preload || ''}

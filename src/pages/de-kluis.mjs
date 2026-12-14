@@ -3,7 +3,7 @@ import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { keukenSamenvatting } from '../templates/componenten.mjs';
 
 // De Kluis: zakelijke propositie (vergaderen, proeverij, groepsuitje, besloten feest).
-// Bron feiten: intakegesprek / voorstel Pure Minds (nov. 2026): ± 30 personen aan een lange tafel, geen zaalhuur,
+// Bron feiten: intakegesprek / voorstel JelgersDesign (nov. 2026): ± 30 personen aan een lange tafel, geen zaalhuur,
 // scherm en speakers zelf te bedienen plus wifi, bestellen via QR. Status: te bevestigen door de eigenaar (docs/10, punt 12).
 // Er zijn nog geen foto's van De Kluis (docs/12-fotografie-shotlist.md); daarom tonen we hier alleen wat er geserveerd wordt.
 // Aanvragen: het formulier stelt een e-mail op in het mailprogramma van de bezoeker (geen opslag op de site).
