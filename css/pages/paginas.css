@@ -129,6 +129,27 @@
 .bm-volgende__brouwerij { font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-goud); margin-top: var(--s-2); }
 .bm-meer { padding-bottom: var(--sectie); }
 
+/* Video's van eerdere Beermondays: voorplaatje met afspeelknop, de speler laadt pas na een klik.
+   Geen waas of verloop over het beeld; alleen een kleine knop en de duur. */
+.bm-videos__raster { list-style: none; padding: 0; display: grid; gap: var(--s-6) var(--s-5); }
+@media (min-width: 44rem) { .bm-videos__raster { grid-template-columns: 1fr 1fr; } }
+.video__start { position: relative; display: block; border-radius: var(--r-paneel); overflow: hidden; }
+.video__beeld { display: block; aspect-ratio: 16 / 9; }
+.video__knop {
+  position: absolute; inset: 0; margin: auto; width: 4.25rem; height: 4.25rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--c-bosgroen); color: var(--c-creme);
+  box-shadow: 0 0 0 3px rgb(245 230 197 / 0.9); transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.video__icoon { width: 1.9rem; height: 1.9rem; margin-left: 0.2rem; }
+.video__start:hover .video__knop, .video__start:focus-visible .video__knop { transform: scale(1.08); background: var(--c-goud); color: var(--c-bosgroen); }
+.video__duur {
+  position: absolute; right: var(--s-2); bottom: var(--s-2); padding: 0.1rem 0.45rem; border-radius: 0.3rem;
+  background: rgb(17 39 27 / 0.85); color: var(--c-creme); font-size: var(--fs-xs); font-weight: 700;
+}
+.video__speler { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-paneel); background: #000; }
+.video__bijschrift { margin-top: var(--s-2); font-size: var(--fs-sm); }
+@media (prefers-reduced-motion: reduce) { .video__knop { transition: none; } }
+
 /* Arrangementen: steeds terug */
 .arr-vast { border-top: 1px solid var(--c-lijn); padding-bottom: var(--sectie); }
 .arr-vast__lijst { list-style: none; padding: 0; margin-top: var(--s-5); display: grid; gap: 0; border-top: 1px solid var(--c-lijn); }

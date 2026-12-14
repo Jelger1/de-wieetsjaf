@@ -1,4 +1,4 @@
-import { esc, html, picture, fmtDatum, datumDelen } from '../lib/html.mjs';
+import { esc, html, picture, fmtDatum, datumDelen, icoon } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
@@ -48,6 +48,39 @@ ${bm ? html`
   });
 }
 
+/**
+ * Video's van eerdere Beermondays. Het voorplaatje is een gewone link naar het mp4-bestand (werkt zonder
+ * JavaScript); js/modules/video.js vervangt hem bij een klik door een speler. Zo laadt er niets van de
+ * video tot iemand erop klikt.
+ */
+function beermondayVideos(videos) {
+  if (!videos?.length) return '';
+  const duurTekst = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return html`
+<section class="sectie--krap bm-videos" aria-labelledby="bm-videos-titel">
+  <div class="container stapel">
+    <h2 class="kop-3" id="bm-videos-titel">Eerdere Beermondays</h2>
+    <p>Elke maand een andere brouwerij aan de bar. Kijk mee bij een paar eerdere edities.</p>
+    <ul class="bm-videos__raster">
+      ${videos.map((v) => {
+    const p = v.datum ? datumDelen(v.datum) : null;
+    const datum = p ? `${p.dag} ${p.maand} ${p.jaar}` : '';
+    return html`
+      <li class="video">
+        <a class="video__start" href="${esc(v.bestand)}" data-video="${esc(v.id)}">
+          ${picture(v.poster, { klasse: 'foto video__beeld', decoratief: true, sizes: '(min-width: 44rem) 34rem, 92vw' })}
+          <span class="video__knop" aria-hidden="true">${icoon('afspelen', 'video__icoon')}</span>
+          <span class="video__duur" aria-hidden="true">${duurTekst(v.duur)}</span>
+          <span class="sr-only">Speel video af: <span data-video-naam>${esc(v.titel)}${datum ? `, ${datum}` : ''}</span> (${v.duur} seconden${v.ondertiteld ? ', met ondertitels' : ''})</span>
+        </a>
+        <p class="video__bijschrift"><strong>${esc(v.titel)}</strong>${datum ? ` · ${datum}` : ''}</p>
+      </li>`;
+  })}
+    </ul>
+  </div>
+</section>`;
+}
+
 /** Detailpagina's: één per evenement, plus Beermonday. */
 export function paginas(ctx) {
   const uit = [];
@@ -65,6 +98,7 @@ export function paginas(ctx) {
         pad: '/agenda/beermonday/',
         actief: '/agenda/',
         titel: 'Beermonday: speciaalbier proeven in Kerkrade',
+        modules: bm.videos?.length ? ['video'] : [],
         omschrijving: `Beermonday bij Dé Wieëtsjaf in Kerkrade: elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop vanaf ${tijd} uur, met 2 proefglazen.`,
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(bm.bevestigd ? [evenementJsonLd(ctx, volgende)] : [])],
         inhoud: html`
@@ -91,6 +125,7 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: `Elke eerste maandag van de maand,
     </div>
   </div>
 </section>
+${beermondayVideos(bm.videos)}
 <section class="sectie--krap bm-meer">
   <div class="container raster-7-5">
     <div class="stapel">

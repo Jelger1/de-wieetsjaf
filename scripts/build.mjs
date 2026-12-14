@@ -84,6 +84,7 @@ kopieerMap('assets/images', 'assets/images');
 kopieerMap('assets/brand', 'assets/brand');
 if (fs.existsSync(path.join(root, 'assets/og'))) kopieerMap('assets/og', 'assets/og');
 if (fs.existsSync(path.join(root, 'assets/downloads'))) kopieerMap('assets/downloads', 'assets/downloads');
+if (fs.existsSync(path.join(root, 'assets/video'))) kopieerMap('assets/video', 'assets/video');
 for (const f of ['favicon.ico', 'site.webmanifest']) if (fs.existsSync(path.join(root, 'assets/brand', f))) fs.copyFileSync(path.join(root, 'assets/brand', f), path.join(DIST, f));
 if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart));
 

@@ -33,6 +33,7 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.xml': 'application/xml',
   '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
 };
 
 function bouw() {
@@ -99,7 +100,17 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { ...kopjes, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
     return fs.createReadStream(bestand).pipe(zlib.createGzip({ level: 9 })).pipe(res);
   }
-  res.writeHead(200, kopjes);
+  // Video: byte-ranges zoals een echte host (nodig om te spoelen, en voor Safari)
+  const grootte = fs.statSync(bestand).size;
+  const bereik = ext === '.mp4' && /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+  if (bereik) {
+    const start = bereik[1] ? Number(bereik[1]) : Math.max(0, grootte - Number(bereik[2]));
+    const eind = bereik[1] && bereik[2] ? Math.min(Number(bereik[2]), grootte - 1) : grootte - 1;
+    if (start >= grootte || start > eind) { res.writeHead(416, { 'Content-Range': `bytes */${grootte}` }); return res.end(); }
+    res.writeHead(206, { ...kopjes, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${eind}/${grootte}`, 'Content-Length': eind - start + 1 });
+    return fs.createReadStream(bestand, { start, end: eind }).pipe(res);
+  }
+  res.writeHead(200, { ...kopjes, ...(ext === '.mp4' ? { 'Accept-Ranges': 'bytes', 'Content-Length': grootte } : {}) });
   fs.createReadStream(bestand).pipe(res);
 });
 

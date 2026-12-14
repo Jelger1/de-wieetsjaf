@@ -279,6 +279,62 @@
   "fallback": "ube-latte-256.jpg",
   "ratio": 0.8
  },
+ "bm-video-frontaal": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 270
+   },
+   {
+    "w": 960,
+    "h": 540
+   }
+  ],
+  "fallback": "bm-video-frontaal-480.jpg",
+  "ratio": 1.7778
+ },
+ "bm-video-rodenbach": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 270
+   },
+   {
+    "w": 960,
+    "h": 540
+   }
+  ],
+  "fallback": "bm-video-rodenbach-480.jpg",
+  "ratio": 1.7778
+ },
+ "bm-video-delirium": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 270
+   },
+   {
+    "w": 960,
+    "h": 540
+   }
+  ],
+  "fallback": "bm-video-delirium-480.jpg",
+  "ratio": 1.7778
+ },
+ "bm-video-uiltje": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 270
+   },
+   {
+    "w": 960,
+    "h": 540
+   }
+  ],
+  "fallback": "bm-video-uiltje-480.jpg",
+  "ratio": 1.7778
+ },
  "ontbijtplank": {
   "varianten": [
    {

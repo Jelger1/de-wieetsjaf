@@ -111,6 +111,26 @@ Naam, adres, telefoon, e-mail, social media, en (nog in te vullen) **statutaire 
 3. Draai `npm run images` (Python + Pillow): dat maakt AVIF- en WebP-versies. Originelen blijven onaangetast.
 4. Gebruik de sleutel in een pagina of in `agenda.json`.
 
+## Video's — `assets/video/` + `data/agenda.json` → `videos`
+
+De Beermonday-pagina toont video's van eerdere edities. De pagina blijft snel, omdat er vóór een klik alleen een klein voorplaatje laadt (7–32 kB). Pas na een klik op het voorplaatje haalt de browser de video op en speelt hem af. Er zijn geen externe spelers (YouTube, Vimeo) en dus geen trackers of cookiemelding nodig.
+
+1. Zet het origineel in `Dé Wieëtsjaf/videos/beermonday/` en een still (het voorplaatje) met dezelfde naam als `.jpg` ernaast.
+2. Maak een webversie (720p, H.264, met *faststart*, zodat hij al speelt terwijl hij nog laadt). Met ffmpeg:
+
+   ```
+   ffmpeg -i origineel.mp4 -vf "scale=-2:720:flags=lanczos" -c:v libx264 -preset slow -crf 27 -profile:v high -level 4.0 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k -ac 2 assets/video/beermonday-naam.mp4
+   ```
+
+   Een video van 40–50 seconden wordt zo 6–9 MB. Cloudflare Pages accepteert maximaal 25 MB per bestand.
+3. Voeg de still toe in `data/afbeeldingen.json` (sleutel `bm-video-naam`, breedtes `[480, 960]`) en draai `npm run images`.
+4. Voeg een regel toe in `data/agenda.json` → Beermonday → `videos` (nieuwste bovenaan): `titel`, `datum` (of `null`), `bestand`, `poster`, `duur` in seconden en `ondertiteld`.
+5. **Een video vervangen? Geef het nieuwe bestand een nieuwe naam** (bijvoorbeeld `-v2`). Bestanden in `assets/` worden een jaar in de browser bewaard, dus onder dezelfde naam ziet een terugkerende bezoeker nog de oude video.
+
+Let op bij nieuwe video's:
+- **Ondertitels.** Wordt er gesproken? Zet dan ondertitels in beeld, want veel mensen kijken zonder geluid en het is beter voor de toegankelijkheid.
+- **Alcoholreclame (Reclamecode voor Alcoholhoudende dranken).** Mensen die in beeld drinken of met bier poseren moeten er duidelijk ouder dan 25 uitzien.
+
 ## Teksten van pagina’s
 
 Staan in `src/pages/*.mjs` (HTML in JavaScript-templates). Juridische teksten staan in `data/teksten/` (Markdown en JSON). Zoek de zin op en pas hem aan; houd de `${…}`-delen intact.
