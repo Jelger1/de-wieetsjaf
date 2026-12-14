@@ -78,7 +78,27 @@ function beermondayVideos(videos) {
   })}
     </ul>
   </div>
+  ${spelerSjabloon()}
 </section>`;
+}
+
+/** Bediening van de eigen videospeler. js/modules/video.js kloont dit sjabloon na een klik op een voorplaatje. */
+function spelerSjabloon() {
+  return html`
+  <template id="speler-sjabloon">
+    <div class="speler donker" role="group" data-staat="laden">
+      <video class="speler__video" playsinline preload="auto"></video>
+      <span class="speler__groot video__knop" aria-hidden="true">${icoon('afspelen', 'video__icoon')}</span>
+      <span class="speler__laden" aria-hidden="true"></span>
+      <div class="speler__balk">
+        <button type="button" class="speler__knop" data-actie="afspelen" aria-label="Afspelen">${icoon('afspelen', 'speler__icoon speler__icoon--afspelen')}${icoon('pauzeren', 'speler__icoon speler__icoon--pauzeren')}</button>
+        <input type="range" class="speler__schuif" min="0" max="0" step="any" value="0" aria-label="Positie in de video">
+        <span class="speler__tijd" aria-hidden="true"><span data-tijd="nu">0:00</span><span class="speler__totaal"> / <span data-tijd="totaal">0:00</span></span></span>
+        <button type="button" class="speler__knop" data-actie="geluid" aria-label="Geluid uitzetten">${icoon('geluid-aan', 'speler__icoon speler__icoon--geluid-aan')}${icoon('geluid-uit', 'speler__icoon speler__icoon--geluid-uit')}</button>
+        <button type="button" class="speler__knop" data-actie="scherm" aria-label="Volledig scherm">${icoon('volledig-scherm', 'speler__icoon speler__icoon--scherm-aan')}${icoon('volledig-scherm-uit', 'speler__icoon speler__icoon--scherm-uit')}</button>
+      </div>
+    </div>
+  </template>`;
 }
 
 /** Detailpagina's: één per evenement, plus Beermonday. */

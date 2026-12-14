@@ -100,17 +100,27 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { ...kopjes, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
     return fs.createReadStream(bestand).pipe(zlib.createGzip({ level: 9 })).pipe(res);
   }
-  // Video: byte-ranges zoals een echte host (nodig om te spoelen, en voor Safari)
-  const grootte = fs.statSync(bestand).size;
-  const bereik = ext === '.mp4' && /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
-  if (bereik) {
+  // Video: byte-ranges zoals een echte host (nodig om te spoelen, en voor Safari). Per verzoek hooguit
+  // 2 MB, in één keer gelezen: zo blijft er geen bestand open staan terwijl de browser de download
+  // pauzeert. Een open bestand in dist/ blokkeert op Windows het wisselen van de map bij een nieuwe bouw.
+  if (ext === '.mp4') {
+    const grootte = fs.statSync(bestand).size;
+    const bereik = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+    if (!bereik) {
+      res.writeHead(200, { ...kopjes, 'Accept-Ranges': 'bytes', 'Content-Length': grootte });
+      return res.end(fs.readFileSync(bestand));
+    }
     const start = bereik[1] ? Number(bereik[1]) : Math.max(0, grootte - Number(bereik[2]));
-    const eind = bereik[1] && bereik[2] ? Math.min(Number(bereik[2]), grootte - 1) : grootte - 1;
-    if (start >= grootte || start > eind) { res.writeHead(416, { 'Content-Range': `bytes */${grootte}` }); return res.end(); }
-    res.writeHead(206, { ...kopjes, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${eind}/${grootte}`, 'Content-Length': eind - start + 1 });
-    return fs.createReadStream(bestand, { start, end: eind }).pipe(res);
+    const gevraagd = bereik[1] && bereik[2] ? Math.min(Number(bereik[2]), grootte - 1) : grootte - 1;
+    if (start >= grootte || start > gevraagd) { res.writeHead(416, { 'Content-Range': `bytes */${grootte}` }); return res.end(); }
+    const eind = Math.min(gevraagd, start + 2 * 1024 * 1024 - 1);
+    const stuk = Buffer.alloc(eind - start + 1);
+    const fd = fs.openSync(bestand, 'r');
+    try { fs.readSync(fd, stuk, 0, stuk.length, start); } finally { fs.closeSync(fd); }
+    res.writeHead(206, { ...kopjes, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${eind}/${grootte}`, 'Content-Length': stuk.length });
+    return res.end(stuk);
   }
-  res.writeHead(200, { ...kopjes, ...(ext === '.mp4' ? { 'Accept-Ranges': 'bytes', 'Content-Length': grootte } : {}) });
+  res.writeHead(200, kopjes);
   fs.createReadStream(bestand).pipe(res);
 });
 

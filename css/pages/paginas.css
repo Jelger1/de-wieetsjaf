@@ -130,25 +130,100 @@
 .bm-meer { padding-bottom: var(--sectie); }
 
 /* Video's van eerdere Beermondays: voorplaatje met afspeelknop, de speler laadt pas na een klik.
-   Geen waas of verloop over het beeld; alleen een kleine knop en de duur. */
+   Geen waas of verloop over het beeld; alleen een ronde knop, de duur en een compacte bedieningsbalk. */
 .bm-videos__raster { list-style: none; padding: 0; display: grid; gap: var(--s-6) var(--s-5); }
 @media (min-width: 44rem) { .bm-videos__raster { grid-template-columns: 1fr 1fr; } }
-.video__start { position: relative; display: block; border-radius: var(--r-paneel); overflow: hidden; }
+.video__start, .speler {
+  position: relative; display: block; border-radius: var(--r-paneel); overflow: hidden;
+  container-type: inline-size; background: var(--c-bosgroen);
+}
 .video__beeld { display: block; aspect-ratio: 16 / 9; }
+
+/* Ronde afspeelknop. Schaalt mee met de tegel; de driehoek staat in het icoon al optisch in het midden. */
 .video__knop {
-  position: absolute; inset: 0; margin: auto; width: 4.25rem; height: 4.25rem; border-radius: 50%;
-  display: grid; place-items: center; background: var(--c-bosgroen); color: var(--c-creme);
-  box-shadow: 0 0 0 3px rgb(245 230 197 / 0.9); transition: transform 0.15s ease, background-color 0.15s ease;
+  --knop: clamp(3rem, 14cqi, 4.25rem);
+  position: absolute; inset: 0; margin: auto; width: var(--knop); height: var(--knop); border-radius: 50%;
+  display: grid; place-items: center; pointer-events: none;
+  background: rgb(17 39 27 / 0.88); color: var(--c-creme);
+  box-shadow: 0 0 0 2px rgb(245 230 197 / 0.85), 0 6px 18px rgb(0 0 0 / 0.3);
+  transition: transform var(--duur) ease, background-color var(--duur) ease, color var(--duur) ease, opacity var(--duur) ease;
 }
-.video__icoon { width: 1.9rem; height: 1.9rem; margin-left: 0.2rem; }
-.video__start:hover .video__knop, .video__start:focus-visible .video__knop { transform: scale(1.08); background: var(--c-goud); color: var(--c-bosgroen); }
+.video__icoon { width: 46%; height: 46%; }
+.video__start:focus-visible .video__knop { background: var(--c-goud); color: var(--c-bosgroen); }
 .video__duur {
-  position: absolute; right: var(--s-2); bottom: var(--s-2); padding: 0.1rem 0.45rem; border-radius: 0.3rem;
-  background: rgb(17 39 27 / 0.85); color: var(--c-creme); font-size: var(--fs-xs); font-weight: 700;
+  position: absolute; right: var(--s-2); bottom: var(--s-2); padding: 0.1rem 0.45rem; border-radius: var(--r-label);
+  background: rgb(17 39 27 / 0.85); color: var(--c-creme); font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums;
 }
-.video__speler { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-paneel); background: #000; }
 .video__bijschrift { margin-top: var(--s-2); font-size: var(--fs-sm); }
-@media (prefers-reduced-motion: reduce) { .video__knop { transition: none; } }
+.video__speler { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-paneel); background: #000; } /* terugval zonder sjabloon */
+
+/* Eigen speler (js/modules/video.js). Toestand via data-staat (laden, speelt, pauze, einde), data-wachten,
+   data-balk="verborgen", data-geluid="uit" en data-scherm="vol". */
+.speler { color: var(--c-creme); }
+.speler__video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: pointer; }
+.speler[data-balk="verborgen"] .speler__video { cursor: none; }
+.speler__groot { opacity: 0; transform: scale(0.9); }
+.speler:is([data-staat="pauze"], [data-staat="einde"]) .speler__groot { opacity: 1; transform: none; }
+.speler[data-wachten] .speler__groot { opacity: 0; }
+
+.speler__laden {
+  position: absolute; inset: 0; margin: auto; width: 2.75rem; height: 2.75rem; border-radius: 50%; pointer-events: none;
+  border: 3px solid rgb(245 230 197 / 0.3); border-top-color: var(--c-creme); opacity: 0;
+}
+.speler[data-wachten] .speler__laden { opacity: 1; animation: speler-draai 0.8s linear infinite; }
+@keyframes speler-draai { to { transform: rotate(1turn); } }
+
+.speler__balk {
+  position: absolute; left: var(--s-2); right: var(--s-2); bottom: var(--s-2);
+  display: flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-1);
+  border-radius: var(--r-kader); background: rgb(17 39 27 / 0.82);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity calc(var(--duur) * 1.25) ease, transform calc(var(--duur) * 1.25) ease;
+}
+.speler[data-balk="verborgen"] .speler__balk { opacity: 0; transform: translateY(0.5rem); pointer-events: none; }
+.speler__knop {
+  flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--c-creme); cursor: pointer;
+}
+.speler__knop:focus-visible { outline-offset: -3px; }
+.speler__icoon { width: 1.3rem; height: 1.3rem; }
+.speler__icoon--afspelen, .speler__icoon--pauzeren { width: 1.45rem; height: 1.45rem; }
+.speler[data-staat="speelt"] .speler__icoon--afspelen,
+.speler:not([data-staat="speelt"]) .speler__icoon--pauzeren,
+.speler[data-geluid="uit"] .speler__icoon--geluid-aan,
+.speler:not([data-geluid="uit"]) .speler__icoon--geluid-uit,
+.speler[data-scherm="vol"] .speler__icoon--scherm-aan,
+.speler:not([data-scherm="vol"]) .speler__icoon--scherm-uit { display: none; }
+
+/* Tijdlijn: goud = gespeeld, licht crème = al geladen, donker = nog niet geladen */
+.speler__schuif {
+  --spoor: linear-gradient(to right, var(--c-goud) 0 var(--gespeeld, 0%), rgb(245 230 197 / 0.55) 0 var(--geladen, 0%), rgb(245 230 197 / 0.2) 0);
+  flex: 1 1 auto; min-width: 3rem; height: 2.75rem; margin: 0 var(--s-2); padding: 0;
+  background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.speler__schuif:focus-visible { outline-offset: 0; }
+.speler__schuif::-webkit-slider-runnable-track { height: 0.3rem; border-radius: 99px; background: var(--spoor); }
+.speler__schuif::-moz-range-track { height: 0.3rem; border-radius: 99px; background: var(--spoor); }
+.speler__schuif::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 0.95rem; height: 0.95rem; margin-top: -0.325rem;
+  border: 0; border-radius: 50%; background: var(--c-creme); box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+.speler__schuif::-moz-range-thumb { width: 0.95rem; height: 0.95rem; border: 0; border-radius: 50%; background: var(--c-creme); }
+.speler__tijd { flex: none; padding-right: var(--s-1); font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@container (max-width: 26rem) { .speler__totaal { display: none; } }
+
+@media (hover: hover) {
+  .video__start:hover .video__knop, .speler:hover .speler__groot { transform: scale(1.06); background: var(--c-goud); color: var(--c-bosgroen); }
+  .speler__knop:hover { color: var(--c-goud); }
+  .speler__schuif:hover::-webkit-slider-thumb { background: var(--c-goud); }
+  .speler__schuif:hover::-moz-range-thumb { background: var(--c-goud); }
+}
+
+.speler:fullscreen { display: grid; place-items: center; border-radius: 0; background: #000; }
+.speler:fullscreen .speler__video { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; }
+.speler:fullscreen .speler__balk { left: 0; right: 0; bottom: var(--s-5); width: calc(100% - 2rem); max-width: 48rem; margin-inline: auto; }
+
+@media (prefers-reduced-motion: reduce) { .speler[data-wachten] .speler__laden { animation-duration: 2.4s; } }
 
 /* Arrangementen: steeds terug */
 .arr-vast { border-top: 1px solid var(--c-lijn); padding-bottom: var(--sectie); }

@@ -55,10 +55,13 @@ const cssBron = CSS_VOLGORDE.map((f) => `/* ${f} */\n${fs.readFileSync(path.join
 const css = cssBron
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/\s+/g, ' ')
-  .replace(/\s*([{}:;,>])\s*/g, '$1')
+  .replace(/\s*([{};,>])\s*/g, '$1')
+  // Bij ':' alleen de spatie erná weghalen: '.donker :focus-visible' (elk element bínnen .donker) is iets
+  // anders dan '.donker:focus-visible' (.donker zelf)
+  .replace(/:\s+/g, ':')
   .replace(/;}/g, '}')
   .trim();
-// Let op: selectors als 'a :hover' komen niet voor; de minify is bewust eenvoudig.
+// De minify is bewust eenvoudig; schrijf declaraties als 'kleur: waarde' (geen spatie vóór de dubbele punt).
 
 const jsBestanden = ['js/main.js', ...fs.readdirSync(path.join(root, 'js/modules')).map((f) => `js/modules/${f}`)];
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
@@ -213,8 +216,14 @@ for (let poging = 0; ; poging++) {
     fs.renameSync(DIST, DOEL);
     break;
   } catch (e) {
-    if (poging > 20) throw e;
-    await new Promise((r) => setTimeout(r, 150));
+    if (poging <= 20) { await new Promise((r) => setTimeout(r, 150)); continue; }
+    // Windows weigert een map te hernoemen zolang een ander programma er een bestand uit open heeft
+    // (bijvoorbeeld een verkenner of een video die nog laadt). Dan de nieuwe bouw eroverheen kopiëren.
+    if (!['EPERM', 'EBUSY', 'EACCES'].includes(e.code) || !fs.existsSync(DOEL) || fs.existsSync(oud)) throw e;
+    console.warn(`dist/ is in gebruik (${e.code}); de nieuwe bouw wordt eroverheen gekopieerd.`);
+    fs.cpSync(DIST, DOEL, { recursive: true, force: true });
+    fs.rmSync(DIST, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    break;
   }
 }
 fs.rmSync(oud, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

@@ -115,6 +115,8 @@ Naam, adres, telefoon, e-mail, social media, en (nog in te vullen) **statutaire 
 
 De Beermonday-pagina toont video's van eerdere edities. De pagina blijft snel, omdat er vóór een klik alleen een klein voorplaatje laadt (7–32 kB). Pas na een klik op het voorplaatje haalt de browser de video op en speelt hem af. Er zijn geen externe spelers (YouTube, Vimeo) en dus geen trackers of cookiemelding nodig.
 
+De speler is eigen werk in de huisstijl (`js/modules/video.js`, sjabloon in `src/pages/agenda.mjs`, opmaak in `css/pages/paginas.css`). Hij heeft knoppen voor afspelen/pauzeren, geluid en volledig scherm, en een tijdlijn waarop goud het gespeelde deel is en licht crème wat al geladen is. Klik op het beeld om af te spelen of te pauzeren; met de muis opent een dubbelklik volledig scherm. Toetsen: spatie of K (afspelen/pauzeren), M (geluid), F (volledig scherm), pijltjes (5 seconden terug of vooruit). Tijdens het afspelen verdwijnt de balk na een paar seconden. Bij bewegen, tikken of een toets komt hij terug.
+
 1. Zet het origineel in `Dé Wieëtsjaf/videos/beermonday/` en een still (het voorplaatje) met dezelfde naam als `.jpg` ernaast.
 2. Maak een webversie (720p, H.264, met *faststart*, zodat hij al speelt terwijl hij nog laadt). Met ffmpeg:
 

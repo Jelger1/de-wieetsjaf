@@ -286,3 +286,28 @@ test('uitverkochte evenementen: geen reserveerknop, wel "Uitverkocht", ook voor 
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
   expect(ld.find((j) => j['@type'] === 'Event')?.offers?.availability).toBe('https://schema.org/SoldOut');
 });
+
+test("Beermonday-video's: niets laden vóór een klik, daarna de eigen speler met bediening", async ({ page }) => {
+  // Alleen de bediening; afspelen zelf kan de Playwright-Chromium niet (geen H.264)
+  await blokkeerExtern(page);
+  const fouten = volgFouten(page);
+  const mp4 = [];
+  page.on('request', (r) => { if (r.url().endsWith('.mp4')) mp4.push(r.url()); });
+  await page.goto('/agenda/beermonday/');
+  const tegels = page.locator('a[data-video]');
+  await expect(tegels).toHaveCount(4);
+  await page.waitForLoadState('networkidle');
+  expect(mp4).toHaveLength(0);
+
+  await tegels.first().click();
+  const speler = page.locator('.speler').first();
+  await expect(speler).toBeVisible();
+  await expect(speler).toHaveAttribute('aria-label', /^Video: Frontaal/);
+  await expect(speler.locator('video')).not.toHaveAttribute('controls');
+  await expect(speler.locator('[data-actie="afspelen"]')).toBeFocused();
+  for (const label of ['Positie in de video', 'Geluid uitzetten', 'Volledig scherm']) await expect(speler.getByLabel(label)).toBeVisible();
+  await expect.poll(() => mp4.length).toBeGreaterThan(0);
+  await page.keyboard.press('m');
+  await expect(speler.getByRole('button', { name: 'Geluid aanzetten' })).toBeVisible();
+  expect(fouten.filter((f) => !f.includes('Failed to load resource'))).toEqual([]);
+});
