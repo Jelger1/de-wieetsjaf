@@ -42,6 +42,14 @@ Elk gerecht:
 - Gerecht weghalen: verwijder het blok tussen `{ }` (let op de komma ervóór of erachter).
 - Werk ook `"bijgewerkt"` bij (datum).
 
+**Uitgelicht van de bar** (`"uitgelicht"` → `"items"`, nu: ube latte): specialiteiten die niet op de papieren kaart staan. Ze verschijnen op de menukaart onder de desserts, met foto, en zijn direct te linken via `/menukaart/#<id>` (bijv. `/menukaart/#ube-latte`).
+```json
+{ "id": "ube-latte", "label": "Aan de bar", "titel": "Ube latte", "vraag": "Al eens een ube latte geprobeerd?", "tekst": "…", "prijs": null, "afbeelding": "ube-latte" }
+```
+- `"prijs"` mag `null` blijven zolang die niet bevestigd is; met een getal (bijv. `4.5`) verschijnt “€ 4,50” naast de titel.
+- `"afbeelding"` is een sleutel uit `data/afbeeldingen.json` (zie Foto’s).
+- Weghalen: het blok tussen `{ }` verwijderen. Een oude link ernaartoe komt dan gewoon bovenaan de menukaart uit.
+
 **Allergenen:** pas tonen als de keuken ze heeft gecontroleerd.
 1. Laat de keuken `docs/allergenen-controlelijst.csv` invullen (een `x` per allergeen, plus naam en datum).
 2. `node scripts/allergenen-import.mjs` controleert de lijst.
@@ -142,6 +150,8 @@ Het formulier op `/de-kluis/#aanvragen` stelt een e-mail op in het mailprogramma
 ## Redirects en verlopen pagina’s
 
 Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wijst een redirect daarheen, dan stuurt de bouw hem automatisch door naar de bovenliggende pagina (bijv. `/arrangementen/`) en meldt dat als waarschuwing. Een redirect vanaf een pad dat weer een echte pagina is (zoals `/walk-in-fridge/`), vervalt vanzelf.
+
+**Nieuwe berichten op de oude site** (zolang die nog live staat): haal de actuele `https://www.wieetsjaf.nl/post-sitemap.xml` op, zet die in `docs/bronnen/oude-post-sitemap.xml` en draai `node scripts/redirects-berichten.mjs`. Het script deelt nieuwe berichten op trefwoord in. Past dat niet (bijv. een drankje dat bij de agenda uitkomt), zet dan een eigen regel in `data/redirects.json`; die gaat voor. Laatst bijgewerkt: 14-12-2026 (299 berichten).
 
 ## Nieuwsbrief, cadeaukaart, tracking
 

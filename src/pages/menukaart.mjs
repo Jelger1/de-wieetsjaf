@@ -1,4 +1,4 @@
-import { esc, html, picture, icoon } from '../lib/html.mjs';
+import { esc, html, picture, icoon, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { gerechtenLijst, keukenSamenvatting } from '../templates/componenten.mjs';
 import { menuJsonLd } from '../templates/seo.mjs';
@@ -76,6 +76,17 @@ ${paginakop(ctx, {
   </section>`)}
 
   <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
+
+  ${(m.uitgelicht?.items || []).map((u) => html`
+  <section class="paneel menu-uitgelicht geen-print" id="${esc(u.id)}" aria-labelledby="u-${esc(u.id)}">
+    <h2 class="paneel__titel paneel__titel--links" id="u-${esc(u.id)}">${esc(u.titel)}${u.prijs != null ? ` <span class="menu-uitgelicht__prijs">${fmtEuro(u.prijs)}</span>` : ''}</h2>
+    ${u.afbeelding ? picture(u.afbeelding, { klasse: 'foto foto--45 menu-uitgelicht__foto', sizes: '(min-width: 40rem) 13rem, 60vw' }) : ''}
+    <div class="menu-uitgelicht__tekst">
+      ${u.label ? `<p class="label">${esc(u.label)}</p>` : ''}
+      ${u.vraag ? `<p class="menu-uitgelicht__vraag">${esc(u.vraag)}</p>` : ''}
+      <p>${esc(u.tekst)}</p>
+    </div>
+  </section>`)}
 
   <section class="menu-onder" aria-label="Goed om te weten">
     <div class="kader" id="allergenen">

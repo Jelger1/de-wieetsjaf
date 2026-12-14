@@ -232,6 +232,20 @@
       ]
     }
   ],
+  "uitgelicht": {
+    "_uitleg": "Losse specialiteiten die niet op de papieren kaart staan (bijv. van de bar). Verschijnen op /menukaart/ onder de desserts, elk met een eigen anker (#id). 'prijs' mag leeg blijven zolang hij niet bevestigd is; 'afbeelding' is een sleutel uit data/afbeeldingen.json. Weghalen = het item uit de lijst verwijderen.",
+    "items": [
+      {
+        "id": "ube-latte",
+        "label": "Aan de bar",
+        "titel": "Ube latte",
+        "vraag": "Al eens een ube latte geprobeerd?",
+        "tekst": "Deze paarse latte heeft de smaak van ube, een paarse yam uit de Filipijnen. Mooi om te zien, en romig, zachtzoet en nét even anders dan je gewend bent. Voor zover wij weten schenkt niemand anders in de wijde omgeving hem.",
+        "prijs": null,
+        "afbeelding": "ube-latte"
+      }
+    ]
+  },
   "groepsinfo": "Voor groepen vanaf 10 personen serveren we shared plates; laat je hierover informeren door onze medewerkers. Iedere tafel ontvangt één rekening.",
   "allergenen": {
     "_uitleg": "De papieren kaart toont per gerecht allergeen-iconen. Die zijn NIET automatisch overgenomen: de iconen zijn te klein om betrouwbaar uit te lezen en een fout is een gezondheidsrisico. Laat de keuken docs/allergenen-controlelijst.csv invullen en zet daarna per gerecht 'allergenen': [...] en hieronder 'geverifieerd': true. Tot die tijd toont de site alleen de algemene melding.",

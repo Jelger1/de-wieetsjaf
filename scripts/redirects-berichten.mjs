@@ -38,7 +38,7 @@ for (const p of paden) {
 regels.push({ van: '/category/*', naar: '/agenda/' }, { van: '/tag/*', naar: '/agenda/' }, { van: '/author/*', naar: '/' }, { van: '/feed/*', naar: '/' }, { van: '/feed', naar: '/' });
 
 fs.writeFileSync('data/redirects-berichten.json', JSON.stringify({
-  _uitleg: 'Automatisch gegenereerd door scripts/redirects-berichten.mjs uit de oude post-sitemap (293 berichten). Niet met de hand bewerken; pas de regels in het script aan.',
+  _uitleg: `Automatisch gegenereerd door scripts/redirects-berichten.mjs uit de oude post-sitemap (${paden.length} berichten). Niet met de hand bewerken; pas de regels in het script aan.`,
   gegenereerd: new Date().toISOString().slice(0, 10),
   regels,
 }, null, 1));

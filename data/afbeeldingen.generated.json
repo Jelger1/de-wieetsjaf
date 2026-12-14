@@ -265,6 +265,20 @@
   "fallback": "koffie-gebak-300.jpg",
   "ratio": 0.6689
  },
+ "ube-latte": {
+  "varianten": [
+   {
+    "w": 256,
+    "h": 320
+   },
+   {
+    "w": 512,
+    "h": 640
+   }
+  ],
+  "fallback": "ube-latte-256.jpg",
+  "ratio": 0.8
+ },
  "ontbijtplank": {
   "varianten": [
    {

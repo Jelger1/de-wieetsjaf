@@ -69,7 +69,7 @@ Bij elke push naar `main` bouwt GitHub de site en zet hem op **https://jelger1.g
 
 ## Publiceren (advies: Cloudflare Pages)
 
-De site is statisch, op één kleine serverfunctie na (`/api/bierkaart`). Cloudflare Pages ondersteunt alles wat erin zit: `_headers` (CSP en cache), `_redirects` (316 redirects) en `functions/`.
+De site is statisch, op één kleine serverfunctie na (`/api/bierkaart`). Cloudflare Pages ondersteunt alles wat erin zit: `_headers` (CSP en cache), `_redirects` (326 redirects) en `functions/`.
 
 1. Koppel deze GitHub-repository aan een nieuw **Cloudflare Pages**-project.
 2. **Build command:** `npm run build:productie` · **Output directory:** `dist` · **Node:** 20 of hoger.

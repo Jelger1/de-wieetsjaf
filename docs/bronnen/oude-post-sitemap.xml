@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="//www.wieetsjaf.nl/wp-content/plugins/wordpress-seo/css/main-sitemap.xsl"?>
-<urlset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd http://www.google.com/schemas/sitemap-image/1.1 http://www.google.com/schemas/sitemap-image/1.1/sitemap-image.xsd" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<?xml version="1.0" encoding="UTF-8"?><urlset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd http://www.google.com/schemas/sitemap-image/1.1 http://www.google.com/schemas/sitemap-image/1.1/sitemap-image.xsd" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
 		<loc>https://www.wieetsjaf.nl/nieuws/</loc>
-		<lastmod>2026-11-15T07:22:56+00:00</lastmod>
+		<lastmod>2026-11-29T07:48:06+00:00</lastmod>
 	</url>
 	<url>
 		<loc>https://www.wieetsjaf.nl/onze-terras-aanbieding/</loc>
@@ -3132,6 +3131,75 @@
 		</image:image>
 		<image:image>
 			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Chefsmenu-november-2026.jpg</image:loc>
+		</image:image>
+	</url>
+	<url>
+		<loc>https://www.wieetsjaf.nl/dark-n-stormy-de-wieetsjaf/</loc>
+		<lastmod>2026-11-29T07:21:40+00:00</lastmod>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Dark-n-Stormy.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Dark-n-Stormy.jpg</image:loc>
+		</image:image>
+	</url>
+	<url>
+		<loc>https://www.wieetsjaf.nl/wieetsjaf-campfire-sessions-met-tessa-dennis/</loc>
+		<lastmod>2026-11-29T07:25:10+00:00</lastmod>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Campfire-Sessions-met-Tessa-Dennis.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Campfire-Sessions-met-Tessa-Dennis.jpg</image:loc>
+		</image:image>
+	</url>
+	<url>
+		<loc>https://www.wieetsjaf.nl/beermonday-7-december-2026/</loc>
+		<lastmod>2026-11-29T07:28:19+00:00</lastmod>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Beermonday-7-december-2026.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Beermonday-7-december-2026.jpg</image:loc>
+		</image:image>
+	</url>
+	<url>
+		<loc>https://www.wieetsjaf.nl/een-menu-om-van-te-genieten/</loc>
+		<lastmod>2026-11-29T07:38:34+00:00</lastmod>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Alpine-Gondel-Dining.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Alpine-Gondel-Dining.jpg</image:loc>
+		</image:image>
+	</url>
+	<url>
+		<loc>https://www.wieetsjaf.nl/een-menu-om-van-te-genieten-2/</loc>
+		<lastmod>2026-11-29T07:42:53+00:00</lastmod>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Een-menu-om-van-te-genieten-2026-11-foto-1.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Een-menu-om-van-te-genieten-2026-11-foto-1.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Een-menu-om-van-te-genieten-2026-11-foto-2.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Een-menu-om-van-te-genieten-2026-11-foto-3.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Een-menu-om-van-te-genieten-2026-11-foto-4.jpg</image:loc>
+		</image:image>
+	</url>
+	<url>
+		<loc>https://www.wieetsjaf.nl/have-you-tried-ube-latte-yet/</loc>
+		<lastmod>2026-11-29T07:48:06+00:00</lastmod>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Ube-Latte.jpg</image:loc>
+		</image:image>
+		<image:image>
+			<image:loc>https://www.wieetsjaf.nl/wp-content/uploads/Ube-Latte.jpg</image:loc>
 		</image:image>
 	</url>
 </urlset>
