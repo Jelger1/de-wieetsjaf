@@ -122,7 +122,8 @@ schrijf('humans.txt', `/* TEAM */
     Ontwerp en realisatie: ${MAKER.naam} (${MAKER.persoon})
     Site: ${MAKER.url.replace(/\/$/, '')}
     Locatie: Kerkrade
-
+${[...new Map(agenda.terugkerend.flatMap((t) => t.videos ?? []).filter((v) => v.maker).map((v) => [v.maker.naam, v.maker])).values()]
+    .map((m) => `\n    Video's: ${m.naam}${m.url ? `\n    Site: ${m.url.replace(/\/$/, '')}` : ''}\n`).join('')}
 /* SITE */
     Taal: Nederlands
     Techniek: HTML, CSS, JavaScript (zonder framework), Node.js-bouwscript, Cloudflare Pages Functions

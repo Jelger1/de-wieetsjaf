@@ -126,7 +126,7 @@ De speler is eigen werk in de huisstijl (`js/modules/video.js`, sjabloon in `src
 
    Een video van 40–50 seconden wordt zo 6–9 MB. Cloudflare Pages accepteert maximaal 25 MB per bestand.
 3. Voeg de still toe in `data/afbeeldingen.json` (sleutel `bm-video-naam`, breedtes `[480, 960]`) en draai `npm run images`.
-4. Voeg een regel toe in `data/agenda.json` → Beermonday → `videos` (nieuwste bovenaan): `titel`, `datum` (of `null`), `bestand`, `poster`, `duur` in seconden en `ondertiteld`.
+4. Voeg een regel toe in `data/agenda.json` → Beermonday → `videos` (nieuwste bovenaan): `titel`, `datum` (of `null`), `bestand`, `poster`, `duur` in seconden, `ondertiteld` en `maker` (naam en website van wie de video maakte, nu `Filmerij`, https://filmerij.nl/). Hebben alle video's dezelfde maker, dan staat er één regel onder het overzicht ("Video's gemaakt door Filmerij"). Anders staat de maker bij elke video. De maker komt ook in `humans.txt`.
 5. **Een video vervangen? Geef het nieuwe bestand een nieuwe naam** (bijvoorbeeld `-v2`). Bestanden in `assets/` worden een jaar in de browser bewaard, dus onder dezelfde naam ziet een terugkerende bezoeker nog de oude video.
 
 Let op bij nieuwe video's:

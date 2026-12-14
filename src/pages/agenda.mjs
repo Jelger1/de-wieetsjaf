@@ -56,6 +56,12 @@ ${bm ? html`
 function beermondayVideos(videos) {
   if (!videos?.length) return '';
   const duurTekst = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  // Maker van de video's: één regel onder het overzicht als het voor alle video's dezelfde is, anders per video
+  const makerLink = (m) => (m.url
+    ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.naam)}<span class="sr-only"> (opent in een nieuw tabblad)</span></a>`
+    : esc(m.naam));
+  const makers = new Set(videos.map((v) => v.maker?.naam ?? ''));
+  const gedeeldeMaker = makers.size === 1 && videos[0].maker ? videos[0].maker : null;
   return html`
 <section class="sectie--krap bm-videos" aria-labelledby="bm-videos-titel">
   <div class="container stapel">
@@ -73,10 +79,11 @@ function beermondayVideos(videos) {
           <span class="video__duur" aria-hidden="true">${duurTekst(v.duur)}</span>
           <span class="sr-only">Speel video af: <span data-video-naam>${esc(v.titel)}${datum ? `, ${datum}` : ''}</span> (${v.duur} seconden${v.ondertiteld ? ', met ondertitels' : ''})</span>
         </a>
-        <p class="video__bijschrift"><strong>${esc(v.titel)}</strong>${datum ? ` · ${datum}` : ''}</p>
+        <p class="video__bijschrift"><strong>${esc(v.titel)}</strong>${datum ? ` · ${datum}` : ''}${!gedeeldeMaker && v.maker ? ` · video: ${makerLink(v.maker)}` : ''}</p>
       </li>`;
   })}
     </ul>
+    ${gedeeldeMaker ? `<p class="bm-videos__maker">Video's gemaakt door ${makerLink(gedeeldeMaker)}</p>` : ''}
   </div>
   ${spelerSjabloon()}
 </section>`;

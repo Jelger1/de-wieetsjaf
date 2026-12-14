@@ -17,12 +17,12 @@
       "uitzonderingen": [],
       "extraData": [],
       "brouwerijPerDatum": {},
-      "_videos": "Video's van eerdere edities op /agenda/beermonday/. Nieuwste bovenaan. 'bestand' staat in assets/video/ (720p H.264 met faststart, zie docs/09 'Video's'); 'poster' is een sleutel uit data/afbeeldingen.json. De video laadt pas als iemand op het voorplaatje klikt. 'ondertiteld': true als de ondertitels in beeld staan.",
+      "_videos": "Video's van eerdere edities op /agenda/beermonday/. Nieuwste bovenaan. 'bestand' staat in assets/video/ (720p H.264 met faststart, zie docs/09 'Video's'); 'poster' is een sleutel uit data/afbeeldingen.json. De video laadt pas als iemand op het voorplaatje klikt. 'ondertiteld': true als de ondertitels in beeld staan. 'maker': wie de video maakte (naam en website). Hebben alle video's dezelfde maker, dan staat er één regel onder het overzicht, anders staat de maker bij elke video.",
       "videos": [
-        { "id": "frontaal", "titel": "Frontaal", "datum": "2025-09-01", "bestand": "/assets/video/beermonday-frontaal.mp4", "poster": "bm-video-frontaal", "duur": 42, "ondertiteld": true },
-        { "id": "rodenbach", "titel": "Rodenbach", "datum": "2025-08-04", "bestand": "/assets/video/beermonday-rodenbach.mp4", "poster": "bm-video-rodenbach", "duur": 45, "ondertiteld": false },
-        { "id": "delirium", "titel": "Dé Wieëtsjaf x Delirium", "datum": null, "bestand": "/assets/video/beermonday-delirium.mp4", "poster": "bm-video-delirium", "duur": 48, "ondertiteld": false },
-        { "id": "uiltje", "titel": "1 jaar Beermonday met Uiltje", "datum": "2024-09-02", "bestand": "/assets/video/beermonday-uiltje.mp4", "poster": "bm-video-uiltje", "duur": 39, "ondertiteld": true }
+        { "id": "frontaal", "titel": "Frontaal", "datum": "2025-09-01", "bestand": "/assets/video/beermonday-frontaal.mp4", "poster": "bm-video-frontaal", "duur": 42, "ondertiteld": true, "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" } },
+        { "id": "rodenbach", "titel": "Rodenbach", "datum": "2025-08-04", "bestand": "/assets/video/beermonday-rodenbach.mp4", "poster": "bm-video-rodenbach", "duur": 45, "ondertiteld": false, "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" } },
+        { "id": "delirium", "titel": "Dé Wieëtsjaf x Delirium", "datum": null, "bestand": "/assets/video/beermonday-delirium.mp4", "poster": "bm-video-delirium", "duur": 48, "ondertiteld": false, "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" } },
+        { "id": "uiltje", "titel": "1 jaar Beermonday met Uiltje", "datum": "2024-09-02", "bestand": "/assets/video/beermonday-uiltje.mp4", "poster": "bm-video-uiltje", "duur": 39, "ondertiteld": true, "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" } }
       ]
     }
   ],

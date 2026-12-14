@@ -155,6 +155,7 @@
   background: rgb(17 39 27 / 0.85); color: var(--c-creme); font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .video__bijschrift { margin-top: var(--s-2); font-size: var(--fs-sm); }
+.bm-videos__maker { font-size: var(--fs-sm); }
 .video__speler { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-paneel); background: #000; } /* terugval zonder sjabloon */
 
 /* Eigen speler (js/modules/video.js). Toestand via data-staat (laden, speelt, pauze, einde), data-wachten,
