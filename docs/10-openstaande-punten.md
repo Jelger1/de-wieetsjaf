@@ -20,8 +20,8 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 7 | ✅ **Allergenen per gerecht**: de controlelijst laten invullen door de keuken | Keuken → `docs/allergenen-controlelijst.csv` |
 | 8 | ✅ **Untappd**: Premium is bevestigd (25-11-2026). Nog nodig: een **read-only API-token** van de primaire gebruiker, plus het e-mailadres van die gebruiker en het **menu-ID** van de bierkaart (stappen in 03, ‘Toegang krijgen’) | Eigenaar |
 | 9 | **Keukentijden**: is de keuken op maandag vanaf 12.00 open? Desserts tot 21.00 terwijl de keuken om 20.00 sluit? | Eigenaar |
-| 10 | ✅ **Nieuwsbriefdienst** kiezen (MailPoet werkt alleen met WordPress) en de 6.000 adressen met toestemmingsbewijs overzetten | Eigenaar / JelgersDesign |
-| 11 | ✅ **Cadeaukaart**: GiveACard-shoplink en voorwaarden (herroepingsrecht, herroepingsknop) | Eigenaar |
+| 10 | ✅ **Nieuwsbriefdienst** kiezen (MailPoet werkt alleen met WordPress) en de 6.000 adressen met toestemmingsbewijs overzetten. *Stand 14-12-2026:* lijst staat in Supabase en mailen gaat via Resend. **Nog nodig:** een aanmeldformulier op de site (nu alleen knoppen naar Instagram/Facebook), en een MailPoet-export met status en aanmelddatums (toestemmingsbewijs, afmelders) van de huidige developer | Eigenaar / JelgersDesign |
+| 11 | ✅ **Cadeaukaart**: GiveACard-shoplink en voorwaarden (herroepingsrecht, herroepingsknop). De huidige site laadt de GiveACard-widget (met token) op elke pagina; zonder link of widget kan na de overstap niemand meer online een cadeaukaart kopen | Eigenaar / huidige developer |
 | 12 | **De Kluis**: kloppen ‘± 30 personen’, ‘geen zaalhuur’, ‘scherm, speakers, wifi’ en ‘bestellen via QR’? (bron: intakegesprek) | Eigenaar |
 | 13 | **Vacature**: staat ‘Medewerker bediening met passie voor speciaalbier’ nog open? | Eigenaar |
 | 14 | **Volkstoneel-menu**: welke voorstelling en locatie (Theater Kerkrade?) | Eigenaar |
@@ -39,7 +39,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 21 | **Google Bedrijfsprofiel** bijwerken (naam met accenten, website-, menu- en reserveerlink) en Search Console instellen |
 | 22 | **Statistieken**: wil je bezoekcijfers? Kies een privacyvriendelijke dienst zonder cookies, of zet het toestemmingsmechanisme aan |
 | 23 | **Meertaligheid** (Duits/Engels) met gecontroleerde vertalingen |
-| 24 | **Chefsmenu december** en de prijs van het chefsmenu (staat niet op de oude site) |
+| 24 | **Chefsmenu december** en de prijs van het chefsmenu (staat niet op de oude site). Het wildmenu (hert, duif, wild zwijn; bericht 27-11) staat niet meer op de site sinds het chefsmenu op 30-11 verliep: loopt het in december door? |
 | 25 | **Vaste jaarevenementen** (Nieuwjaar 1 januari, carnaval, High Wine) met datum en tijd in de agenda |
 | 26 | Untappd-**embed-thema** aanpassen aan de huisstijl (transparante achtergrond, tekstkleur #30312C) zolang er geen API is |
 
@@ -62,3 +62,15 @@ Op volgorde van belang. Waar ‘staat al op de site’ staat, is de tekst gebase
 | 37 | **Meten**: wil je reserveerklikken en Kluis-aanvragen meten? Dan eerst het toestemmingsmechanisme aanzetten (punt 22); de meetpunten staan klaar (`09-beheerhandleiding.md`, ‘Meten’) | `data/integraties.json` → `consent` |
 | 38 | **Reserveerbeleid in gewone taal** (zoals bij goede voorbeelden in de benchmark): zijn walk-ins welkom aan de bar? Tot hoeveel personen online reserveren? Annuleren tot wanneer? Dan komt dat naast de reserveerknop | `src/pages/reserveren.mjs` |
 | 39 | **Ube latte** staat op de menukaart (uitgelicht, met de foto en tekst van het bericht op de oude site). Nog nodig: **prijs**, en is hij warm en/of ijskoud te krijgen? Klopt het dat niemand anders in de omgeving hem schenkt (tekst van de oude site)? | `data/menukaart.json` → `uitgelicht` |
+
+## Nieuw uit de vergelijking met de huidige site (14-12-2026)
+
+| # | Punt | Waar aanpassen |
+|---|---|---|
+| 40 | **Overdracht door de huidige developer**: domein (houder, Versio-account), export van alle DNS-records, hostingpakket en mailboxen, WordPress-back-up (vooral `wp-content/uploads` met originele foto's), MailPoet-export, GiveACard-token, Search Console en Bedrijfsprofiel. **Let op:** website én mail (`mail.wieetsjaf.nl`, MX) staan op dezelfde server (185.182.56.184). Bij de overstap alleen de websiterecords wijzigen; het hostingpakket niet opzeggen zolang de mail daar draait | – |
+| 41 | **Beermonday-tijd**: de site zegt 20.00 uur (ook voor Google), het laatste bericht (7-12) zei “inloop vanaf 19.00 uur”. Welke klopt? | `data/agenda.json` → `terugkerend` |
+| 42 | **Wandelaars**: lopen de Smart Market-deals voor wandelaars nog? Zo ja, dan een kader “Voordeel voor wandelaars” met knop in `/over-ons/#wandelen` en een link in de voet (nu valt wandelen nauwelijks op) | `src/pages/over-ons.mjs` |
+| 43 | **Verenigingen**: Orgelkring Kerkrade (noemt de zaak haar stamcafé) erbij? Logo's en links van KVV 1936 en St. Lambertus overnemen? ‘(profidarts)’ viel weg | `src/pages/groepen.mjs` |
+| 44 | **Dark ’n Stormy** (signature cocktail, bericht 17-11): ook als ‘Aan de bar’ op de menukaart, zoals ube latte? Prijs? | `data/menukaart.json` → `uitgelicht` |
+| 45 | **Geprinte links en QR-codes** in de zaak en op drukwerk (tafels, menukaarten, flyers): naar welke adressen wijzen ze? Die moeten na de overstap blijven werken | `data/redirects.json` |
+| 46 | **Foto's**: 10 van de 36 sfeer- en gerechtfoto's van de oude Impressie-pagina worden niet gebruikt. Grotere galerij op Over ons? | `src/pages/over-ons.mjs` |
