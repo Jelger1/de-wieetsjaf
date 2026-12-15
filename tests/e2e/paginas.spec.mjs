@@ -112,6 +112,46 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('#wandelen .kader')).toContainText('Voordeel voor wandelaars');
 });
 
+test('nergens een woord midden in het woord afgebroken (alle pagina’s, 320–1440 px)', async ({ page }) => {
+  test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg; breedtes worden hier zelf gezet');
+  test.setTimeout(180_000);
+  await blokkeerExtern(page);
+  const fouten = [];
+  for (const breedte of [320, 360, 390, 414, 768, 1024, 1440]) {
+    await page.setViewportSize({ width: breedte, height: 900 });
+    for (const pad of [...PADEN, '/werken-bij/', '/404/']) {
+      await page.goto(pad);
+      await page.evaluate(() => document.fonts.ready);
+      const gebroken = await page.evaluate(() => {
+        const uit = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walker.nextNode());) {
+          const el = n.parentElement;
+          if (!el || el.closest('script, style, noscript, template, [hidden], .sr-only')) continue;
+          // Woorden = stukken tussen spaties, streepjes, zachte afbreekstreepjes en schuine strepen
+          for (const m of n.textContent.matchAll(/[^\s\-\u00ad/]{2,}/g)) {
+            // Lange webadressen en e-mailadressen mogen afbreken; die passen soms gewoon niet
+            if (/@|\.(nl|com|be|de)\b|^https?:/i.test(m[0])) continue;
+            const regelsVan = (van, tot) => {
+              const r = document.createRange();
+              r.setStart(n, van); r.setEnd(n, tot);
+              return [...r.getClientRects()].filter((x) => x.width > 0.5).map((x) => Math.round(x.top));
+            };
+            if (new Set(regelsVan(m.index, m.index + m[0].length)).size < 2) continue;
+            // Controle per letter: Chrome rekent het zichtbare streepje van een &shy; ervoor soms bij
+            // het volgende woord. De laatste rechthoek van een letter is de letter zelf.
+            const perLetter = new Set([...m[0]].map((_, i) => regelsVan(m.index + i, m.index + i + 1).at(-1)));
+            if (perLetter.size > 1) uit.push(`<${el.tagName.toLowerCase()}> “${m[0]}”`);
+          }
+        }
+        return uit;
+      });
+      for (const g of gebroken) fouten.push(`${breedte}px ${pad} ${g}`);
+    }
+  }
+  expect(fouten, 'Afgebroken woorden; geef de kop meer ruimte of een &shy; op een logische plek').toEqual([]);
+});
+
 test('officieel NIX18-logo staat in de voet, op de bierkaart en bij de walk-in fridge', async ({ page }) => {
   test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg');
   const geladen = (img) => img.evaluate((el) => el.complete && el.naturalWidth > 0);

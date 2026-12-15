@@ -150,6 +150,8 @@ Let op bij nieuwe video's:
 
 Staan in `src/pages/*.mjs` (HTML in JavaScript-templates). Juridische teksten staan in `data/teksten/` (Markdown en JSON). Zoek de zin op en pas hem aan; houd de `${…}`-delen intact.
 
+**Lange woorden in grote koppen.** De koppen zijn groot. Een lang samengesteld woord past dan op een smalle telefoon niet op één regel. Zet in de titel van de paginakop een zacht afbreekstreepje op de logische plek, bijvoorbeeld `loyalty&shy;programma`. Het streepje is alleen te zien als het woord echt moet afbreken, en dan als ‘LOYALTY-’ / ‘PROGRAMMA’. Een titel met een woord van 13 letters of meer krijgt vanzelf een bredere kop. `npm test` controleert op elke pagina, van 320 tot 1440 px breed, dat nergens een woord midden in het woord wordt afgebroken.
+
 ## Nieuwe pagina toevoegen
 
 1. Kopieer bijvoorbeeld `src/pages/cadeaukaart.mjs` naar `src/pages/mijn-pagina.mjs` → URL `/mijn-pagina/`.

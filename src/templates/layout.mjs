@@ -209,6 +209,11 @@ ${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `
 }
 
 export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '' }) {
+  // Een titel met een heel lang woord (zoals 'loyaltyprogramma') krijgt een bredere kop,
+  // anders past dat woord niet binnen de 16ch en wordt het midden in het woord afgebroken.
+  // Geef zo'n woord ook een zacht afbreekstreepje (&shy;) voor smalle telefoons.
+  const langsteWoord = Math.max(...String(titel).replace(/<[^>]*>|&shy;|\u00ad/g, '').split(/[\s-]+/).map((w) => w.length));
+  if (langsteWoord >= 13) klasse = `${klasse} paginakop--lang`.trim();
   return html`
 <header class="paginakop ${klasse}">
   <div class="container paginakop__inhoud">

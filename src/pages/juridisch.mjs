@@ -89,7 +89,7 @@ export function paginas(ctx) {
         titel: 'Voorwaarden loyaltyprogramma',
         omschrijving: 'De algemene voorwaarden van het loyaltyprogramma van Dé Wieëtsjaf in Kerkrade.',
         jsonld: [kruimelJsonLd(ctx, [{ label: 'Voorwaarden', href: '/voorwaarden/' }, { label: 'Loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }])],
-        inhoud: html`${paginakop(ctx, { titel: 'Voorwaarden loyaltyprogramma', kruimel: [{ label: 'Voorwaarden', href: '/voorwaarden/' }, { label: 'Loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }] })}
+        inhoud: html`${paginakop(ctx, { titel: 'Voorwaarden loyalty&shy;programma', kruimel: [{ label: 'Voorwaarden', href: '/voorwaarden/' }, { label: 'Loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }] })}
 <section class="sectie--krap"><div class="container"><div class="proza stapel">${loyalty}</div></div></section>`,
       }),
     },

@@ -26,7 +26,10 @@ img { height: auto; }
 input, button, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
-h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; }
+/* Koppen breken alleen tussen woorden of op een zacht afbreekstreepje (&shy;, met zichtbaar streepje).
+   overflow-wrap is alleen een noodrem tegen horizontaal scrollen; de test 'nergens een woord
+   midden in het woord afgebroken' (tests/e2e/paginas.spec.mjs) zorgt dat die nooit nodig is. */
+h1, h2, h3, h4 { text-wrap: balance; hyphens: manual; overflow-wrap: break-word; }
 
 /* Koppen in Bebas Neue (alleen kapitalen; geen extra letterspatiëring nodig) */
 h1, h2, h3, .kop {
