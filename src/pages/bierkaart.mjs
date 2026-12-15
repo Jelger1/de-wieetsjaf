@@ -108,7 +108,7 @@ ${paginakop(ctx, {
 </section>
 
 <section class="sectie--krap">
-  <div class="container"><p class="klein nix">Geniet, maar drink met mate. NIX18: wij schenken geen alcohol aan jongeren onder de 18 jaar.</p></div>
+  <div class="container"><p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>Geniet, maar drink met mate. Wij schenken geen alcohol aan jongeren onder de 18 jaar.</span></p></div>
 </section>`;
 
   return pagina(ctx, {

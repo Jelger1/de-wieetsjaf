@@ -128,7 +128,8 @@
   font-size: var(--fs-xs); color: rgb(245 230 197 / 0.85);
 }
 .site-voet__onder ul { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
-.site-voet__nix { font-weight: 700; letter-spacing: 0.04em; }
+.site-voet__nix { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; letter-spacing: 0.04em; }
+.site-voet__nix img { height: 1.25rem; width: auto; flex: none; }
 /* Makersvermelding (JelgersDesign): eigen regel onderaan, links uitgelijnd */
 .site-voet__maker { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 .site-voet .site-voet__maker-merk { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--c-creme); }

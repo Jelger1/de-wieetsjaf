@@ -128,7 +128,7 @@ function voet(ctx) {
         <li><a href="/voorwaarden/">Voorwaarden</a></li>
         ${ctx.integraties.consent.actief ? '<li><button type="button" class="linkknop" data-consent-open>Cookievoorkeuren</button></li>' : ''}
       </ul>
-      <p class="site-voet__nix">Geniet, maar drink met mate. NIX18</p>
+      <p class="site-voet__nix">Geniet, maar drink met mate. <img src="/assets/brand/nix18-wit.svg" alt="NIX18" width="73" height="20"></p>
       <p class="site-voet__maker">
         <span>Ontwerp en realisatie:</span>
         <a class="site-voet__maker-merk" href="${MAKER.url}" target="_blank" rel="noopener">${MAKER_LOGO}${MAKER.naam}<span class="sr-only"> (opent in een nieuw tabblad)</span></a>

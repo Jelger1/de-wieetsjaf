@@ -71,6 +71,7 @@ Niet overgenomen: het groen `#136813` uit de huidige site en de Guestplan-instel
 | Woordmerk dé WIEËTSJAF »SINCE 2008« | `assets/brand/woordmerk.svg` (vector uit het Fusion-brandboard) | Kop (bosgroen), voet en mobiel menu (crème), OG-beelden |
 | Rond logo EAT • DRINK • PARTY | `logo-rond` (PNG/WebP, 128/256 px) | **Op de naad** tussen foto en groen vlak, net als in de posts. Maximaal één keer per scherm |
 | Citroen-W, Sanctus-zon | Sanctus-bestanden | Alleen via de taplenzen |
+| NIX18-logo | `assets/brand/nix18-wit.svg`, `nix18-grijs.svg`, `nix18-kleur.svg` (officiële EPS, omgezet en bijgesneden) | Wit in de voet, grijs naast de slogan op de bierkaart en bij de walk-in fridge |
 | Limburgs Abdijbier-keurmerk | Brandboard | Niet gebruikt: volgens `videos/…/LEESMIJ.txt` niet bevestigd voor Mordax en Equinox |
 
 ## 5. Vormentaal en compositie (vertaald naar componenten)

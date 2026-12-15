@@ -2,7 +2,7 @@
 
 Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gegevens ontbreken).
 
-**Antwoorden van de eigenaar op 15-12-2026** (via WhatsApp aan JelgersDesign) zijn verwerkt: punten 1, 4, 6, 11, 12, 13, 16, 24, 27–29, 32, 35, 38, 41 en 42. Daarna ook 11 (cadeaukaart in de zaak) en 38 (walk-ins welkom, annuleren kan gewoon). Nog geen antwoord op: de drankenkaart (33) en de prijs van het wildmenu (24). Voor de overdracht van de huidige site (punt 40) is **Rai**, de huidige websitebeheerder, het aanspreekpunt; het bericht aan hem staat in `../mail-aan-developer-overdracht.txt`.
+**Antwoorden van de eigenaar op 15-12-2026** (via WhatsApp aan JelgersDesign) zijn verwerkt: punten 1, 4, 6, 11, 12, 13, 16, 24, 27–29, 32, 35, 38, 41 en 42. Daarna ook 11 (cadeaukaart in de zaak) en 38 (walk-ins welkom, annuleren kan gewoon). Het NIX18-logo (15) staat er ook in. Nog geen antwoord op: de drankenkaart (33) en de prijs van het wildmenu (24). Voor de overdracht van de huidige site (punt 40) is **Rai**, de huidige websitebeheerder, het aanspreekpunt; het bericht aan hem staat in `../mail-aan-developer-overdracht.txt`.
 
 ## Hoog: vóór livegang
 
@@ -27,7 +27,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 12 | ~~**De Kluis**~~ ✔ 25 personen, scherm/speakers/wifi/airco zelf te bedienen, bestellen via QR, € 25 zaalhuur als de besteding onder € 100 blijft, koffie met vlaai € 8,50 p.p., lunchplank € 16,50 p.p. (eigenaar, 15-12-2026) | – |
 | 13 | ~~**Vacature**~~ ✔ geen vacatures op dit moment (15-12-2026). /werken-bij/ zegt dat nu; de links in de voet en op Over ons zijn weg. Nieuwe vacature: `vacature.open` op true in `data/site.json` | – |
 | 14 | **Volkstoneel-menu**: welke voorstelling en locatie (Theater Kerkrade?) | Eigenaar |
-| 15 | **NIX18-logo** (officieel bestand) toevoegen aan voet en bierkaart (RvA art. 32) | Eigenaar / STIVA |
+| 15 | ~~**NIX18-logo**~~ ✔ officiële bestanden ontvangen (15-12-2026). Wit logo in de voet, grijs logo naast de slogan op /bierkaart/ en /walk-in-fridge/. Bestanden: `assets/brand/nix18-wit.svg`, `nix18-grijs.svg`, `nix18-kleur.svg` | – |
 | 16 | **Gebruiksrechten foto’s**: ✔ de eigenaar is akkoord met alle foto’s die nu op de site staan, en stuurt een map met meer foto’s (15-12-2026). **Nog open:** afspraken met de fotograaf (interieur/gerechten/team/gondels) en de leeftijd van mensen op bierfoto’s (≥ 25 jaar volgens de RvA) | Eigenaar |
 | 17 | **Guestplan**: Stripe alleen laden bij services met betaling? Alt-teksten en taal in de widget? | Guestplan support |
 | 18 | **EAA**: aantal medewerkers en jaaromzet, om te bepalen of de Europese toegankelijkheidswet geldt | Eigenaar |

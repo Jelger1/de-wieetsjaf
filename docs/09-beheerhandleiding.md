@@ -161,6 +161,8 @@ Staan in `src/pages/*.mjs` (HTML in JavaScript-templates). Juridische teksten st
 
 Kleuren, lettertypes, ruimtes en vormen staan op één plek: `css/tokens.css`. Pas daar een kleur aan en hij verandert overal.
 
+Het **NIX18-logo** is het officiële bestand, omgezet naar SVG en strak bijgesneden: `assets/brand/nix18-wit.svg` (op donkergroen, in de voet), `nix18-grijs.svg` (op licht, naast de slogan op de bierkaart en bij de walk-in fridge) en `nix18-kleur.svg` (oranje/geel, nu niet gebruikt). Verander de kleuren of verhoudingen niet; zet het altijd naast ‘Geniet, maar drink met mate.’
+
 ## De Kluis: aanvragen
 
 Het formulier op `/de-kluis/#aanvragen` stelt een e-mail op in het mailprogramma van de bezoeker, gericht aan het adres uit `site.json`. Er wordt niets op de website opgeslagen. De keuzes bij ‘Waarvoor?’ staan bovenaan `src/pages/de-kluis.mjs` (`KLUIS_SOORTEN`). Wil je aanvragen later in een systeem ontvangen (bijv. een formulierdienst of Supabase), dan hoeft alleen `js/modules/kluisaanvraag.js` te veranderen, plus een regel in de privacyverklaring.

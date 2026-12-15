@@ -79,7 +79,7 @@ ${paginakop(ctx, {
     <p class="kop kop-3">Kom kiezen</p>
     <p>Je hoeft niet te reserveren om de fridge in te lopen. Wil je zeker zijn van een tafel, voor een borrel of om te eten? Reserveer dan.</p>
     <div class="knoppen">${reserveerKnop(ctx, { bron: 'walk-in-fridge' })}<a class="knop knop--rand" href="/contact/#openingstijden">Openingstijden</a></div>
-    <p class="klein nix">Geniet, maar drink met mate. NIX18: we schenken geen alcohol aan jongeren onder de 18 jaar.</p>
+    <p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>Geniet, maar drink met mate. We schenken geen alcohol aan jongeren onder de 18 jaar.</span></p>
   </div></div>
 </section>`;
 

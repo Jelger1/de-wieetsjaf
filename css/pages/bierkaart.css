@@ -23,7 +23,9 @@
 
 .bierembed { margin-top: var(--s-6); display: grid; gap: var(--s-5); }
 .bierembed__iframe { width: 100%; height: min(85vh, 60rem); border: 0; background: #fff; border-radius: var(--r-kader); }
-.nix { font-weight: 600; }
+/* NIX18-regel (bierkaart, walk-in fridge): officieel logo (grijze variant) naast de slogan */
+.nix { display: flex; align-items: center; gap: var(--s-3); font-weight: 600; }
+.nix img { height: 1.5rem; width: auto; flex: none; }
 .sanctus .lenzen h3 { color: var(--c-creme); }
 
 .biercijfers { list-style: none; padding: 0; display: grid; gap: var(--s-4); margin-bottom: var(--s-3); }
