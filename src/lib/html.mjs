@@ -28,6 +28,8 @@ export function fmtPrijs(n) {
   return n.toFixed(2).replace('.', ',');
 }
 export const fmtEuro = (n) => `€ ${Number.isInteger(n) ? `${n},-` : n.toFixed(2).replace('.', ',')}`;
+// Bedrag in een lopende zin: € 25, € 100, € 8,50 (zonder ',-').
+export const fmtBedrag = (n) => (Number.isInteger(n) ? `€ ${n}` : fmtEuro(n));
 
 const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MAANDEN_KORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];

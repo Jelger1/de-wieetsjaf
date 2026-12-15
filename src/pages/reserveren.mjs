@@ -5,6 +5,7 @@ export default function reserveren(ctx) {
   const kruimel = [{ label: 'Reserveren', href: '/reserveren/' }];
   const s = ctx.site;
   const g = ctx.integraties.reserveren.guestplan;
+  const max = s.reserveren.onlineMaxPersonen;
   const inhoud = html`
 ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aantal personen in ons reserveringssysteem. Voor lunch, diner of een borrel.', kruimel })}
 
@@ -14,6 +15,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
       <div class="reserveren__actie">
         ${reserveerKnop(ctx, { tekst: 'Open de reserveringen', klasse: 'knop knop--groot', bron: 'reserveerpagina' })}
         <p class="klein">Het reserveringsvenster opent op deze pagina. Werkt dat niet, dan ga je naar <a href="${esc(g.directeLink)}" rel="noopener">de reserveringspagina van Guestplan</a>.</p>
+        <p class="klein reserveren__max">Online reserveren kan tot en met ${max} personen. Met meer personen? Bel <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>
       </div>
       <div class="kader">
         <p class="kader__kop">Liever bellen?</p>

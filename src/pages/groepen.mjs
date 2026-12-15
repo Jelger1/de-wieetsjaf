@@ -1,4 +1,4 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html, picture, fmtBedrag } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 
 const VERENIGINGEN = [
@@ -29,9 +29,9 @@ ${paginakop(ctx, {
       <ul>
         <li>Iedere tafel krijgt één rekening. Splitsen? Dan stuurt één persoon een Tikkie.</li>
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
-        <li>Met een grote groep? Bel of mail ons, dan kijken we samen wat er kan.</li>
+        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch, dan kijken we samen wat er kan.</li>
       </ul>
-      <div class="knoppen"><a class="knop" href="${mail('Reservering voor een groep')}">Mail ons je aanvraag</a><a class="knop knop--rand" href="tel:${s.telefoon.e164}">Bel ${esc(s.telefoon.weergave)}</a></div>
+      <div class="knoppen"><a class="knop" href="tel:${s.telefoon.e164}">Bel ${esc(s.telefoon.weergave)}</a><a class="knop knop--rand" href="${mail('Reservering voor een groep')}">Of mail je aanvraag</a></div>
     </div>
     ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
   </div>
@@ -41,7 +41,7 @@ ${paginakop(ctx, {
   <div class="container kluis-verwijzing__binnen">
     <div class="stapel">
       <h2 id="kluis-titel" class="kop-3">Liever apart? <span class="accent">De Kluis</span></h2>
-      <p>In de oude bankkluis onder de zaak zit je met tot ongeveer 30 personen aan één lange tafel, met scherm, speakers en wifi. Geen zaalhuur. De Kluis is alleen via een trap bereikbaar; de zaak zelf is rolstoelvriendelijk.</p>
+      <p>In de oude bankkluis onder de zaak zit je met tot ${s.kluis.maxPersonen} personen aan één lange tafel, met scherm, speakers, wifi en airco. Vanaf ${fmtBedrag(s.kluis.zaalhuurOnder)} aan eten en drinken betaal je geen zaalhuur. De Kluis is alleen via een trap bereikbaar; de zaak zelf is rolstoelvriendelijk.</p>
     </div>
     <a class="knop" href="/de-kluis/">Bekijk De Kluis</a>
   </div>

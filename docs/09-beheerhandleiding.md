@@ -16,6 +16,19 @@ Voor medewerkers en de beheerder van de website. Alle inhoud staat in **JSON-bes
 ```
 Deze cijfers staan op de homepage, de bierkaart, de walk-in fridge-pagina, Over ons, De Kluis en in Google-omschrijvingen. Pas ze alleen hier aan.
 
+## De Kluis, reserveren en vacature — ook in `data/site.json`
+
+```json
+"kluis":       { "maxPersonen": 25, "zaalhuur": 25, "zaalhuurOnder": 100, "techniek": "…", "vergaderen": { "koffieVlaai": 8.5, "lunchplank": 16.5 } },
+"reserveren":  { "onlineMaxPersonen": 9, "aanbetaling": "Annuleer je tot 2 dagen van tevoren, …" },
+"vacature":    { "open": false },
+"juridisch":   { "statutaireNaam": "Wieetsjaf B.V.", "kvkNummer": "83533028", "btwId": "NL862906908B01" }
+```
+- **`kluis`** staat op `/de-kluis/`, de homepage en `/groepen/`. Bedragen als getal (8.5 wordt € 8,50).
+- **`reserveren.onlineMaxPersonen`** staat onder de reserveerknop en bij Groepen. Pas het ook in Guestplan aan als het verandert.
+- **`vacature.open`**: `true` zet de vacature uit `src/pages/werken-bij.mjs` op de site, met links in de voet en op Over ons. Bij `false` zegt `/werken-bij/` dat er geen vacatures zijn (niet in Google).
+- **`juridisch`** staat in de voet van elke pagina, in de privacyverklaring en in Google.
+
 ## Openingstijden — `data/openingstijden.json`
 
 ```json

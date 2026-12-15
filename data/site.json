@@ -5,7 +5,7 @@
   "omschrijving": "Restaurant, café en speciaalbierzaak aan de Markt in Kerkrade. Lunch, diner, borrel en feestzaal, met meer dan 200 bieren en 50 wijnen in de walk-in fridge.",
   "sinds": 2008,
   "aanbod": {
-    "_uitleg": "Kerncijfers die op meerdere pagina's staan (home, bierkaart, walk-in fridge, over ons, Google). Pas ze alleen hier aan. Bron bieren/wijnen: menukaart 2026 ('meer dan 200 bieren en 50 wijnen'). Bron tappunten: briefing november 2026, nog laten bevestigen (docs/10).",
+    "_uitleg": "Kerncijfers die op meerdere pagina's staan (home, bierkaart, walk-in fridge, over ons, Google). Pas ze alleen hier aan. Bron bieren/wijnen: menukaart 2026 ('meer dan 200 bieren en 50 wijnen'). Tappunten: 19, bevestigd door de eigenaar (15-12-2026).",
     "bieren": "meer dan 200",
     "wijnen": "zo’n 50",
     "tappunten": 19
@@ -43,16 +43,33 @@
   "routeUrl": "https://www.google.com/maps/dir/?api=1&destination=Markt+47%2C+6461+ED+Kerkrade",
   "kaartUrl": "https://maps.app.goo.gl/WiMbP4GzYacAb5ZV6",
   "juridisch": {
-    "_uitleg": "In te vullen door de eigenaar. Niet raden. Zolang een veld null is, toont de site het niet en geeft de build een waarschuwing.",
-    "statutaireNaam": null,
-    "kvkNummer": null,
-    "btwId": null,
-    "_aanwijzing": "In de loyaltyvoorwaarden staat 'Holding De Wieetsjaf bv, gevestigd op markt 47, 6461ED te Kerkrade'. Niet geverifieerd in het Handelsregister."
+    "_uitleg": "Aangeleverd door de eigenaar (15-12-2026). Staat in de voet van elke pagina, in de privacyverklaring en in Google (structured data). Niet raden: zolang een veld null is, toont de site het niet en geeft de build een waarschuwing.",
+    "statutaireNaam": "Wieetsjaf B.V.",
+    "kvkNummer": "83533028",
+    "btwId": "NL862906908B01",
+    "_aanwijzing": "De eigenaar schreef 'Wieetsjaf bv' en 'NL8629.06.908.B.01' (zelfde nummer, zonder puntjes genoteerd). De loyaltyvoorwaarden van Loyalty in a Box noemen nog 'Holding De Wieetsjaf bv': dat is de tekst van die dienst, niet van deze site."
   },
   "cadeaukaart": {
-    "_uitleg": "Cadeaukaart via GiveACard (webshop) en saldocheck via Loyalty in a Box, beide overgenomen van de huidige site. Shop-URL nog niet bekend: aanleveren door eigenaar.",
+    "_uitleg": "Online verkoop via GiveACard stopt (eigenaar, 15-12-2026: de commissie is te hoog). shopUrl blijft daarom null: de site verwijst dan naar de zaak en de mail. Het saldo checken blijft via Loyalty in a Box. Komt er ooit een andere webshop, vul dan hier de link in.",
     "shopUrl": null,
     "saldoUrl": "https://service2.loyaltyinabox.com/CardBalanceChecker/2/paymentapi.aspx?cmd=showbalance&username=70101&lang=nl-NL&responsive=1"
+  },
+  "kluis": {
+    "_uitleg": "De Kluis (bankkluis in de kelder). Bevestigd door de eigenaar (15-12-2026). Staat op /de-kluis/, de homepage en /groepen/. Bedragen in euro's.",
+    "maxPersonen": 25,
+    "zaalhuur": 25,
+    "zaalhuurOnder": 100,
+    "techniek": "Scherm, speakers, wifi en airco die je zelf bedient",
+    "vergaderen": { "koffieVlaai": 8.5, "lunchplank": 16.5 }
+  },
+  "reserveren": {
+    "_uitleg": "Bevestigd door de eigenaar (15-12-2026). onlineMaxPersonen: tot en met dit aantal kan online; met meer personen graag bellen. aanbetaling: wat er gebeurt bij annuleren (gondels € 100 en kerstdiner € 25 p.p.).",
+    "onlineMaxPersonen": 9,
+    "aanbetaling": "Annuleer je tot 2 dagen van tevoren, dan krijg je de aanbetaling terug. Daarna helaas niet meer."
+  },
+  "vacature": {
+    "_uitleg": "open: true zet de vacature (tekst in src/pages/werken-bij.mjs) weer op de site, met link in de voet en op Over ons. Bij false staat er op /werken-bij/ dat er nu geen vacatures zijn (niet in Google). Eigenaar 15-12-2026: geen vacatures op dit moment.",
+    "open": false
   },
   "nieuwsbrief": {
     "_uitleg": "De huidige inschrijving loopt via MailPoet (WordPress). Na de overstap is een nieuwe aanbieder nodig. Vul hier de form-action in zodra die er is; tot die tijd toont de site geen formulier.",

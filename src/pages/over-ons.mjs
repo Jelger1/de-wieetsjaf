@@ -47,7 +47,12 @@ ${paginakop(ctx, {
     <div class="proza stapel">
       <h2 id="wandel-titel">Wandelaars en fietsers</h2>
       <p class="lead">Veel wandelroutes door Zuid-Limburg komen langs Kerkrade. Begin je tocht met koffie en vlaai, of sluit hem af met een koud speciaalbier of een warme maaltijd op ons terras.</p>
-      <p>Op <a href="https://wandelgidszuidlimburg.com/?s=wieetsjaf&amp;submit=Go" rel="noopener">Wandelgids Zuid-Limburg</a> vind je honderden routes door het Zuid-Limburgse landschap. Via <a href="https://www.smart-market.nl/search?q=wieetsjaf&amp;options%5Bprefix%5D=last" rel="noopener">Smart Market</a> vind je aanbiedingen voor wandelaars bij Dé Wieëtsjaf.</p>
+      <p>Op <a href="https://wandelgidszuidlimburg.com/?s=wieetsjaf&amp;submit=Go" rel="noopener">Wandelgids Zuid-Limburg</a> vind je honderden routes door het Zuid-Limburgse landschap.</p>
+      <div class="kader">
+        <p class="kader__kop">Voordeel voor wandelaars</p>
+        <p>Via Smart Market vind je aanbiedingen voor wandelaars bij Dé Wieëtsjaf.</p>
+        <p style="margin-top:var(--s-3)"><a class="knop knop--rand" href="https://www.smart-market.nl/search?q=wieetsjaf&amp;options%5Bprefix%5D=last" rel="noopener">Bekijk de aanbiedingen</a></p>
+      </div>
     </div>
     ${picture('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 22rem, 90vw' })}
   </div>
@@ -70,10 +75,10 @@ ${paginakop(ctx, {
 
 <section class="sectie">
   <div class="container raster-2">
-    <div class="stapel">
+    ${s.vacature?.open ? `<div class="stapel">
       <h2 class="kop-3">Werken bij Dé Wieëtsjaf</h2>
       <p>Enthousiast over speciaalbier en gastvrijheid? <a href="/werken-bij/">Bekijk de vacature</a>.</p>
-    </div>
+    </div>` : ''}
     <div class="stapel">
       <h2 class="kop-3">Kom langs</h2>
       <div class="knoppen">${reserveerKnop(ctx, { bron: 'over-ons' })}<a class="knop knop--rand" href="/contact/">Contact & route</a></div>

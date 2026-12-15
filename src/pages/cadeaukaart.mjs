@@ -17,6 +17,10 @@ ${paginakop(ctx, { titel: 'Cadeaukaart', lead: 'Geef een avond bij Dé Wieëtsja
         <p style="margin-top:var(--s-3)"><a class="knop knop--rand" href="${esc(c.saldoUrl)}" rel="noopener">Saldo checken</a></p>
       </div>
       <p>Betalen met je cadeaukaart? Vertel het ons vóór het afrekenen.</p>
+      <div class="kader">
+        <p class="kader__kop">Of geef bier cadeau</p>
+        <p>Kies drie flesjes uit de <a href="/walk-in-fridge/">walk-in fridge</a>. Daar hebben we een leuke cadeauverpakking voor, die je zo meeneemt.</p>
+      </div>
       <p class="klein">Spaar je ook punten bij ons? Lees de <a href="/voorwaarden/loyaltyprogramma/">voorwaarden van het loyaltyprogramma</a>.</p>
     </div>
     ${picture('wijnen', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}

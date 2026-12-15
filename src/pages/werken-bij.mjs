@@ -1,7 +1,8 @@
 import { esc, html, picture } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 
-// Bron: vacaturebeeld op wieetsjaf.nl/vacatures (november 2026). Laat de eigenaar bevestigen of de vacature nog openstaat.
+// Bron: vacaturebeeld op wieetsjaf.nl/vacatures (november 2026). Of hij op de site staat, bepaalt data/site.json → vacature.open
+// (15-12-2026: geen vacatures). Dicht: de pagina zegt dat er nu geen vacatures zijn, staat niet in Google en niet in de sitemap.
 // Feiten uit de oude vacature: 21+, ervaring in de bediening, affiniteit met speciaalbier, horeca-cao, training in speciaalbier, doorgroeien.
 const VACATURE = {
   titel: 'Medewerker bediening met passie voor speciaalbier',
@@ -11,8 +12,26 @@ const VACATURE = {
   bieden: ['Salaris volgens de horeca-cao.', 'Training in speciaalbier: bierstijlen en bier-spijscombinaties.', 'Ruimte om je te ontwikkelen en door te groeien.', 'Een hecht team aan de Markt in Kerkrade.'],
 };
 
+function geenVacatures(ctx, kruimel) {
+  const inhoud = html`
+${paginakop(ctx, { titel: 'Werken bij Dé Wieëtsjaf', lead: 'Op dit moment hebben we geen vacatures.', kruimel })}
+<section class="sectie">
+  <div class="container container--smal stapel">
+    <p>Komt er een plek vrij, dan zie je de vacature hier.</p>
+    <p><a class="tekstlink" href="/over-ons/">Lees meer over Dé Wieëtsjaf</a></p>
+  </div>
+</section>`;
+  return {
+    pad: '/werken-bij/',
+    geenSitemap: true,
+    redirectDoel: true, // oude links (/vacatures/ e.d.) komen hier uit, niet op de homepage
+    html: pagina(ctx, { pad: '/werken-bij/', titel: 'Werken bij Dé Wieëtsjaf', omschrijving: 'Op dit moment heeft Dé Wieëtsjaf in Kerkrade geen vacatures.', inhoud, noindex: true, jsonld: [kruimelJsonLd(ctx, kruimel)] }),
+  };
+}
+
 export default function werkenBij(ctx) {
   const kruimel = [{ label: 'Werken bij', href: '/werken-bij/' }];
+  if (!ctx.site.vacature?.open) return geenVacatures(ctx, kruimel);
   const v = VACATURE;
   const lijst = (titel, items) => `<div><h3>${esc(titel)}</h3><ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
   const inhoud = html`

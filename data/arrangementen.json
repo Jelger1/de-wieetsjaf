@@ -34,7 +34,7 @@
         ],
         [
           "Aanbetaling",
-          "Bij online reserveren betaal je € 100 aanbetaling"
+          "Bij online reserveren betaal je € 100 aanbetaling. Annuleer je tot 2 dagen van tevoren, dan krijg je die terug. Daarna helaas niet meer"
         ],
         [
           "Dranken & extra’s",
@@ -219,7 +219,7 @@
         ],
         [
           "Aanbetaling",
-          "€ 25 per persoon bij online reserveren"
+          "€ 25 per persoon bij online reserveren. Annuleer je tot 2 dagen van tevoren, dan krijg je die terug. Daarna helaas niet meer"
         ],
         [
           "Reserveren",
@@ -229,18 +229,25 @@
     },
     {
       "id": "chefsmenu",
-      "titel": "Chefsmenu november",
-      "ondertitel": "Herfst en wild in de hoofdrol",
+      "titel": "Wildmenu",
+      "ondertitel": "Hert, duif en wild zwijn, t/m 30 december",
       "actief": true,
       "uitgelicht": false,
       "vanaf": "2026-11-01",
-      "tot": "2026-11-30",
-      "kort": "Elke maand een nieuw chefsmenu. In november: herfst- en wildproducten in de hoofdrol.",
+      "tot": "2026-12-30",
+      "kort": "Het wildmenu van de chef loopt door tot en met 30 december: pastrami van hert, duif, wild zwijn en een dessert met cranberry.",
+      "_status": "Eigenaar 15-12-2026: het wildmenu loopt door t/m 30 december. De prijs is nog niet bekend.",
+      "feiten": [
+        [
+          "Wanneer",
+          "Tot en met woensdag 30 december 2026"
+        ]
+      ],
       "prijs": null,
       "_let_op": "Prijs van het chefsmenu staat niet op de huidige site. Aanvullen.",
       "menus": [
         {
-          "titel": "Chefsmenu november 2026",
+          "titel": "Wildmenu",
           "prijs": null,
           "noot": "Laat je verrassen door de smaken van het seizoen.",
           "gangen": [

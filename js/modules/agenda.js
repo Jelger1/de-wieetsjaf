@@ -48,9 +48,12 @@ export function initAgenda(config = {}) {
   document.querySelectorAll('[data-terugkerend-lijst]').forEach((ul) => {
     const t = terugkerend.get(ul.dataset.terugkerendLijst);
     const eerste = ul.querySelector('li')?.dataset.datum;
-    if (!t || !eerste || eerste >= vandaag) return;
+    if (!t || !eerste) return;
     const n = ul.children.length;
     const data = terugkerendeData(t, vandaag, n + 1).slice(1); // de eerste staat al in het grote blok
+    // Klopt de lijst nog? Ook als de eerste datum in de lijst nog niet voorbij is, kan het grote blok al
+    // zijn doorgeschoven (de editie van de bouwdatum is geweest). Dan schuift de lijst één editie mee.
+    if (data[0] === eerste) return;
     [...ul.children].forEach((li, i) => {
       const iso = data[i];
       if (!iso) { li.hidden = true; return; }

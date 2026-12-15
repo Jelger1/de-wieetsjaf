@@ -1,10 +1,10 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html, picture, fmtBedrag } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { keukenSamenvatting } from '../templates/componenten.mjs';
 
 // De Kluis: zakelijke propositie (vergaderen, proeverij, groepsuitje, besloten feest).
-// Bron feiten: intakegesprek / voorstel JelgersDesign (nov. 2026): ± 30 personen aan een lange tafel, geen zaalhuur,
-// scherm en speakers zelf te bedienen plus wifi, bestellen via QR. Status: te bevestigen door de eigenaar (docs/10, punt 12).
+// Feiten (aantal personen, zaalhuur, techniek, prijzen voor een vergadering) staan in data/site.json → kluis,
+// bevestigd door de eigenaar op 15-12-2026, net als bestellen via QR.
 // Er zijn nog geen foto's van De Kluis (docs/12-fotografie-shotlist.md); daarom tonen we hier alleen wat er geserveerd wordt.
 // Aanvragen: het formulier stelt een e-mail op in het mailprogramma van de bezoeker (geen opslag op de site).
 // Zonder JavaScript staan er een gewone mail- en bellink.
@@ -13,6 +13,7 @@ export const KLUIS_SOORTEN = ['Vergadering of overleg', 'Proeverij (bier of wijn
 export default function deKluis(ctx) {
   const kruimel = [{ label: 'De Kluis', href: '/de-kluis/' }];
   const s = ctx.site;
+  const k = s.kluis;
   const mail = `mailto:${s.email}?subject=${encodeURIComponent('Aanvraag De Kluis')}`;
   const inhoud = html`
 ${paginakop(ctx, {
@@ -29,9 +30,10 @@ ${paginakop(ctx, {
       <h2 id="kluis-titel">Een echte <span class="accent streep">bankkluis</span></h2>
       <p class="lead">Dé Wieëtsjaf zit in het voormalige Rabobank-gebouw aan de Markt. De bank is vertrokken, de kluis in de kelder is gebleven. Daar zit je met je gezelschap aan één lange tafel, beneden en apart van de zaak.</p>
       <dl class="feiten">
-        <div><dt>Gezelschap</dt><dd>Tot ongeveer 30 personen aan één lange tafel, flexibel in te delen</dd></div>
-        <div><dt>Zaalhuur</dt><dd>Geen. Je betaalt alleen wat je eet en drinkt</dd></div>
-        <div><dt>Techniek</dt><dd>Scherm en speakers die je zelf bedient, plus wifi</dd></div>
+        <div><dt>Gezelschap</dt><dd>Tot ${k.maxPersonen} personen aan één lange tafel, flexibel in te delen</dd></div>
+        <div><dt>Zaalhuur</dt><dd>${fmtBedrag(k.zaalhuur)} als je samen minder dan ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken besteedt. Daarboven betaal je alleen wat je eet en drinkt</dd></div>
+        <div><dt>Techniek</dt><dd>${esc(k.techniek)}</dd></div>
+        <div><dt>Vergaderen</dt><dd>Koffie met vlaai ${fmtBedrag(k.vergaderen.koffieVlaai)} p.p., een lunchplank ${fmtBedrag(k.vergaderen.lunchplank)} p.p.</dd></div>
         <div><dt>Bestellen</dt><dd>Eten en drinken bestel je via een QR-code aan tafel</dd></div>
         <div><dt>Keuken</dt><dd>${keukenSamenvatting(ctx.tijden).replace(/^Keuken d/, 'D')}</dd></div>
         <div><dt>Bereikbaarheid</dt><dd>${esc(s.bereikbaarheid.tekstKluis)} De zaak zelf is wel rolstoelvriendelijk.</dd></div>
@@ -47,7 +49,7 @@ ${paginakop(ctx, {
     <div class="kluis-gebruik__raster">
       <div class="kluis-gebruik__lijst">
         <h3 class="kop-4">Vergaderen</h3>
-        <p>Een overleg, teamdag of bestuursvergadering. Met koffie en vlaai, een lunchplank tussendoor en je presentatie op het grote scherm.</p>
+        <p>Een overleg, teamdag of bestuursvergadering. Met koffie en vlaai (${fmtBedrag(k.vergaderen.koffieVlaai)} p.p.), een lunchplank tussendoor (${fmtBedrag(k.vergaderen.lunchplank)} p.p.) en je presentatie op het grote scherm.</p>
         <h3 class="kop-4">Proeverij</h3>
         <p>Bier of wijn proeven met je groep, beneden aan de lange tafel.</p>
         <h3 class="kop-4">Groepsuitje</h3>
@@ -57,7 +59,7 @@ ${paginakop(ctx, {
       </div>
       <div class="kluis-gebruik__beelden">
         <figure>${picture('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 16rem, 45vw' })}<figcaption class="bijschrift">Koffie en gebak</figcaption></figure>
-        <figure>${picture('lunchplank', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 16rem, 45vw' })}<figcaption class="bijschrift">Lunchplankje</figcaption></figure>
+        <figure>${picture('lunchplank', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 16rem, 45vw' })}<figcaption class="bijschrift">Lunchplank</figcaption></figure>
       </div>
     </div>
   </div>
@@ -95,7 +97,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/de-kluis/',
     titel: 'De Kluis: vergaderen in een bankkluis in Kerkrade',
-    omschrijving: 'Vergaderen, proeven of een besloten feest in de oude Rabobank-kluis onder Dé Wieëtsjaf in Kerkrade. Tot ± 30 personen, geen zaalhuur, scherm en wifi.',
+    omschrijving: `Vergaderen, proeven of een besloten feest in de oude Rabobank-kluis onder Dé Wieëtsjaf in Kerkrade. Tot ${k.maxPersonen} personen, met scherm, wifi en airco.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-kluis',

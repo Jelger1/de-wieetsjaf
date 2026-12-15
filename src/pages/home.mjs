@@ -1,4 +1,4 @@
-import { esc, html, picture, icoon } from '../lib/html.mjs';
+import { esc, html, picture, icoon, fmtBedrag } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
 import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
@@ -153,9 +153,9 @@ ${seizoen ? html`
       </div>
     </div>
     <dl class="kluisblok__feiten">
-      <div><dt>Tot ± 30</dt><dd>personen aan één lange tafel</dd></div>
-      <div><dt>Geen zaalhuur</dt><dd>je betaalt wat je eet en drinkt</dd></div>
-      <div><dt>Scherm & speakers</dt><dd>zelf te bedienen, met wifi</dd></div>
+      <div><dt>Tot ${s.kluis.maxPersonen}</dt><dd>personen aan één lange tafel</dd></div>
+      <div><dt>Geen zaalhuur</dt><dd>vanaf ${fmtBedrag(s.kluis.zaalhuurOnder)} aan eten en drinken</dd></div>
+      <div><dt>Scherm & speakers</dt><dd>zelf te bedienen, met wifi en airco</dd></div>
     </dl>
   </div>
 </section>

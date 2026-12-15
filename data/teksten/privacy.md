@@ -4,7 +4,7 @@
 Dé Wieëtsjaf gaat zorgvuldig om met je persoonsgegevens. In deze verklaring lees je welke gegevens we verwerken, waarom, hoe lang we ze bewaren en welke rechten je hebt.
 
 ## Wie zijn wij?
-Verantwoordelijk voor de verwerking van je gegevens is **[statutaire naam, bijvoorbeeld de B.V. die de zaak exploiteert]**, Markt 47, 6461 ED Kerkrade, KvK-nummer **[in te vullen]**. Vragen over privacy? Mail naar [info@wieetsjaf.nl](mailto:info@wieetsjaf.nl) of bel 045 888 85 42.
+Verantwoordelijk voor de verwerking van je gegevens is Wieetsjaf B.V., Markt 47, 6461 ED Kerkrade, KvK-nummer 83533028. Vragen over privacy? Mail naar [info@wieetsjaf.nl](mailto:info@wieetsjaf.nl) of bel 045 888 85 42.
 
 ## Welke gegevens verwerken we, en waarom?
 
@@ -35,7 +35,8 @@ We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen 
 - **[Hostingpartij]**: hosting van de website.
 - **Supabase**: database van de nieuwsbrieflijst en de afmeldfunctie, op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
 - **Resend** (Verenigde Staten): het versturen van de nieuwsbrief, via servers in Ierland. **[Verwerkersovereenkomst en eventuele doorgifte buiten de EER: te bevestigen.]**
-- **[Loyalty in a Box / GiveACard / Stripe]**: loyaltyprogramma, cadeaukaarten en betalingen. **[Rol en verwerkersovereenkomsten te bevestigen.]**
+- **Loyalty in a Box**: het loyaltyprogramma en het saldo van cadeaukaarten. **[Rol en verwerkersovereenkomst te bevestigen.]**
+- **Stripe** (via Guestplan): het betalen van een aanbetaling bij online reserveren. **[Rol en verwerkersovereenkomst te bevestigen.]**
 
 **[Te controleren: worden gegevens buiten de Europese Economische Ruimte verwerkt? Zo ja: door wie en op welke grondslag.]**
 

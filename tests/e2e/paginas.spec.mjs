@@ -55,7 +55,7 @@ test('404-pagina geeft status 404 met eigen opmaak', async ({ page }) => {
 });
 
 test('oude URL’s worden doorgestuurd (301)', async ({ request }) => {
-  for (const [van, naar] of [['/wijnkaart/', '/bierkaart/#wijn'], ['/kerstmenu-2026/', '/arrangementen/kerstmenu-2026/'], ['/saldo-2/', '/cadeaukaart/'], ['/verenigingen/', '/groepen/#verenigingen']]) {
+  for (const [van, naar] of [['/wijnkaart/', '/bierkaart/#wijn'], ['/kerstmenu-2026/', '/arrangementen/kerstmenu-2026/'], ['/saldo-2/', '/cadeaukaart/'], ['/verenigingen/', '/groepen/#verenigingen'], ['/vacatures/', '/werken-bij/']]) {
     const r = await request.get(van, { maxRedirects: 0 });
     expect(r.status(), van).toBe(301);
     expect(r.headers().location, van).toBe(naar);
@@ -73,4 +73,38 @@ test('alle interne links werken', async ({ page, request }) => {
     const r = await request.get(href);
     expect(r.status(), href).toBeLessThan(400);
   }
+});
+
+test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async ({ page, request }) => {
+  test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg');
+  await page.goto('/');
+  await expect(page.locator('.site-voet__onder')).toContainText('Wieetsjaf B.V. · KvK 83533028 · btw NL862906908B01');
+  await expect(page.locator('.site-voet a[href="/werken-bij/"]')).toHaveCount(0);
+  await expect(page.locator('.kluisblok')).toContainText('Tot 25');
+  await expect(page.locator('.kluisblok')).not.toContainText('30');
+
+  await page.goto('/de-kluis/');
+  const feiten = page.locator('.kluis .feiten');
+  await expect(feiten).toContainText('Tot 25 personen');
+  await expect(feiten).toContainText('€ 25 als je samen minder dan € 100');
+  await expect(feiten).toContainText('wifi en airco');
+  await expect(feiten).toContainText('Koffie met vlaai € 8,50 p.p., een lunchplank € 16,50 p.p.');
+
+  await page.goto('/reserveren/');
+  await expect(page.locator('.reserveren__actie')).toContainText('tot en met 9 personen');
+
+  await page.goto('/walk-in-fridge/');
+  await expect(page.locator('main')).toContainText('meenemen naar huis');
+
+  await page.goto('/arrangementen/alpine-gondel-dining/');
+  await expect(page.locator('main .feiten').first()).toContainText('tot 2 dagen van tevoren');
+
+  // Geen vacature: de pagina zegt dat, staat niet in de sitemap en niet in het menu op Over ons
+  await page.goto('/werken-bij/');
+  await expect(page.locator('h1')).toHaveText(/Werken bij/);
+  await expect(page.locator('main')).toContainText('geen vacatures');
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/werken-bij/');
+  await page.goto('/over-ons/');
+  await expect(page.locator('main a[href="/werken-bij/"]')).toHaveCount(0);
+  await expect(page.locator('#wandelen .kader')).toContainText('Voordeel voor wandelaars');
 });

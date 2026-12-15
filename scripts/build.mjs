@@ -93,6 +93,8 @@ if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart))
 
 // -------------------------------------------------------------- Pagina's
 const paginas = [];
+// Pagina's buiten de sitemap die wel een geldig doel voor een redirect zijn (zoals /werken-bij/ zonder vacature).
+const extraDoelen = [];
 for (const bestand of fs.readdirSync(path.join(root, 'src/pages')).filter((f) => f.endsWith('.mjs')).sort()) {
   const mod = await import(pathToFileURL(path.join(root, 'src/pages', bestand)).href);
   const resultaten = [];
@@ -104,6 +106,7 @@ for (const bestand of fs.readdirSync(path.join(root, 'src/pages')).filter((f) =>
     const rel = item.bestand || (item.pad === '/' ? 'index.html' : `${item.pad.replace(/^\//, '')}index.html`);
     schrijf(rel, item.html);
     if (!item.geenSitemap) paginas.push(item.pad);
+    else if (item.redirectDoel) extraDoelen.push(item.pad);
   }
 }
 
@@ -136,7 +139,7 @@ const berichten = fs.existsSync(path.join(root, 'data/redirects-berichten.json')
 // Vangnet: een redirect mag nooit naar een pagina wijzen die (inmiddels) niet meer gebouwd wordt, zoals een
 // verlopen arrangement of evenement. Dan gaat hij naar de dichtstbijzijnde bovenliggende pagina die wel bestaat.
 // Een redirect vanaf een pad dat zelf een pagina is, vervalt (anders is die pagina onbereikbaar of ontstaat een lus).
-const bestaat = new Set(paginas);
+const bestaat = new Set([...paginas, ...extraDoelen]);
 const naarBestaand = (doel) => {
   if (!doel.startsWith('/')) return doel;
   const [pad] = doel.split('#');
