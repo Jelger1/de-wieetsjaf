@@ -50,7 +50,7 @@
     "_aanwijzing": "De eigenaar schreef 'Wieetsjaf bv' en 'NL8629.06.908.B.01' (zelfde nummer, zonder puntjes genoteerd). De loyaltyvoorwaarden van Loyalty in a Box noemen nog 'Holding De Wieetsjaf bv': dat is de tekst van die dienst, niet van deze site."
   },
   "cadeaukaart": {
-    "_uitleg": "Online verkoop via GiveACard stopt (eigenaar, 15-12-2026: de commissie is te hoog). shopUrl blijft daarom null: de site verwijst dan naar de zaak en de mail. Het saldo checken blijft via Loyalty in a Box. Komt er ooit een andere webshop, vul dan hier de link in.",
+    "_uitleg": "Online verkoop via GiveACard stopt (eigenaar, 15-12-2026: de commissie is te hoog). shopUrl blijft daarom null. In de zaak kun je wel een cadeaukaart kopen (bevestigd 15-12-2026); dat zegt de site dan. Het saldo checken blijft via Loyalty in a Box. Komt er ooit een andere webshop, vul dan hier de link in.",
     "shopUrl": null,
     "saldoUrl": "https://service2.loyaltyinabox.com/CardBalanceChecker/2/paymentapi.aspx?cmd=showbalance&username=70101&lang=nl-NL&responsive=1"
   },

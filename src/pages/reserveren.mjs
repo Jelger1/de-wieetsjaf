@@ -23,10 +23,11 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
       </div>
       <h2 class="kop-3" style="margin-top:var(--s-6)">Goed om te weten</h2>
       <ul class="proza">
+        <li>Reserveren hoeft niet: ook zonder reservering ben je welkom. Wil je zeker zijn van een tafel, dan raden we het wel aan.</li>
         <li>Allergieën of dieetwensen? Zet ze bij je reservering, dan houden we er rekening mee.</li>
         <li>Met een grote groep? <a href="/groepen/">Bekijk de mogelijkheden</a>. Voor een vergadering of besloten gezelschap in <a href="/de-kluis/">De Kluis</a> vraag je de ruimte apart aan.</li>
         <li>Alles over de Alpine gondels en het kerstmenu vind je bij de <a href="/arrangementen/">arrangementen</a>.</li>
-        <li>Je reservering wijzigen of annuleren? Bel of mail ons.</li>
+        <li>Toch verhinderd of iets wijzigen? Annuleren kan gewoon: bel of mail ons.</li>
       </ul>
       <p class="klein">Reserveren verloopt via Guestplan. In onze <a href="/privacy/">privacyverklaring</a> lees je wat er met je gegevens gebeurt.</p>
     </div>

@@ -2,7 +2,7 @@
 
 Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gegevens ontbreken).
 
-**Antwoorden van de eigenaar op 15-12-2026** (via WhatsApp aan JelgersDesign) zijn verwerkt: punten 1, 4, 6, 11, 12, 13, 16, 24, 27–29, 32, 35, 38, 41 en 42. Nog geen antwoord op: de drankenkaart (33), walk-ins en annuleren van een gewone reservering (38) en de prijs van het wildmenu (24). De eigenaar noemde **Rai** als aanspreekpunt (‘je kunt contact opnemen met Rai’).
+**Antwoorden van de eigenaar op 15-12-2026** (via WhatsApp aan JelgersDesign) zijn verwerkt: punten 1, 4, 6, 11, 12, 13, 16, 24, 27–29, 32, 35, 38, 41 en 42. Daarna ook 11 (cadeaukaart in de zaak) en 38 (walk-ins welkom, annuleren kan gewoon). Nog geen antwoord op: de drankenkaart (33) en de prijs van het wildmenu (24). Voor de overdracht van de huidige site (punt 40) is **Rai**, de huidige websitebeheerder, het aanspreekpunt; het bericht aan hem staat in `../mail-aan-developer-overdracht.txt`.
 
 ## Hoog: vóór livegang
 
@@ -11,7 +11,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 1 | ~~**Statutaire naam, KvK-nummer, btw-id**~~ ✔ Wieetsjaf B.V., KvK 83533028, btw NL862906908B01 (eigenaar, 15-12-2026). Staat in de voet, de privacyverklaring en in Google | – | `data/site.json` → `juridisch` |
 | 2 | **Privacyverklaring** afronden: hostingpartij, nieuwsbriefdienst, bewaartermijnen, doorgifte buiten de EER. Daarna het concept-label weghalen | Eigenaar (+ jurist) | `data/teksten/privacy.md`, `src/pages/juridisch.mjs` |
 | 3 | **Verwerkersovereenkomsten** met Guestplan (en Stripe), hosting, Supabase/Resend (nieuwsbrief) en Loyalty in a Box. GiveACard valt af (zie 11) | Eigenaar | – |
-| 4 | **Voorwaarden bij aanbetalingen** (gondel € 100, kerst € 25 p.p.). ✔ *Annuleren:* tot 2 dagen van tevoren krijg je de aanbetaling terug, daarna niet (eigenaar, 15-12-2026); staat bij de gondels en het kerstmenu. **Nog open:** geldt dit ook voor High Wine? ‘Geen herroepingsrecht’ en de voorwaarden in Guestplan instellen | Eigenaar | Guestplan-instellingen |
+| 4 | **Voorwaarden bij aanbetalingen** (gondel € 100, kerst € 25 p.p.). ✔ *Annuleren:* tot 2 dagen van tevoren krijg je de aanbetaling terug, daarna niet (eigenaar, 15-12-2026); staat bij de gondels en het kerstmenu. **Nog open:** ‘geen herroepingsrecht’ en de voorwaarden in Guestplan instellen. (Voor High Wine noemt de site geen annuleringsregel.) | Eigenaar | Guestplan-instellingen |
 | 5 | **Hosting kiezen** en de domeinoverstap plannen (advies: Cloudflare Pages; zie README). DNS pas omzetten na akkoord | Eigenaar / JelgersDesign | – |
 | 6 | **Menukaart**: ✔ de kaart van oktober is actueel (eigenaar, 15-12-2026). Nog even nalopen: de redactionele correcties (Caesar, Focaccia, Cannelloni, Gnocchi, Gruyère; ‘opgelsagen’ → ‘opgeslagen’) | Keuken | `data/menukaart.json` |
 
@@ -23,7 +23,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 8 | ✅ **Untappd**: Premium is bevestigd (25-11-2026). Nog nodig: een **read-only API-token** van de primaire gebruiker, plus het e-mailadres van die gebruiker en het **menu-ID** van de bierkaart (stappen in 03, ‘Toegang krijgen’) | Eigenaar |
 | 9 | **Keukentijden**: is de keuken op maandag vanaf 12.00 open? Desserts tot 21.00 terwijl de keuken om 20.00 sluit? | Eigenaar |
 | 10 | ✅ **Nieuwsbriefdienst** kiezen (MailPoet werkt alleen met WordPress) en de 6.000 adressen met toestemmingsbewijs overzetten. *Stand 14-12-2026:* lijst staat in Supabase en mailen gaat via Resend. **Nog nodig:** een aanmeldformulier op de site (nu alleen knoppen naar Instagram/Facebook), en een MailPoet-export met status en aanmelddatums (toestemmingsbewijs, afmelders) van de huidige developer | Eigenaar / JelgersDesign |
-| 11 | ~~**Cadeaukaart online**~~ ✔ GiveACard stopt: de commissie is te hoog (eigenaar, 15-12-2026). De site verkoopt geen cadeaukaarten online; saldo checken blijft via Loyalty in a Box. **Nog open:** kun je een cadeaukaart nog in de zaak kopen? De site zegt nu ‘vraag ernaar in de zaak of mail’ | Eigenaar | `data/site.json` → `cadeaukaart` |
+| 11 | ~~**Cadeaukaart online**~~ ✔ GiveACard stopt: de commissie is te hoog (eigenaar, 15-12-2026). De site verkoopt geen cadeaukaarten online; saldo checken blijft via Loyalty in a Box. In de zaak kun je wel een cadeaukaart kopen (15-12-2026); dat staat op /cadeaukaart/ | Eigenaar | `data/site.json` → `cadeaukaart` |
 | 12 | ~~**De Kluis**~~ ✔ 25 personen, scherm/speakers/wifi/airco zelf te bedienen, bestellen via QR, € 25 zaalhuur als de besteding onder € 100 blijft, koffie met vlaai € 8,50 p.p., lunchplank € 16,50 p.p. (eigenaar, 15-12-2026) | – |
 | 13 | ~~**Vacature**~~ ✔ geen vacatures op dit moment (15-12-2026). /werken-bij/ zegt dat nu; de links in de voet en op Over ons zijn weg. Nieuwe vacature: `vacature.open` op true in `data/site.json` | – |
 | 14 | **Volkstoneel-menu**: welke voorstelling en locatie (Theater Kerkrade?) | Eigenaar |
@@ -62,7 +62,7 @@ Op volgorde van belang. Waar ‘staat al op de site’ staat, is de tekst gebase
 | 35 | ~~**Pdf van de papieren kaart**~~ ✔ de kaart van oktober is actueel (15-12-2026). Bij een nieuwe kaart het bestand vervangen | `assets/downloads/`, `data/menukaart.json` → `pdf` |
 | 36 | **Aanvragen De Kluis** komen nu binnen als e-mail via het mailprogramma van de bezoeker. Liever een formulier dat direct verstuurt (formulierdienst of Supabase)? Dat vraagt een aanvulling op de privacyverklaring | `js/modules/kluisaanvraag.js` |
 | 37 | **Meten**: wil je reserveerklikken en Kluis-aanvragen meten? Dan eerst het toestemmingsmechanisme aanzetten (punt 22); de meetpunten staan klaar (`09-beheerhandleiding.md`, ‘Meten’) | `data/integraties.json` → `consent` |
-| 38 | **Reserveerbeleid in gewone taal**: ✔ online t/m 9 personen, met meer personen telefonisch (15-12-2026); staat onder de reserveerknop en bij Groepen. **Nog open:** zijn walk-ins welkom aan de bar? Tot wanneer kun je een gewone reservering annuleren? | `src/pages/reserveren.mjs` |
+| 38 | ~~**Reserveerbeleid in gewone taal**~~ ✔ online t/m 9 personen, met meer personen telefonisch; zonder reservering ben je welkom, reserveren is wel aangeraden; een gewone reservering annuleren kan gewoon (15-12-2026). Staat op /reserveren/ en bij Groepen | `src/pages/reserveren.mjs` |
 | 39 | **Ube latte** staat op de menukaart (uitgelicht, met de foto en tekst van het bericht op de oude site). Nog nodig: **prijs**, en is hij warm en/of ijskoud te krijgen? Klopt het dat niemand anders in de omgeving hem schenkt (tekst van de oude site)? | `data/menukaart.json` → `uitgelicht` |
 
 ## Nieuw uit de vergelijking met de huidige site (14-12-2026)

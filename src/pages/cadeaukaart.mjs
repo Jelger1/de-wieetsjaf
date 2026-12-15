@@ -10,7 +10,7 @@ ${paginakop(ctx, { titel: 'Cadeaukaart', lead: 'Geef een avond bij Dé Wieëtsja
 <section class="sectie">
   <div class="container raster-7-5">
     <div class="stapel">
-      ${c.shopUrl ? `<p><a class="knop" href="${esc(c.shopUrl)}" rel="noopener">Bestel een cadeaukaart</a></p>` : `<p class="lead">Wil je een cadeaukaart kopen? Vraag ernaar in de zaak of mail naar <a href="mailto:${esc(s.email)}?subject=${encodeURIComponent('Cadeaukaart')}">${esc(s.email)}</a>.</p>`}
+      ${c.shopUrl ? `<p><a class="knop" href="${esc(c.shopUrl)}" rel="noopener">Bestel een cadeaukaart</a></p>` : `<p class="lead">Een cadeaukaart koop je bij ons in de zaak, aan de Markt in Kerkrade. Vragen? Mail naar <a href="mailto:${esc(s.email)}?subject=${encodeURIComponent('Cadeaukaart')}">${esc(s.email)}</a>.</p>`}
       <div class="kader">
         <p class="kader__kop">Saldo bekijken</p>
         <p>Benieuwd hoeveel er nog op je cadeaukaart staat? Check het saldo via de saldochecker van onze kaartleverancier.</p>
