@@ -200,7 +200,14 @@ for (const regel of [...redirectRegels]) {
     vanAl.add(kort);
   }
 }
-schrijf('_redirects', `${redirectRegels.join('\n')}\n`);
+// Vaste regels eerst, regels met * of :naam (dynamisch) als laatste. Cloudflare telt elke regel die ná een
+// dynamische regel staat als dynamisch, en daarvan mogen er maar 100 zijn: de rest negeert hij zonder melding
+// (zo werkten op 16-12-2026 alle regels na regel 427 niet). Bovendien wint de bovenste regel, dus
+// /category/beermonday moet vóór /category/* staan.
+const dynamisch = (regel) => /[*]|\/:[A-Za-z]/.test(regel.split(' ')[0]);
+const geordend = [...redirectRegels.filter((r) => !dynamisch(r)), ...redirectRegels.filter(dynamisch)];
+if (geordend.filter(dynamisch).length > 100 || geordend.length > 2100) waarschuwingen.push('_redirects: meer regels dan Cloudflare Pages toestaat (2.000 vast, 100 dynamisch).');
+schrijf('_redirects', `${geordend.join('\n')}\n`);
 
 // Beveiligingsheaders
 const csp = [
@@ -221,6 +228,7 @@ const csp = [
 // naam-breedte.avif), dus een week, en daarna haalt de browser op de achtergrond de nieuwe versie.
 // Geen overlappende regels: Cloudflare voegt dubbele koppen samen met een komma.
 // HSTS alleen op de echte site, zonder includeSubDomains: mail.wieetsjaf.nl e.d. hoeven geen https-website te hebben.
+// In productie krijgen de pages.dev-adressen apart noindex (regels met een domein gelden alleen voor dat domein).
 schrijf('_headers', `/*
   Content-Security-Policy: ${csp}
   X-Content-Type-Options: nosniff
@@ -243,7 +251,12 @@ ${['images', 'video', 'downloads', 'brand', 'og'].map((m) => `/assets/${m}/*
   Cache-Control: no-store
 /humans.txt
   Content-Type: text/plain; charset=utf-8
-`);
+${productie ? `# Dezelfde site blijft ook op wieetsjaf.pages.dev staan: die kopie hoort niet in Google.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+` : ''}`);
 
 // ------------------------------------------------- Submap (GitHub Pages)
 // Staat de site niet in de hoofdmap van een domein, maar in een submap (SITE_URL met een pad, zoals

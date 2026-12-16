@@ -76,7 +76,7 @@ De site is statisch, op één kleine serverfunctie na (`/api/bierkaart`). Cloudf
 3. **Omgevingsvariabelen:** `SITE_URL=https://www.wieetsjaf.nl`, `SITE_ENV=productie`, en eventueel de `UNTAPPD_*`-variabelen (het token als *secret*).
 4. Optioneel: KV-namespace als binding `BIERKAART_KV`.
 5. Bekijk eerst de **preview-URL** (`*.pages.dev`). Die is niet indexeerbaar zolang `SITE_ENV` niet `productie` is: gebruik voor previews een aparte omgeving zonder `SITE_ENV`.
-6. Pas na akkoord: het domein `www.wieetsjaf.nl` koppelen in Cloudflare (DNS). **Niet gedaan in dit project.**
+6. Pas na akkoord: het domein `www.wieetsjaf.nl` koppelen in Cloudflare (DNS). Stappenplan en controle: `docs/15-livegang.md` en `node scripts/livegang-controle.mjs`.
 7. Na livegang: Search Console (sitemap `https://www.wieetsjaf.nl/sitemap.xml`), Google Bedrijfsprofiel bijwerken, 404’s volgen.
 
 Een andere statische host kan ook (Netlify ondersteunt `_headers`/`_redirects` direct). Dan moet `functions/api/bierkaart.js` worden omgezet naar het functieformaat van die host; de kern in `api/lib/untappd.mjs` blijft gelijk.
