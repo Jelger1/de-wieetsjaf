@@ -1,5 +1,5 @@
 // Zet het websitebeheer klaar in Supabase. Mag je opnieuw draaien; verandert alleen wat nog niet goed staat.
-//   node scripts/beheer/installeer.mjs            alles: tabellen, inloginstellingen, functie, geheimen, data/supabase.json
+//   node scripts/beheer/installeer.mjs            alles: tabellen, inloginstellingen, functies (beheer, aanvraag), geheimen, data/supabase.json
 //   node scripts/beheer/installeer.mjs --controle  alleen laten zien hoe het ervoor staat
 //
 // Bij livegang op www.wieetsjaf.nl: zet BEHEER_URL=https://www.wieetsjaf.nl/beheer/ in .env en draai dit opnieuw.
@@ -18,8 +18,10 @@ const LOKAAL = ['http://localhost:4321/beheer/', 'http://localhost:4322/beheer/'
 
 // 1. Tabellen -------------------------------------------------------------------------------------------
 if (!alleenControle) {
-  const uit = await sb.sql(fs.readFileSync(path.join(ROOT, 'supabase/beheer/001-beheer.sql'), 'utf8'));
-  console.log('Tabellen:', uit.map((r) => `${r.tabel} ${r.count}`).join(' · '));
+  for (const bestand of ['supabase/beheer/001-beheer.sql', 'supabase/aanvraag/001-aanvraag.sql']) {
+    const uit = await sb.sql(fs.readFileSync(path.join(ROOT, bestand), 'utf8'));
+    console.log(`Tabellen (${bestand}):`, uit.map((r) => `${r.tabel} ${r.count}`).join(' · '));
+  }
 }
 
 // 2. Inloginstellingen ------------------------------------------------------------------------------------
@@ -56,15 +58,24 @@ if (!alleenControle) {
   console.log('data/supabase.json: bijgewerkt');
 }
 
-// 4. Functie 'beheer' en geheimen -------------------------------------------------------------------------
+// 4. Functies 'beheer' en 'aanvraag', en geheimen ------------------------------------------------------------
+// 'aanvraag' krijgt api/lib/aanvraag.mjs mee (dezelfde controle en mails als lokaal en in de tests).
+const FUNCTIES = {
+  beheer: { 'index.ts': 'supabase/functions/beheer/index.ts' },
+  aanvraag: { 'index.ts': 'supabase/functions/aanvraag/index.ts', 'aanvraag.mjs': 'api/lib/aanvraag.mjs' },
+};
 if (!alleenControle) {
-  const naam = 'beheer';
-  const form = new FormData();
-  form.append('metadata', JSON.stringify({ entrypoint_path: 'index.ts', name: naam, verify_jwt: false }));
-  form.append('file', new Blob([fs.readFileSync(path.join(ROOT, 'supabase/functions', naam, 'index.ts'))], { type: 'application/typescript' }), 'index.ts');
-  const r = await fetch(`${sb.beheerApi}/functions/deploy?slug=${naam}`, { method: 'POST', headers: sb.beheerKop, body: form });
-  console.log(`Functie ${naam}: ${r.ok ? 'geplaatst' : `MISLUKT (HTTP ${r.status}) ${(await r.text()).slice(0, 300)}`}`);
-  if (!r.ok) process.exit(1);
+  for (const [naam, bestanden] of Object.entries(FUNCTIES)) {
+    const form = new FormData();
+    form.append('metadata', JSON.stringify({ entrypoint_path: 'index.ts', name: naam, verify_jwt: false }));
+    for (const [als, bron] of Object.entries(bestanden)) {
+      const type = als.endsWith('.ts') ? 'application/typescript' : 'application/javascript';
+      form.append('file', new Blob([fs.readFileSync(path.join(ROOT, bron))], { type }), als);
+    }
+    const r = await fetch(`${sb.beheerApi}/functions/deploy?slug=${naam}`, { method: 'POST', headers: sb.beheerKop, body: form });
+    console.log(`Functie ${naam}: ${r.ok ? 'geplaatst' : `MISLUKT (HTTP ${r.status}) ${(await r.text()).slice(0, 300)}`}`);
+    if (!r.ok) process.exit(1);
+  }
 
   const geheimen = [
     { name: 'BEHEER_DB_KEY', value: env.SUPABASE_SECRET_KEY },
@@ -74,6 +85,9 @@ if (!alleenControle) {
     { name: 'RESEND_API_KEY', value: env.RESEND_API_KEY },
     ...(env.BEHEER_GITHUB_TOKEN ? [{ name: 'GITHUB_TOKEN', value: env.BEHEER_GITHUB_TOKEN }] : []),
     ...(env.CLOUDFLARE_DEPLOY_HOOK ? [{ name: 'CLOUDFLARE_DEPLOY_HOOK', value: env.CLOUDFLARE_DEPLOY_HOOK }] : []),
+    // Aanvraagformulier: zonder AANVRAAG_NAAR gaan aanvragen naar info@wieetsjaf.nl
+    { name: 'AANVRAAG_NAAR', value: env.AANVRAAG_NAAR || 'info@wieetsjaf.nl' },
+    ...(env.AANVRAAG_AFZENDER ? [{ name: 'AANVRAAG_AFZENDER', value: env.AANVRAAG_AFZENDER }] : []),
   ].filter((g) => g.value);
   const g = await fetch(`${sb.beheerApi}/secrets`, { method: 'POST', headers: { ...sb.beheerKop, 'Content-Type': 'application/json' }, body: JSON.stringify(geheimen) });
   console.log(`Geheimen (${geheimen.map((x) => x.name).join(', ')}): ${g.ok ? 'gezet' : `MISLUKT (HTTP ${g.status})`}`);

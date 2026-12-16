@@ -3,6 +3,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { ZAAK, SOORTEN, controleer, aanhef, verwerkAanvraag, maakRem, mailVoorGast } from '../../api/lib/aanvraag.mjs';
+import { aanvraagEndpoint } from '../../src/templates/aanvraag.mjs';
+
+test('endpoint: lokaal en in de tests de dev-server (verstuurt niets), online de Supabase-functie', () => {
+  const integraties = { aanvraag: { endpoint: 'https://voorbeeld.supabase.co/functions/v1/aanvraag' } };
+  assert.equal(aanvraagEndpoint({ basisUrl: 'http://localhost:4321', integraties }), '/api/aanvraag');
+  assert.equal(aanvraagEndpoint({ basisUrl: 'http://localhost:4322', integraties }), '/api/aanvraag');
+  assert.equal(aanvraagEndpoint({ basisUrl: 'https://jelger1.github.io/de-wieetsjaf', integraties }), integraties.aanvraag.endpoint);
+  assert.equal(aanvraagEndpoint({ basisUrl: 'https://www.wieetsjaf.nl', integraties }), integraties.aanvraag.endpoint);
+});
 
 const site = JSON.parse(fs.readFileSync(new URL('../../data/site.json', import.meta.url), 'utf8'));
 const NU = new Date('2026-12-16T12:00:00+01:00');
@@ -33,7 +42,10 @@ test('controleer: datum in het verleden, ongeldige datum, te ver vooruit', () =>
 });
 
 test('controleer: aantal, keuze, tijd, telefoon en onbekend soort', () => {
-  assert.match(controleer({ ...goed, aantal: String(SOORTEN.kluis.maxPersonen + 1) }, NU).fouten.aantal, /Bel ons/);
+  assert.equal(SOORTEN.kluis.maxPersonen, 25, 'De Kluis is voor 25 personen (eigenaar 15-12-2026)');
+  assert.ok(!controleer({ ...goed, aantal: '25' }, NU).fouten.aantal, '25 mag');
+  assert.match(controleer({ ...goed, aantal: '26' }, NU).fouten.aantal, /maximaal 25 personen.*Groepen/);
+  assert.match(controleer({ ...goed, soort: 'groep', doel: SOORTEN.groep.doelen[0], aantal: String(SOORTEN.groep.maxPersonen + 1) }, NU).fouten.aantal, /Bel ons/);
   assert.ok(controleer({ ...goed, aantal: '2.5' }, NU).fouten.aantal);
   assert.ok(controleer({ ...goed, doel: 'Iets wat niet in de lijst staat' }, NU).fouten.doel);
   assert.ok(controleer({ ...goed, tijd: '25:00' }, NU).fouten.tijd);
@@ -43,8 +55,10 @@ test('controleer: aantal, keuze, tijd, telefoon en onbekend soort', () => {
 
 test('controleer: spamvallen (verborgen veld, binnen 2 seconden ingevuld)', () => {
   assert.equal(controleer({ ...goed, website: 'x' }, NU).spam, true);
-  assert.equal(controleer({ ...goed, gestart: NU.getTime() - 500 }, NU).spam, true);
-  assert.equal(controleer({ ...goed, gestart: NU.getTime() - 30_000 }, NU).spam, false);
+  assert.equal(controleer({ ...goed, duur: 500 }, NU).spam, true, 'binnen 2 seconden ingevuld');
+  assert.equal(controleer({ ...goed, duur: 30_000 }, NU).spam, false);
+  assert.equal(controleer({ ...goed, duur: -4000 }, NU).spam, false, 'rare duur (klok verzet tijdens het invullen): niet weggooien');
+  assert.equal(controleer({ ...goed }, NU).spam, false, 'zonder duur: niet weggooien');
 });
 
 test('aanhef: alleen een gewone voornaam, anders algemeen', () => {

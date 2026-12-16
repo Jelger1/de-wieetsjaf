@@ -18,10 +18,10 @@ const args = new Set(process.argv.slice(2));
 const PORT = Number(process.env.PORT || 4321);
 const testdata = args.has('--testdata');
 
-// .env inlezen (alleen lokaal; nooit committen)
+// .env inlezen (alleen lokaal; nooit committen). De tests (ZONDER_ENV=1) draaien bewust zonder, zodat ze overal hetzelfde uitkomen.
 const env = { ...process.env };
 const envPad = path.join(ROOT, '.env');
-if (fs.existsSync(envPad)) {
+if (!process.env.ZONDER_ENV && fs.existsSync(envPad)) {
   for (const regel of fs.readFileSync(envPad, 'utf8').split(/\r?\n/)) {
     const m = regel.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
     if (m && !m[2].startsWith('#')) env[m[1]] = m[2].replace(/^["']|["']$/g, '');

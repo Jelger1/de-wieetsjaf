@@ -16,7 +16,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node scripts/dev-server.mjs',
-    env: { PORT: '4322' },
+    env: { PORT: '4322', ZONDER_ENV: '1' },
     url: 'http://localhost:4322/',
     reuseExistingServer: false,
     timeout: 60_000,

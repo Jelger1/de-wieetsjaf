@@ -204,22 +204,39 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await blokkeerExtern(page);
     await page.goto('/de-kluis/#aanvragen');
     const blok = page.locator('#aanvragen [data-aanvraag-blok]');
-    const verstuur = blok.getByRole('button', { name: 'Aanvraag versturen' });
+    const verstuur = blok.getByRole('button', { name: 'Vraag De Kluis aan' });
+    const fout = blok.locator('[data-aanvraag-fout]');
+    // Eerst de plannen, dan wie je bent: het eerste lege veld is de datum
     await verstuur.click();
-    await expect(blok.locator('[data-aanvraag-fout]')).toContainText('naam');
-    await expect(blok.locator('[data-aanvraag-fout]')).toContainText('e-mail');
-    await expect(page.locator('#kl-naam')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator('#kl-naam')).toBeFocused();
-    await page.fill('#kl-naam', 'Sanne de Vries');
-    await page.fill('#kl-email', 'sanne@voorbeeld.nl');
+    await expect(fout).toContainText('Vul nog in: datum, aantal personen, waarvoor je komt, naam, e-mail.');
+    await expect(page.locator('#kl-datum')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#kl-datum')).toBeFocused();
+    await expect(blok.locator('fieldset.aanvraag__doel')).toHaveAttribute('aria-invalid', 'true');
+    // Geen keuze vooraf ingevuld
+    await expect(blok.getByRole('radio', { checked: true })).toHaveCount(0);
+    // De Kluis is voor maximaal 25 personen
+    await page.fill('#kl-aantal', '30');
+    await verstuur.click();
+    await expect(fout).toContainText('De Kluis is voor maximaal 25 personen');
     await page.fill('#kl-datum', '2027-03-10');
     await page.fill('#kl-aantal', '14');
-    await page.selectOption('#kl-doel', 'Proeverij (bier of wijn)');
-    await page.fill('#kl-wensen', 'Scherm nodig, één vegetariër');
+    await blok.getByRole('radio', { name: 'Proeverij (bier of wijn)' }).check();
+    await expect(blok.locator('fieldset.aanvraag__doel')).not.toHaveAttribute('aria-invalid', 'true');
+    // Het wensenvak begint klein en groeit mee
+    const wensen = page.locator('#kl-wensen');
+    const hoogteLeeg = (await wensen.boundingBox()).height;
+    await wensen.fill('Scherm nodig\nÉén vegetariër\nLunch om 12 uur\nKoffie bij binnenkomst\nGraag een flip-over');
+    await wensen.dispatchEvent('input');
+    expect((await wensen.boundingBox()).height).toBeGreaterThan(hoogteLeeg + 30);
+    await page.fill('#kl-naam', 'Sanne de Vries');
+    await page.fill('#kl-email', 'sanne@voorbeeld.nl');
     const verzoek = page.waitForRequest((r) => r.url().endsWith('/api/aanvraag') && r.method() === 'POST');
     await verstuur.click();
     const body = (await verzoek).postDataJSON();
     expect(body).toMatchObject({ soort: 'kluis', naam: 'Sanne de Vries', email: 'sanne@voorbeeld.nl', datum: '2027-03-10', aantal: '14', doel: 'Proeverij (bier of wijn)', website: '' });
+    // Invulduur in plaats van een tijdstip: een verkeerd staande klok bij de gast maakt van een aanvraag geen spam
+    expect(body.duur).toBeGreaterThanOrEqual(0);
+    expect(body).not.toHaveProperty('gestart');
     const klaar = blok.locator('[data-aanvraag-klaar]');
     await expect(klaar).toBeVisible();
     await expect(klaar).toContainText('Bedankt, Sanne! Je aanvraag is verstuurd.');
@@ -239,8 +256,8 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.fill('#gr-email', 'piet@voorbeeld.nl');
     await page.fill('#gr-datum', '2027-02-06');
     await page.fill('#gr-aantal', '16');
-    await page.selectOption('#gr-doel', 'Vereniging');
-    await blok.getByRole('button', { name: 'Aanvraag versturen' }).click();
+    await blok.getByRole('radio', { name: 'Vereniging' }).check();
+    await blok.getByRole('button', { name: 'Vraag een plek voor je groep aan' }).click();
     const mislukt = blok.locator('[data-aanvraag-mislukt]');
     await expect(mislukt).toBeVisible();
     await expect(mislukt).toContainText('Versturen lukt nu even niet');
@@ -263,8 +280,8 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.goto('/groepen/');
     await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
     await page.locator('#bedrijven').getByRole('link', { name: 'Vraag de mogelijkheden aan' }).click();
-    await expect(page.locator('#gr-doel')).toHaveValue('Bedrijfsfeest of kerstborrel');
-    await expect(page.locator('#gr-naam')).toBeFocused();
+    await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of kerstborrel' })).toBeChecked();
+    await expect(page.locator('#gr-datum')).toBeFocused();
     await page.goto('/de-kluis/');
     await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
   });

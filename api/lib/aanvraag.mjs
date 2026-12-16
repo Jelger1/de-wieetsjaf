@@ -1,5 +1,5 @@
 // Kern van het aanvraagformulier (De Kluis en groepen).
-// Gebruikt door functions/api/aanvraag.js (Cloudflare Pages) en scripts/dev-server.mjs (lokaal: verstuurt niets).
+// Gebruikt door de Supabase-functie supabase/functions/aanvraag (de echte site) en scripts/dev-server.mjs (lokaal: verstuurt niets).
 //
 // Per aanvraag gaan er twee mails via Resend:
 //   1. naar de zaak (AANVRAAG_NAAR), met 'antwoorden' naar de gast;
@@ -7,9 +7,9 @@
 // De bevestiging bevat alleen gecontroleerde velden (datum, tijd, aantal, keuze), nooit vrije tekst van de gast:
 // zo kan niemand het formulier gebruiken om eigen teksten naar andermans mailadres te sturen.
 //
-// Instellen in Cloudflare (Pages > Settings > Variables and Secrets):
-//   RESEND_API_KEY (secret, liefst een aparte sleutel met alleen 'Sending access' voor wieetsjaf.nl)
-//   optioneel: AANVRAAG_NAAR (standaard info@wieetsjaf.nl), AANVRAAG_AFZENDER (standaard Dé Wieëtsjaf <aanvraag@wieetsjaf.nl>)
+// Geheimen van de functie (zet scripts/beheer/installeer.mjs): RESEND_API_KEY, en optioneel AANVRAAG_NAAR
+// (standaard info@wieetsjaf.nl; tot de livegang het adres van JelgersDesign) en AANVRAAG_AFZENDER.
+// Dit bestand importeert niets: het wordt ongewijzigd naast de Supabase-functie geplaatst.
 
 /** Gegevens van de zaak in de mails. Een unittest controleert dat dit gelijk is aan data/site.json. */
 export const ZAAK = {
@@ -26,13 +26,16 @@ export const SOORTEN = {
     naam: 'De Kluis',
     onderwerp: 'Aanvraag De Kluis',
     doelen: ['Vergadering of overleg', 'Proeverij (bier of wijn)', 'Groepsuitje', 'Besloten feest', 'Iets anders'],
-    maxPersonen: 60,
+    maxPersonen: 25, // eigenaar 15-12-2026: De Kluis is voor 25 personen
+    teVeel: 'De Kluis is voor maximaal 25 personen. Met meer mensen? Kijk bij Groepen of bel ons even.',
+    knop: 'Vraag De Kluis aan',
   },
   groep: {
     naam: 'Met een groep',
     onderwerp: 'Aanvraag groep',
     doelen: ['Etentje met familie of vrienden', 'Vereniging', 'Bedrijfsfeest of kerstborrel', 'Zakelijke lunch of diner', 'Iets anders'],
     maxPersonen: 250,
+    knop: 'Vraag een plek voor je groep aan',
   },
 };
 
@@ -61,8 +64,10 @@ export function controleer(invoer, nu = new Date()) {
   if (!def) return { waarden: null, fouten: { soort: 'Onbekend soort aanvraag.' }, spam: false };
 
   // Spamvallen: een verborgen veld dat mensen niet zien, en een formulier dat binnen 2 seconden is ingevuld
-  const gestart = Number(i.gestart);
-  const spam = eenRegel(i.website) !== '' || (Number.isFinite(gestart) && gestart > 0 && nu.getTime() - gestart < MIN_INVULTIJD_MS);
+  // 'duur' = hoe lang het formulier open stond (gemeten in de browser). Bewust geen tijdstip: loopt de klok van de gast
+  // voor, dan zou een echte aanvraag anders als spam worden weggegooid.
+  const duur = Number(i.duur);
+  const spam = eenRegel(i.website) !== '' || (i.duur != null && i.duur !== '' && Number.isFinite(duur) && duur >= 0 && duur < MIN_INVULTIJD_MS);
 
   const naam = eenRegel(i.naam);
   if (naam.length < 2) fouten.naam = 'Vul je naam in.';
@@ -87,7 +92,7 @@ export function controleer(invoer, nu = new Date()) {
 
   const aantal = Number(eenRegel(i.aantal));
   if (!Number.isInteger(aantal) || aantal < 1) fouten.aantal = 'Vul het aantal personen in.';
-  else if (aantal > def.maxPersonen) fouten.aantal = `Met meer dan ${def.maxPersonen} personen? Bel ons even, dan kijken we samen wat er kan.`;
+  else if (aantal > def.maxPersonen) fouten.aantal = def.teVeel || `Met meer dan ${def.maxPersonen} personen? Bel ons even, dan kijken we samen wat er kan.`;
 
   const doel = eenRegel(i.doel);
   if (!def.doelen.includes(doel)) fouten.doel = 'Kies waarvoor je komt.';
