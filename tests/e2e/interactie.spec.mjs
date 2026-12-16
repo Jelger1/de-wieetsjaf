@@ -324,7 +324,8 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     const kopTop = () => page.evaluate(() => Math.round(document.querySelector('.site-kop').getBoundingClientRect().top));
     const scroll = async (px) => {
       for (let i = 0; i < Math.abs(px) / 10; i++) {
-        await page.evaluate((s) => scrollBy(0, s), Math.sign(px) * 10);
+        // 'instant': de site heeft scroll-behavior: smooth; anders onderbreken de stapjes elkaar (Firefox)
+        await page.evaluate((s) => scrollBy({ top: s, behavior: 'instant' }), Math.sign(px) * 10);
         await page.waitForTimeout(16);
       }
     };
@@ -422,7 +423,8 @@ test("Beermonday-video's: niets laden vóór een klik, daarna de eigen speler me
   await expect(speler.locator('video')).not.toHaveAttribute('controls');
   await expect(speler.locator('[data-actie="afspelen"]')).toBeFocused();
   for (const label of ['Positie in de video', 'Geluid uitzetten', 'Volledig scherm']) await expect(speler.getByLabel(label)).toBeVisible();
-  await expect.poll(() => mp4.length).toBeGreaterThan(0);
+  // Na de klik krijgt de video zijn bron. (WebKit meldt het ophalen van media niet als request, dus kijk naar de video zelf.)
+  await expect.poll(() => speler.locator('video').evaluate((v) => v.currentSrc)).toMatch(/\.mp4$/);
   await page.keyboard.press('m');
   await expect(speler.getByRole('button', { name: 'Geluid aanzetten' })).toBeVisible();
   expect(fouten.filter((f) => !f.includes('Failed to load resource'))).toEqual([]);

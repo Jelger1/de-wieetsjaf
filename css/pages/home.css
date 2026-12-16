@@ -100,7 +100,6 @@
 .kluisblok { background: var(--c-paneel); }
 .kluisblok__raster { display: grid; gap: var(--s-7); align-items: center; }
 @media (min-width: 64rem) { .kluisblok__raster { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s-9); } }
-.kluisblok h2 .streep { display: inline; }
 .kluisblok .lead { max-width: 34rem; }
 .kluisblok .knoppen { margin-top: var(--s-5); }
 .kluisblok__feiten { display: grid; border-top: 2px solid var(--c-olijf); }
