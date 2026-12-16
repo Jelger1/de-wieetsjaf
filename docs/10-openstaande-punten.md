@@ -27,7 +27,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 11 | ~~**Cadeaukaart online**~~ ✔ GiveACard stopt: de commissie is te hoog (eigenaar, 15-12-2026). De site verkoopt geen cadeaukaarten online; saldo checken blijft via Loyalty in a Box. In de zaak kun je wel een cadeaukaart kopen (15-12-2026); dat staat op /cadeaukaart/ | Eigenaar | `data/site.json` → `cadeaukaart` |
 | 12 | ~~**De Kluis**~~ ✔ 25 personen, scherm/speakers/wifi/airco zelf te bedienen, bestellen via QR, € 25 zaalhuur als de besteding onder € 100 blijft, koffie met vlaai € 8,50 p.p., lunchplank € 16,50 p.p. (eigenaar, 15-12-2026) | – |
 | 13 | ~~**Vacature**~~ ✔ geen vacatures op dit moment (15-12-2026). /werken-bij/ zegt dat nu; de links in de voet en op Over ons zijn weg. Nieuwe vacature: `vacature.open` op true in `data/site.json` | – |
-| 14 | **Volkstoneel-menu**: welke voorstelling en locatie (Theater Kerkrade?) | Eigenaar |
+| 14 | ~~**Volkstoneel-menu**~~ vervallen: het menu (26–28 november 2026, uit Guestplan) is voorbij | – |
 | 15 | ~~**NIX18-logo**~~ ✔ officiële bestanden ontvangen (15-12-2026). Wit logo in de voet, grijs logo naast de slogan op /bierkaart/ en /walk-in-fridge/. Bestanden: `assets/brand/nix18-wit.svg`, `nix18-grijs.svg`, `nix18-kleur.svg` | – |
 | 16 | **Gebruiksrechten foto’s**: ✔ de eigenaar is akkoord met alle foto’s die nu op de site staan, en stuurt een map met meer foto’s (15-12-2026). **Nog open:** afspraken met de fotograaf (interieur/gerechten/team/gondels) en de leeftijd van mensen op bierfoto’s (≥ 25 jaar volgens de RvA) | Eigenaar |
 | 17 | **Guestplan**: Stripe alleen laden bij services met betaling? Alt-teksten en taal in de widget? | Guestplan support |
