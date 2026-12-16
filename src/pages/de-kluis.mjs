@@ -7,7 +7,7 @@ import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 // Feiten (aantal personen, zaalhuur, techniek, prijzen voor een vergadering) staan in data/site.json → kluis,
 // bevestigd door de eigenaar op 15-12-2026, net als bestellen via QR.
 // Er zijn nog geen foto's van De Kluis (docs/12-fotografie-shotlist.md); daarom tonen we hier alleen wat er geserveerd wordt.
-// Aanvragen: het formulier verstuurt via /api/aanvraag (Resend): een mail naar de zaak en een bevestiging naar de gast.
+// Aanvragen: het formulier verstuurt via de Supabase-functie 'aanvraag' (Resend): een mail naar de zaak en een bevestiging naar de gast.
 // Lukt dat niet, dan staat de aanvraag klaar om te kopiëren of te mailen. Zonder JavaScript: een mail- en bellink.
 
 export default function deKluis(ctx) {

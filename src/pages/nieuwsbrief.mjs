@@ -1,8 +1,11 @@
-// Afmeldpagina's voor de nieuwsbrief. De link in elke mail gaat naar de Supabase-functie nieuwsbrief-afmelden, die
-// doorstuurt naar /nieuwsbrief/afmelden/?t=<token>. Pas na een klik op de knop wordt iemand afgemeld (virusscanners
-// openen links automatisch). Nooit in de sitemap en nooit indexeerbaar.
+// Pagina's voor de nieuwsbrief. Nooit in de sitemap en nooit indexeerbaar.
+// - Afmelden: de link in elke mail gaat naar de Supabase-functie nieuwsbrief-afmelden, die doorstuurt naar
+//   /nieuwsbrief/afmelden/?t=<token>. Pas na een klik op de knop wordt iemand afgemeld (virusscanners openen links automatisch).
+// - Aanmelden (double opt-in): de bevestigingsmail linkt naar /nieuwsbrief/bevestigen/?a=<code>. Ook daar pas na een klik
+//   op de knop; de functie nieuwsbrief-aanmelden stuurt daarna door naar /nieuwsbrief/welkom/ of /nieuwsbrief/verlopen/.
 import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop } from '../templates/layout.mjs';
+import { nieuwsbriefEndpoint } from '../templates/nieuwsbrief.mjs';
 
 function nieuwsbriefPagina(ctx, { slug, titel, lead, inhoud }) {
   const pad = `/nieuwsbrief/${slug}/`;
@@ -10,7 +13,7 @@ function nieuwsbriefPagina(ctx, { slug, titel, lead, inhoud }) {
     pad, geenSitemap: true,
     html: pagina(ctx, {
       pad, titel, noindex: true, modules: ['nieuwsbrief'],
-      omschrijving: 'Je inschrijving voor de nieuwsbrief van Dé Wieëtsjaf in Kerkrade beheren: afmelden of weer aanmelden.',
+      omschrijving: 'Je inschrijving voor de nieuwsbrief van Dé Wieëtsjaf in Kerkrade: bevestigen, afmelden of weer aanmelden.',
       inhoud: html`${paginakop(ctx, { titel: esc(titel), lead })}
 <section class="sectie--krap"><div class="container"><div class="proza stapel">${inhoud}</div></div></section>`,
     }),
@@ -48,6 +51,27 @@ export function paginas(ctx) {
       slug: 'fout', titel: 'Deze link werkt niet',
       lead: 'We konden je inschrijving niet vinden of er ging iets mis.',
       inhoud: `<p>Stuur een mail naar <a href="mailto:${mail}?subject=Afmelden%20nieuwsbrief">${mail}</a> met het woord ‘Afmelden’, dan regelen we het voor je.</p>${terug}`,
+    }),
+    nieuwsbriefPagina(ctx, {
+      slug: 'bevestigen', titel: 'Bevestig je aanmelding',
+      lead: 'Nog één klik, dan sta je op de lijst voor de nieuwsbrief van Dé Wieëtsjaf.',
+      inhoud: `<form method="post" data-nieuwsbrief="bevestigen" data-endpoint="${esc(nieuwsbriefEndpoint(ctx))}" hidden>
+  <input type="hidden" name="a" value="">
+  <button class="knop" type="submit">Ja, meld me aan</button>
+</form>
+<noscript><p class="melding">Deze knop werkt alleen met JavaScript. Je kunt je ook aanmelden door een mail te sturen naar <a href="mailto:${mail}?subject=Aanmelden%20nieuwsbrief">${mail}</a>.</p></noscript>
+<p class="melding melding--fout" data-nieuwsbrief-fout hidden>Deze link is niet compleet. Gebruik de link uit de mail opnieuw, of <a href="/over-ons/#nieuwsbrief">meld je opnieuw aan</a>.</p>
+<p>Toch geen nieuwsbrief? Sluit deze pagina, dan gebeurt er niets.</p>`,
+    }),
+    nieuwsbriefPagina(ctx, {
+      slug: 'welkom', titel: 'Welkom op de lijst!',
+      lead: 'Je bent aangemeld voor de nieuwsbrief. Je hoort van ons zodra er iets nieuws op het programma staat.',
+      inhoud: '<p>Afmelden kan altijd, met de link onderaan elke nieuwsbrief.</p><div class="knoppen"><a class="knop" href="/agenda/">Bekijk de agenda</a><a class="knop knop--rand" href="/">Naar de homepage</a></div>',
+    }),
+    nieuwsbriefPagina(ctx, {
+      slug: 'verlopen', titel: 'Deze link werkt niet meer',
+      lead: 'De link in de mail is verlopen of niet compleet. Meld je gewoon opnieuw aan, dan sturen we je een nieuwe mail.',
+      inhoud: '<div class="knoppen"><a class="knop" href="/over-ons/#nieuwsbrief">Opnieuw aanmelden</a></div>' + terug,
     }),
   ];
 }

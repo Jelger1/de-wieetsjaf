@@ -1,10 +1,10 @@
 import { esc, html, picture } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
 export default function overOns(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }];
   const s = ctx.site;
-  const nb = s.nieuwsbrief;
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Over Dé Wieëtsjaf',
@@ -58,20 +58,7 @@ ${paginakop(ctx, {
   </div>
 </section>
 
-<section class="sectie donker nieuwsbrief" id="nieuwsbrief" aria-labelledby="nb-titel">
-  <div class="container container--smal stapel">
-    <h2 id="nb-titel">Als eerste weten wat er speelt?</h2>
-    ${nb.formAction ? html`
-    <p class="lead">Schrijf je in voor de nieuwsbrief en hoor als eerste over Beermonday, nieuwe menu’s en evenementen.</p>
-    <form class="nb-form" action="${esc(nb.formAction)}" method="post">
-      <div class="veld"><label for="nb-email">E-mailadres</label><input class="invoer" id="nb-email" name="email" type="email" autocomplete="email" required></div>
-      <label class="nb-toestemming"><input type="checkbox" name="toestemming" required> Ja, ik wil de nieuwsbrief van Dé Wieëtsjaf ontvangen. Afmelden kan altijd via de link in elke mail. Zie de <a href="/privacy/">privacyverklaring</a>.</label>
-      <button class="knop" type="submit">Inschrijven</button>
-    </form>` : html`
-    <p class="lead">Nieuws over Beermonday, nieuwe menu’s en evenementen delen we op Instagram en Facebook.</p>
-    <div class="knoppen"><a class="knop" href="${esc(s.social.instagram)}" rel="noopener">Volg ons op Instagram</a><a class="knop knop--rand" href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></div>`}
-  </div>
-</section>
+${nieuwsbriefBlok(ctx, { id: 'nb', donker: true })}
 
 <section class="sectie">
   <div class="container raster-2">
@@ -93,5 +80,6 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-over',
+    modules: nieuwsbriefAan(ctx) ? ['nieuwsbrief-aanmelden'] : [],
   });
 }

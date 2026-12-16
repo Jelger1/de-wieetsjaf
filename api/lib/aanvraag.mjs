@@ -9,7 +9,8 @@
 //
 // Geheimen van de functie (zet scripts/beheer/installeer.mjs): RESEND_API_KEY, en optioneel AANVRAAG_NAAR
 // (standaard info@wieetsjaf.nl; tot de livegang het adres van JelgersDesign) en AANVRAAG_AFZENDER.
-// Dit bestand importeert niets: het wordt ongewijzigd naast de Supabase-functie geplaatst.
+// Dit bestand importeert niets: het wordt ongewijzigd naast de Supabase-functies geplaatst (ook naast nieuwsbrief-aanmelden,
+// die de huisstijl van de mails hieruit gebruikt).
 
 /** Gegevens van de zaak in de mails. Een unittest controleert dat dit gelijk is aan data/site.json. */
 export const ZAAK = {
@@ -50,7 +51,7 @@ export function datumTekst(iso) {
 }
 
 const tekst = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
-const eenRegel = (v) => tekst(v).replace(/\s+/g, ' ').trim();
+export const eenRegel = (v) => tekst(v).replace(/\s+/g, ' ').trim();
 
 /**
  * Controleert de invoer. Geeft { waarden, fouten, spam } terug.
@@ -105,7 +106,7 @@ export function controleer(invoer, nu = new Date()) {
 
 // ---------- mails ----------
 
-const escHtml = (s) => tekst(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const escHtml = (s) => tekst(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** Voornaam alleen als die er als een gewone naam uitziet; anders een algemene aanhef. */
 export function aanhef(naam) {
@@ -123,16 +124,16 @@ function samenvatting(w) {
   ].filter(Boolean);
 }
 
-const KLEUR = { groen: '#11271b', creme: '#f5e6c5', papier: '#f1eee7', inkt: '#30312c', lijn: '#c9bfae', goud: '#d0a550' };
+export const KLEUR = { groen: '#11271b', creme: '#f5e6c5', papier: '#f1eee7', inkt: '#30312c', lijn: '#c9bfae', goud: '#d0a550' };
 
-function htmlMail(kop, blokken) {
+export function htmlMail(kop, blokken) {
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escHtml(kop)}</title></head>
 <body style="margin:0;padding:0;background:${KLEUR.papier};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${KLEUR.papier};"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:6px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:${KLEUR.inkt};font-size:16px;line-height:1.55;">
 <tr><td style="background:${KLEUR.groen};padding:22px 28px;color:${KLEUR.creme};font-weight:bold;font-size:20px;letter-spacing:2px;text-transform:uppercase;">${escHtml(ZAAK.naam)}</td></tr>
 <tr><td style="padding:28px;">${blokken}</td></tr>
-<tr><td style="padding:18px 28px;border-top:1px solid ${KLEUR.lijn};font-size:13px;color:#5b5c55;">${escHtml(ZAAK.naam)} · ${escHtml(ZAAK.straat)}, ${escHtml(ZAAK.postcodePlaats)} · <a href="tel:${ZAAK.telefoonE164}" style="color:#5b5c55;">${escHtml(ZAAK.telefoon)}</a></td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid ${KLEUR.lijn};font-size:13px;color:#5b5c55;">${escHtml(ZAAK.naam)} · ${escHtml(ZAAK.straat)}, ${escHtml(ZAAK.postcodePlaats)} · <a href="tel:${ZAAK.telefoonE164}" style="color:#5b5c55;white-space:nowrap;">${escHtml(ZAAK.telefoon)}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
