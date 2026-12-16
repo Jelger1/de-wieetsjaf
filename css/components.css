@@ -52,8 +52,14 @@
   padding: 0.12em 0.22em 0.02em; line-height: 0.92;
 }
 
-/* Gouden streep onder het accentwoord (social posts) */
-.streep { display: inline-block; padding-bottom: 0.08em; border-bottom: var(--lijn-dik) solid var(--c-goud); }
+/* Gouden streep onder het accentwoord (social posts). Als onderstreping, gemeten vanaf de onderkant van de letters:
+   een rand (border) zou onder het hele tekstvak komen, en Bebas reserveert daar ruimte voor staartjes die het niet heeft. */
+.streep {
+  text-decoration: underline var(--c-goud);
+  text-decoration-thickness: var(--lijn-dik);
+  text-underline-offset: 0.08em;
+  text-decoration-skip-ink: none;
+}
 .donker .accent { color: var(--c-goud); }
 
 /* Brede kapitalen-regel (ondertitel social posts). Spaarzaam gebruiken. */
