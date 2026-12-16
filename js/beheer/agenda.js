@@ -139,15 +139,16 @@ export async function agendaFormulier(vak, id, params) {
   const wasOpSite = Boolean(rij?.op_site);
   const voorbij = rij && eindVan(rij) < vandaagIso();
 
-  vak.innerHTML = `<div class="paginatitel">
-      <p class="terug"><a href="#/agenda">← Agenda</a></p>
-      <h1>${rij ? esc(rij.data.titel) : bron ? 'Kopie van een evenement' : 'Nieuw evenement'}</h1>
-      ${rij ? `<p>Aangepast ${esc(wanneer(rij.bijgewerkt_op))}${rij.bijgewerkt_naam ? ` door ${esc(rij.bijgewerkt_naam)}` : ''}${rij.op_site && !voorbij ? ` · <a href="${esc(opSiteUrl(rij.id))}" target="_blank" rel="noopener">Bekijk op de site ↗</a>` : ''}</p>` : ''}
-      ${bron ? '<p>Alles van het oude evenement staat er al in. Kies een nieuwe datum en kijk of de tekst nog klopt.</p>' : ''}
-      ${voorbij ? '<p class="melding">Dit evenement is voorbij en staat niet meer op de site. Wil je het nog een keer doen? Gebruik dan <strong>Kopiëren</strong> in de agenda.</p>' : ''}
-    </div>
-    <form class="formulier" novalidate data-formulier>
+  // De paginatitel staat in de linkerkolom: zo begint het voorbeeld rechts bovenaan en past het helemaal in beeld
+  vak.innerHTML = `<form class="formulier" novalidate data-formulier>
       <div class="formulier__velden">
+        <div class="paginatitel">
+          <p class="terug"><a href="#/agenda">← Agenda</a></p>
+          <h1>${rij ? esc(rij.data.titel) : bron ? 'Kopie van een evenement' : 'Nieuw evenement'}</h1>
+          ${rij ? `<p>Aangepast ${esc(wanneer(rij.bijgewerkt_op))}${rij.bijgewerkt_naam ? ` door ${esc(rij.bijgewerkt_naam)}` : ''}${rij.op_site && !voorbij ? ` · <a href="${esc(opSiteUrl(rij.id))}" target="_blank" rel="noopener">Bekijk op de site ↗</a>` : ''}</p>` : ''}
+          ${bron ? '<p>Alles van het oude evenement staat er al in. Kies een nieuwe datum en kijk of de tekst nog klopt.</p>' : ''}
+          ${voorbij ? '<p class="melding">Dit evenement is voorbij en staat niet meer op de site. Wil je het nog een keer doen? Gebruik dan <strong>Kopiëren</strong> in de agenda.</p>' : ''}
+        </div>
         <fieldset class="blok">
           <legend><span class="blok__nummer" aria-hidden="true">1</span> Wat is het?</legend>
           <div class="veld">
@@ -362,6 +363,7 @@ export async function agendaFormulier(vak, id, params) {
       </div>
     </div>
     ${opSite ? '' : '<p class="klein">Concept: bezoekers zien dit nog niet.</p>'}`;
+    passend(); // hieronder: foto lager als het voorbeeld anders niet in beeld past
   };
 
   // datum zelf aanpassen
@@ -383,6 +385,26 @@ export async function agendaFormulier(vak, id, params) {
     if (gekozen) { foto = gekozen; toonFouten(form, {}); bijwerken(); }
   });
   $('[data-foto-weg]', vak).addEventListener('click', () => { foto = { afbeelding: '', info: null }; bijwerken(); });
+
+  // Voorbeeld altijd helemaal in beeld (brede schermen). De css houdt het tussen de kop en de opslaanbalk; is er te weinig
+  // hoogte, dan wordt hier eerst de foto lager (niet lager dan 72 px). Past het dan nog niet, dan scrolt alleen het voorbeeld.
+  const balk = $('.opslaanbalk', vak);
+  const voorbeeld = $('.voorbeeld', vak);
+  const passend = () => {
+    const fotoVak = $('.vb__foto', voorbeeld);
+    if (!fotoVak) return;
+    fotoVak.style.height = ''; fotoVak.style.aspectRatio = '';
+    if (getComputedStyle(voorbeeld).position !== 'sticky') return; // smal scherm: het voorbeeld staat onderaan
+    const teVeel = voorbeeld.scrollHeight - voorbeeld.clientHeight;
+    if (teVeel > 0) {
+      const hoogte = Math.max(72, fotoVak.offsetHeight - teVeel); // eerst meten, dan pas de verhouding loslaten
+      fotoVak.style.aspectRatio = 'auto';
+      fotoVak.style.height = `${hoogte}px`;
+    }
+  };
+  new ResizeObserver(() => { form.style.setProperty('--balk-h', `${balk.offsetHeight}px`); passend(); }).observe(balk);
+  const bijVenster = () => (vak.isConnected ? passend() : removeEventListener('resize', bijVenster));
+  addEventListener('resize', bijVenster);
 
   form.addEventListener('input', bijwerken);
   form.addEventListener('change', bijwerken);

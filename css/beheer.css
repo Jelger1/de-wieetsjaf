@@ -315,3 +315,12 @@ body:has(.opslaanbalk) .meldingen { bottom: calc(7.5rem + env(safe-area-inset-bo
 .kop__account { text-decoration: none; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .vb__rij { align-items: start; }
+
+/* Voorbeeld altijd helemaal in beeld (brede schermen): het begint bovenaan naast de titel en past tussen de kop en de
+   opslaanbalk (--balk-h zet agenda.js). Bij weinig hoogte maakt agenda.js de foto lager; past het dan nog niet, dan scrolt
+   alleen het voorbeeld. */
+@media (min-width: 64rem) {
+  .voorbeeld { top: 9rem; max-height: calc(100dvh - 9.75rem - var(--balk-h, 4.5rem)); overflow-y: auto; overscroll-behavior: contain; }
+}
+/* Formulier: geen lege ruimte onder de opslaanbalk, dan schuift die aan het eind van de pagina niet omhoog over het voorbeeld */
+.hoofd:has(.opslaanbalk) { padding-bottom: 0; }

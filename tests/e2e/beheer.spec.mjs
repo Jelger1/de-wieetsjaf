@@ -232,6 +232,30 @@ test.describe('beheer', () => {
     expect(overflow).toBe(false);
   });
 
+  test('voorbeeld staat altijd helemaal in beeld, ook op een laag scherm met een lange datumregel', async ({ page }, info) => {
+    test.skip(info.project.name.startsWith('mobiel'), 'op een telefoon staat het voorbeeld onderaan en in een venster');
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    await nepSupabase(page);
+    await page.setViewportSize({ width: 1280, height: 600 }); // bijv. een laptop met 150% schaal
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
+    await page.getByRole('button', { name: 'Zelf aanpassen' }).click();
+    await page.locator('#datumTekst').fill('Donderdag 26 t/m zaterdag 28 november 2026, aanvang tussen 16.00 en 17.30 uur');
+    await page.locator('#prijs').fill('€ 40,50 p.p. (3 gangen)');
+    const inBeeld = () => page.evaluate(() => {
+      const kaart = document.querySelector('.voorbeeld .vb').getBoundingClientRect();
+      const kop = document.querySelector('.kop').getBoundingClientRect();
+      const balk = document.querySelector('.opslaanbalk').getBoundingClientRect();
+      return kaart.top >= kop.bottom && kaart.bottom <= balk.top;
+    });
+    for (const y of [0, 500, 99999]) {
+      await page.evaluate((y) => window.scrollTo(0, y), y);
+      expect(await inBeeld(), `gescrold tot ${y}`).toBe(true);
+    }
+    expect(fouten).toEqual([]);
+  });
+
   test('geen geheime sleutels in de pagina of de scripts', async ({ request }) => {
     const html = await (await request.get('/beheer/')).text();
     const config = JSON.parse(html.match(/<script type="application\/json" id="beheer-config">([^<]+)<\/script>/)[1]);
