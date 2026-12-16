@@ -41,6 +41,12 @@
     { "van": "/de-bockentocht-komt-bij-ons-langs/", "naar": "/agenda/" },
     { "van": "/have-you-tried-ube-latte-yet/", "naar": "/menukaart/#ube-latte" },
     { "van": "/een-menu-om-van-te-genieten/", "naar": "/arrangementen/alpine-gondel-dining/" },
-    { "van": "/een-menu-om-van-te-genieten-2/", "naar": "/arrangementen/" }
+    { "van": "/een-menu-om-van-te-genieten-2/", "naar": "/arrangementen/" },
+    { "van": "/openingstijden/", "naar": "/contact/#openingstijden" },
+    { "van": "/menu/", "naar": "/menukaart/" },
+    { "van": "/menu", "naar": "/menukaart/" },
+    { "van": "/lunch/", "naar": "/menukaart/#lunch" },
+    { "van": "/kerst/", "naar": "/arrangementen/kerstmenu-2026/" },
+    { "van": "/loyalty/", "naar": "/voorwaarden/loyaltyprogramma/" }
   ]
 }

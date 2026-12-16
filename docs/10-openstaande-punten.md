@@ -9,12 +9,12 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | # | Punt | Wie | Waar invullen |
 |---|---|---|---|
 | 1 | ~~**Statutaire naam, KvK-nummer, btw-id**~~ ✔ Wieetsjaf B.V., KvK 83533028, btw NL862906908B01 (eigenaar, 15-12-2026). Staat in de voet, de privacyverklaring en in Google | – | `data/site.json` → `juridisch` |
-| 2 | **Privacyverklaring** afronden: hostingpartij, nieuwsbriefdienst, bewaartermijnen, doorgifte buiten de EER. Daarna het concept-label weghalen | Eigenaar (+ jurist) | `data/teksten/privacy.md`, `src/pages/juridisch.mjs` |
+| 2 | **Privacyverklaring** afronden. ✔ Hosting (Cloudflare) en bewaartermijnen ingevuld, akkoord eigenaar (16-12-2026). **Nog open:** verwerkersovereenkomsten (punt 3), doorgifte buiten de EER (Cloudflare, Resend) en de grondslag voor het meten van de nieuwsbrief. Daarna het concept-label weghalen | Eigenaar (+ jurist) | `data/teksten/privacy.md`, `src/pages/juridisch.mjs` |
 | 3 | **Verwerkersovereenkomsten** met Guestplan (en Stripe), hosting, Supabase/Resend (nieuwsbrief) en Loyalty in a Box. GiveACard valt af (zie 11) | Eigenaar | – |
-| 4 | **Voorwaarden bij aanbetalingen** (gondel € 100, kerst € 25 p.p.). ✔ *Annuleren:* tot 2 dagen van tevoren krijg je de aanbetaling terug, daarna niet (eigenaar, 15-12-2026); staat bij de gondels en het kerstmenu. **Nog open:** ‘geen herroepingsrecht’ en de voorwaarden in Guestplan instellen. (Voor High Wine noemt de site geen annuleringsregel.) | Eigenaar | Guestplan-instellingen |
+| 4 | **Voorwaarden bij aanbetalingen** (gondel € 100, kerst € 25 p.p.). ✔ *Annuleren:* tot 2 dagen van tevoren krijg je de aanbetaling terug, daarna niet (eigenaar, 15-12-2026); staat bij de gondels en het kerstmenu. ✔ Tekst voor Guestplan, met ‘geen bedenktijd van 14 dagen’, goedgekeurd (eigenaar, 16-12-2026). **Nog open:** de eigenaar zet die tekst in Guestplan. (Voor High Wine noemt de site geen annuleringsregel.) | Eigenaar | Guestplan-instellingen |
 | 5 | **Hosting kiezen** en de domeinoverstap plannen (advies: Cloudflare Pages; zie README). DNS pas omzetten na akkoord | Eigenaar / JelgersDesign | – |
 | 5a | **Aanvraagformulier bij de livegang**: het formulier verstuurt al echt (Supabase-functie `aanvraag` + Resend), ook op de preview. Tot de livegang gaan de aanvragen naar jelger.sieler1@gmail.com. Bij de livegang: de regel `AANVRAAG_NAAR` uit `.env` halen (dan gaan ze naar info@wieetsjaf.nl), `node scripts/beheer/installeer.mjs` draaien en één testaanvraag doen (zie 09, ‘Aanvragen’) | JelgersDesign | Supabase |
-| 6 | **Menukaart**: ✔ de kaart van oktober is actueel (eigenaar, 15-12-2026). Nog even nalopen: de redactionele correcties (Caesar, Focaccia, Cannelloni, Gnocchi, Gruyère; ‘opgelsagen’ → ‘opgeslagen’) | Keuken | `data/menukaart.json` |
+| 6 | **Menukaart**: ✔ de kaart van oktober is actueel (eigenaar, 15-12-2026). Nog even nalopen: de redactionele correcties (Caesar, Focaccia, Cannelloni, Gnocchi, Gruyère; ‘opgelsagen’ → ‘opgeslagen’). Doorgestuurd naar de keuken (16-12-2026) | Keuken | `data/menukaart.json` |
 
 ## Midden
 
@@ -40,7 +40,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 19 | **Nieuwe fotografie** in hoge resolutie: De Kluis (er zijn nog geen foto’s), gevel overdag en het terras in de zomer, het team, interieur en gerechten op ≥ 2000 px (de huidige foto’s zijn 600–800 px) |
 | 20 | **Rond logo als vector** (nu alleen PNG van 509 px) en de naam van de broodletter van de menukaart (nu benaderd met Hanken Grotesk) |
 | 21 | **Google Bedrijfsprofiel** bijwerken (naam met accenten, website-, menu- en reserveerlink) en Search Console instellen |
-| 22 | **Statistieken**: wil je bezoekcijfers? Kies een privacyvriendelijke dienst zonder cookies, of zet het toestemmingsmechanisme aan |
+| 22 | **Statistieken**: wil je bezoekcijfers? Kies een privacyvriendelijke dienst zonder cookies, of zet het toestemmingsmechanisme aan. ✔ Meta Pixel achter de cookiemelding: eigenaar akkoord (16-12-2026), komt later (zie 37) |
 | 23 | **Meertaligheid** (Duits/Engels) met gecontroleerde vertalingen |
 | 24 | ~~**Wildmenu**~~ ✔ loopt door t/m 30 december (eigenaar, 15-12-2026); staat weer op de site als ‘Wildmenu’ (`/arrangementen/chefsmenu/`). **Nog open:** de prijs, en komt er een chefsmenu voor januari? |
 | 25 | **Vaste jaarevenementen** (Nieuwjaar 1 januari, carnaval, High Wine) met datum en tijd in de agenda |
@@ -75,7 +75,7 @@ Op volgorde van belang. Waar ‘staat al op de site’ staat, is de tekst gebase
 | 42 | ~~**Wandelaars**~~ ✔ de Smart Market-deals lopen nog (15-12-2026). Kader ‘Voordeel voor wandelaars’ met knop op `/over-ons/#wandelen` en de link ‘Wandelen’ in de voet. (De zoeklink van Smart Market blijft; een directe productlink kon niet automatisch worden opgehaald) | `src/pages/over-ons.mjs` |
 | 43 | **Verenigingen**: Orgelkring Kerkrade (noemt de zaak haar stamcafé) erbij? Logo's en links van KVV 1936 en St. Lambertus overnemen? ‘(profidarts)’ viel weg | `src/pages/groepen.mjs` |
 | 44 | **Dark ’n Stormy** (signature cocktail, bericht 17-11): ook als ‘Aan de bar’ op de menukaart, zoals ube latte? Prijs? | `data/menukaart.json` → `uitgelicht` |
-| 45 | **Geprinte links en QR-codes** in de zaak en op drukwerk (tafels, menukaarten, flyers): naar welke adressen wijzen ze? Die moeten na de overstap blijven werken | `data/redirects.json` |
+| 45 | **Geprinte links en QR-codes** in de zaak en op drukwerk (tafels, menukaarten, flyers): naar welke adressen wijzen ze? Die moeten na de overstap blijven werken. Eigenaar weet het niet (16-12-2026): bij een bezoek zelf nalopen. Wel al gedaan: alle 320 adressen uit de oude sitemap werken op de nieuwe site, en de korte adressen die WordPress zelf doorstuurde (/menu, /lunch, /kerst, /loyalty) plus /openingstijden/ verwijzen nu ook door | `data/redirects.json` |
 | 46 | **Foto's**: 10 van de 36 sfeer- en gerechtfoto's van de oude Impressie-pagina worden niet gebruikt. Grotere galerij op Over ons? | `src/pages/over-ons.mjs` |
 | 47 | **Beermonday-video's**: bij **Rodenbach** en **Delirium** staan geen ondertitels in beeld. Wordt er gesproken, dan is een versie met ondertitels beter (toegankelijkheid, en veel mensen kijken zonder geluid). Wat is de **datum van de Delirium-editie**? Check ook of iedereen die in beeld drinkt er duidelijk ouder dan 25 uitziet (Reclamecode voor Alcoholhoudende dranken, zie ook punt 16) | `data/agenda.json` → `videos` |
 

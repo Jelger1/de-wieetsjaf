@@ -45,7 +45,14 @@ We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen 
 **[Te controleren: worden gegevens buiten de Europese Economische Ruimte verwerkt? Zo ja: door wie en op welke grondslag.]**
 
 ## Hoe lang bewaren we je gegevens?
-We bewaren gegevens niet langer dan nodig. **[Bewaartermijnen per doel in te vullen door de eigenaar, bijvoorbeeld voor reserveringen, contact, sollicitaties en de nieuwsbrief.]** Gegevens die we voor de belastingdienst moeten bewaren, bewaren we 7 jaar.
+We bewaren gegevens niet langer dan nodig:
+
+- **Reserveringen**: tot 2 jaar na je laatste bezoek.
+- **Mails en aanvragen** (zoals voor De Kluis, groepen of een vraag): tot 2 jaar na het laatste contact.
+- **Sollicitaties**: tot 4 weken na afloop van de sollicitatie. Geef je toestemming, dan bewaren we je sollicitatie tot 1 jaar, voor een volgende vacature.
+- **Nieuwsbrief**: zolang je bent aangemeld. Meld je je af, dan zetten we je e-mailadres op een afmeldlijst, zodat je geen nieuwsbrief meer van ons krijgt.
+
+Gegevens die we voor de belastingdienst moeten bewaren, bewaren we 7 jaar.
 
 ## Jouw rechten
 Je hebt het recht om je gegevens in te zien, te laten corrigeren of verwijderen, de verwerking te laten beperken, bezwaar te maken en je gegevens over te laten dragen. Gaf je toestemming, dan kun je die altijd intrekken. Stuur je verzoek naar [info@wieetsjaf.nl](mailto:info@wieetsjaf.nl). We reageren binnen een maand.
@@ -55,4 +62,4 @@ Ben je het niet eens met hoe we met je gegevens omgaan? Laat het ons eerst weten
 ## Wijzigingen
 We kunnen deze verklaring aanpassen. De datum onderaan laat zien wanneer dat voor het laatst gebeurde.
 
-Versie: **[concept, november 2026]**
+Versie: **[concept, december 2026]**
