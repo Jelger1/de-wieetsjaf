@@ -42,7 +42,8 @@
     "endpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/aanvraag"
   },
   "nieuwsbrief": {
-    "_uitleg": "Afmelden loopt via de Supabase-functie nieuwsbrief-afmelden (zie de map nieuwsbrief/ naast de website). De afmeldpagina's staan op /nieuwsbrief/afmelden/ e.d. en posten daarheen.",
-    "afmeldEndpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/nieuwsbrief-afmelden"
+    "_uitleg": "Afmelden loopt via de Supabase-functie nieuwsbrief-afmelden (zie de map nieuwsbrief/ naast de website). De afmeldpagina's staan op /nieuwsbrief/afmelden/ e.d. en posten daarheen. Aanmelden (formulier op Over ons en de agenda) post naar nieuwsbrief-aanmelden (supabase/functions/nieuwsbrief-aanmelden, plaatsen met node scripts/beheer/installeer.mjs); de bevestigingsknop op /nieuwsbrief/bevestigen/ ook. Lokaal en in de tests post het aanmeldformulier naar /api/nieuwsbrief-aanmelden van de dev-server, die niets verstuurt.",
+    "afmeldEndpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/nieuwsbrief-afmelden",
+    "aanmeldEndpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/nieuwsbrief-aanmelden"
   }
 }

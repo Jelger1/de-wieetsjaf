@@ -2,6 +2,7 @@ import { esc, html, picture, fmtDatum, datumDelen, icoon } from '../lib/html.mjs
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
+import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
 export default function agenda(ctx) {
   const kruimel = [{ label: 'Agenda', href: '/agenda/' }];
@@ -36,7 +37,8 @@ ${bm ? html`
       <ul class="datalijst">${data.map((d) => `<li data-eind="${d}"><span>${esc(datumBlokTekst(d))}</span>${bm.brouwerijPerDatum?.[d] ? `<span>${esc(bm.brouwerijPerDatum[d])}</span>` : ''}</li>`)}</ul>
     </div>
   </div>
-</section>` : ''}`;
+</section>` : ''}
+${nieuwsbriefBlok(ctx, { id: 'nb-agenda', lead: 'Hoor als eerste over nieuwe evenementen, proeverijen en Beermonday.' })}`;
 
   return pagina(ctx, {
     pad: '/agenda/',
@@ -45,6 +47,7 @@ ${bm ? html`
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...lijst.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],
     bodyKlasse: 'pagina-agenda',
+    modules: nieuwsbriefAan(ctx) ? ['nieuwsbrief-aanmelden'] : [],
   });
 }
 

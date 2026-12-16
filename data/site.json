@@ -72,8 +72,7 @@
     "open": false
   },
   "nieuwsbrief": {
-    "_uitleg": "De huidige inschrijving loopt via MailPoet (WordPress). Na de overstap is een nieuwe aanbieder nodig. Vul hier de form-action in zodra die er is; tot die tijd toont de site geen formulier.",
-    "formAction": null,
-    "aanbieder": null
+    "_uitleg": "aanmelden: true toont het aanmeldformulier (Over ons, agenda) met dubbele bevestiging via Supabase en Resend (zie data/integraties.json en docs/09, ‘Nieuwsbrief’). Bij false staan daar alleen de links naar Instagram en Facebook.",
+    "aanmelden": true
   }
 }

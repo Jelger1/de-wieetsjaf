@@ -1,5 +1,5 @@
 // Zet het websitebeheer klaar in Supabase. Mag je opnieuw draaien; verandert alleen wat nog niet goed staat.
-//   node scripts/beheer/installeer.mjs            alles: tabellen, inloginstellingen, functies (beheer, aanvraag), geheimen, data/supabase.json
+//   node scripts/beheer/installeer.mjs            alles: tabellen, inloginstellingen, functies (beheer, aanvraag, nieuwsbrief-aanmelden), geheimen, data/supabase.json
 //   node scripts/beheer/installeer.mjs --controle  alleen laten zien hoe het ervoor staat
 //
 // Bij livegang op www.wieetsjaf.nl: zet BEHEER_URL=https://www.wieetsjaf.nl/beheer/ in .env en draai dit opnieuw.
@@ -18,7 +18,7 @@ const LOKAAL = ['http://localhost:4321/beheer/', 'http://localhost:4322/beheer/'
 
 // 1. Tabellen -------------------------------------------------------------------------------------------
 if (!alleenControle) {
-  for (const bestand of ['supabase/beheer/001-beheer.sql', 'supabase/aanvraag/001-aanvraag.sql']) {
+  for (const bestand of ['supabase/beheer/001-beheer.sql', 'supabase/aanvraag/001-aanvraag.sql', 'supabase/nieuwsbrief/001-aanmelden.sql']) {
     const uit = await sb.sql(fs.readFileSync(path.join(ROOT, bestand), 'utf8'));
     console.log(`Tabellen (${bestand}):`, uit.map((r) => `${r.tabel} ${r.count}`).join(' · '));
   }
@@ -58,11 +58,14 @@ if (!alleenControle) {
   console.log('data/supabase.json: bijgewerkt');
 }
 
-// 4. Functies 'beheer' en 'aanvraag', en geheimen ------------------------------------------------------------
-// 'aanvraag' krijgt api/lib/aanvraag.mjs mee (dezelfde controle en mails als lokaal en in de tests).
+// 4. Functies en geheimen -----------------------------------------------------------------------------------
+// 'aanvraag' en 'nieuwsbrief-aanmelden' krijgen de kern uit api/lib mee (dezelfde controle en mails als lokaal en in de tests).
+// 'nieuwsbrief-aanmelden' gebruikt de geheimen van de nieuwsbrief (NIEUWSBRIEF_DB_KEY, NIEUWSBRIEF_PAGINA_URL), die
+// ../nieuwsbrief/scripts/functies-plaatsen.mjs zet.
 const FUNCTIES = {
   beheer: { 'index.ts': 'supabase/functions/beheer/index.ts' },
   aanvraag: { 'index.ts': 'supabase/functions/aanvraag/index.ts', 'aanvraag.mjs': 'api/lib/aanvraag.mjs' },
+  'nieuwsbrief-aanmelden': { 'index.ts': 'supabase/functions/nieuwsbrief-aanmelden/index.ts', 'nieuwsbrief.mjs': 'api/lib/nieuwsbrief.mjs', 'aanvraag.mjs': 'api/lib/aanvraag.mjs' },
 };
 if (!alleenControle) {
   for (const [naam, bestanden] of Object.entries(FUNCTIES)) {

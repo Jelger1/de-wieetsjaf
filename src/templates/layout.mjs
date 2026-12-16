@@ -113,6 +113,7 @@ function voet(ctx, pad = '') {
           <li><a href="/over-ons/">Over ons</a></li>
           <li><a href="/over-ons/#wandelen">Wandelen</a></li>
           <li><a href="/cadeaukaart/">Cadeaukaart</a></li>
+          ${s.nieuwsbrief?.aanmelden ? '<li><a href="/over-ons/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
           ${s.vacature?.open ? '<li><a href="/werken-bij/">Werken bij</a></li>' : ''}
           <li><a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a></li>
           <li><a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></li>

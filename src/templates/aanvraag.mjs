@@ -5,10 +5,12 @@
 import { esc } from '../lib/html.mjs';
 import { SOORTEN } from '../../api/lib/aanvraag.mjs';
 
+/** Lokale preview of test (localhost): formulieren posten dan naar de dev-server, die niets verstuurt. */
+export const isLokaal = (ctx) => /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(ctx.basisUrl);
+
 /** Waar het formulier naartoe post: lokaal de dev-server (verstuurt niets), anders de Supabase-functie. */
 export function aanvraagEndpoint(ctx) {
-  const lokaal = /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(ctx.basisUrl);
-  return lokaal ? '/api/aanvraag' : ctx.integraties.aanvraag?.endpoint || '/api/aanvraag';
+  return isLokaal(ctx) ? '/api/aanvraag' : ctx.integraties.aanvraag?.endpoint || '/api/aanvraag';
 }
 
 /**

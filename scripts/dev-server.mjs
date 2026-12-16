@@ -1,6 +1,8 @@
 // Lokale ontwikkelserver zonder afhankelijkheden.
 // - Serveert dist/ op http://localhost:4321
 // - /api/bierkaart via dezelfde kern als in productie (api/lib/untappd.mjs), met .env voor de sleutels
+// - /api/aanvraag en /api/nieuwsbrief-aanmelden: dezelfde controle als de Supabase-functies, maar er wordt niets verstuurd
+//   of opgeslagen (voorbeelden van de mails in .cache/)
 // - Bouwt automatisch opnieuw bij wijzigingen (met --watch)
 // - --testdata: gebruikt de duidelijk gemarkeerde lokale testdata voor de bierkaart
 import http from 'node:http';
@@ -11,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { bierkaart, geheugenCache } from '../api/lib/untappd.mjs';
 import { verwerkAanvraag } from '../api/lib/aanvraag.mjs';
+import { controleerAanmelding, bevestigBericht, maakCode, CODE } from '../api/lib/nieuwsbrief.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -84,6 +87,39 @@ const server = http.createServer(async (req, res) => {
       const stempel = new Date().toISOString().replace(/[:.]/g, '-');
       for (const [wie, m] of Object.entries(body.voorbeeld)) fs.writeFileSync(path.join(map, `${stempel}-${wie}.html`), m.html);
       console.log(`  aanvraag (niet verstuurd): voorbeelden in .cache/aanvragen/${stempel}-*.html`);
+    }
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(body));
+  }
+
+  // Nieuwsbrief aanmelden: zelfde controle en mail als de Supabase-functie nieuwsbrief-aanmelden, maar zonder database
+  // en zonder versturen. De bevestigingsmail komt als voorbeeld in .cache/nieuwsbrief/. Bevestigen (formulier met a=<code>)
+  // stuurt bij een geldige code door naar /nieuwsbrief/welkom/, anders naar /nieuwsbrief/verlopen/.
+  if (p === '/api/nieuwsbrief-aanmelden') {
+    if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
+    const delen = [];
+    let lengte = 0;
+    for await (const stuk of req) { delen.push(stuk); lengte += stuk.length; if (lengte > 5_000) break; }
+    const ruw = Buffer.concat(delen).toString('utf8');
+    if (String(req.headers['content-type'] || '').includes('application/x-www-form-urlencoded')) {
+      const code = new URLSearchParams(ruw).get('a') || '';
+      res.writeHead(303, { Location: CODE.test(code) ? '/nieuwsbrief/welkom/' : '/nieuwsbrief/verlopen/', 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    let invoer = null;
+    try { invoer = JSON.parse(ruw); } catch { /* ongeldig */ }
+    const { waarden, fouten, spam } = invoer ? controleerAanmelding(invoer) : { fouten: { email: 'Ongeldig verzoek.' } };
+    let status = 200;
+    let body = { ok: true };
+    if (Object.keys(fouten).length) { status = 422; body = { ok: false, fouten }; }
+    else if (!spam) {
+      const bericht = bevestigBericht({ ...waarden, link: `http://localhost:${PORT}/nieuwsbrief/bevestigen/?a=${maakCode()}` });
+      const map = path.join(ROOT, '.cache/nieuwsbrief');
+      fs.mkdirSync(map, { recursive: true });
+      const bestand = `${new Date().toISOString().replace(/[:.]/g, '-')}-bevestigen.html`;
+      fs.writeFileSync(path.join(map, bestand), bericht.html);
+      console.log(`  nieuwsbrief-aanmelding (niet verstuurd): voorbeeld in .cache/nieuwsbrief/${bestand}`);
+      body = { ok: true, voorbeeld: bericht };
     }
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(body));
