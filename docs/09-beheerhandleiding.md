@@ -196,6 +196,7 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
 | `bel_klik`, `mail_klik`, `route_klik` | Klik op telefoonnummer, e-mailadres of routelink |
 | `kaart_bekeken`, `kaart_klik` | Menukaart- of bierkaartpagina geopend / link ernaartoe |
 | `menukaart_pdf`, `bierkaart_embed` | Pdf gedownload / Untappd-kaart geladen |
+| `nieuwsbrief_aanmelding`, `nieuwsbrief_aanmelding_mislukt` | Aanmeldformulier nieuwsbrief verstuurd (de bevestigingsmail is onderweg) / lukte niet (met `status`) |
 | `kluis_interesse`, `kluis_aanvraag` | Klik op ‘Vraag De Kluis aan’ / aanvraag opgesteld (met soort en aantal) |
 | `arrangement_interesse` | Klik naar een arrangement, High Wine of Beermonday |
 
@@ -209,9 +210,23 @@ Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wi
 
 ## Nieuwsbrief, cadeaukaart, tracking
 
-- Nieuwsbrief: vul `site.json` → `nieuwsbrief.formAction` (en `aanbieder`). Het formulier verschijnt dan op `/over-ons/#nieuwsbrief`.
+- Nieuwsbrief aanmelden: staat aan (`site.json` → `nieuwsbrief.aanmelden`). Het formulier staat op `/over-ons/#nieuwsbrief` en onder de agenda, met een link ‘Nieuwsbrief’ in de voet. Zie hieronder.
 - Cadeaukaart: vul `site.json` → `cadeaukaart.shopUrl`. De knop ‘Bestel een cadeaukaart’ verschijnt dan.
 - Tracking (bijvoorbeeld Meta Pixel): **eerst** `integraties.json` → `consent.actief: true`, dan het script toevoegen met `type="text/plain" data-consent="marketing"`. Pas de privacy- en cookiepagina aan.
+
+### Aanmelden voor de nieuwsbrief (dubbele bevestiging)
+
+1. De bezoeker vult zijn e-mailadres in (voornaam mag, voor de aanhef). Het formulier post naar de Supabase-functie `nieuwsbrief-aanmelden` (`supabase/functions/nieuwsbrief-aanmelden`, controle en mail in `api/lib/nieuwsbrief.mjs`).
+2. De functie legt de aanmelding vast in `nieuwsbrief_aanmeldingen` (status ‘wacht’, alleen een hash van de code) en stuurt via Resend een mail van nieuwsbrief@wieetsjaf.nl met een link naar `/nieuwsbrief/bevestigen/?a=<code>`. De link werkt 3 dagen.
+3. Op die pagina klikt de bezoeker op ‘Ja, meld me aan’ (een knop, omdat virusscanners links in mails automatisch openen). Pas dan komt het adres in `nieuwsbrief_contacten` met status ‘actief’ en bron ‘website’, en krijgt het de volgende campagne. Daarna volgt `/nieuwsbrief/welkom/`; een verlopen of kapotte link gaat naar `/nieuwsbrief/verlopen/`.
+
+- **Stond het adres er al?** Actief: er verandert niets. Afgemeld (of een bounce of spammelding): weer actief, want de bevestiging is nieuwe toestemming; de oude toestemmingstekst blijft bewaard.
+- **Het formulier zegt altijd ‘Check je mail’**, ook als het adres al op de lijst staat. Zo kan niemand via de site uitzoeken wie er op de lijst staat.
+- **Remmen:** per IP-adres 5 keer per 10 minuten (alleen in het werkgeheugen), per e-mailadres hooguit één mail per 10 minuten en 3 per dag, voor de hele site hooguit 60 mails per uur. Plus een verborgen veld en een minimale invultijd tegen robots.
+- **Opruimen:** onbevestigde aanmeldingen verdwijnen 30 dagen nadat de link is verlopen. Bevestigde aanmeldingen blijven als bewijs van toestemming (adres en tijdstippen, geen IP-adres).
+- **Plaatsen of wijzigen:** `node scripts/beheer/installeer.mjs` (tabel, functie). De functie gebruikt de geheimen van de nieuwsbrief: `NIEUWSBRIEF_DB_KEY`, `RESEND_API_KEY` en `NIEUWSBRIEF_PAGINA_URL` (die zet `../nieuwsbrief/scripts/functies-plaatsen.mjs`). Bij de livegang verandert die laatste naar www.wieetsjaf.nl (zie `nieuwsbrief/LEESMIJ.md`); daarmee wijzen nieuwe bevestigingslinks vanzelf naar de echte site.
+- **Lokaal testen:** `npm run dev` verstuurt niets en slaat niets op; de bevestigingsmail komt als html in `.cache/nieuwsbrief/` en elke geldige code geeft lokaal ‘welkom’.
+- **Aanmeldingen bekijken:** in Supabase → Table Editor → `nieuwsbrief_aanmeldingen` (of `nieuwsbrief_contacten` met bron ‘website’).
 
 ## Meertaligheid (later)
 

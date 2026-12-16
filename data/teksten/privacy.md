@@ -19,6 +19,8 @@ Vraag je De Kluis of een groepsreservering aan via het formulier op onze site, d
 ### Nieuwsbrief
 Alleen als je je daarvoor aanmeldt, sturen we je onze nieuwsbrief. We gebruiken daarvoor je e-mailadres en je voornaam (voor de aanhef). Grondslag: je toestemming. Afmelden kan altijd via de link onderaan elke nieuwsbrief of met de afmeldknop van je mailprogramma.
 
+Meld je je aan via onze site, dan sturen we je eerst een mail met een bevestigingslink. Pas als je daarmee bevestigt, kom je op de lijst. Bevestig je niet, dan wissen we je aanmelding 30 dagen nadat de link is verlopen. Van een bevestigde aanmelding bewaren we je e-mailadres en wanneer je je aanmeldde en bevestigde, als bewijs van je toestemming. Om misbruik tegen te gaan, houdt onze server tien minuten lang bij hoe vaak er vanaf hetzelfde IP-adres een aanmelding komt; je IP-adres wordt niet opgeslagen.
+
 Om onze nieuwsbrief te verbeteren, houden we per nieuwsbrief bij of hij is afgeleverd en geopend, en op welke links is geklikt. Ook kijken we of er na een nieuwsbrief een reservering is gemaakt met hetzelfde e-mailadres. We bewaren daarbij geen IP-adres en geen gegevens over je apparaat. **[Grondslag voor dit meten: te bepalen door de eigenaar (toestemming of gerechtvaardigd belang). Het meten van openen en klikken via de nieuwsbrief valt onder de regels voor tracking; laat dit juridisch toetsen.]**
 
 ### Loyaltyprogramma en cadeaukaarten
@@ -35,8 +37,8 @@ We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen 
 
 - **Guestplan** (eTender B.V., Amsterdam): online reserveren. **[Verwerkersovereenkomst: op te vragen/te bevestigen.]**
 - **[Hostingpartij]**: hosting van de website.
-- **Supabase**: database van de nieuwsbrieflijst en de afmeldfunctie, en het doorsturen van aanvragen via het formulier op de site (de aanvraag zelf wordt daar niet bewaard), op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
-- **Resend** (Verenigde Staten): het versturen van de nieuwsbrief en van aanvragen via het formulier op de site (met de bevestiging aan jou), via servers in Ierland. **[Verwerkersovereenkomst en eventuele doorgifte buiten de EER: te bevestigen.]**
+- **Supabase**: database van de nieuwsbrieflijst en het aan- en afmelden, en het doorsturen van aanvragen via het formulier op de site (de aanvraag zelf wordt daar niet bewaard), op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
+- **Resend** (Verenigde Staten): het versturen van de nieuwsbrief (met de bevestigingsmail als je je aanmeldt) en van aanvragen via het formulier op de site (met de bevestiging aan jou), via servers in Ierland. **[Verwerkersovereenkomst en eventuele doorgifte buiten de EER: te bevestigen.]**
 - **Loyalty in a Box**: het loyaltyprogramma en het saldo van cadeaukaarten. **[Rol en verwerkersovereenkomst te bevestigen.]**
 - **Stripe** (via Guestplan): het betalen van een aanbetaling bij online reserveren. **[Rol en verwerkersovereenkomst te bevestigen.]**
 
