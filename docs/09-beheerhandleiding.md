@@ -68,9 +68,13 @@ Elk gerecht:
 2. `node scripts/allergenen-import.mjs` controleert de lijst.
 3. `node scripts/allergenen-import.mjs --publiceer` zet de allergenen in de menukaart. De site toont daarna per gerecht “Bevat: …”.
 
-## Evenementen — `data/agenda.json`
+## Evenementen — via het beheer op `/beheer/`
 
-Kopieer een bestaand blok onder `evenementen` en pas het aan. (De `//`-uitleg hieronder is alleen ter verduidelijking: JSON kent geen commentaar, dus neem die niet over.)
+**Evenementen zet je voortaan in het beheer**, niet meer in dit bestand: log in op `/beheer/` (nu https://jelger1.github.io/de-wieetsjaf/beheer/, na de livegang https://www.wieetsjaf.nl/beheer/). Daar kunnen het team en jij evenementen toevoegen, aanpassen, kopiëren en verwijderen, met een voorbeeld ernaast en uitleg bij elk vakje. Binnen ongeveer 10 minuten staat het op de site. Alles over inloggen, collega's uitnodigen en hoe het technisch werkt staat in [`14-beheer.md`](14-beheer.md).
+
+De online site haalt de evenementen uit het beheer. Het lijstje `evenementen` in `data/agenda.json` gebruikt de site alleen voor de lokale preview en de tests. **Beermonday** (`terugkerend`, hieronder) en de **video's** staan nog wél alleen in `data/agenda.json`.
+
+De velden hieronder zijn dezelfde als in het beheerformulier. Ter naslag, voor wie lokaal test: kopieer een bestaand blok onder `evenementen` en pas het aan. (De `//`-uitleg hieronder is alleen ter verduidelijking: JSON kent geen commentaar, dus neem die niet over.)
 ```json
 {
   "id": "whisky-proeverij-2027",            // wordt de URL: /agenda/whisky-proeverij-2027/
