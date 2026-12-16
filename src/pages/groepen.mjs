@@ -1,5 +1,6 @@
 import { esc, html, picture, fmtBedrag } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
+import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 
 const VERENIGINGEN = [
   'Kirchroatsjer Vasteloavends Verain (KVV 1936)', 'Koninklijk Kerkraads Mannenkoor St. Lambertus', 'Sjun Jek', 'De Jekke Sjuppe',
@@ -12,13 +13,12 @@ const VERENIGINGEN = [
 export default function groepen(ctx) {
   const kruimel = [{ label: 'Met een groep', href: '/groepen/' }];
   const s = ctx.site;
-  const mail = (onderwerp) => `mailto:${s.email}?subject=${encodeURIComponent(onderwerp)}`;
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Met een groep',
     lead: 'Met collega’s, je vereniging of de hele familie? Je schuift bij ons met een groep aan in de zaak, of je zit samen apart in De Kluis, de oude bankkluis in de kelder.',
     kruimel,
-    extra: '<ul class="springlijst" aria-label="Op deze pagina"><li><a href="#groepen">In de zaak</a></li><li><a href="#kluis">De Kluis</a></li><li><a href="#bedrijven">Bedrijven & kerst</a></li><li><a href="#verenigingen">Verenigingen</a></li></ul>',
+    extra: '<ul class="springlijst" aria-label="Op deze pagina"><li><a href="#groepen">In de zaak</a></li><li><a href="#kluis">De Kluis</a></li><li><a href="#bedrijven">Bedrijven & kerst</a></li><li><a href="#verenigingen">Verenigingen</a></li><li><a href="#aanvragen">Aanvragen</a></li></ul>',
   })}
 
 <section class="sectie" id="groepen" aria-labelledby="groep-titel">
@@ -29,9 +29,9 @@ ${paginakop(ctx, {
       <ul>
         <li>Iedere tafel krijgt één rekening. Splitsen? Dan stuurt één persoon een Tikkie.</li>
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
-        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch, dan kijken we samen wat er kan.</li>
+        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch of via het <a href="#aanvragen">aanvraagformulier</a>, dan kijken we samen wat er kan.</li>
       </ul>
-      <div class="knoppen"><a class="knop" href="tel:${s.telefoon.e164}">Bel ${esc(s.telefoon.weergave)}</a><a class="knop knop--rand" href="${mail('Reservering voor een groep')}">Of mail je aanvraag</a></div>
+      <div class="knoppen"><a class="knop" href="tel:${s.telefoon.e164}">Bel ${esc(s.telefoon.weergave)}</a><a class="knop knop--rand" href="#aanvragen">Of vraag het online aan</a></div>
     </div>
     ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
   </div>
@@ -52,7 +52,7 @@ ${paginakop(ctx, {
     <div class="paneel bedrijven__paneel">
       <h2 class="paneel__titel" id="bedrijf-titel">Bedrijven & kerst</h2>
       <p class="lead">Een kerstborrel met het team, een personeelsfeest of een zakelijke lunch. Vertel ons met hoeveel mensen jullie komen en wat jullie zoeken, dan maken we een voorstel.</p>
-      <p style="margin-top:var(--s-4)"><a class="tekstlink" href="${mail('Bedrijfsfeest of kerstborrel')}">Vraag de mogelijkheden aan</a></p>
+      <p style="margin-top:var(--s-4)"><a class="tekstlink" href="#aanvragen" data-kies-doel="Bedrijfsfeest of kerstborrel">Vraag de mogelijkheden aan</a></p>
     </div>
   </div>
 </section>
@@ -62,9 +62,24 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="ver-titel">Stamcafé van Kerkrade</h2>
       <p class="lead">Veel Kerkraadse verenigingen hebben hun vaste plek bij ons. Na de repetitie, de vergadering of de optocht.</p>
-      <p>Zoekt jouw vereniging een vaste plek? <a href="${mail('Vaste plek voor onze vereniging')}">Laat het ons weten</a>.</p>
+      <p>Zoekt jouw vereniging een vaste plek? <a href="#aanvragen" data-kies-doel="Vereniging">Laat het ons weten</a>.</p>
     </div>
     <ul class="verenigingen">${VERENIGINGEN.map((v) => `<li>${esc(v)}</li>`)}</ul>
+  </div>
+</section>
+
+<section class="sectie kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="groep-aanvraag">
+  <div class="container raster-7-5">
+    <div class="stapel">
+      <h2 id="aanvraag-titel">Groep aanvragen</h2>
+      <p class="lead">Vul in wat je al weet. Je krijgt meteen een bevestiging per mail, en wij nemen contact met je op om het rond te maken.</p>
+      ${aanvraagFormulier(ctx, { soort: 'groep', id: 'gr', wensenVoorbeeld: 'Bijvoorbeeld: verjaardag, 14 personen, twee kinderen, één glutenvrij' })}
+    </div>
+    <aside class="kader kluis-aanvraag__bel">
+      <p class="kader__kop">Liever even bellen?</p>
+      <p>Tijdens openingstijden denken we graag mee: <a href="tel:${s.telefoon.e164}"><strong>${esc(s.telefoon.weergave)}</strong></a>.</p>
+      <p style="margin-top:var(--s-3)">Apart zitten met je groep? Kijk bij <a href="/de-kluis/">De Kluis</a>.</p>
+    </aside>
   </div>
 </section>`;
 
@@ -75,5 +90,6 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-groepen',
+    modules: ['aanvraag'],
   });
 }

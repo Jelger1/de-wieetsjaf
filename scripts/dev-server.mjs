@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { bierkaart, geheugenCache } from '../api/lib/untappd.mjs';
+import { verwerkAanvraag } from '../api/lib/aanvraag.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -64,6 +65,29 @@ function redirects() {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   let p = decodeURIComponent(url.pathname);
+
+  // Aanvraagformulier: zelfde kern als in productie. Lokaal wordt er niets verstuurd (tenzij AANVRAAG_ECHT=1 in .env);
+  // de opgestelde mails komen als voorbeeld in .cache/aanvragen/.
+  if (p === '/api/aanvraag') {
+    if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
+    const delen = [];
+    let lengte = 0;
+    for await (const stuk of req) { delen.push(stuk); lengte += stuk.length; if (lengte > 20_000) break; }
+    const ruw = Buffer.concat(delen).toString('utf8');
+    let invoer = null;
+    try { invoer = JSON.parse(ruw); } catch { /* ongeldig */ }
+    const echt = env.AANVRAAG_ECHT === '1';
+    const { status, body } = invoer ? await verwerkAanvraag(invoer, { env, versturen: echt }) : { status: 400, body: { ok: false, reden: 'ongeldig' } };
+    if (body.voorbeeld) {
+      const map = path.join(ROOT, '.cache/aanvragen');
+      fs.mkdirSync(map, { recursive: true });
+      const stempel = new Date().toISOString().replace(/[:.]/g, '-');
+      for (const [wie, m] of Object.entries(body.voorbeeld)) fs.writeFileSync(path.join(map, `${stempel}-${wie}.html`), m.html);
+      console.log(`  aanvraag (niet verstuurd): voorbeelden in .cache/aanvragen/${stempel}-*.html`);
+    }
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(body));
+  }
 
   if (p === '/api/bierkaart') {
     const data = testdata

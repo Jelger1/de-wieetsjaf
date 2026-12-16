@@ -86,7 +86,7 @@
 
 /* --- Agenda --- */
 .agenda-blok__raster { display: grid; gap: var(--s-6) var(--s-8); }
-@media (min-width: 64rem) { .agenda-blok__raster { grid-template-columns: 1fr 2.4fr; } .agenda-blok__kop { position: sticky; top: var(--s-6); align-self: start; } }
+@media (min-width: 64rem) { .agenda-blok__raster { grid-template-columns: 1fr 2.4fr; } .agenda-blok__kop { position: sticky; top: calc(var(--s-6) + var(--kop-offset, 0px)); transition: top var(--duur-scherm) var(--ease-uit); align-self: start; } }
 .agenda-blok__kop { display: grid; gap: var(--s-4); }
 /* Zonder JavaScript ook maximaal drie evenementen op de homepage */
 .agenda[data-max="3"] > li:nth-child(n+4) { display: none; }

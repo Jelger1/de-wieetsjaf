@@ -16,7 +16,7 @@ export default function arrangementen(ctx) {
   const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }];
   const lijst = ctx.arrangementen.filter((a) => actueel(ctx, a));
   const inhoud = html`
-${paginakop(ctx, { titel: 'Arrangementen', lead: 'Seizoensconcepten en feestmenu’s met een eigen menu en een eigen reservering. Dit kun je nu boeken:', kruimel })}
+${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, voor een korte tijd of op een feestdag. Je reserveert ze apart. Dit kun je nu boeken:', kruimel })}
 <section class="sectie">
   <div class="container arr-lijst">
     ${lijst.map((a, i) => html`
@@ -49,7 +49,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Seizoensconcepten en feestmenu
   return pagina(ctx, {
     pad: '/arrangementen/',
     titel: 'Arrangementen in Kerkrade: seizoensmenu’s en High Wine',
-    omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: ${lijst.map((x) => x.titel).join(', ') || 'seizoensconcepten'}, plus Beermonday en High Wine op vaste data.`.slice(0, 158),
+    omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: ${lijst.map((x) => x.titel).join(', ') || 'speciale menu’s'}, plus Beermonday en High Wine op vaste data.`.slice(0, 158),
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-arrangementen',

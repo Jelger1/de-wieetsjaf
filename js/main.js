@@ -2,6 +2,8 @@
 // zonder JavaScript werken links, navigatie en reserveren (via de directe Guestplan-link) gewoon.
 import { leesConfig } from './config.js';
 import { initNavigatie } from './modules/navigatie.js';
+import { initZwevendReserveer } from './modules/zwevend.js';
+import { initKop } from './modules/kop.js';
 import { initReserveren } from './modules/reserveren.js';
 import { initOpeningsstatus } from './modules/openingsstatus.js';
 import { initAgenda } from './modules/agenda.js';
@@ -10,6 +12,8 @@ import { initMeten } from './modules/meten.js';
 const config = leesConfig();
 
 initNavigatie();
+initKop();
+initZwevendReserveer();
 initReserveren(config);
 initOpeningsstatus(config);
 initAgenda(config);

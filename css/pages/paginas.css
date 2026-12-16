@@ -63,7 +63,7 @@
 
 /* Groepen & De Kluis */
 .kluis__raster { display: grid; gap: var(--s-7); }
-@media (min-width: 64rem) { .kluis__raster { grid-template-columns: 0.8fr 1.2fr; gap: var(--s-8); align-items: start; } .kluis__typo { position: sticky; top: var(--s-6); } }
+@media (min-width: 64rem) { .kluis__raster { grid-template-columns: 0.8fr 1.2fr; gap: var(--s-8); align-items: start; } .kluis__typo { position: sticky; top: calc(var(--s-6) + var(--kop-offset, 0px)); transition: top var(--duur-scherm) var(--ease-uit); } }
 .kluis__typo {
   display: grid; place-content: center; aspect-ratio: 1; max-width: 26rem; width: 100%;
   border: var(--lijn-dik) solid var(--c-goud); border-radius: 50%;
@@ -259,7 +259,27 @@
 .kluis-aanvraag { background: var(--c-paneel); scroll-margin-top: 1rem; }
 .aanvraag { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
 .aanvraag__raster { display: grid; gap: var(--s-4); }
-@media (min-width: 36rem) { .aanvraag__raster { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 36rem) { .aanvraag__raster { grid-template-columns: 1fr 1fr; } .aanvraag__breed { grid-column: 1 / -1; } }
+/* Spamval: voor mensen onzichtbaar en niet bereikbaar met de tab-toets */
+.aanvraag__val { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.aanvraag-blok { position: relative; }
+.aanvraag-uitslag { display: grid; gap: var(--s-3); margin-top: var(--s-4); padding: var(--s-5); border-radius: var(--r-kader); border: 2px solid var(--c-bosgroen); background: var(--c-papier); }
+.aanvraag-uitslag[hidden] { display: none; }
+.aanvraag-uitslag:focus { outline: none; }
+.aanvraag-uitslag:focus-visible { outline: 3px solid var(--c-focus-licht); outline-offset: 3px; }
+.aanvraag-uitslag--mislukt { border-color: var(--c-goud); }
+.aanvraag-uitslag__kop { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 400; line-height: 1.05; text-transform: uppercase; color: var(--c-bosgroen); display: flex; align-items: center; gap: var(--s-3); }
+.aanvraag-uitslag__vink { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--c-bosgroen); position: relative; }
+.aanvraag-uitslag__vink::after { content: ""; position: absolute; left: 0.78rem; top: 0.45rem; width: 0.6rem; height: 1.1rem; border: solid var(--c-creme); border-width: 0 0.22rem 0.22rem 0; transform: rotate(45deg); }
+.aanvraag-uitslag__tekst { font-family: var(--f-tekst); font-size: var(--fs-sm); resize: vertical; }
+@media (prefers-reduced-motion: no-preference) {
+  .aanvraag-uitslag.is-binnen { animation: uitslag-in var(--duur-scherm) var(--ease-uit); }
+  .aanvraag-uitslag.is-binnen .aanvraag-uitslag__vink { animation: vink-in 360ms var(--ease-veer) 120ms both; }
+  .aanvraag__fout.is-fout { animation: fout-schud 320ms var(--ease-uit); }
+}
+@keyframes uitslag-in { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes vink-in { from { opacity: 0; transform: scale(0.4); } }
+@keyframes fout-schud { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
 .kluis-aanvraag__bel { align-self: start; background: var(--c-papier); }
 .kluis-verwijzing__binnen { display: grid; gap: var(--s-5); align-items: center; }
 @media (min-width: 48rem) { .kluis-verwijzing__binnen { grid-template-columns: 1fr auto; gap: var(--s-7); } }

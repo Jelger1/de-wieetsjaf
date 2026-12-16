@@ -54,7 +54,7 @@ function kop(ctx, actief) {
     <button class="navpaneel__sluit" type="button">${icoon('sluiten')}<span>Sluiten</span></button>
   </div>
   <nav aria-label="Hoofdmenu (mobiel)">
-    <ul class="navpaneel__lijst">${[{ href: '/', label: 'Home' }, ...NAVIGATIE, { href: '/reserveren/', label: 'Reserveren' }].map((n) => navLink(n, actief))}</ul>
+    <ul class="navpaneel__lijst">${[{ href: '/', label: 'Home' }, ...NAVIGATIE, { href: '/reserveren/', label: 'Reserveren' }].map((n, i) => navLink(n, actief).replace('<li>', `<li style="--i:${i}">`))}</ul>
     <ul class="navpaneel__extra">${NAVIGATIE_EXTRA.map((n) => navLink(n, actief))}</ul>
   </nav>
   <div class="navpaneel__voet">
@@ -71,7 +71,7 @@ function kop(ctx, actief) {
 export const MAKER = { naam: 'JelgersDesign', url: 'https://jelgersdesign.nl/', persoon: 'Jelger Sieler' };
 const MAKER_LOGO = '<svg class="site-voet__maker-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#080a0d"/><g transform="translate(91 102.2) scale(1.3043)"><path fill="#03bcca" d="M244.05,41.54l-56.7,39.7-9.35-4.97-21.23-11.27-13.63-7.23c-.8-.43-1.77-.37-2.52.15l-12.5,8.75-.19-.1-57.35-30.45,13.72-9.6,17.93-12.56c23.79-16.66,54.91-18.57,80.56-4.95l15.74,8.36,14.93,7.93,21.23,11.27,9.35,4.97Z"/><path fill="#f3fffd" d="M253,149.99l-56.77,39.75-27.91,19.54-17.95,12.57c-23.79,16.66-54.91,18.57-80.56,4.95l-23.48-12.46-27.9-14.81-9.35-4.96,56.72-39.72,9.35,4.96,26.6,14.12c.8.43,1.77.37,2.52-.15l23.47-16.43c1.48-1.03,1.34-3.27-.25-4.11l-24.41-12.96-9.35-4.96-21.23-11.27,56.77-39.75,21.23,11.27,9.35,4.96,27.9,14.81,65.28,34.65Z"/><polygon fill="#f10067" points="114.31 76.36 57.54 116.11 0 85.57 56.77 45.81 114.31 76.36"/></g></svg>';
 
-function voet(ctx) {
+function voet(ctx, pad = '') {
   const s = ctx.site;
   const j = s.juridisch;
   const juridischeRegel = [j.statutaireNaam, j.kvkNummer && `KvK ${j.kvkNummer}`, j.btwId && `btw ${j.btwId}`].filter(Boolean).join(' · ');
@@ -140,7 +140,8 @@ function voet(ctx) {
   <a href="tel:${s.telefoon.e164}">${icoon('telefoon')}<span>Bel</span></a>
   <a href="${esc(s.routeUrl)}" rel="noopener">${icoon('route')}<span>Route</span></a>
   ${reserveerKnop(ctx, { tekst: 'Reserveer', klasse: 'actiebalk__reserveer', bron: 'actiebalk' })}
-</nav>`;
+</nav>
+${pad === '/reserveren/' ? '' : `<div class="zwevend-reserveer" data-zwevend-reserveer>${reserveerKnop(ctx, { tekst: 'Reserveer een tafel', klasse: 'knop knop--goud zwevend-reserveer__knop', bron: 'zwevend' })}</div>`}`;
 }
 
 /**
@@ -201,7 +202,7 @@ ${kop(ctx, p.actief || p.pad)}
 <main id="inhoud" tabindex="-1">
 ${p.inhoud}
 </main>
-${voet(ctx)}
+${voet(ctx, p.pad)}
 ${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
 </body>
 </html>

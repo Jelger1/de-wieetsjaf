@@ -200,33 +200,149 @@ test('geen JavaScript-fouten op de homepage', async ({ page }) => {
 });
 
 test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
-  test('De Kluis: aanvraag controleert verplichte velden en stelt een complete mail op', async ({ page }) => {
+  test('De Kluis: aanvraag controleert de velden en verstuurt via de site, met duidelijke bevestiging', async ({ page }) => {
     await blokkeerExtern(page);
     await page.goto('/de-kluis/#aanvragen');
-    const form = page.locator('[data-kluisaanvraag]');
-    await form.getByRole('button', { name: 'Aanvraag opstellen' }).click();
-    await expect(page.locator('[data-kluisfout]')).toContainText('naam');
+    const blok = page.locator('#aanvragen [data-aanvraag-blok]');
+    const verstuur = blok.getByRole('button', { name: 'Aanvraag versturen' });
+    await verstuur.click();
+    await expect(blok.locator('[data-aanvraag-fout]')).toContainText('naam');
+    await expect(blok.locator('[data-aanvraag-fout]')).toContainText('e-mail');
     await expect(page.locator('#kl-naam')).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#kl-naam')).toBeFocused();
-    await page.fill('#kl-naam', 'Test Persoon');
+    await page.fill('#kl-naam', 'Sanne de Vries');
+    await page.fill('#kl-email', 'sanne@voorbeeld.nl');
     await page.fill('#kl-datum', '2027-03-10');
     await page.fill('#kl-aantal', '14');
-    await page.selectOption('#kl-soort', 'Proeverij (bier of wijn)');
-    await page.fill('#kl-wensen', 'Scherm nodig');
-    // De opgestelde mail opvangen zodra het script hem klaarzet (sommige browsers verlaten daarna de pagina voor de mailto-link)
-    let opgesteld = '';
-    await page.exposeFunction('__vangMail', (url) => { opgesteld = url; });
-    await page.evaluate(() => {
-      const f = document.querySelector('[data-kluisaanvraag]');
-      new MutationObserver(() => f.dataset.mailto && window.__vangMail(f.dataset.mailto)).observe(f, { attributes: true, attributeFilter: ['data-mailto'] });
-    });
-    await form.getByRole('button', { name: 'Aanvraag opstellen' }).click({ noWaitAfter: true });
-    await expect.poll(() => opgesteld).toMatch(/^mailto:info@wieetsjaf\.nl\?subject=/);
-    const mail = decodeURIComponent(opgesteld);
-    expect(mail).toContain('Aanvraag De Kluis: woensdag 10 maart 2027, 14 personen');
-    expect(mail).toContain('Waarvoor: Proeverij (bier of wijn)');
-    expect(mail).toContain('Scherm nodig');
-    expect(await page.evaluate(() => document.querySelector('[data-kluisfout]')?.hidden ?? true)).toBe(true);
+    await page.selectOption('#kl-doel', 'Proeverij (bier of wijn)');
+    await page.fill('#kl-wensen', 'Scherm nodig, één vegetariër');
+    const verzoek = page.waitForRequest((r) => r.url().endsWith('/api/aanvraag') && r.method() === 'POST');
+    await verstuur.click();
+    const body = (await verzoek).postDataJSON();
+    expect(body).toMatchObject({ soort: 'kluis', naam: 'Sanne de Vries', email: 'sanne@voorbeeld.nl', datum: '2027-03-10', aantal: '14', doel: 'Proeverij (bier of wijn)', website: '' });
+    const klaar = blok.locator('[data-aanvraag-klaar]');
+    await expect(klaar).toBeVisible();
+    await expect(klaar).toContainText('Bedankt, Sanne! Je aanvraag is verstuurd.');
+    await expect(klaar).toContainText('sanne@voorbeeld.nl');
+    await expect(klaar).toContainText('nog geen definitieve reservering');
+    await expect(klaar).toBeFocused();
+    await expect(blok.locator('form')).toBeHidden();
+  });
+
+  test('aanvraag: lukt versturen niet, dan staat de aanvraag klaar om te kopiëren of te mailen', async ({ page }) => {
+    await blokkeerExtern(page);
+    // Zoals op een host zonder server (bijvoorbeeld de GitHub-preview)
+    await page.route('**/api/aanvraag', (r) => r.fulfill({ status: 404, contentType: 'text/html', body: 'Niet gevonden' }));
+    await page.goto('/groepen/#aanvragen');
+    const blok = page.locator('#aanvragen [data-aanvraag-blok]');
+    await page.fill('#gr-naam', 'Piet Jansen');
+    await page.fill('#gr-email', 'piet@voorbeeld.nl');
+    await page.fill('#gr-datum', '2027-02-06');
+    await page.fill('#gr-aantal', '16');
+    await page.selectOption('#gr-doel', 'Vereniging');
+    await blok.getByRole('button', { name: 'Aanvraag versturen' }).click();
+    const mislukt = blok.locator('[data-aanvraag-mislukt]');
+    await expect(mislukt).toBeVisible();
+    await expect(mislukt).toContainText('Versturen lukt nu even niet');
+    await expect(mislukt).toContainText('045 888 85 42');
+    const tekst = await mislukt.locator('textarea').inputValue();
+    expect(tekst).toContain('Naam: Piet Jansen');
+    expect(tekst).toContain('Datum: zaterdag 6 februari 2027');
+    expect(tekst).toContain('(Vereniging)');
+    const mailto = await mislukt.locator('[data-aanvraag-mailto]').getAttribute('href');
+    expect(mailto).toMatch(/^mailto:info@wieetsjaf\.nl\?subject=Aanvraag%20groep/);
+    await mislukt.getByRole('button', { name: 'Kopieer je aanvraag' }).click();
+    await expect(mislukt.locator('[data-aanvraag-gekopieerd]')).toBeVisible();
+    await mislukt.getByRole('button', { name: 'Terug naar het formulier' }).click();
+    await expect(blok.locator('form')).toBeVisible();
+    await expect(page.locator('#gr-naam')).toHaveValue('Piet Jansen');
+  });
+
+  test('groepen: geen losse maillinks meer; knoppen springen naar het formulier met de juiste keuze', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/groepen/');
+    await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
+    await page.locator('#bedrijven').getByRole('link', { name: 'Vraag de mogelijkheden aan' }).click();
+    await expect(page.locator('#gr-doel')).toHaveValue('Bedrijfsfeest of kerstborrel');
+    await expect(page.locator('#gr-naam')).toBeFocused();
+    await page.goto('/de-kluis/');
+    await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
+  });
+
+  test('aanvraag-server: controleert invoer, stelt beide mails op en negeert spam', async ({ request }) => {
+    test.skip(test.info().project.name !== 'chromium', 'servertest: eenmaal is genoeg');
+    const post = (data) => request.post('/api/aanvraag', { data });
+    const goed = { soort: 'groep', naam: 'Anouk Bos', email: 'anouk@voorbeeld.nl', datum: '2027-04-01', tijd: '18:30', aantal: '20', doel: 'Bedrijfsfeest of kerstborrel', wensen: 'Één tafel graag <b>XQZ-vrij</b>', website: '' };
+    const fout = await post({ ...goed, email: 'geen-adres', aantal: '0' });
+    expect(fout.status()).toBe(422);
+    expect(Object.keys((await fout.json()).fouten).sort()).toEqual(['aantal', 'email']);
+    const r = await post(goed);
+    expect(r.status()).toBe(200);
+    const j = await r.json();
+    expect(j.ok).toBe(true);
+    const { zaak, gast } = j.voorbeeld;
+    expect(zaak.to).toEqual(['info@wieetsjaf.nl']);
+    expect(zaak.reply_to).toBe('anouk@voorbeeld.nl');
+    expect(zaak.subject).toBe('Aanvraag groep: donderdag 1 april 2027, 20 personen (Anouk Bos)');
+    expect(zaak.text).toContain('Één tafel graag <b>XQZ-vrij</b>');
+    expect(zaak.html).toContain('Één tafel graag &lt;b&gt;XQZ-vrij&lt;/b&gt;');
+    expect(gast.to).toEqual(['anouk@voorbeeld.nl']);
+    expect(gast.reply_to).toBe('info@wieetsjaf.nl');
+    expect(gast.text).toContain('Hoi Anouk,');
+    expect(gast.text).toContain('ongeveer 18.30 uur');
+    // Vrije tekst van de gast komt nooit in de bevestiging (anders kun je via het formulier andermans inbox vullen)
+    expect(gast.text).not.toContain('XQZ');
+    expect(gast.html).not.toContain('XQZ');
+    // Spamval ingevuld: lijkt gelukt, maar er wordt niets opgesteld of verstuurd
+    const spam = await (await post({ ...goed, website: 'https://spam.example' })).json();
+    expect(spam).toEqual({ ok: true, bevestiging: true });
+    expect((await request.get('/api/aanvraag')).status()).toBe(405);
+  });
+
+  test('desktop: Reserveer-knop komt rechtsonder in beeld zodra de kop wegscrolt', async ({ page }) => {
+    test.skip(test.info().project.name.startsWith('mobiel'), 'op telefoons is er de actiebalk');
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/menukaart/');
+    const zwevend = page.locator('[data-zwevend-reserveer] a');
+    await expect(zwevend).toBeHidden();
+    await page.evaluate(() => scrollTo(0, 1500));
+    await expect(zwevend).toBeVisible();
+    await expect(zwevend).toHaveText('Reserveer een tafel');
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(zwevend).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => scrollTo(0, 1500));
+    await expect(zwevend).toBeHidden();
+    await page.goto('/reserveren/');
+    await expect(page.locator('[data-zwevend-reserveer]')).toHaveCount(0);
+  });
+
+  test('kop schuift weg bij omlaag scrollen en komt terug bij bewust omhoog scrollen', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    const kopTop = () => page.evaluate(() => Math.round(document.querySelector('.site-kop').getBoundingClientRect().top));
+    const scroll = async (px) => {
+      for (let i = 0; i < Math.abs(px) / 10; i++) {
+        await page.evaluate((s) => scrollBy(0, s), Math.sign(px) * 10);
+        await page.waitForTimeout(16);
+      }
+    };
+    await scroll(1200);
+    await expect.poll(kopTop).toBeLessThan(-50);
+    // Een klein stukje terug (even teruglezen): kop blijft weg
+    await scroll(-30);
+    await page.waitForTimeout(400);
+    expect(await kopTop()).toBeLessThan(-50);
+    // Verder omhoog: kop komt terug, en de tabbladen van de menukaart schuiven eronder
+    await scroll(-60);
+    await expect.poll(kopTop).toBe(0);
+    const kopHoogte = await page.evaluate(() => document.querySelector('.site-kop').offsetHeight);
+    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('.menunav').getBoundingClientRect().top))).toBe(kopHoogte);
+    await expect(page.getByRole('link', { name: 'Menukaart' }).or(page.getByRole('button', { name: 'Menu' })).first()).toBeInViewport();
+    // Een tabblad aanklikken springt naar dat stuk zonder dat de kop eroverheen valt
+    await page.locator('.menunav a').first().click();
+    await expect.poll(kopTop).toBeLessThan(-50);
   });
 
   test('Beermonday: de browser rekent de eerstvolgende editie uit, ook als de bouw verouderd is', async ({ page }) => {

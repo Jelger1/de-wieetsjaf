@@ -1,4 +1,5 @@
 // Mobiel menu: toegankelijk paneel met focusval, Escape om te sluiten en focus terug naar de knop.
+// Openen: het paneel komt vanuit de Menu-knop (rechtsboven) binnen, de items één voor één (zie css/layout.css).
 const FOCUSBAAR = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export function initNavigatie() {
@@ -8,7 +9,18 @@ export function initNavigatie() {
   const sluitKnop = paneel.querySelector('.navpaneel__sluit');
   const achtergrond = [document.querySelector('.site-kop'), document.querySelector('main'), document.querySelector('.site-voet'), document.querySelector('.actiebalk')].filter(Boolean);
 
+  // Sluiten met een korte animatie (ease-in, 180 ms); bij 'minder beweging' meteen dicht.
+  const verberg = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paneel.hidden = true; return; }
+    paneel.classList.add('is-sluiten');
+    const klaar = () => { paneel.classList.remove('is-sluiten'); paneel.hidden = true; };
+    const opEinde = (e) => { if (e.target === paneel) { paneel.removeEventListener('animationend', opEinde); klaar(); } };
+    paneel.addEventListener('animationend', opEinde);
+    setTimeout(() => { if (paneel.classList.contains('is-sluiten')) { paneel.removeEventListener('animationend', opEinde); klaar(); } }, 400);
+  };
+
   const open = () => {
+    paneel.classList.remove('is-sluiten');
     paneel.hidden = false;
     knop.setAttribute('aria-expanded', 'true');
     document.documentElement.classList.add('nav-open');
@@ -17,7 +29,7 @@ export function initNavigatie() {
     document.addEventListener('keydown', toets);
   };
   const sluit = () => {
-    paneel.hidden = true;
+    verberg();
     knop.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('nav-open');
     achtergrond.forEach((el) => { el.inert = false; });

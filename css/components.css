@@ -9,8 +9,10 @@
   text-decoration: none; text-align: center;
   border: 2px solid var(--c-bosgroen); border-radius: var(--r-label);
   background: var(--c-bosgroen); color: var(--c-creme);
-  transition: background-color var(--duur), color var(--duur), border-color var(--duur);
+  transition: background-color var(--duur), color var(--duur), border-color var(--duur), transform var(--duur-druk) var(--ease-uit);
 }
+/* Micro-interactie: een knop veert bij het indrukken heel even in, zodat je ziet dat de tik is aangekomen */
+.knop:active { transform: scale(0.97); }
 .knop:hover { background: var(--c-bosgroen-2); border-color: var(--c-bosgroen-2); }
 .knop--rand { background: transparent; color: var(--c-bosgroen); }
 .knop--rand:hover { background: var(--c-bosgroen); color: var(--c-creme); }

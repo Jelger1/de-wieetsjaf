@@ -5,8 +5,9 @@ import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
-// wat is het en waar (held + vandaag-band) → wat eet ik (lunch/diner) → wat maakt het anders (fridge, taps)
-// → wat is er te doen (agenda, seizoen) → met een groep (De Kluis) → hoe kom ik er (bezoek).
+// wat is het en waar (held + vandaag-band) → de actie van dit seizoen (zolang die loopt, bv. de gondels)
+// → wat eet ik (lunch/diner) → wat maakt het anders (fridge, taps) → wat is er te doen (agenda)
+// → met een groep (De Kluis) → hoe kom ik er (bezoek). Na de einddatum verdwijnt het seizoensblok vanzelf.
 export default function home(ctx) {
   const m = ctx.menu;
   const s = ctx.site;
@@ -57,6 +58,25 @@ export default function home(ctx) {
     </div>
   </div>
 </section>
+
+${seizoen ? html`
+<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
+  ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw' })}
+  <div class="naadblok__band">
+    ${naadlogo('naadblok__logo')}
+    <div class="container container--smal naadblok__tekst">
+      <h2 id="seizoen-titel">${esc(seizoen.titel.split(' ').slice(0, 1).join(' '))}<br><span class="accent streep">${esc(seizoen.titel.split(' ').slice(1).join(' '))}</span></h2>
+      <p class="ondertitel">${esc(seizoen.periode || seizoen.ondertitel)}</p>
+      <p class="lead">${esc(seizoen.kort)}</p>
+      <div class="knoppen naadblok__knoppen">
+        ${(seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
+          .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
+      </div>
+      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">Menu, tijden en aanbetaling</a>
+    </div>
+    <div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>
+  </div>
+</section>` : ''}
 
 <section class="sectie eten" aria-labelledby="eten-titel" data-meetzone="home-eten">
   <div class="container">
@@ -120,25 +140,6 @@ ${agenda.length ? html`
       <p><a class="tekstlink" href="/agenda/">Hele agenda</a></p>
     </div>
     <ol class="agenda" data-agenda data-max="3">${agenda.map((e) => agendaRij(ctx, e))}</ol>
-  </div>
-</section>` : ''}
-
-${seizoen ? html`
-<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
-  ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw' })}
-  <div class="naadblok__band">
-    ${naadlogo('naadblok__logo')}
-    <div class="container container--smal naadblok__tekst">
-      <h2 id="seizoen-titel">${esc(seizoen.titel.split(' ').slice(0, 1).join(' '))}<br><span class="accent streep">${esc(seizoen.titel.split(' ').slice(1).join(' '))}</span></h2>
-      <p class="ondertitel">${esc(seizoen.periode || seizoen.ondertitel)}</p>
-      <p class="lead">${esc(seizoen.kort)}</p>
-      <div class="knoppen naadblok__knoppen">
-        ${(seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
-          .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
-      </div>
-      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">Menu, tijden en aanbetaling</a>
-    </div>
-    <div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>
   </div>
 </section>` : ''}
 

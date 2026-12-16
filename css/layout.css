@@ -11,12 +11,17 @@
 .stapel-l > * + * { margin-top: var(--s-6); }
 
 /* ------------------------------------------------------------ Kop ------- */
+/* De kop plakt bovenaan. js/modules/kop.js schuift hem weg bij naar beneden scrollen (ease-in, kort)
+   en laat hem terugkomen bij bewust omhoog scrollen (ease-out). */
 .site-kop {
-  position: relative;
+  position: sticky; top: 0;
   z-index: 20;
   background: var(--c-papier);
   border-bottom: 1px solid var(--c-lijn);
+  transition: transform var(--duur-scherm) var(--ease-uit), box-shadow var(--duur) ease;
 }
+.site-kop.is-los { box-shadow: 0 6px 18px rgb(17 39 27 / 0.08); }
+.site-kop.is-weg { transform: translateY(calc(-100% - 2px)); box-shadow: none; transition: transform var(--duur-weg) var(--ease-in), box-shadow var(--duur) ease; }
 .site-kop__binnen {
   display: flex; align-items: center; gap: var(--s-5);
   min-height: 4.75rem;
@@ -65,6 +70,16 @@
   overflow-y: auto;
 }
 .navpaneel[hidden] { display: none; }
+/* Het paneel komt binnen vanuit de Menu-knop rechtsboven; de menu-items volgen elkaar met 30 ms ertussen */
+@media (prefers-reduced-motion: no-preference) {
+  .navpaneel:not([hidden]) { animation: paneel-in var(--duur-scherm) var(--ease-uit); transform-origin: top right; }
+  .navpaneel:not([hidden]) .navpaneel__lijst li { animation: menu-item-in var(--duur-scherm) var(--ease-uit) both; animation-delay: calc(60ms + var(--i, 0) * 30ms); }
+  .navpaneel.is-sluiten { animation: paneel-uit var(--duur-weg) var(--ease-in) forwards; }
+  .navpaneel.is-sluiten .navpaneel__lijst li { animation: none; }
+}
+@keyframes paneel-in { from { opacity: 0; transform: translate(0.75rem, -0.75rem) scale(0.98); } }
+@keyframes paneel-uit { to { opacity: 0; transform: translate(0.5rem, -0.5rem) scale(0.99); } }
+@keyframes menu-item-in { from { opacity: 0; transform: translateX(0.75rem); } }
 .navpaneel__kop { display: flex; align-items: center; justify-content: space-between; min-height: 3.75rem; }
 .navpaneel__kop .woordmerk { height: 2.5rem; width: auto; color: var(--c-creme); }
 .navpaneel__sluit {
@@ -102,10 +117,31 @@
   .actiebalk a + a { border-left: 1px solid rgb(245 230 197 / 0.2); }
   .actiebalk .icoon { width: 1.2rem; height: 1.2rem; }
   .actiebalk__reserveer { background: var(--c-goud); color: var(--c-bosgroen) !important; }
+  .actiebalk a { transition: background-color var(--duur-druk) var(--ease-uit); }
+  .actiebalk a:active { background: var(--c-bosgroen-2); }
+  .actiebalk a.actiebalk__reserveer:active { background: #c09440; }
   .actiebalk a:focus-visible { outline-color: var(--c-creme); outline-offset: -4px; }
   .actiebalk__reserveer:focus-visible { outline-color: var(--c-bosgroen) !important; }
   body { padding-bottom: calc(var(--balk-hoogte) + env(safe-area-inset-bottom)); }
 }
+
+/* Desktop: Reserveer-knop rechtsonder zodra de kop uit beeld is (js/modules/zwevend.js).
+   Hij schuift vanaf de onderrand binnen (ease-out) en gaat sneller weer weg (ease-in). */
+.zwevend-reserveer { display: none; }
+@media (min-width: 64.0625rem) {
+  .zwevend-reserveer {
+    display: block; position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem); z-index: 25;
+    opacity: 0; visibility: hidden; transform: translateY(0.75rem); pointer-events: none;
+    transition: opacity var(--duur-weg) var(--ease-in), transform var(--duur-weg) var(--ease-in), visibility 0s linear var(--duur-weg);
+  }
+  .zwevend-reserveer.is-zichtbaar {
+    opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+    transition: opacity var(--duur-scherm) var(--ease-uit), transform var(--duur-scherm) var(--ease-uit), visibility 0s;
+  }
+  .zwevend-reserveer__knop { box-shadow: 0 6px 20px rgb(17 39 27 / 0.28), 0 1px 3px rgb(17 39 27 / 0.2); }
+  .zwevend-reserveer__knop:focus-visible { outline-color: var(--c-bosgroen); }
+}
+.nav-open .zwevend-reserveer { display: none; }
 
 /* ------------------------------------------------------------ Voet ------ */
 .site-voet { background: var(--c-bosgroen); color: var(--c-creme); padding-block: var(--s-8) var(--s-6); }
@@ -119,7 +155,13 @@
 .site-voet h2 { font-size: var(--fs-h3); color: var(--c-goud); margin-bottom: var(--s-3); }
 .site-voet address { font-style: normal; }
 .site-voet ul { list-style: none; padding: 0; display: grid; gap: var(--s-1); }
-@media (min-width: 64rem) { .site-voet nav ul { grid-template-columns: 1fr 1fr; column-gap: var(--s-5); } }
+/* Ontdek-links altijd in twee kolommen: scheelt op een telefoon een heel scherm scrollen */
+.site-voet nav ul { grid-template-columns: 1fr 1fr; column-gap: var(--s-5); }
+/* Telefoon: Bezoek en Open naast elkaar; merk en Ontdek over de volle breedte */
+@media (min-width: 23rem) and (max-width: 40rem) {
+  .site-voet__raster { grid-template-columns: 1fr 1fr; gap: var(--s-6) var(--s-4); }
+  .site-voet__merk, .site-voet__raster > nav { grid-column: 1 / -1; }
+}
 .site-voet__tijden { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--s-4); font-size: var(--fs-sm); }
 .site-voet__tijden dt { font-weight: 600; }
 .site-voet__onder {

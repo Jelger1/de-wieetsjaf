@@ -1,5 +1,5 @@
 /* Menukaart: de papieren kaart, maar dan leesbaar op elk scherm */
-.menunav { position: sticky; top: 0; z-index: 15; background: var(--c-papier); border-bottom: 1px solid var(--c-lijn); }
+.menunav { position: sticky; top: var(--kop-offset, 0px); transition: top var(--duur-scherm) var(--ease-uit); z-index: 15; background: var(--c-papier); border-bottom: 1px solid var(--c-lijn); }
 .menunav__lijst { display: flex; gap: var(--s-5); list-style: none; padding: 0; overflow-x: auto; scrollbar-width: none; }
 .menunav__lijst::-webkit-scrollbar { display: none; }
 .menunav__lijst a { display: block; white-space: nowrap; padding: var(--s-3) 0; font-weight: 700; text-decoration: none; color: var(--c-olijf); border-bottom: var(--lijn-dik) solid transparent; }
