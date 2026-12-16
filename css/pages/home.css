@@ -93,7 +93,7 @@
 
 /* --- Seizoen: naadblok (zie components.css) met bergen onderaan de groene band --- */
 .seizoen__bergen { margin-top: auto; padding-top: var(--s-4); }
-.seizoen__bergen .bergen { width: 100%; height: clamp(4.5rem, 8vw, 8rem); display: block; }
+.seizoen__bergen .bergen { width: 100%; height: clamp(6rem, 10vw, 10rem); display: block; }
 .seizoen__meer { margin-top: var(--s-2); }
 
 /* --- De Kluis: tekst + feiten (er zijn nog geen foto’s van De Kluis) --- */

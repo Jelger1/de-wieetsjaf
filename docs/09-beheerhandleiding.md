@@ -165,9 +165,19 @@ Kleuren, lettertypes, ruimtes en vormen staan op één plek: `css/tokens.css`. P
 
 Het **NIX18-logo** is het officiële bestand, omgezet naar SVG en strak bijgesneden: `assets/brand/nix18-wit.svg` (op donkergroen, in de voet), `nix18-grijs.svg` (op licht, naast de slogan op de bierkaart en bij de walk-in fridge) en `nix18-kleur.svg` (oranje/geel, nu niet gebruikt). Verander de kleuren of verhoudingen niet; zet het altijd naast ‘Geniet, maar drink met mate.’
 
-## De Kluis: aanvragen
+## Aanvragen: De Kluis en groepen
 
-Het formulier op `/de-kluis/#aanvragen` stelt een e-mail op in het mailprogramma van de bezoeker, gericht aan het adres uit `site.json`. Er wordt niets op de website opgeslagen. De keuzes bij ‘Waarvoor?’ staan bovenaan `src/pages/de-kluis.mjs` (`KLUIS_SOORTEN`). Wil je aanvragen later in een systeem ontvangen (bijv. een formulierdienst of Supabase), dan hoeft alleen `js/modules/kluisaanvraag.js` te veranderen, plus een regel in de privacyverklaring.
+De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via de site zelf; de bezoeker hoeft geen mailprogramma te openen.
+
+- **Wat er gebeurt:** de browser stuurt de aanvraag naar `/api/aanvraag` (Cloudflare Pages Function, `functions/api/aanvraag.js`). Die controleert de invoer (`api/lib/aanvraag.mjs`) en verstuurt via **Resend** twee mails: de aanvraag naar de zaak (antwoorden gaat direct naar de gast) en een bevestiging naar de gast (‘aanvraag ontvangen, nog geen definitieve reservering’). De vrije tekst van de gast komt niet in de bevestiging.
+- **Keuzes bij ‘Waarvoor?’ en het maximum aantal personen** staan in `api/lib/aanvraag.mjs` → `SOORTEN`.
+- **Spam:** een verborgen veld en een minimale invultijd; maximaal 5 aanvragen per IP-adres per 10 minuten. Komt er toch veel spam, dan kan Cloudflare Turnstile erbij.
+- **Lukt versturen niet** (storing, of de statische preview op GitHub Pages), dan toont het formulier de aanvraag kant-en-klaar om te kopiëren of te mailen, met het telefoonnummer.
+- **Instellingen (geheimen in Cloudflare Pages → Settings → Variables and Secrets, nooit in de code):**
+  - `RESEND_API_KEY`: bij voorkeur een aparte sleutel met alleen ‘sending access’ voor wieetsjaf.nl;
+  - `AANVRAAG_NAAR` (optioneel): ontvanger, standaard info@wieetsjaf.nl;
+  - `AANVRAAG_AFZENDER` (optioneel): standaard `Dé Wieëtsjaf <aanvraag@wieetsjaf.nl>`.
+- **Lokaal testen:** `npm run dev` verstuurt niets; de opgestelde mails komen als html in `.cache/aanvragen/`. Echt versturen kan lokaal alleen met `AANVRAAG_ECHT=1` plus een sleutel, en alleen naar een testadres.
 
 ## Meten (staat klaar, verstuurt niets)
 

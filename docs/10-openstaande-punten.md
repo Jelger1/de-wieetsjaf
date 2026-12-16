@@ -13,6 +13,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 | 3 | **Verwerkersovereenkomsten** met Guestplan (en Stripe), hosting, Supabase/Resend (nieuwsbrief) en Loyalty in a Box. GiveACard valt af (zie 11) | Eigenaar | – |
 | 4 | **Voorwaarden bij aanbetalingen** (gondel € 100, kerst € 25 p.p.). ✔ *Annuleren:* tot 2 dagen van tevoren krijg je de aanbetaling terug, daarna niet (eigenaar, 15-12-2026); staat bij de gondels en het kerstmenu. **Nog open:** ‘geen herroepingsrecht’ en de voorwaarden in Guestplan instellen. (Voor High Wine noemt de site geen annuleringsregel.) | Eigenaar | Guestplan-instellingen |
 | 5 | **Hosting kiezen** en de domeinoverstap plannen (advies: Cloudflare Pages; zie README). DNS pas omzetten na akkoord | Eigenaar / JelgersDesign | – |
+| 5a | **Aanvraagformulier aanzetten** bij livegang: in Cloudflare Pages het geheim `RESEND_API_KEY` zetten (aparte sleutel, alleen versturen) en één testaanvraag naar een eigen adres doen. Tot dan valt het formulier terug op kopiëren/mailen (zie 09, ‘Aanvragen’) | JelgersDesign | Cloudflare Pages |
 | 6 | **Menukaart**: ✔ de kaart van oktober is actueel (eigenaar, 15-12-2026). Nog even nalopen: de redactionele correcties (Caesar, Focaccia, Cannelloni, Gnocchi, Gruyère; ‘opgelsagen’ → ‘opgeslagen’) | Keuken | `data/menukaart.json` |
 
 ## Midden
@@ -60,7 +61,7 @@ Op volgorde van belang. Waar ‘staat al op de site’ staat, is de tekst gebase
 | 33 | **Drankenkaart** (koffie, fris, cocktails, sterke drank, wijn per glas, met prijzen): aanleveren, dan komt er een digitale drankenkaart naast de menukaart | nieuw `data/drankenkaart.json` |
 | 34 | **Untappd-tapnummers**: zet in Untappd bij elk tapbier het tapnummer (1–19). De site toont die nummers automatisch zodra de API-koppeling actief is (punt 8) | Untappd for Business |
 | 35 | ~~**Pdf van de papieren kaart**~~ ✔ de kaart van oktober is actueel (15-12-2026). Bij een nieuwe kaart het bestand vervangen | `assets/downloads/`, `data/menukaart.json` → `pdf` |
-| 36 | **Aanvragen De Kluis** komen nu binnen als e-mail via het mailprogramma van de bezoeker. Liever een formulier dat direct verstuurt (formulierdienst of Supabase)? Dat vraagt een aanvulling op de privacyverklaring | `js/modules/kluisaanvraag.js` |
+| 36 | ~~**Aanvragen De Kluis**~~ ✔ Kluis- en groepsaanvragen versturen nu via de site (Resend), met een bevestiging voor de gast; privacyverklaring aangevuld (16-12-2026). Aanzetten bij livegang: zie 5a | `api/lib/aanvraag.mjs` |
 | 37 | **Meten**: wil je reserveerklikken en Kluis-aanvragen meten? Dan eerst het toestemmingsmechanisme aanzetten (punt 22); de meetpunten staan klaar (`09-beheerhandleiding.md`, ‘Meten’) | `data/integraties.json` → `consent` |
 | 38 | ~~**Reserveerbeleid in gewone taal**~~ ✔ online t/m 9 personen, met meer personen telefonisch; zonder reservering ben je welkom, reserveren is wel aangeraden; een gewone reservering annuleren kan gewoon (15-12-2026). Staat op /reserveren/ en bij Groepen | `src/pages/reserveren.mjs` |
 | 39 | **Ube latte** staat op de menukaart (uitgelicht, met de foto en tekst van het bericht op de oude site). Nog nodig: **prijs**, en is hij warm en/of ijskoud te krijgen? Klopt het dat niemand anders in de omgeving hem schenkt (tekst van de oude site)? | `data/menukaart.json` → `uitgelicht` |

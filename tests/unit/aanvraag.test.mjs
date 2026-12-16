@@ -123,4 +123,6 @@ test('rem: maximaal 5 aanvragen per 10 minuten per adres', () => {
   assert.equal(rem('1.2.3.4', t + 10), false);
   assert.equal(rem('5.6.7.8', t + 10), true, 'ander adres');
   assert.equal(rem('1.2.3.4', t + 10 * 60 * 1000 + 5), true, 'na tien minuten weer');
+  rem('9.9.9.9', t + 30 * 60 * 1000);
+  assert.equal(rem.aantalAdressen(), 1, 'oude IP-adressen worden na tien minuten vergeten');
 });

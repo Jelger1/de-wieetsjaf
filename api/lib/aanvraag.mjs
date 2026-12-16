@@ -209,16 +209,20 @@ async function resend(env, fetchImpl, bericht, idempotentie) {
   return r.json().catch(() => ({}));
 }
 
-/** Eenvoudige rem per IP-adres (per server-instantie): maximaal 5 aanvragen per 10 minuten. */
+/** Eenvoudige rem per IP-adres (per server-instantie): maximaal 5 aanvragen per 10 minuten.
+ *  Na die 10 minuten wordt het IP-adres weer vergeten (zie de privacyverklaring). */
 export function maakRem({ max = 5, venster = 10 * 60 * 1000 } = {}) {
   const log = new Map();
-  return (sleutel, nu = Date.now()) => {
+  const rem = (sleutel, nu = Date.now()) => {
+    for (const [k, tijden] of log) if (nu - tijden[tijden.length - 1] >= venster) log.delete(k);
     const recent = (log.get(sleutel) || []).filter((t) => nu - t < venster);
     if (recent.length >= max) { log.set(sleutel, recent); return false; }
     recent.push(nu); log.set(sleutel, recent);
     if (log.size > 5000) log.clear();
     return true;
   };
+  rem.aantalAdressen = () => log.size;
+  return rem;
 }
 
 /**
