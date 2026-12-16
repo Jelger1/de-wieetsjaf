@@ -13,7 +13,7 @@ const alleenControle = process.argv.includes('--controle');
 const env = leesEnv();
 const sb = supabase(env);
 const BEHEER_URL = env.BEHEER_URL || 'https://jelger1.github.io/de-wieetsjaf/beheer/';
-const HERKOMST = ['https://jelger1.github.io', 'http://localhost:4321', 'http://localhost:4322', 'https://www.wieetsjaf.nl', 'https://wieetsjaf.nl'];
+const HERKOMST = ['https://jelger1.github.io', 'https://wieetsjaf.pages.dev', 'http://localhost:4321', 'http://localhost:4322', 'https://www.wieetsjaf.nl', 'https://wieetsjaf.nl'];
 const LOKAAL = ['http://localhost:4321/beheer/', 'http://localhost:4322/beheer/'];
 
 // 1. Tabellen -------------------------------------------------------------------------------------------
@@ -30,7 +30,7 @@ const gewenst = {
   password_min_length: 10,
   mailer_otp_exp: 3600, // links in mails werken een uur (staat ook zo in de mails)
   site_url: BEHEER_URL,
-  uri_allow_list: [BEHEER_URL, 'https://www.wieetsjaf.nl/beheer/', ...LOKAAL].filter((v, i, a) => a.indexOf(v) === i).join(','),
+  uri_allow_list: [BEHEER_URL, 'https://www.wieetsjaf.nl/beheer/', 'https://wieetsjaf.pages.dev/beheer/', ...LOKAAL].filter((v, i, a) => a.indexOf(v) === i).join(','),
 };
 const huidig = await (await fetch(`${sb.beheerApi}/config/auth`, { headers: sb.beheerKop })).json();
 const anders = Object.fromEntries(Object.entries(gewenst).filter(([k, v]) => huidig[k] !== v));

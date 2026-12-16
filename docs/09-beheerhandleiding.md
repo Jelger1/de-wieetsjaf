@@ -175,13 +175,13 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
 
 - **Wat er gebeurt:** de browser stuurt de aanvraag naar de Supabase-functie `aanvraag` (`supabase/functions/aanvraag/index.ts`; het adres staat in `data/integraties.json` → `aanvraag.endpoint`). Die controleert de invoer (`api/lib/aanvraag.mjs`) en verstuurt via **Resend** twee mails: de aanvraag naar de zaak (antwoorden gaat direct naar de gast) en een bevestiging naar de gast (‘aanvraag ontvangen, nog geen definitieve reservering’). De vrije tekst van de gast komt niet in de bevestiging.
 - **Keuzes bij ‘Waarvoor?’, het maximum aantal personen (De Kluis: 25) en de knoptekst** staan in `api/lib/aanvraag.mjs` → `SOORTEN`. Na een wijziging daar: `node scripts/beheer/installeer.mjs` draaien, want de functie gebruikt een kopie van dat bestand.
-- **Spam:** een verborgen veld en een minimale invultijd; maximaal 5 aanvragen per IP-adres per 10 minuten, alleen vanaf de eigen site (github.io-preview en wieetsjaf.nl), en hooguit 30 aanvragen per uur in totaal (tabel `aanvraag_teller`, alleen tijdstippen). Daarboven valt het formulier terug op kopiëren/mailen. Komt er toch veel spam, dan kan Cloudflare Turnstile erbij.
+- **Spam:** een verborgen veld en een minimale invultijd; maximaal 5 aanvragen per IP-adres per 10 minuten, alleen vanaf de eigen site (github.io-preview, de testomgeving wieetsjaf.pages.dev en wieetsjaf.nl), en hooguit 30 aanvragen per uur in totaal (tabel `aanvraag_teller`, alleen tijdstippen). Daarboven valt het formulier terug op kopiëren/mailen. Komt er toch veel spam, dan kan Cloudflare Turnstile erbij.
 - **Lukt versturen niet** (storing of te druk), dan toont het formulier de aanvraag kant-en-klaar om te kopiëren of te mailen, met het telefoonnummer.
 - **Instellingen (geheimen van de Supabase-functie, nooit in de code):** `node scripts/beheer/installeer.mjs` zet ze, samen met de functie zelf.
   - `RESEND_API_KEY`: dezelfde sleutel als de nieuwsbrief (uit `../nieuwsbrief/.env`);
   - `AANVRAAG_NAAR`: ontvanger. Komt uit `.env` in de websitemap; **tot de livegang jelger.sieler1@gmail.com**, daarna die regel weghalen (dan wordt het info@wieetsjaf.nl) en de installer opnieuw draaien;
   - `AANVRAAG_AFZENDER` (optioneel): standaard `Dé Wieëtsjaf <aanvraag@wieetsjaf.nl>`;
-  - `AANVRAAG_HERKOMST` (optioneel): sites die mogen versturen, standaard de github.io-preview en (www.)wieetsjaf.nl.
+  - `AANVRAAG_HERKOMST` (optioneel): sites die mogen versturen, standaard de github.io-preview, wieetsjaf.pages.dev en (www.)wieetsjaf.nl.
 - **Lokaal testen:** `npm run dev` stuurt het formulier naar de eigen dev-server en verstuurt niets; de opgestelde mails komen als html in `.cache/aanvragen/`. Echt versturen kan lokaal alleen met `AANVRAAG_ECHT=1` plus een sleutel, en alleen naar een testadres.
 
 ## Meten (staat klaar, verstuurt niets)
