@@ -78,3 +78,16 @@ test('naar de site: teamvelden (_notitie) gaan er nooit mee, onbruikbare items v
   assert.equal(JSON.stringify(data).includes('Alleen voor ons'), false, 'notitie niet in de openbare data');
   assert.equal(naarSite('zonder-datum', { titel: 'X', kort: 'Y' }), null);
 });
+
+test('controle: extra reserveerknoppen en eigen lijstje', () => {
+  const basis = { ...nieuwItem(), titel: 'T', datum: '2027-01-20', kort: 'K' };
+  assert.deepEqual(controleer(basis).fouten, {});
+  const zonderCode = controleer({ ...basis, reserveren: { diensten: [{ label: 'Reserveer zaterdag', service: '' }] } });
+  assert.match(zonderCode.fouten.diensten, /Guestplan-code/);
+  const zonderTekst = controleer({ ...basis, reserveren: { diensten: [{ label: ' ', service: 'EqvgKbP' }] } });
+  assert.match(zonderTekst.fouten.diensten, /tekst/);
+  const goed = controleer({ ...basis, reserveren: { diensten: [{ label: 'Reserveer zaterdag', service: 'EqvgKbP' }, { label: '', service: '' }] } });
+  assert.equal(goed.fouten.diensten, undefined);
+  assert.match(controleer({ ...basis, feiten: [['Wijnen', '']] }).fouten.feiten, /beide vakjes/);
+  assert.equal(controleer({ ...basis, feiten: [['', ''], ['Wijnen', '6']] }).fouten.feiten, undefined);
+});

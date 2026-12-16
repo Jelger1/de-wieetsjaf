@@ -1,11 +1,20 @@
 # Previewsite op GitHub Pages: https://jelger1.github.io/de-wieetsjaf/
-# Bouwt de site bij elke push naar main (en elke ochtend, zodat agenda en seizoensaanbod actueel blijven)
-# en publiceert dist/ via GitHub Pages.
+# Bouwt en publiceert de site:
+#   - bij elke push naar main;
+#   - elke ochtend om 04.00 (agenda en seizoensaanbod actueel);
+#   - elke 10 minuten ALS er in het beheer (/beheer/) iets is veranderd. Die controle is licht: één verzoek naar
+#     Supabase en één naar inhoud-status.json van de site. Alleen bij een verschil wordt er gebouwd;
+#   - meteen, als de functie 'beheer' een GITHUB_TOKEN heeft (workflow_dispatch na opslaan in het beheer).
 # Vereist eenmalig: Settings > Pages > Build and deployment > Source: "GitHub Actions".
+#
+# De agenda komt uit het beheer (scripts/inhoud-ophalen.mjs, alleen de publieke sleutel). Lukt ophalen niet,
+# dan stopt de bouw en blijft de vorige versie online: nooit een site met een lege of verouderde agenda.
 #
 # Let op: dit is een PREVIEW. De pagina's blijven 'noindex' (SITE_ENV is niet 'productie'), dus Google neemt
 # ze niet op. GitHub Pages ondersteunt geen _headers, _redirects en serverfuncties: de bierkaart valt hier
-# terug op de officiële Untappd-embed. Voor de echte livegang: Cloudflare Pages (zie README).
+# terug op de officiële Untappd-embed. Voor de echte livegang: Cloudflare Pages (zie README en docs/14-beheer.md).
+# GitHub zet geplande workflows uit als er 60 dagen niets in de repository gebeurt: dan één keer
+# 'Enable workflow' klikken onder Actions.
 name: Preview op GitHub Pages
 
 on:
@@ -13,6 +22,7 @@ on:
     branches: [main]
   schedule:
     - cron: '0 4 * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,22 +30,52 @@ permissions:
   pages: write
   id-token: write
 
+# Niet halverwege afbreken: een publicatie die bezig is, maakt eerst af
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://jelger1.github.io/de-wieetsjaf
 
 jobs:
+  controleren:
+    runs-on: ubuntu-latest
+    outputs:
+      nodig: ${{ steps.check.outputs.nodig }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            scripts
+            js/lib
+            data
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - id: check
+        name: Iets veranderd in het beheer?
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "0 4 * * *" ]; then
+            echo "nodig=true" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/inhoud-ophalen.mjs --vergelijk "$SITE_URL" || echo "nodig=false" >> "$GITHUB_OUTPUT"
+          fi
+
   bouwen:
+    needs: controleren
+    if: needs.controleren.outputs.nodig == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Agenda uit het beheer ophalen
+        run: node scripts/inhoud-ophalen.mjs
       - name: Site bouwen (niet indexeerbaar, in submap /de-wieetsjaf)
-        run: node scripts/build.mjs
+        run: node scripts/build.mjs --inhoud
         env:
-          SITE_URL: https://jelger1.github.io/de-wieetsjaf
           TZ: Europe/Amsterdam
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

@@ -74,13 +74,15 @@ async function hoofd() {
       } else {
         try {
           const basis = `${config.url}/storage/v1/object/public/site-beelden/${pad}`;
-          for (const w of breedtes) await download(`${basis}-${w}.webp`, path.join(UIT, 'beelden', `${pad}-${w}.webp`));
+          // Normaal webp in alle breedtes + één jpg als terugval; oudere Safari uploadt alleen jpg (formaat 'jpg')
+          const alleenJpg = info.formaat === 'jpg';
           const terugval = breedtes.includes(960) ? 960 : breedtes[Math.min(1, breedtes.length - 1)];
+          if (!alleenJpg) for (const w of breedtes) await download(`${basis}-${w}.webp`, path.join(UIT, 'beelden', `${pad}-${w}.webp`));
           await download(`${basis}-${terugval}.jpg`, path.join(UIT, 'beelden', `${pad}-${terugval}.jpg`));
           const sleutel = `upload-${pad.replace(/[^a-z0-9]+/g, '-')}`;
           beelden[sleutel] = {
             item: { alt: String(info.alt || '').slice(0, 200), alias: `beheer/${pad}` },
-            gen: { varianten: breedtes.map((w) => ({ w, h: Math.round(w / info.ratio) })), fallback: `beheer/${pad}-${terugval}.jpg`, ratio: info.ratio, formaten: ['webp'] },
+            gen: { varianten: breedtes.map((w) => ({ w, h: Math.round(w / info.ratio) })), fallback: `beheer/${pad}-${terugval}.jpg`, ratio: info.ratio, formaten: alleenJpg ? [] : ['webp'] },
           };
           e.afbeelding = sleutel;
         } catch (fout) {

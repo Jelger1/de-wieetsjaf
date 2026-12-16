@@ -170,6 +170,10 @@ export function controleer(f, { vandaag } = {}) {
   if (s(f.prijs).length > LIMIET.prijs) fouten.prijs = `Maximaal ${LIMIET.prijs} tekens.`;
   const code = s(f.reserveren?.guestplanService);
   if (code && !GUESTPLAN_CODE.test(code)) fouten.guestplanService = 'Een Guestplan-code bestaat uit 5 tot 12 letters en cijfers, zoals EqvgKbP.';
+  const diensten = (Array.isArray(f.reserveren?.diensten) ? f.reserveren.diensten : []).filter((d) => s(d.label) || s(d.service));
+  if (diensten.some((d) => !GUESTPLAN_CODE.test(s(d.service)))) fouten.diensten = 'Elke extra reserveerknop heeft een Guestplan-code nodig (5 tot 12 letters en cijfers), of haal de knop weg.';
+  else if (diensten.some((d) => !s(d.label))) fouten.diensten = 'Geef elke extra reserveerknop een tekst, zoals ‘Reserveer zaterdag’.';
+  if ((Array.isArray(f.feiten) ? f.feiten : []).some(([k, v]) => Boolean(s(k)) !== Boolean(s(v)))) fouten.feiten = 'Vul bij elke regel beide vakjes in, of haal de regel weg.';
   if (s(f.link) && !/^(\/[a-z0-9\-/#]*|https:\/\/\S+)$/i.test(s(f.link))) fouten.link = 'Begin met / (een pagina op deze site) of met https://.';
   if (s(f.afbeelding).startsWith('upload:') && !s(f.afbeeldingInfo?.alt)) fouten.afbeeldingAlt = 'Beschrijf kort wat er op de foto staat.';
   else if (s(f.afbeeldingInfo?.alt).length > LIMIET.alt) fouten.afbeeldingAlt = `Maximaal ${LIMIET.alt} tekens.`;
