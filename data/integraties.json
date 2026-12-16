@@ -29,11 +29,11 @@
     "verouderdNaUren": 24
   },
   "consent": {
-    "_uitleg": "Er draaien standaard geen niet-noodzakelijke cookies of trackers, dus er is geen cookiebanner nodig. Komt er later bijvoorbeeld een Meta Pixel bij: zet 'actief' op true en voeg het script toe met type=\"text/plain\" data-consent=\"marketing\". Het script wordt dan pas geladen na toestemming (zie docs/04-juridische-audit.md).",
+    "_uitleg": "Er draaien standaard geen niet-noodzakelijke cookies of trackers, dus er is geen cookiebanner nodig. Komt er later bijvoorbeeld een Meta Pixel bij: zet 'actief' op true en voeg het script toe met type=\"text/plain\" data-consent=\"marketing\". Het script wordt dan pas geladen na toestemming (zie docs/04-juridische-audit.md). Trekt een bezoeker zijn toestemming in, dan worden de cookies onder 'cookies' (voorvoegsels) gewist en wordt de pagina herladen, zodat een al geladen pixel stopt. Bij een nieuwe dienst: de cookienamen hier toevoegen, de pagina Cookies en de privacyverklaring bijwerken en 'versie' ophogen (dan krijgt iedereen de vraag opnieuw).",
     "actief": false,
     "categorieen": [
-      { "id": "statistiek", "naam": "Statistieken", "uitleg": "Helpt ons te zien welke pagina’s worden bezocht." },
-      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram." }
+      { "id": "statistiek", "naam": "Statistieken", "uitleg": "Helpt ons te zien welke pagina’s worden bezocht.", "cookies": ["_ga"] },
+      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram.", "cookies": ["_fbp", "_fbc"] }
     ],
     "versie": 1
   },

@@ -38,7 +38,7 @@ function maakDialoog(cfg, huidig, klaar) {
       <span><strong>${c.naam}</strong><br><span class="klein">${c.uitleg}</span></span></label>`).join('');
   d.innerHTML = `
     <form method="dialog" class="toestemming__form">
-      <h2 id="toestemming-titel" class="kop-3">Cookies en metingen</h2>
+      <h2 id="toestemming-titel" class="kop-3" tabindex="-1" autofocus>Cookies en metingen</h2>
       <p>We gebruiken alleen extra cookies als jij dat goedvindt. Je kunt je keuze altijd wijzigen via ‘Cookievoorkeuren’ onderaan de pagina. <a href="/cookies/">Meer uitleg</a>.</p>
       <details class="toestemming__details"><summary>Zelf kiezen</summary>${vinkjes}</details>
       <div class="knoppen">
@@ -59,16 +59,37 @@ function maakDialoog(cfg, huidig, klaar) {
   return d;
 }
 
+// Cookies van een categorie weghalen (per categorie in integraties.json: "cookies": ["_fbp", …], voorvoegsels).
+// Trackers zetten ze vaak op het hoofddomein (.wieetsjaf.nl), dus we proberen elk domeinniveau.
+function wisCookies(voorvoegsels) {
+  if (!voorvoegsels?.length) return;
+  const delen = location.hostname.split('.');
+  const domeinen = ['', ...delen.map((_, i) => delen.slice(i).join('.')).filter((d) => d.includes('.'))];
+  for (const naam of document.cookie.split(';').map((c) => c.split('=')[0].trim())) {
+    if (!naam || !voorvoegsels.some((v) => naam.startsWith(v))) continue;
+    for (const d of domeinen) document.cookie = `${naam}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`;
+  }
+}
+
 export function initConsent(cfg) {
   if (!cfg?.actief) return;
   const versie = cfg.versie || 1;
   let huidig = lees(versie);
-  const toepassen = (keuzes) => { huidig = bewaar(versie, keuzes); activeer(keuzes); };
+  const toepassen = (keuzes) => {
+    const ingetrokken = cfg.categorieen.filter((c) => huidig?.keuzes?.[c.id] && !keuzes[c.id]);
+    huidig = bewaar(versie, keuzes);
+    if (ingetrokken.length) {
+      // Intrekken moet echt werken: cookies weg, en herladen zodat al geladen scripts (zoals een pixel) stoppen.
+      ingetrokken.forEach((c) => wisCookies(c.cookies));
+      location.reload();
+      return;
+    }
+    activeer(keuzes);
+  };
   const open = () => { const d = maakDialoog(cfg, huidig, toepassen); d.showModal(); };
   if (huidig) activeer(huidig.keuzes); else open();
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-consent-open]')) return;
-    // Intrekken: eerder geladen scripts verdwijnen pas na herladen; dat melden we niet stil weg.
     open();
   });
 }

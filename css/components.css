@@ -258,7 +258,9 @@
 }
 
 /* ---------------------------------------------- Toestemming (staat standaard uit) */
-.toestemming { max-width: 34rem; width: calc(100% - 2rem); border: 0; padding: var(--s-6); border-radius: var(--r-kader); }
+/* margin: de reset (* { margin: 0 }) haalt de centrering van <dialog> weg; zo staat hij midden onderin */
+.toestemming { max-width: 34rem; width: calc(100% - 2rem); margin: auto auto var(--s-4); border: 0; padding: var(--s-6); border-radius: var(--r-kader); }
+.toestemming h2:focus { outline: none; }
 .toestemming::backdrop { background: rgb(17 39 27 / 0.6); }
 .toestemming__form { display: grid; gap: var(--s-4); }
 .toestemming__keuze { display: flex; gap: var(--s-3); align-items: flex-start; margin-top: var(--s-3); }

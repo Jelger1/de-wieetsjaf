@@ -30,13 +30,13 @@ Doe je mee aan ons loyaltyprogramma of gebruik je een cadeaukaart, dan verwerken
 Stuur je ons een sollicitatie, dan gebruiken we je gegevens alleen voor de sollicitatieprocedure.
 
 ### Deze website
-Onze website gebruikt geen analytische of tracking-cookies en laadt geen advertentiepixels. Lettertypes en afbeeldingen staan op onze eigen server. Onze hostingpartij **[naam hostingpartij]** houdt voor de beveiliging technische gegevens bij, zoals je IP-adres en het tijdstip van je bezoek. Meer hierover op de pagina [cookies](/cookies/).
+Onze website gebruikt geen analytische of tracking-cookies en laadt geen advertentiepixels. Lettertypes en afbeeldingen staan op onze eigen server. Onze hostingpartij Cloudflare houdt voor de beveiliging technische gegevens bij, zoals je IP-adres en het tijdstip van je bezoek. Meer hierover op de pagina [cookies](/cookies/).
 
 ## Met wie delen we gegevens?
 We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen in onze opdracht verwerken:
 
 - **Guestplan** (eTender B.V., Amsterdam): online reserveren. **[Verwerkersovereenkomst: op te vragen/te bevestigen.]**
-- **[Hostingpartij]**: hosting van de website.
+- **Cloudflare** (Cloudflare, Inc., Verenigde Staten): hosting en beveiliging van de website. **[Verwerkersovereenkomst en doorgifte buiten de EER: te bevestigen.]**
 - **Supabase**: database van de nieuwsbrieflijst en het aan- en afmelden, en het doorsturen van aanvragen via het formulier op de site (de aanvraag zelf wordt daar niet bewaard), op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
 - **Resend** (Verenigde Staten): het versturen van de nieuwsbrief (met de bevestigingsmail als je je aanmeldt) en van aanvragen via het formulier op de site (met de bevestiging aan jou), via servers in Ierland. **[Verwerkersovereenkomst en eventuele doorgifte buiten de EER: te bevestigen.]**
 - **Loyalty in a Box**: het loyaltyprogramma en het saldo van cadeaukaarten. **[Rol en verwerkersovereenkomst te bevestigen.]**
