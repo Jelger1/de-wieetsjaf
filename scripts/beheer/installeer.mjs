@@ -1,0 +1,90 @@
+// Zet het websitebeheer klaar in Supabase. Mag je opnieuw draaien; verandert alleen wat nog niet goed staat.
+//   node scripts/beheer/installeer.mjs            alles: tabellen, inloginstellingen, functie, geheimen, data/supabase.json
+//   node scripts/beheer/installeer.mjs --controle  alleen laten zien hoe het ervoor staat
+//
+// Bij livegang op www.wieetsjaf.nl: zet BEHEER_URL=https://www.wieetsjaf.nl/beheer/ in .env en draai dit opnieuw.
+// Directe publicatie na opslaan: zet BEHEER_GITHUB_TOKEN (fine-grained, alleen 'Actions: write' op deze repository)
+// en/of CLOUDFLARE_DEPLOY_HOOK in .env en draai dit opnieuw. Zonder token haalt de site de wijzigingen elke 10 minuten op.
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, leesEnv, supabase } from './lib.mjs';
+
+const alleenControle = process.argv.includes('--controle');
+const env = leesEnv();
+const sb = supabase(env);
+const BEHEER_URL = env.BEHEER_URL || 'https://jelger1.github.io/de-wieetsjaf/beheer/';
+const HERKOMST = ['https://jelger1.github.io', 'http://localhost:4321', 'http://localhost:4322', 'https://www.wieetsjaf.nl', 'https://wieetsjaf.nl'];
+const LOKAAL = ['http://localhost:4321/beheer/', 'http://localhost:4322/beheer/'];
+
+// 1. Tabellen -------------------------------------------------------------------------------------------
+if (!alleenControle) {
+  const uit = await sb.sql(fs.readFileSync(path.join(ROOT, 'supabase/beheer/001-beheer.sql'), 'utf8'));
+  console.log('Tabellen:', uit.map((r) => `${r.tabel} ${r.count}`).join(' · '));
+}
+
+// 2. Inloginstellingen ------------------------------------------------------------------------------------
+const gewenst = {
+  disable_signup: true, // niemand kan zichzelf aanmelden; alleen uitgenodigde mensen
+  password_min_length: 10,
+  mailer_otp_exp: 3600, // links in mails werken een uur (staat ook zo in de mails)
+  site_url: BEHEER_URL,
+  uri_allow_list: [BEHEER_URL, 'https://www.wieetsjaf.nl/beheer/', ...LOKAAL].filter((v, i, a) => a.indexOf(v) === i).join(','),
+};
+const huidig = await (await fetch(`${sb.beheerApi}/config/auth`, { headers: sb.beheerKop })).json();
+const anders = Object.fromEntries(Object.entries(gewenst).filter(([k, v]) => huidig[k] !== v));
+if (!Object.keys(anders).length) console.log('Inloginstellingen: in orde');
+else if (alleenControle) console.log('Inloginstellingen: wijkt af:', Object.keys(anders).join(', '));
+else {
+  const r = await fetch(`${sb.beheerApi}/config/auth`, { method: 'PATCH', headers: { ...sb.beheerKop, 'Content-Type': 'application/json' }, body: JSON.stringify(anders) });
+  console.log(`Inloginstellingen (${Object.keys(anders).join(', ')}): ${r.ok ? 'bijgewerkt' : `MISLUKT (HTTP ${r.status}) ${(await r.text()).slice(0, 200)}`}`);
+  if (!r.ok) process.exit(1);
+}
+
+// 3. Publieke sleutel in de site (mag openbaar: de database bepaalt wat ermee kan) ---------------------------
+const sleutels = await (await fetch(`${sb.beheerApi}/api-keys?reveal=false`, { headers: sb.beheerKop })).json();
+const publiek = sleutels.find((k) => k.type === 'publishable')?.api_key || sleutels.find((k) => k.name === 'anon')?.api_key;
+if (!publiek || /^sb_secret_/.test(publiek)) throw new Error('Geen publishable key gevonden.');
+const configPad = path.join(ROOT, 'data/supabase.json');
+const config = {
+  _uitleg: 'Openbare gegevens van het Supabase-project voor het websitebeheer (/beheer/) en het ophalen van de agenda. GEEN geheimen: de publishable key mag in de browser, Row Level Security bepaalt wat ermee kan. Gemaakt door scripts/beheer/installeer.mjs.',
+  url: sb.basis,
+  publishableKey: publiek,
+  functie: `${sb.basis}/functions/v1/beheer`,
+};
+if (!alleenControle) {
+  fs.writeFileSync(configPad, `${JSON.stringify(config, null, 2)}\n`);
+  console.log('data/supabase.json: bijgewerkt');
+}
+
+// 4. Functie 'beheer' en geheimen -------------------------------------------------------------------------
+if (!alleenControle) {
+  const naam = 'beheer';
+  const form = new FormData();
+  form.append('metadata', JSON.stringify({ entrypoint_path: 'index.ts', name: naam, verify_jwt: false }));
+  form.append('file', new Blob([fs.readFileSync(path.join(ROOT, 'supabase/functions', naam, 'index.ts'))], { type: 'application/typescript' }), 'index.ts');
+  const r = await fetch(`${sb.beheerApi}/functions/deploy?slug=${naam}`, { method: 'POST', headers: sb.beheerKop, body: form });
+  console.log(`Functie ${naam}: ${r.ok ? 'geplaatst' : `MISLUKT (HTTP ${r.status}) ${(await r.text()).slice(0, 300)}`}`);
+  if (!r.ok) process.exit(1);
+
+  const geheimen = [
+    { name: 'BEHEER_DB_KEY', value: env.SUPABASE_SECRET_KEY },
+    { name: 'BEHEER_URL', value: BEHEER_URL },
+    { name: 'BEHEER_HERKOMST', value: HERKOMST.join(',') },
+    { name: 'BEHEER_AFZENDER', value: env.BEHEER_AFZENDER || 'Dé Wieëtsjaf website <beheer@wieetsjaf.nl>' },
+    { name: 'RESEND_API_KEY', value: env.RESEND_API_KEY },
+    ...(env.BEHEER_GITHUB_TOKEN ? [{ name: 'GITHUB_TOKEN', value: env.BEHEER_GITHUB_TOKEN }] : []),
+    ...(env.CLOUDFLARE_DEPLOY_HOOK ? [{ name: 'CLOUDFLARE_DEPLOY_HOOK', value: env.CLOUDFLARE_DEPLOY_HOOK }] : []),
+  ].filter((g) => g.value);
+  const g = await fetch(`${sb.beheerApi}/secrets`, { method: 'POST', headers: { ...sb.beheerKop, 'Content-Type': 'application/json' }, body: JSON.stringify(geheimen) });
+  console.log(`Geheimen (${geheimen.map((x) => x.name).join(', ')}): ${g.ok ? 'gezet' : `MISLUKT (HTTP ${g.status})`}`);
+  if (!g.ok) process.exit(1);
+}
+
+// 5. Stand van zaken ----------------------------------------------------------------------------------------
+const [stand] = await sb.sql(`select
+  (select count(*) from public.beheerders)::int as beheerders,
+  (select count(*) from public.beheerders where rol = 'eigenaar')::int as eigenaren,
+  (select count(*) from public.site_items where soort = 'agenda')::int as agenda,
+  (select count(*) from public.site_items where soort = 'agenda' and op_site)::int as agenda_op_site`);
+console.log(`Stand: ${stand.beheerders} beheerders (${stand.eigenaren} eigenaar), agenda ${stand.agenda} items (${stand.agenda_op_site} op de site)`);
+console.log(`Beheer: ${BEHEER_URL}`);

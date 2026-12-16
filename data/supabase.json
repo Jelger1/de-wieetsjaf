@@ -1,0 +1,6 @@
+{
+  "_uitleg": "Openbare gegevens van het Supabase-project voor het websitebeheer (/beheer/) en het ophalen van de agenda. GEEN geheimen: de publishable key mag in de browser, Row Level Security bepaalt wat ermee kan. Gemaakt door scripts/beheer/installeer.mjs.",
+  "url": "https://gcrsdtysmrhciwuzruur.supabase.co",
+  "publishableKey": "sb_publishable_XDGTxRpXPsww_bvqiTbXZQ_28Jmutev",
+  "functie": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/beheer"
+}
