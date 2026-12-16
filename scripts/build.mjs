@@ -2,11 +2,13 @@
 // Gebruik:  node scripts/build.mjs               (lokaal, noindex)
 //           node scripts/build.mjs --productie  (SITE_URL uit env, indexeerbaar)
 //           node scripts/build.mjs --testdata   (lokale testdata bierkaart; NOOIT met --productie)
+//           node scripts/build.mjs --inhoud     (agenda uit het beheer: eerst node scripts/inhoud-ophalen.mjs)
+// Zonder --inhoud komt de agenda uit data/agenda.json (vast en voorspelbaar: zo draaien de tests).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { root, leesJson } from '../src/lib/html.mjs';
+import { root, leesJson, registreerBeelden } from '../src/lib/html.mjs';
 import { nuInKerkrade } from '../js/modules/tijden.js';
 import { MAKER } from '../src/templates/layout.mjs';
 
@@ -31,6 +33,16 @@ if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus
 const tijden = leesJson('data/openingstijden.json');
 const menu = leesJson('data/menukaart.json');
 const agenda = leesJson('data/agenda.json');
+// Agenda uit het beheer (/beheer/), opgehaald door scripts/inhoud-ophalen.mjs
+const metInhoud = args.has('--inhoud') || process.env.INHOUD === 'beheer';
+const INHOUD = path.join(root, '.cache/inhoud');
+let inhoud = null;
+if (metInhoud) {
+  if (!fs.existsSync(path.join(INHOUD, 'agenda.json'))) { console.error('Weigering: --inhoud zonder opgehaalde inhoud. Draai eerst node scripts/inhoud-ophalen.mjs.'); process.exit(1); }
+  inhoud = JSON.parse(fs.readFileSync(path.join(INHOUD, 'agenda.json'), 'utf8'));
+  agenda.evenementen = inhoud.evenementen;
+  registreerBeelden(inhoud.beelden);
+}
 const vandaag = process.env.BOUWDATUM || nuInKerkrade().iso;
 const arrangementen = leesJson('data/arrangementen.json').items.filter((a) => a.actief !== false && (!a.tot || a.tot >= vandaag || a.archiveren));
 
@@ -63,7 +75,7 @@ const css = cssBron
   .trim();
 // De minify is bewust eenvoudig; schrijf declaraties als 'kleur: waarde' (geen spatie vóór de dubbele punt).
 
-const jsBestanden = ['js/main.js', ...fs.readdirSync(path.join(root, 'js/modules')).map((f) => `js/modules/${f}`)];
+const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
 const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, bierkaart, vandaag, productie, testmodus, versie, inlineScript };
@@ -76,14 +88,22 @@ const schrijf = (rel, inhoud) => { const p = path.join(DIST, rel); fs.mkdirSync(
 const kopieerMap = (van, naar) => fs.cpSync(path.join(root, van), path.join(DIST, naar), { recursive: true });
 
 schrijf('css/site.css', css);
+// Beheer (/beheer/): eigen stylesheet, zodat de site zelf er niets van hoeft te laden
+const minify = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
+schrijf('css/beheer.css', minify(['css/tokens.css', 'css/base.css', 'css/beheer.css'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n')));
 kopieerMap('js', 'js');
 // Versie aan relatieve imports hangen, zodat browsers na een update geen oude modules gebruiken
-for (const f of fs.readdirSync(path.join(DIST, 'js'), { recursive: true }).filter((x) => String(x).endsWith('.js'))) {
+for (const f of fs.readdirSync(path.join(DIST, 'js'), { recursive: true }).filter((x) => String(x).endsWith('.js') && !/vendor/.test(String(x)))) {
   const p = path.join(DIST, 'js', String(f));
   fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/(from\s+|import\()(['"])(\.{1,2}\/[^'"?]+\.js)\2/g, `$1$2$3?v=${versie}$2`));
 }
 kopieerMap('assets/fonts', 'assets/fonts');
 kopieerMap('assets/images', 'assets/images');
+if (inhoud && fs.existsSync(path.join(INHOUD, 'beelden'))) fs.cpSync(path.join(INHOUD, 'beelden'), path.join(DIST, 'assets/images/beheer'), { recursive: true });
+// Voor het beheer: welke versie van elk item staat online ('Staat online' na opslaan) en of er iets veranderd is
+schrijf('inhoud-status.json', JSON.stringify(inhoud
+  ? { bron: 'beheer', vingerafdruk: inhoud.vingerafdruk, opgehaald: inhoud.opgehaald, gebouwd: new Date().toISOString(), items: inhoud.status }
+  : { bron: 'bestand', vingerafdruk: null, gebouwd: new Date().toISOString(), items: {} }));
 kopieerMap('assets/brand', 'assets/brand');
 if (fs.existsSync(path.join(root, 'assets/og'))) kopieerMap('assets/og', 'assets/og');
 if (fs.existsSync(path.join(root, 'assets/downloads'))) kopieerMap('assets/downloads', 'assets/downloads');
@@ -112,7 +132,7 @@ for (const bestand of fs.readdirSync(path.join(root, 'src/pages')).filter((f) =>
 
 // --------------------------------------------------------- SEO-bestanden
 schrijf('robots.txt', productie
-  ? `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${basisUrl}/sitemap.xml\n`
+  ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /beheer/\n\nSitemap: ${basisUrl}/sitemap.xml\n`
   : 'User-agent: *\nDisallow: /\n');
 schrijf('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paginas.filter((p) => p !== '/404/').map((p) => `  <url><loc>${basisUrl}${p}</loc><lastmod>${vandaag}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
@@ -168,7 +188,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://assets.untappd.com",
   "img-src 'self' data: https:",
   "font-src 'self' data: https://assets.untappd.com",
-  "connect-src 'self' https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io",
+  `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io`,
   "frame-src https://widget.guestplan.com https://guestplan.io https://challenges.cloudflare.com https://js.stripe.com https://m.stripe.network https://hooks.stripe.com https://business.untappd.com https://service2.loyaltyinabox.com",
   "form-action 'self' https:",
   "base-uri 'self'",
@@ -190,6 +210,9 @@ ${productie ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
   Cache-Control: public, max-age=31536000, immutable
 /api/*
   X-Robots-Tag: noindex
+/beheer/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 /humans.txt
   Content-Type: text/plain; charset=utf-8
 `);
@@ -206,7 +229,7 @@ if (basisPad) {
     .replace(/url\((["']?)(\/[^)"']*)\1\)/g, (_, q, u) => `url(${q}${pre(u)}${q})`)
     .replace(/"(start_url|src|apiPad)":\s*"(\/[^"]*)"/g, (_, k, u) => `"${k}":"${pre(u)}"`)
     .replace(/(['"])\/api\//g, `$1${basisPad}/api/`);
-  for (const f of fs.readdirSync(DIST, { recursive: true }).map(String).filter((x) => /\.(html|css|js|webmanifest)$/.test(x))) {
+  for (const f of fs.readdirSync(DIST, { recursive: true }).map(String).filter((x) => /\.(html|css|js|webmanifest)$/.test(x) && !/vendor/.test(x))) {
     const p = path.join(DIST, f);
     fs.writeFileSync(p, herschrijf(fs.readFileSync(p, 'utf8')));
   }

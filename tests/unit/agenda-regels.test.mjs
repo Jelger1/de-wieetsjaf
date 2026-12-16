@@ -1,0 +1,93 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, naarSite, nieuwItem, splitsNotitie } from '../../js/lib/agenda-regels.js';
+
+test('datumregel: één dag, twee dagen, meerdere dagen, over maand- en jaargrens', () => {
+  assert.equal(maakDatumTekst({ datum: '2027-03-06', tijd: '20:00' }), 'Zaterdag 6 maart 2027, aanvang 20.00 uur');
+  assert.equal(maakDatumTekst({ datum: '2026-11-28', einddatum: '2026-11-29' }), 'Zaterdag 28 & zondag 29 november 2026');
+  assert.equal(maakDatumTekst({ datum: '2026-11-26', einddatum: '2026-11-28', tijd: '16:00' }), 'Donderdag 26 t/m zaterdag 28 november 2026, aanvang 16.00 uur');
+  assert.equal(maakDatumTekst({ datum: '2027-01-30', einddatum: '2027-02-01' }), 'Zaterdag 30 januari t/m maandag 1 februari 2027');
+  assert.equal(maakDatumTekst({ datum: '2026-12-31', einddatum: '2027-01-01' }), 'Donderdag 31 december 2026 & vrijdag 1 januari 2027');
+  assert.equal(maakDatumTekst({ datum: 'onzin' }), '');
+});
+
+test('prijs uit tekst', () => {
+  assert.equal(prijsWaardeUit('€ 49,50 p.p.'), 49.5);
+  assert.equal(prijsWaardeUit('€ 65 per persoon'), 65);
+  assert.equal(prijsWaardeUit('Gratis'), 0);
+  assert.equal(prijsWaardeUit('Vanaf € 79,50 p.p.'), null);
+  assert.equal(prijsWaardeUit('€ 40,50 p.p. (3 gangen)'), 40.5);
+  assert.equal(prijsWaardeUit('Vrije gift'), null);
+  assert.equal(prijsWaardeUit(''), null);
+});
+
+test('paginanaam: met jaartal, zonder accenten, uniek', () => {
+  assert.equal(maakId('Wine in Bloom', '2027-03-06'), 'wine-in-bloom-2027');
+  assert.equal(maakId('Dé Wieëtsjaf Kerst & Oud', '2026-12-25'), 'de-wieetsjaf-kerst-en-oud-2026');
+  assert.equal(maakId('Kerst 2026', '2026-12-25'), 'kerst-2026');
+  assert.equal(maakId('Wine in Bloom', '2027-03-06', ['wine-in-bloom-2027']), 'wine-in-bloom-2027-2');
+  assert.equal(maakId('!!', ''), 'evenement');
+});
+
+test('heen en terug: bestaande agenda blijft gelijk op de site', () => {
+  const agenda = JSON.parse(fs.readFileSync(new URL('../../data/agenda.json', import.meta.url), 'utf8'));
+  for (const e of agenda.evenementen) {
+    const { id, bron, ...data } = e;
+    const terug = naarOpslag(naarFormulier(data));
+    // Begintijd staat voortaan ook in 'start' (beter voor Google); de datum blijft gelijk
+    assert.equal(terug.start.slice(0, 10), data.start.slice(0, 10), `${id}: startdatum`);
+    if (data.tijd) assert.ok(terug.start.endsWith(`T${data.tijd}`), `${id}: starttijd`);
+    for (const k of ['titel', 'kort', 'prijs', 'afbeelding', 'reeks', 'link', 'uitverkocht', 'ondertitel']) {
+      assert.deepEqual(terug[k] ?? null, data[k] ?? null, `${id}: ${k}`);
+    }
+    assert.equal(terug.datumTekst, data.datumTekst, `${id}: datumTekst`);
+    assert.deepEqual(terug.reserveren.diensten, data.reserveren.diensten, `${id}: diensten`);
+    assert.equal(terug.reserveren.guestplanService, data.reserveren.guestplanService, `${id}: guestplan`);
+    assert.deepEqual(terug.feiten, data.feiten, `${id}: feiten`);
+    assert.equal(terug.prijsWaarde ?? null, data.prijsWaarde ?? null, `${id}: prijsWaarde`);
+  }
+});
+
+test('controle: verplichte velden en duidelijke meldingen', () => {
+  const leeg = controleer(nieuwItem(), { vandaag: '2026-12-16' });
+  assert.deepEqual(Object.keys(leeg.fouten).sort(), ['datum', 'kort', 'titel']);
+  const f = { ...nieuwItem(), titel: 'Test', datum: '2026-12-20', einddatum: '2026-12-19', kort: 'Iets.', tijd: '25:00' };
+  const c = controleer(f, { vandaag: '2026-12-16' });
+  assert.match(c.fouten.einddatum, /vóór/);
+  assert.match(c.fouten.tijd, /20:00/);
+  const voorbij = controleer({ ...nieuwItem(), titel: 'T', datum: '2026-12-01', kort: 'K' }, { vandaag: '2026-12-16' });
+  assert.equal(Object.keys(voorbij.fouten).length, 0);
+  assert.match(voorbij.waarschuwingen[0], /voorbij/);
+  const code = controleer({ ...nieuwItem(), titel: 'T', datum: '2026-12-20', kort: 'K', reserveren: { guestplanService: 'ab' } });
+  assert.ok(code.fouten.guestplanService);
+  const upload = controleer({ ...nieuwItem(), titel: 'T', datum: '2026-12-20', kort: 'K', afbeelding: 'upload:agenda/x' });
+  assert.ok(upload.fouten.afbeeldingAlt);
+});
+
+test('naar de site: teamvelden (_notitie) gaan er nooit mee, onbruikbare items vallen af', () => {
+  const opslag = naarOpslag({ ...nieuwItem(), titel: 'Proeverij', datum: '2027-02-12', tijd: '20:00', kort: 'Bier proeven.', _notitie: 'Alleen voor ons' });
+  assert.equal(opslag._notitie, 'Alleen voor ons');
+  const site = naarSite('proeverij-2027', opslag);
+  assert.equal(site._notitie, undefined);
+  assert.equal(site.start, '2027-02-12T20:00');
+  assert.equal(site.datumTekst, 'Vrijdag 12 februari 2027, aanvang 20.00 uur');
+  assert.equal(naarSite('Fout ID', opslag), null);
+  const { data, notitie } = splitsNotitie(opslag);
+  assert.equal(notitie, 'Alleen voor ons');
+  assert.equal(JSON.stringify(data).includes('Alleen voor ons'), false, 'notitie niet in de openbare data');
+  assert.equal(naarSite('zonder-datum', { titel: 'X', kort: 'Y' }), null);
+});
+
+test('controle: extra reserveerknoppen en eigen lijstje', () => {
+  const basis = { ...nieuwItem(), titel: 'T', datum: '2027-01-20', kort: 'K' };
+  assert.deepEqual(controleer(basis).fouten, {});
+  const zonderCode = controleer({ ...basis, reserveren: { diensten: [{ label: 'Reserveer zaterdag', service: '' }] } });
+  assert.match(zonderCode.fouten.diensten, /Guestplan-code/);
+  const zonderTekst = controleer({ ...basis, reserveren: { diensten: [{ label: ' ', service: 'EqvgKbP' }] } });
+  assert.match(zonderTekst.fouten.diensten, /tekst/);
+  const goed = controleer({ ...basis, reserveren: { diensten: [{ label: 'Reserveer zaterdag', service: 'EqvgKbP' }, { label: '', service: '' }] } });
+  assert.equal(goed.fouten.diensten, undefined);
+  assert.match(controleer({ ...basis, feiten: [['Wijnen', '']] }).fouten.feiten, /beide vakjes/);
+  assert.equal(controleer({ ...basis, feiten: [['', ''], ['Wijnen', '6']] }).fouten.feiten, undefined);
+});

@@ -1,0 +1,281 @@
+// Schermen: overzicht (met laatste wijzigingen en terugzetten), je account, hulp en de rondleiding voor nieuwe mensen.
+import { sb, config, agendaLijst, agendaItem, agendaToevoegen, agendaOpslaan, laatsteWijzigingen, werkMijBij, team, naarDeSite, foutTekst } from './api.js';
+import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, vandaagIso, bezig, toonFouten } from './ui.js';
+import { staat, isEigenaar, voornaam } from './staat.js';
+
+const groet = () => {
+  const uur = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Amsterdam' }));
+  return uur < 6 ? 'Goedenacht' : uur < 12 ? 'Goedemorgen' : uur < 18 ? 'Goedemiddag' : 'Goedenavond';
+};
+const eindVan = (rij) => String(rij.data?.eind || rij.data?.start || '').slice(0, 10);
+
+// ------------------------------------------------------------------------------------------------ overzicht
+export async function overzicht(vak) {
+  const [rijen, log, mensen] = await Promise.all([agendaLijst(), laatsteWijzigingen(12).catch(() => []), team().catch(() => [])]);
+  const vandaag = vandaagIso();
+  const komend = rijen.filter((r) => eindVan(r) >= vandaag);
+  const online = komend.filter((r) => r.op_site).length;
+  const concepten = komend.length - online;
+  const bestaat = new Set(rijen.map((r) => r.id));
+  const ik = staat.ik;
+
+  vak.innerHTML = `<div class="paginatitel">
+      <h1>${groet()}${ik.naam ? `, ${esc(voornaam(ik.naam))}` : ''}</h1>
+      <p>Wat wil je doen?</p>
+    </div>
+    <div class="raster raster--3">
+      <a class="tegel tegel--hoofd" href="#/agenda/nieuw">
+        <span class="tegel__getal" aria-hidden="true">+</span>
+        <h2>Nieuw evenement</h2>
+        <p>Zet een proeverij, feestdag of speciale avond in de agenda.</p>
+        <span class="tegel__actie">Toevoegen</span>
+      </a>
+      <a class="tegel" href="#/agenda">
+        <span class="tegel__getal">${online}</span>
+        <h2>${online === 1 ? 'Evenement' : 'Evenementen'} op de site</h2>
+        <p>${concepten ? `En ${concepten} ${concepten === 1 ? 'concept' : 'concepten'} die alleen het team ziet.` : 'Komende evenementen die bezoekers nu zien.'}</p>
+        <span class="tegel__actie">Bekijken en aanpassen</span>
+      </a>
+      <a class="tegel" href="#/team">
+        <span class="tegel__getal">${mensen.length || 1}</span>
+        <h2>${mensen.length === 1 ? 'Persoon' : 'Mensen'} in het team</h2>
+        <p>${isEigenaar() ? 'Nodig collega’s uit of haal iemand eraf.' : 'Wie er nog meer aan de website werkt.'}</p>
+        <span class="tegel__actie">Naar het team</span>
+      </a>
+    </div>
+    <section class="kaart" aria-labelledby="log-titel">
+      <h2 id="log-titel" class="kop-met-hulp">Laatste wijzigingen ${hulp('Alles wat iemand in het beheer verandert, komt hier te staan. Iets per ongeluk verwijderd of aangepast? Met <strong>Terugzetten</strong> haal je de vorige versie terug.', 'Uitleg over laatste wijzigingen')}</h2>
+      ${log.length ? `<ul class="log">${log.map((l, i) => logRegel(l, i, log, bestaat)).join('')}</ul>` : '<p class="klein">Nog geen wijzigingen. Zodra iemand iets toevoegt of aanpast, zie je dat hier.</p>'}
+    </section>`;
+
+  vak.onclick = async (e) => {
+    const knop = e.target.closest('[data-terug]');
+    if (!knop) return;
+    const l = log[Number(knop.dataset.terug)];
+    const titel = l.oud?.data?.titel || l.item_id;
+    const ok = await bevestig({
+      titel: l.actie === 'verwijderd' ? 'Terugzetten?' : 'Vorige versie terugzetten?',
+      tekst: l.actie === 'verwijderd'
+        ? `‘${esc(titel)}’ komt terug in de agenda, precies zoals het was${l.oud?.op_site ? ', ook op de site' : ' (als concept)'}.`
+        : `‘${esc(titel)}’ krijgt weer de inhoud van vóór deze wijziging.`,
+      ja: 'Terugzetten',
+    });
+    if (!ok) return;
+    await bezig(knop, 'Bezig…', async () => {
+      try {
+        await zetTerug(l);
+        melding(`‘${titel}’ is teruggezet.`);
+        overzicht(vak);
+      } catch (fout) { melding(fout.eigen ? fout.message : foutTekst(fout), { soort: 'fout' }); }
+    });
+  };
+}
+
+function logRegel(l, i, log, bestaat) {
+  const titel = l.nieuw?.data?.titel || l.oud?.data?.titel || l.item_id;
+  let wat = { toegevoegd: 'toegevoegd', gewijzigd: 'aangepast', verwijderd: 'verwijderd' }[l.actie] || l.actie;
+  if (l.actie === 'gewijzigd' && l.oud && l.nieuw && l.oud.op_site !== l.nieuw.op_site) wat = l.nieuw.op_site ? 'op de site gezet' : 'van de site gehaald (concept)';
+  if (l.actie === 'toegevoegd' && l.nieuw && !l.nieuw.op_site) wat = 'als concept toegevoegd';
+  // Terugzetten alleen bij de nieuwste regel van een item, anders wordt het verwarrend
+  const nieuwste = log.findIndex((x) => x.item_id === l.item_id) === i;
+  const kan = nieuwste && l.oud && (l.actie === 'verwijderd' ? !bestaat.has(l.item_id) : l.actie === 'gewijzigd' && bestaat.has(l.item_id));
+  const link = bestaat.has(l.item_id) ? `<a href="#/agenda/${encodeURIComponent(l.item_id)}">${esc(titel)}</a>` : esc(titel);
+  return `<li><span><strong>${esc(l.naam || 'Iemand')}</strong> heeft ‘${link}’ ${wat} <span class="klein">· ${esc(wanneer(l.op))}</span></span>
+    ${kan ? `<button class="knop knop--klein knop--licht" type="button" data-terug="${i}">${l.actie === 'verwijderd' ? 'Terugzetten' : 'Vorige versie terugzetten'}</button>` : ''}</li>`;
+}
+
+async function zetTerug(l) {
+  const o = l.oud;
+  if (l.actie === 'verwijderd') {
+    const rij = await agendaToevoegen(l.item_id, o.data, o.op_site, o.notitie);
+    if (o.op_site) naarDeSite(`agenda/${l.item_id}`, rij.bijgewerkt_op, o.data.titel);
+    return;
+  }
+  const nu = await agendaItem(l.item_id);
+  if (!nu) throw Object.assign(new Error('Dit evenement bestaat niet meer.'), { eigen: true });
+  const { rij, conflict } = await agendaOpslaan(l.item_id, o.data, o.op_site, o.notitie, nu.bijgewerkt_op);
+  if (!rij) throw Object.assign(new Error(conflict ? 'Iemand anders past dit evenement net aan. Probeer het zo opnieuw.' : 'Terugzetten lukte niet.'), { eigen: true });
+  if (o.op_site || nu.op_site) naarDeSite(`agenda/${l.item_id}`, o.op_site ? rij.bijgewerkt_op : null, o.data.titel);
+}
+
+// ------------------------------------------------------------------------------------------------- account
+export async function account(vak) {
+  const ik = staat.ik;
+  vak.innerHTML = `<div class="paginatitel"><h1>Je account</h1></div>
+    <section class="kaart" aria-labelledby="gegevens-titel">
+      <h2 id="gegevens-titel">Je gegevens</h2>
+      <form class="stapel" data-naam-form novalidate>
+        <div class="veld">
+          <label for="naam">Je naam ${hulp('Deze naam ziet de rest van het team bij wijzigingen, zoals ‘Lisa heeft Kerstmenu aangepast’. Bezoekers van de site zien hem nooit.', 'Waarom je naam?')}</label>
+          <input class="invoer" id="naam" name="naam" maxlength="80" autocomplete="name" value="${esc(ik.naam)}" required>
+          <p class="veld__fout" data-fout-voor="naam" hidden></p>
+        </div>
+        <div class="veld"><span class="veld__label">E-mailadres</span><p>${esc(ik.email)}</p>
+          <p class="veld__uitleg">Een ander e-mailadres gebruiken? Vraag een eigenaar om je met het nieuwe adres uit te nodigen.</p></div>
+        <div class="veld"><span class="veld__label">Wat je mag</span>
+          <p>${ik.rol === 'eigenaar' ? '<strong>Eigenaar</strong>: je beheert de agenda én het team (mensen uitnodigen en eraf halen).' : '<strong>Redacteur</strong>: je beheert de agenda.'}</p></div>
+        <div class="knoppen"><button class="knop" type="submit">Naam opslaan</button></div>
+      </form>
+    </section>
+    <section class="kaart" aria-labelledby="ww-titel">
+      <h2 id="ww-titel">Wachtwoord wijzigen</h2>
+      <form class="stapel" data-ww-form novalidate>
+        <input type="email" name="email" autocomplete="username" value="${esc(ik.email)}" hidden>
+        <div class="veld"><label for="nieuw">Nieuw wachtwoord</label>
+          <div class="wachtwoord"><input class="invoer" id="nieuw" name="nieuw" type="password" autocomplete="new-password" minlength="10" required aria-describedby="ww-uitleg">
+          <button type="button" class="wachtwoord__toon" data-toon="nieuw" aria-pressed="false">Toon</button></div>
+          <p class="veld__uitleg" id="ww-uitleg">Minstens 10 tekens. Een zin van een paar woorden onthoud je makkelijk.</p>
+          <p class="veld__fout" data-fout-voor="nieuw" hidden></p></div>
+        <div class="veld"><label for="herhaal">Herhaal het nieuwe wachtwoord</label>
+          <input class="invoer" id="herhaal" name="herhaal" type="password" autocomplete="new-password" required>
+          <p class="veld__fout" data-fout-voor="herhaal" hidden></p></div>
+        <div class="knoppen"><button class="knop" type="submit">Wachtwoord wijzigen</button></div>
+      </form>
+    </section>
+    <section class="kaart" aria-labelledby="uit-titel">
+      <h2 id="uit-titel">Uitloggen</h2>
+      <p>Op een gedeelde computer? Log uit als je klaar bent. Op je eigen telefoon of laptop blijf je gewoon ingelogd.</p>
+      <div class="knoppen">
+        <button class="knop knop--rand" type="button" data-uit>Uitloggen</button>
+        <button class="knop knop--tekst" type="button" data-uit-overal>Uitloggen op al je apparaten</button>
+        ${hulp('Handig als je telefoon kwijt is, of als je op een andere computer bent ingelogd en vergeten bent uit te loggen.', 'Wanneer gebruik ik dit?')}
+      </div>
+    </section>`;
+
+  const naamForm = $('[data-naam-form]', vak);
+  naamForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const naam = naamForm.naam.value.replace(/\s+/g, ' ').trim();
+    if (toonFouten(naamForm, naam ? {} : { naam: 'Vul je naam in.' })) return naamForm.naam.focus();
+    await bezig(naamForm.querySelector('[type=submit]'), 'Opslaan…', async () => {
+      try {
+        await werkMijBij({ naam });
+        staat.ik.naam = naam;
+        dispatchEvent(new CustomEvent('ik-gewijzigd'));
+        melding('Je naam is opgeslagen.');
+      } catch (fout) { melding(foutTekst(fout), { soort: 'fout' }); }
+    });
+  });
+
+  const wwForm = $('[data-ww-form]', vak);
+  wwForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nieuw = wwForm.nieuw.value;
+    const fouten = {};
+    if (nieuw.length < 10) fouten.nieuw = 'Kies een wachtwoord van minstens 10 tekens.';
+    else if (nieuw !== wwForm.herhaal.value) fouten.herhaal = 'De twee wachtwoorden zijn niet hetzelfde.';
+    const eerste = toonFouten(wwForm, fouten);
+    if (eerste) return eerste.focus();
+    await bezig(wwForm.querySelector('[type=submit]'), 'Opslaan…', async () => {
+      const { error } = await sb.auth.updateUser({ password: nieuw });
+      if (error) { toonFouten(wwForm, { nieuw: foutTekst(error) }); return; }
+      wwForm.reset();
+      melding('Je nieuwe wachtwoord is opgeslagen.');
+    });
+  });
+
+  $('[data-uit]', vak).addEventListener('click', async () => {
+    staat.melding = 'Je bent uitgelogd.';
+    await sb.auth.signOut({ scope: 'local' });
+  });
+  $('[data-uit-overal]', vak).addEventListener('click', async () => {
+    if (!(await bevestig({ titel: 'Overal uitloggen?', tekst: 'Je wordt op al je telefoons, tablets en computers uitgelogd. Daarna log je hier opnieuw in.', ja: 'Overal uitloggen' }))) return;
+    staat.melding = 'Je bent op al je apparaten uitgelogd.';
+    await sb.auth.signOut({ scope: 'global' });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------- hulp
+const VRAGEN = [
+  ['Hoe lang duurt het voordat iets op de site staat?', 'Meestal 2 tot 10 minuten. Bovenin zie je zolang <em>onderweg naar de site</em>; daarna krijg je een seintje. Je hoeft niets te doen en je mag het scherm gewoon sluiten.'],
+  ['Wat is een concept?', 'Een evenement dat nog niet op de site staat. Alleen het team ziet het. Handig als je nog op een prijs of foto wacht. Zet onderaan het formulier <strong>Op de site</strong> aan als het klaar is.'],
+  ['Hoe haal ik een evenement van de site zonder het weg te gooien?', 'Open het evenement, zet <strong>Op de site</strong> uit en sla op. Het blijft dan als concept bewaard.'],
+  ['Ik heb iets per ongeluk verwijderd of aangepast', 'Geen paniek. Op het <a href="#/">Overzicht</a> staan de laatste wijzigingen. Klik daar op <strong>Terugzetten</strong>.'],
+  ['Moet ik voorbije evenementen weghalen?', 'Nee. Een evenement verdwijnt vanzelf van de site zodra de (eind)datum voorbij is. In het beheer vind je het nog onder <em>Voorbij</em>, zodat je het later kunt kopiëren.'],
+  ['Hetzelfde evenement nog een keer?', 'Klik in de agenda bij het oude evenement op <strong>Kopiëren</strong>. Alles staat er dan al in; je kiest alleen een nieuwe datum.'],
+  ['Waar vind ik de Guestplan-code?', 'In Guestplan heeft elk evenement een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>EqvgKbP</code>. Weet je hem niet? Laat het veld leeg: de knop opent dan het gewone reserveerscherm.'],
+  ['Welke foto kan ik gebruiken?', 'Kies er een uit onze eigen foto’s, of upload er zelf een: liefst liggend, scherp en minstens 1600 pixels breed, zonder tekst of logo’s erin. Gebruik alleen foto’s die je zelf hebt gemaakt of mag gebruiken.'],
+  ['Beermonday staat niet in mijn lijst', 'Klopt: Beermonday (elke eerste maandag van de maand) staat er vanzelf in. Moet een editie vervallen of verschuiven? Vraag het de beheerder van de website.'],
+  ['Wachtwoord vergeten?', 'Klik bij het inloggen op <strong>Wachtwoord vergeten of nog geen wachtwoord?</strong>. Je krijgt dan een mail met een knop om een nieuw wachtwoord te kiezen. De knop werkt een uur.'],
+  ['Kan ik iets kapotmaken?', 'Nauwelijks. Het formulier waarschuwt als er iets ontbreekt, en alles wat je verandert kun je terugzetten. Twijfel je? Sla het eerst op als concept.'],
+];
+
+export async function hulpScherm(vak) {
+  const mensen = await team().catch(() => []);
+  const eigenaren = mensen.filter((m) => m.rol === 'eigenaar' && m.user_id !== staat.ik.user_id);
+  vak.innerHTML = `<div class="paginatitel"><h1>Hulp</h1><p>Antwoorden op de meest gestelde vragen. Zie je ergens een <span class="hulp hulp--voorbeeld" aria-hidden="true">?</span> in het beheer? Klik erop voor uitleg.</p></div>
+    <section class="kaart vragen" aria-label="Veelgestelde vragen">
+      ${VRAGEN.map(([v, a]) => `<details><summary>${v}</summary><p>${a}</p></details>`).join('')}
+    </section>
+    <div class="raster raster--2">
+      <section class="kaart">
+        <h2>Rondleiding</h2>
+        <p>Nog een keer in vier stappen zien hoe het werkt?</p>
+        <div class="knoppen"><button class="knop knop--rand" type="button" data-rondleiding>Rondleiding bekijken</button></div>
+      </section>
+      <section class="kaart">
+        <h2>Kom je er niet uit?</h2>
+        ${eigenaren.length
+    ? `<p>Vraag het aan ${eigenaren.map((m) => `<a href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Vraag over het beheer van de website')}">${esc(m.naam || m.email)}</a>`).join(' of ')}.</p>`
+    : '<p>Mail de maker van de website, JelgersDesign. Beschrijf wat je wilde doen en wat er gebeurde; een schermafbeelding helpt.</p>'}
+      </section>
+    </div>
+    <p class="klein">Beheer van ${esc(new URL(config.basis).host)} · gemaakt door JelgersDesign</p>`;
+  $('[data-rondleiding]', vak).addEventListener('click', () => rondleiding({ opnieuw: true }));
+}
+
+// ---------------------------------------------------------------------------------------------- rondleiding
+const STAPPEN = [
+  { beeld: 'Hoi!', kop: 'Welkom bij het beheer', tekst: 'Hier zet je zelf evenementen op de website van Dé Wieëtsjaf: proeverijen, feestdagen en speciale avonden. In vier korte stappen zie je hoe het werkt.' },
+  { beeld: '+', kop: 'Iets in de agenda zetten', tekst: 'Klik op <strong>Nieuw evenement</strong>. Vul een titel, de datum en een korte tekst in. Ernaast (op je telefoon: eronder) zie je meteen hoe het er op de site uitziet.' },
+  { beeld: 'Aan / uit', kop: 'Concept of op de site', tekst: 'Onderaan het formulier staat de schakelaar <strong>Op de site</strong>. Uit = concept: alleen het team ziet het. Aan = iedereen ziet het, meestal binnen 10 minuten.' },
+  { beeld: '?', kop: 'Je kunt niets kapotmaken', tekst: 'Zie je een rondje met een vraagteken? Klik erop voor uitleg. Iets per ongeluk verwijderd? Op het <strong>Overzicht</strong> zet je het met één klik terug. Meer vragen staan bij <strong>Hulp</strong>.' },
+];
+
+export function rondleiding({ opnieuw = false } = {}) {
+  const vraagNaam = !staat.ik.naam;
+  let naam = '';
+  let stap = 0;
+  const d = venster('<div class="venster__binnen rondleiding" data-inhoud></div>', { klasse: 'venster--rondleiding' });
+  d.setAttribute('aria-label', 'Rondleiding');
+  const klaar = () => {
+    const schoon = naam.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const velden = { ...(staat.ik.onboarding_klaar ? {} : { onboarding_klaar: true }), ...(schoon ? { naam: schoon } : {}) };
+    staat.ik.onboarding_klaar = true;
+    d.close();
+    if (Object.keys(velden).length) werkMijBij(velden).catch(() => {});
+    if (schoon) {
+      staat.ik.naam = schoon;
+      dispatchEvent(new CustomEvent('ik-gewijzigd'));
+    }
+    if (!opnieuw) melding('Klaar! Je kunt aan de slag. De rondleiding staat ook bij Hulp.');
+  };
+  const teken = () => {
+    const s = STAPPEN[stap];
+    const laatste = stap === STAPPEN.length - 1;
+    $('[data-inhoud]', d).innerHTML = `<div class="rondleiding__beeld" aria-hidden="true">${s.beeld}</div>
+      <p class="klein">Stap ${stap + 1} van ${STAPPEN.length}</p>
+      <h2 class="venster__titel" tabindex="-1">${s.kop}</h2>
+      <p>${s.tekst}</p>
+      ${stap === 0 && vraagNaam ? `<div class="veld"><label for="rl-naam">Hoe heet je?</label><input class="invoer" id="rl-naam" name="naam" maxlength="80" autocomplete="name" value="${esc(naam)}">
+        <p class="veld__uitleg">Je collega’s zien dan bij wijzigingen wie wat heeft gedaan.</p></div>` : ''}
+      <div class="stippen" aria-hidden="true">${STAPPEN.map((_, i) => `<span${i === stap ? ' aria-current="step"' : ''}></span>`).join('')}</div>
+      <div class="knoppen knoppen--tussen">
+        ${laatste ? '<span></span>' : '<button class="knop knop--tekst" type="button" data-sla-over>Overslaan</button>'}
+        <span class="knoppen">
+          ${stap ? '<button class="knop knop--rand" type="button" data-vorige>Vorige</button>' : ''}
+          <button class="knop" type="button" data-volgende>${laatste ? 'Aan de slag' : 'Volgende'}</button>
+        </span>
+      </div>`;
+    const naamVeld = $('[name="naam"]', d);
+    naamVeld?.addEventListener('input', () => { naam = naamVeld.value; });
+    naamVeld?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); stap++; teken(); } });
+    $('[data-volgende]', d).addEventListener('click', () => { if (laatste) klaar(); else { stap++; teken(); } });
+    $('[data-vorige]', d)?.addEventListener('click', () => { stap--; teken(); });
+    $('[data-sla-over]', d)?.addEventListener('click', klaar);
+    (naamVeld || $('.venster__titel', d)).focus();
+  };
+  // Escape = overslaan (en daarna niet meer vanzelf tonen)
+  d.addEventListener('cancel', (e) => { e.preventDefault(); klaar(); });
+  teken();
+}

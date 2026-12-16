@@ -78,3 +78,15 @@ Op volgorde van belang. Waar ‘staat al op de site’ staat, is de tekst gebase
 | 45 | **Geprinte links en QR-codes** in de zaak en op drukwerk (tafels, menukaarten, flyers): naar welke adressen wijzen ze? Die moeten na de overstap blijven werken | `data/redirects.json` |
 | 46 | **Foto's**: 10 van de 36 sfeer- en gerechtfoto's van de oude Impressie-pagina worden niet gebruikt. Grotere galerij op Over ons? | `src/pages/over-ons.mjs` |
 | 47 | **Beermonday-video's**: bij **Rodenbach** en **Delirium** staan geen ondertitels in beeld. Wordt er gesproken, dan is een versie met ondertitels beter (toegankelijkheid, en veel mensen kijken zonder geluid). Wat is de **datum van de Delirium-editie**? Check ook of iedereen die in beeld drinkt er duidelijk ouder dan 25 uitziet (Reclamecode voor Alcoholhoudende dranken, zie ook punt 16) | `data/agenda.json` → `videos` |
+
+## Beheer en nieuwsbrief (16-12-2026)
+
+Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
+
+| # | Punt | Wie |
+|---|---|---|
+| 48 | **Collega's uitnodigen**: wie van de Wieëtsjaf krijgt een inlog, en met welk e-mailadres? Een eigenaar nodigt hen uit via Beheer → Team (kies ‘redacteur’ voor iemand die alleen de agenda bijhoudt) | Eigenaar |
+| 49 | **Sneller publiceren** (optioneel): nu staat een wijziging binnen ± 10 minuten online. Met een fine-grained GitHub-token (alleen *Actions: read and write* op deze repository) als `BEHEER_GITHUB_TOKEN` in `.env` en `node scripts/beheer/installeer.mjs` is dat ± 2 minuten | JelgersDesign |
+| 50 | **Beheer bij de livegang**: `BEHEER_URL=https://www.wieetsjaf.nl/beheer/` in `.env` zetten en `node scripts/beheer/installeer.mjs` draaien (anders wijzen de links in de uitnodigings- en wachtwoordmails naar de GitHub-preview). In Cloudflare Pages een deploy hook maken (`CLOUDFLARE_DEPLOY_HOOK`) en als bouwcommando `node scripts/inhoud-ophalen.mjs && node scripts/build.mjs --productie --inhoud` gebruiken (zie 14, ‘Publiceren’) | JelgersDesign |
+| 51 | **GitHub zet de 10-minutencontrole uit** als er 60 dagen geen commit in de repository is geweest. Dan krijg je een mail; klik op ‘Enable workflow’ in GitHub Actions, of doe af en toe een commit | JelgersDesign |
+| 52 | **Aanmelden voor de nieuwsbrief op de site** (zie ook 10): formulier met dubbele bevestiging (double opt-in) via Resend, adressen in dezelfde Supabase-tabel als de bestaande lijst. Volgt na het beheer | JelgersDesign |

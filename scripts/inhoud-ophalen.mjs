@@ -1,0 +1,113 @@
+// Haalt de inhoud uit het beheer (/beheer/, Supabase) op voor de bouw: wat op de site staat, plus geüploade foto's.
+// Gebruikt alleen de publishable key: krijgt dus precies wat bezoekers mogen zien (geen concepten, geen notities).
+//
+//   node scripts/inhoud-ophalen.mjs                    ophalen naar .cache/inhoud/; bij een storing stoppen (exit 1),
+//                                                      zodat er nooit een site met een verouderde agenda online komt
+//   node scripts/inhoud-ophalen.mjs --als-het-kan      lokaal: bij een storing een melding en verder met data/agenda.json
+//   node scripts/inhoud-ophalen.mjs --vergelijk <url>  alleen kijken of de inhoud verschilt van wat online staat
+//                                                      (<url>/inhoud-status.json); schrijft nodig=true|false naar $GITHUB_OUTPUT
+//
+// Daarna: node scripts/build.mjs --inhoud   (bouwt met deze inhoud in plaats van data/agenda.json → evenementen)
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { naarSite } from '../js/lib/agenda-regels.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const UIT = path.join(ROOT, '.cache/inhoud');
+const args = process.argv.slice(2);
+const alsHetKan = args.includes('--als-het-kan');
+const vergelijkUrl = args.includes('--vergelijk') ? args[args.indexOf('--vergelijk') + 1] : null;
+const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/supabase.json'), 'utf8'));
+const kop = { apikey: config.publishableKey, Authorization: `Bearer ${config.publishableKey}` };
+
+export const vingerafdruk = (rijen) => crypto.createHash('sha1')
+  .update(rijen.map((r) => `${r.soort}/${r.id}@${r.bijgewerkt_op}`).sort().join('\n')).digest('hex').slice(0, 16);
+
+async function haal(pad) {
+  const r = await fetch(`${config.url}/rest/v1/${pad}`, { headers: kop, signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} bij ${pad.split('?')[0]}: ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+
+async function download(url, doel) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!r.ok) throw new Error(`foto niet gevonden (HTTP ${r.status}): ${url.split('/site-beelden/')[1]}`);
+  fs.mkdirSync(path.dirname(doel), { recursive: true });
+  fs.writeFileSync(doel, Buffer.from(await r.arrayBuffer()));
+}
+
+async function hoofd() {
+  const rijen = await haal('site_items?select=soort,id,data,bijgewerkt_op&op_site=eq.true&order=id');
+  const afdruk = vingerafdruk(rijen);
+
+  if (vergelijkUrl) {
+    let online = null;
+    try {
+      const r = await fetch(`${vergelijkUrl.replace(/\/$/, '')}/inhoud-status.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15_000) });
+      if (r.ok) online = (await r.json()).vingerafdruk;
+    } catch { /* online nog geen status: dan bouwen */ }
+    const nodig = online !== afdruk;
+    console.log(`Inhoud ${nodig ? 'gewijzigd' : 'ongewijzigd'} (online ${online || 'onbekend'}, beheer ${afdruk})`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `nodig=${nodig}\n`);
+    return;
+  }
+
+  const waarschuwingen = [];
+  const evenementen = [];
+  const beelden = {};
+  const status = {};
+  fs.rmSync(UIT, { recursive: true, force: true });
+  for (const r of rijen.filter((x) => x.soort === 'agenda')) {
+    const e = naarSite(r.id, r.data);
+    if (!e) { waarschuwingen.push(`agenda '${r.id}' overgeslagen: titel, datum of korte tekst ontbreekt`); continue; }
+    status[`agenda/${r.id}`] = r.bijgewerkt_op;
+    // Geüploade foto: naar de eigen server halen (zoals de privacyverklaring belooft) en registreren als gewone afbeelding
+    if (String(e.afbeelding || '').startsWith('upload:')) {
+      const pad = e.afbeelding.slice(7);
+      const info = e.afbeeldingInfo || {};
+      const breedtes = (info.breedtes || []).filter((w) => Number.isInteger(w) && w > 0 && w <= 2400);
+      if (!/^[a-z0-9][a-z0-9\-/]*$/.test(pad) || !breedtes.length || !info.ratio) {
+        waarschuwingen.push(`agenda '${r.id}': foto onvolledig, zonder foto gebouwd`);
+        delete e.afbeelding;
+      } else {
+        try {
+          const basis = `${config.url}/storage/v1/object/public/site-beelden/${pad}`;
+          // Normaal webp in alle breedtes + één jpg als terugval; oudere Safari uploadt alleen jpg (formaat 'jpg')
+          const alleenJpg = info.formaat === 'jpg';
+          const terugval = breedtes.includes(960) ? 960 : breedtes[Math.min(1, breedtes.length - 1)];
+          if (!alleenJpg) for (const w of breedtes) await download(`${basis}-${w}.webp`, path.join(UIT, 'beelden', `${pad}-${w}.webp`));
+          await download(`${basis}-${terugval}.jpg`, path.join(UIT, 'beelden', `${pad}-${terugval}.jpg`));
+          const sleutel = `upload-${pad.replace(/[^a-z0-9]+/g, '-')}`;
+          beelden[sleutel] = {
+            item: { alt: String(info.alt || '').slice(0, 200), alias: `beheer/${pad}` },
+            gen: { varianten: breedtes.map((w) => ({ w, h: Math.round(w / info.ratio) })), fallback: `beheer/${pad}-${terugval}.jpg`, ratio: info.ratio, formaten: alleenJpg ? [] : ['webp'] },
+          };
+          e.afbeelding = sleutel;
+        } catch (fout) {
+          waarschuwingen.push(`agenda '${r.id}': ${fout.message}; zonder foto gebouwd`);
+          delete e.afbeelding;
+        }
+      }
+    }
+    delete e.afbeeldingInfo;
+    evenementen.push(e);
+  }
+  evenementen.sort((a, b) => a.start.localeCompare(b.start));
+  fs.mkdirSync(UIT, { recursive: true });
+  fs.writeFileSync(path.join(UIT, 'agenda.json'), JSON.stringify({ opgehaald: new Date().toISOString(), vingerafdruk: afdruk, status, evenementen, beelden }, null, 1));
+  console.log(`Inhoud opgehaald: ${evenementen.length} evenementen, ${Object.keys(beelden).length} eigen foto's (vingerafdruk ${afdruk})`);
+  for (const w of waarschuwingen) console.log(`  ! ${w}`);
+}
+
+try {
+  await hoofd();
+} catch (fout) {
+  if (alsHetKan) {
+    console.warn(`Inhoud uit het beheer niet opgehaald (${fout.message}); de bouw gebruikt data/agenda.json.`);
+  } else {
+    console.error(`Inhoud uit het beheer niet opgehaald: ${fout.message}`);
+    process.exit(1);
+  }
+}
