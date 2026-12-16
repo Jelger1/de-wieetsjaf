@@ -207,15 +207,22 @@ const csp = [
   "frame-ancestors 'self'",
   'upgrade-insecure-requests',
 ].join('; ');
+// Cache: css en js hebben ?v=<versie> in de URL, dus die mogen een jaar vast blijven staan; lettertypes ook.
+// Foto's, video's en downloads niet: die krijgen bij vervangen vaak dezelfde bestandsnaam (afbeeldingen.py maakt
+// naam-breedte.avif), dus een week, en daarna haalt de browser op de achtergrond de nieuwe versie.
+// Geen overlappende regels: Cloudflare voegt dubbele koppen samen met een komma.
+// HSTS alleen op de echte site, zonder includeSubDomains: mail.wieetsjaf.nl e.d. hoeven geen https-website te hebben.
 schrijf('_headers', `/*
   Content-Security-Policy: ${csp}
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
-${productie ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
-/assets/*
+${productie ? '  Strict-Transport-Security: max-age=31536000\n' : '  X-Robots-Tag: noindex, nofollow\n'}
+/assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+${['images', 'video', 'downloads', 'brand', 'og'].map((m) => `/assets/${m}/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400`).join('\n')}
 /css/*
   Cache-Control: public, max-age=31536000, immutable
 /js/*

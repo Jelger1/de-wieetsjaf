@@ -69,9 +69,41 @@ Verbeteringen tijdens de metingen: de menukaart had eerst CLS 0,10, doordat de z
 - Echte Untappd-API-aanroep (geen toegang).
 - Schermlezers (NVDA/VoiceOver) handmatig: axe en toetsenbordtests zijn gedaan, een test met echte gebruikers en schermlezers wordt aanbevolen.
 - Zoom 200%: gecontroleerd via de breedtetest (1440 px op 200% gedraagt zich als 720 px; geen overflow op 768 en 375 px).
-- Gedrag op de definitieve hosting (headers, redirects): te controleren na de eerste deploy (`curl -I`).
+- Gedrag op de definitieve hosting (headers, redirects): ✔ gecontroleerd op de Cloudflare-testomgeving, zie 7.
 
-## 7. Zelf opnieuw testen
+## 7. Kwaliteitscheck op Cloudflare (16-12-2026)
+
+Op https://wieetsjaf.pages.dev, dus met de echte beveiligingskoppen (CSP), doorverwijzingen en cache-instellingen.
+
+**Toegankelijkheid en fouten.** Alle 35 pagina’s, op telefoon (390 px) en desktop (1280 px), met axe (WCAG 2.2 AA): 0 problemen. Geen consolefouten, geen CSP-blokkades, geen mislukte verzoeken en nergens horizontaal scrollen.
+
+**Externe onderdelen onder de CSP** (zonder iets te versturen of te reserveren):
+
+- Guestplan opent op telefoon en desktop en toont de beschikbaarheid. De gondelknop opent direct de juiste dienst (aanbetaling € 100).
+- De Beermonday-video start na een klik en speelt af.
+- De Untappd-bierkaart laadt na een klik (iframe met de tap- en koelkastlijst).
+- Saldo van de cadeaukaart: een gewone link naar Loyalty in a Box (geen iframe).
+
+**Lighthouse** (versie 12, gesimuleerd traag 4G en een middelmatige telefoon):
+
+| Pagina | Prestaties | Toegankelijkheid | Best practices | LCP |
+|---|---|---|---|---|
+| Home (mobiel) | 92–93 | 100 | 100 | 3,0 s |
+| Walk-in fridge (mobiel) | 96 | 100 | 100 | 2,6 s |
+| Menukaart, agenda, De Kluis, gondel, reserveren, bierkaart, over ons, contact (mobiel) | 99–100 | 100 | 100 | 1,8–2,1 s |
+| Home, menukaart, De Kluis (desktop) | 99–100 | 100 | 100 | 0,5–0,9 s |
+
+SEO scoort 69, alleen doordat de testsite ‘noindex’ is (`is-crawlable`). Op de echte site valt dat weg.
+
+De homepage is op een telefoon het traagst: de foto is na ± 0,3 s binnen, maar de eerste weergave wacht op de opmaak en de lettertypes, terwijl ook de foto’s net onder het eerste scherm al worden opgehaald (Chrome doet dat bij ‘lazy’ foto’s die dichtbij staan). Op een normale verbinding is dat ruim sneller; na de livegang de echte cijfers volgen in Search Console (Core Web Vitals).
+
+**Aangepast na deze check:**
+
+- Cache: foto’s, video’s en downloads een week in de browser (daarna op de achtergrond vernieuwd) in plaats van een jaar. Een vervangen foto krijgt meestal dezelfde bestandsnaam en zou anders tot een jaar oud blijven. CSS en JS (met `?v=`) en lettertypes blijven een jaar.
+- HSTS (`Strict-Transport-Security`) op de echte site, zonder `includeSubDomains` vanwege de mail op subdomeinen.
+- Doorverwijzingen werken nu ook zonder slash aan het eind (zoals `/menu`), voor QR-codes en drukwerk.
+
+## 8. Zelf opnieuw testen
 
 ```bash
 npm install
