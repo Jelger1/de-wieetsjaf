@@ -257,9 +257,23 @@
 .kluis-gebruik__beelden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .kluis-gebruik__beelden figure:last-child { margin-top: var(--s-8); }
 .kluis-aanvraag { background: var(--c-paneel); scroll-margin-top: 1rem; }
-.aanvraag { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
-.aanvraag__raster { display: grid; gap: var(--s-4); }
-@media (min-width: 36rem) { .aanvraag__raster { grid-template-columns: 1fr 1fr; } .aanvraag__breed { grid-column: 1 / -1; } }
+.aanvraag { display: grid; gap: var(--s-4); margin-top: var(--s-4); container-type: inline-size; }
+/* Kolommen naar de breedte van het formulier zelf; velden onderaan uitgelijnd, ook als een label twee regels is */
+.aanvraag__raster { display: grid; gap: var(--s-4); align-items: end; }
+@container (min-width: 30rem) { .aanvraag__raster { grid-template-columns: 1fr 1fr; } }
+@container (min-width: 40rem) {
+  .aanvraag__plannen { grid-template-columns: 1.15fr 1fr 1fr; }
+  .aanvraag__wie { grid-template-columns: 1fr 1.35fr 1fr; }
+}
+/* Rustige scheiding tussen 'wat en wanneer' en 'wie ben je' */
+.aanvraag__wie { border-top: 1px solid var(--c-lijn); padding-top: var(--s-4); }
+/* Waarvoor: keuzeknoppen in plaats van een uitklapmenu */
+.aanvraag__doel { margin: 0; min-width: 0; }
+.aanvraag__doel .filter span { min-height: 44px; background: #fffdf8; }
+.aanvraag__doel .filter input:checked + span { background: var(--c-bosgroen); border-color: var(--c-bosgroen); color: var(--c-creme); }
+.aanvraag__doel[aria-invalid="true"] .filter span { border-color: var(--c-fout); border-width: 2px; }
+/* Wensen: twee regels, groeit mee met de tekst (js/modules/aanvraag.js) */
+textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 /* Spamval: voor mensen onzichtbaar en niet bereikbaar met de tab-toets */
 .aanvraag__val { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .aanvraag-blok { position: relative; }

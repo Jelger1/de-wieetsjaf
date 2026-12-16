@@ -35,7 +35,7 @@ We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen 
 
 - **Guestplan** (eTender B.V., Amsterdam): online reserveren. **[Verwerkersovereenkomst: op te vragen/te bevestigen.]**
 - **[Hostingpartij]**: hosting van de website.
-- **Supabase**: database van de nieuwsbrieflijst en de afmeldfunctie, op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
+- **Supabase**: database van de nieuwsbrieflijst en de afmeldfunctie, en het doorsturen van aanvragen via het formulier op de site (de aanvraag zelf wordt daar niet bewaard), op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
 - **Resend** (Verenigde Staten): het versturen van de nieuwsbrief en van aanvragen via het formulier op de site (met de bevestiging aan jou), via servers in Ierland. **[Verwerkersovereenkomst en eventuele doorgifte buiten de EER: te bevestigen.]**
 - **Loyalty in a Box**: het loyaltyprogramma en het saldo van cadeaukaarten. **[Rol en verwerkersovereenkomst te bevestigen.]**
 - **Stripe** (via Guestplan): het betalen van een aanbetaling bij online reserveren. **[Rol en verwerkersovereenkomst te bevestigen.]**
