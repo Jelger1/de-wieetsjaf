@@ -53,6 +53,21 @@ function beeld(key) {
   const bestand = item.alias || key;
   return { item, gen, bestand };
 }
+/** Extra beelden (foto's die het team in het beheer uploadt; zie scripts/inhoud-ophalen.mjs). { sleutel: { item, gen } } */
+export function registreerBeelden(extra = {}) {
+  beeld.laad?.();
+  for (const [k, v] of Object.entries(extra)) { REG[k] = v.item; GEN[k] = v.gen; }
+}
+beeld.laad = () => {
+  REG ??= leesJson('data/afbeeldingen.json').items;
+  GEN ??= fs.existsSync(path.join(ROOT, 'data/afbeeldingen.generated.json')) ? leesJson('data/afbeeldingen.generated.json') : {};
+};
+/** Alle beelden uit het register met alt en ratio (voor de fotokeuze in het beheer) */
+export function alleBeelden() {
+  beeld.laad();
+  return Object.keys(REG).filter((k) => !k.startsWith('_') && GEN[k] && !REG[k].alias?.startsWith('beheer/'))
+    .map((k) => { const { item, gen, bestand } = beeld(k); return { sleutel: k, alt: item.alt, ratio: gen.ratio, src: `/assets/images/${bestand}-${gen.varianten[0].w}.${(gen.formaten || ['avif', 'webp']).includes('webp') ? 'webp' : 'jpg'}` }; });
+}
 export const beeldAlt = (key) => beeld(key).item.alt;
 export const beeldRatio = (key) => beeld(key).gen.ratio;
 
@@ -69,8 +84,7 @@ export function picture(key, opts = {}) {
   const alt = opts.decoratief ? '' : (opts.alt ?? item.alt);
   const laden = opts.laden || 'lazy';
   return `<picture${opts.klasse ? ` class="${esc(opts.klasse)}"` : ''}>`
-    + `<source type="image/avif" srcset="${srcset('avif')}" sizes="${esc(sizes)}">`
-    + `<source type="image/webp" srcset="${srcset('webp')}" sizes="${esc(sizes)}">`
+    + (gen.formaten || ['avif', 'webp']).map((f) => `<source type="image/${f}" srcset="${srcset(f)}" sizes="${esc(sizes)}">`).join('')
     + `<img src="/assets/images/${gen.fallback.replace(key, bestand)}" alt="${esc(alt)}" width="${groot.w}" height="${groot.h}"`
     + ` loading="${laden}" decoding="${laden === 'eager' ? 'sync' : 'async'}"${opts.prioriteit ? ' fetchpriority="high"' : ''}`
     + `${opts.imgKlasse ? ` class="${esc(opts.imgKlasse)}"` : ''}${opts.stijl ? ` style="${esc(opts.stijl)}"` : ''}></picture>`;

@@ -55,8 +55,9 @@ grant select on public.beheerders to authenticated;
 grant update (naam, onboarding_klaar, laatst_gezien) on public.beheerders to authenticated;
 
 -- 2. Inhoud: één rij per item (agenda-evenement; later ook andere soorten) -----------------------------
--- 'data' heeft dezelfde vorm als een evenement in data/agenda.json. Velden die met '_' beginnen
--- (zoals _notitie) zijn alleen voor het team en komen nooit op de site.
+-- 'data' heeft dezelfde vorm als een evenement in data/agenda.json en is openbaar zodra op_site = true.
+-- Alles wat alleen voor het team is, staat in aparte kolommen (notitie, bijgewerkt_door, bijgewerkt_naam) die
+-- bezoekers niet kunnen opvragen (kolomrechten hieronder).
 create table if not exists public.site_items (
   soort            text not null check (soort in ('agenda')),
   id               text not null check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(id) between 3 and 80),
@@ -69,8 +70,10 @@ create table if not exists public.site_items (
   bijgewerkt_op    timestamptz not null default now(),
   bijgewerkt_door  uuid references auth.users (id) on delete set null,
   bijgewerkt_naam  text,
+  notitie          text check (length(notitie) <= 1000),
   primary key (soort, id)
 );
+alter table public.site_items add column if not exists notitie text check (length(notitie) <= 1000);
 alter table public.site_items enable row level security;
 
 drop policy if exists "site_items: openbaar wat op de site staat" on public.site_items;
@@ -90,8 +93,9 @@ create policy "site_items: beheerders verwijderen" on public.site_items
   for delete to authenticated using ((select public.is_beheerder()));
 
 revoke all on public.site_items from anon, authenticated;
-grant select on public.site_items to anon, authenticated;
-grant insert, update, delete on public.site_items to authenticated;
+-- Bezoekers (publishable key): alleen de openbare kolommen. Notities en namen van het team niet.
+grant select (soort, id, data, op_site, bijgewerkt_op) on public.site_items to anon;
+grant select, insert, update, delete on public.site_items to authenticated;
 
 -- Stempel: wie, wanneer. clock_timestamp() zodat elke opslag een eigen tijd heeft (die gebruikt het beheer
 -- om te voorkomen dat twee mensen elkaars wijziging overschrijven).

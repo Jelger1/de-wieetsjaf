@@ -1,0 +1,115 @@
+// Kleine bouwstenen voor het beheer: veilig HTML maken, meldingen, bevestigen, uitleg-knopjes (?) en tijden.
+
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+export const $ = (sel, el = document) => el.querySelector(sel);
+export const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+let teller = 0;
+export const uid = (p = 'id') => `${p}-${++teller}`;
+
+/** Uitleg-knopje (?): klapt een korte uitleg open onder het label. Werkt met muis, toets en vinger. */
+export function hulp(tekst, label = 'Uitleg') {
+  const id = uid('hulp');
+  return `<button type="button" class="hulp" aria-expanded="false" aria-controls="${id}" data-hulp><span aria-hidden="true">?</span><span class="sr-only">${esc(label)}</span></button><span class="hulp__tekst" id="${id}" hidden>${tekst}</span>`;
+}
+document.addEventListener('click', (e) => {
+  const knop = e.target.closest('[data-hulp]');
+  if (!knop) return;
+  const tekst = document.getElementById(knop.getAttribute('aria-controls'));
+  const open = knop.getAttribute('aria-expanded') !== 'true';
+  knop.setAttribute('aria-expanded', String(open));
+  tekst.hidden = !open;
+});
+
+/** Melding onderin (verdwijnt vanzelf). actie: { tekst, doe } voor bijvoorbeeld 'Ongedaan maken'. */
+export function melding(tekst, { soort = 'ok', actie, duur = 6000 } = {}) {
+  let bak = $('#meldingen');
+  if (!bak) { bak = document.createElement('div'); bak.id = 'meldingen'; bak.className = 'meldingen'; bak.setAttribute('aria-live', 'polite'); document.body.append(bak); }
+  const el = document.createElement('div');
+  el.className = `toast toast--${soort}`;
+  el.innerHTML = `<span>${esc(tekst)}</span>${actie ? `<button type="button" class="toast__actie">${esc(actie.tekst)}</button>` : ''}<button type="button" class="toast__sluit" aria-label="Melding sluiten">×</button>`;
+  const weg = () => { el.classList.add('is-weg'); setTimeout(() => el.remove(), 250); };
+  el.querySelector('.toast__sluit').onclick = weg;
+  if (actie) el.querySelector('.toast__actie').onclick = () => { weg(); actie.doe(); };
+  bak.append(el);
+  setTimeout(weg, actie ? Math.max(duur, 12000) : duur);
+}
+
+/** Vraag om bevestiging in een eigen venster. Geeft true/false. */
+export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = false }) {
+  return new Promise((klaar) => {
+    const d = document.createElement('dialog');
+    d.className = 'venster';
+    d.innerHTML = `<form method="dialog" class="venster__binnen">
+      <h2 class="venster__titel">${esc(titel)}</h2>
+      ${tekst ? `<p>${tekst}</p>` : ''}
+      <div class="knoppen knoppen--eind">
+        <button class="knop knop--rand" value="nee">${esc(nee)}</button>
+        <button class="knop ${gevaar ? 'knop--gevaar' : ''}" value="ja">${esc(ja)}</button>
+      </div></form>`;
+    document.body.append(d);
+    d.addEventListener('close', () => { klaar(d.returnValue === 'ja'); d.remove(); });
+    d.showModal();
+    d.querySelector('[value="ja"]').focus();
+  });
+}
+
+/** Algemeen venster met eigen inhoud. Geeft het <dialog>-element terug (sluiten: d.close()). */
+export function venster(inhoud, { klasse = '' } = {}) {
+  const d = document.createElement('dialog');
+  d.className = `venster ${klasse}`;
+  d.innerHTML = inhoud;
+  document.body.append(d);
+  d.addEventListener('close', () => d.remove());
+  d.showModal();
+  return d;
+}
+
+const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const DAGEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+export function datumKort(iso) {
+  if (!iso) return '';
+  const [j, m, d] = iso.slice(0, 10).split('-').map(Number);
+  const wd = new Date(Date.UTC(j, m - 1, d)).getUTCDay();
+  return { dag: d, maand: MAANDEN[m - 1], weekdag: DAGEN[wd], jaar: j };
+}
+
+/** '2 minuten geleden', 'gisteren 14.05', '3 dec' */
+export function wanneer(iso) {
+  if (!iso) return '';
+  const t = new Date(iso);
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'zojuist';
+  if (s < 3600) return `${Math.round(s / 60)} min. geleden`;
+  const tijd = t.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).replace(':', '.');
+  const dag = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
+  const nu = new Date();
+  if (dag(t) === dag(nu)) return `vandaag ${tijd}`;
+  if (dag(t) === dag(new Date(nu - 864e5))) return `gisteren ${tijd}`;
+  return t.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' });
+}
+
+export const vandaagIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
+
+/** Knop tijdelijk bezig zetten */
+export async function bezig(knop, tekst, werk) {
+  const oud = knop.innerHTML;
+  knop.disabled = true;
+  knop.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${esc(tekst)}`;
+  try { return await werk(); } finally { knop.disabled = false; knop.innerHTML = oud; }
+}
+
+/** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst } */
+export function toonFouten(form, fouten) {
+  for (const el of $$('[data-fout-voor]', form)) { el.textContent = ''; el.hidden = true; }
+  for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
+  let eerste = null;
+  for (const [veld, tekst] of Object.entries(fouten)) {
+    const plek = $(`[data-fout-voor="${veld}"]`, form);
+    if (plek) { plek.textContent = tekst; plek.hidden = false; }
+    const invoer = form.querySelector(`[name="${veld}"]`);
+    if (invoer) { invoer.setAttribute('aria-invalid', 'true'); eerste ??= invoer; }
+  }
+  return eerste;
+}
