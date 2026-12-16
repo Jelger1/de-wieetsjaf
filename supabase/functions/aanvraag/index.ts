@@ -15,7 +15,7 @@ import { verwerkAanvraag, maakRem } from './aanvraag.mjs';
 
 const SB = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('BEHEER_DB_KEY')!;
-const HERKOMST = (Deno.env.get('AANVRAAG_HERKOMST') || 'https://jelger1.github.io,https://www.wieetsjaf.nl,https://wieetsjaf.nl')
+const HERKOMST = (Deno.env.get('AANVRAAG_HERKOMST') || 'https://jelger1.github.io,https://wieetsjaf.pages.dev,https://www.wieetsjaf.nl,https://wieetsjaf.nl')
   .split(',').map((s) => s.trim()).filter(Boolean);
 const ENV = {
   RESEND_API_KEY: Deno.env.get('RESEND_API_KEY'),
