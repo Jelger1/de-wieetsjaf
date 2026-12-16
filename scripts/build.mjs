@@ -179,6 +179,18 @@ for (const r of [...redirects.regels, ...berichten]) {
   if (naar !== r.naar) waarschuwingen.push(`redirect ${r.van}: doel ${r.naar} bestaat niet (meer), nu naar ${naar}.`);
   redirectRegels.push(`${r.van} ${naar} ${r.code || 301}`);
 }
+// Cloudflare vergelijkt het pad letterlijk: '/lunch/' vangt '/lunch' niet. WordPress stuurde adressen zonder slash
+// zelf door, en op QR-codes en drukwerk staat vaak de korte vorm. Dus ook elke regel zonder de slash aan het eind
+// (ruim onder de grens van 2.000 vaste regels van Cloudflare Pages).
+const vanAl = new Set(redirectRegels.map((r) => r.split(' ')[0]));
+for (const regel of [...redirectRegels]) {
+  const [van, ...rest] = regel.split(' ');
+  const kort = van.replace(/\/$/, '');
+  if (van.length > 1 && van.endsWith('/') && !van.includes('*') && !vanAl.has(kort)) {
+    redirectRegels.push(`${kort} ${rest.join(' ')}`);
+    vanAl.add(kort);
+  }
+}
 schrijf('_redirects', `${redirectRegels.join('\n')}\n`);
 
 // Beveiligingsheaders
