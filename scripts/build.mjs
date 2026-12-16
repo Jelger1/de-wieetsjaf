@@ -112,6 +112,15 @@ for (const f of ['favicon.ico', 'site.webmanifest']) if (fs.existsSync(path.join
 if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart));
 
 // -------------------------------------------------------------- Pagina's
+// Scheidingspunt: ' · ' tussen korte gegevens wordt overal hetzelfde ronde puntje dat meeschaalt met de tekst (.punt).
+// Alleen in zichtbare tekst in <body>: niet in attributen, <title>, scripts (JSON-LD), <style>, <textarea> of <option>.
+// Het puntje plakt aan het woord ervoor (&nbsp;), zodat een regel nooit met een puntje begint.
+function punten(html) {
+  const i = html.indexOf('<body');
+  if (i < 0) return html;
+  const delen = html.slice(i).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]+>)/);
+  return html.slice(0, i) + delen.map((d, n) => (n % 2 ? d : d.replace(/ · /g, '&nbsp;<span class="punt" aria-hidden="true"></span> '))).join('');
+}
 const paginas = [];
 // Pagina's buiten de sitemap die wel een geldig doel voor een redirect zijn (zoals /werken-bij/ zonder vacature).
 const extraDoelen = [];
@@ -124,7 +133,7 @@ for (const bestand of fs.readdirSync(path.join(root, 'src/pages')).filter((f) =>
   for (const r of resultaten) {
     const item = typeof r === 'string' ? { pad: bestand === 'home.mjs' ? '/' : `/${bestand.replace('.mjs', '')}/`, html: r } : r;
     const rel = item.bestand || (item.pad === '/' ? 'index.html' : `${item.pad.replace(/^\//, '')}index.html`);
-    schrijf(rel, item.html);
+    schrijf(rel, punten(item.html));
     if (!item.geenSitemap) paginas.push(item.pad);
     else if (item.redirectDoel) extraDoelen.push(item.pad);
   }

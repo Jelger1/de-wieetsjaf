@@ -78,7 +78,7 @@ test('alle interne links werken', async ({ page, request }) => {
 test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async ({ page, request }) => {
   test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg');
   await page.goto('/');
-  await expect(page.locator('.site-voet__onder')).toContainText('Wieetsjaf B.V. · KvK 83533028 · btw NL862906908B01');
+  await expect(page.locator('.site-voet__onder')).toContainText(/Wieetsjaf B\.V\.\s+KvK 83533028\s+btw NL862906908B01/); // gescheiden door het puntje (.punt)
   await expect(page.locator('.site-voet a[href="/werken-bij/"]')).toHaveCount(0);
   await expect(page.locator('.kluisblok')).toContainText('Tot 25');
   await expect(page.locator('.kluisblok')).not.toContainText('30');

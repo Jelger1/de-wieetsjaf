@@ -1,5 +1,6 @@
 // Toont 'Nu open tot …' en markeert vandaag in tijdtabellen. Zonder JavaScript staat de volledige tabel er gewoon.
 import { status, nuInKerkrade, tijdenVoor, fmtBereik } from './tijden.js';
+import { vulMetPunten } from '../lib/punt.js';
 
 export function initOpeningsstatus(config) {
   const data = config?.tijden;
@@ -10,9 +11,9 @@ export function initOpeningsstatus(config) {
 
   document.querySelectorAll('[data-status]').forEach((el) => {
     const s = el.dataset.status === 'keuken' ? keuken : zaak;
-    el.textContent = el.dataset.status === 'zaak' && zaak.open && keuken.vandaag
-      ? `${zaak.tekst} · ${keuken.open ? `keuken tot ${keuken.vandaag[1].replace(':', '.')} uur` : 'keuken gesloten'}`
-      : s.tekst;
+    if (el.dataset.status === 'zaak' && zaak.open && keuken.vandaag) {
+      vulMetPunten(el, [zaak.tekst, keuken.open ? `keuken tot ${keuken.vandaag[1].replace(':', '.')} uur` : 'keuken gesloten']);
+    } else el.textContent = s.tekst;
     el.dataset.open = String(s.open);
     el.hidden = false;
   });

@@ -2,6 +2,7 @@
 // en vervangt daarmee de lijst die bij het bouwen in de pagina is gezet. Zoeken en filteren werken op de lijst.
 // Veiligheid: externe tekst gaat uitsluitend via textContent naar de pagina, nooit via innerHTML.
 import { leesConfig } from '../config.js';
+import { vulMetPunten } from '../lib/punt.js';
 
 const cfg = leesConfig().bierkaart || {};
 const lijstEl = document.querySelector('[data-bierkaart]');
@@ -45,11 +46,11 @@ function bierRegel(b) {
   tekst.append(naam);
   const herkomst = [b.brouwerij, b.plaats].filter(Boolean).join(', ');
   if (herkomst) tekst.append(el('p', 'bier__brouwerij', herkomst));
-  const meta = [b.stijl, fmtAbv(b.abv), b.ibu != null ? `${b.ibu} IBU` : '', b.nitro ? 'nitro' : ''].filter(Boolean).join(' · ');
-  if (meta) tekst.append(el('p', 'bier__meta', meta));
+  const meta = [b.stijl, fmtAbv(b.abv), b.ibu != null ? `${b.ibu} IBU` : '', b.nitro ? 'nitro' : ''].filter(Boolean);
+  if (meta.length) { const p = el('p', 'bier__meta'); vulMetPunten(p, meta); tekst.append(p); }
   li.append(tap, tekst);
-  const cont = (b.containers || []).map((c) => [c.naam, fmtPrijs(c.prijs)].filter(Boolean).join(' ')).filter(Boolean).join(' · ');
-  if (cont) li.append(el('p', 'bier__prijs', cont));
+  const cont = (b.containers || []).map((c) => [c.naam, fmtPrijs(c.prijs)].filter(Boolean).join(' ')).filter(Boolean);
+  if (cont.length) { const p = el('p', 'bier__prijs'); vulMetPunten(p, cont); li.append(p); }
   return li;
 }
 

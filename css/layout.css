@@ -18,7 +18,7 @@
   z-index: 20;
   background: var(--c-papier);
   border-bottom: 1px solid var(--c-lijn);
-  transition: transform var(--duur-scherm) var(--ease-uit), box-shadow var(--duur) ease;
+  transition: transform var(--duur-scherm) var(--ease-uit), box-shadow var(--duur) ease, background-color var(--duur-scherm) var(--ease-uit), border-color var(--duur-scherm) var(--ease-uit);
 }
 .site-kop.is-los { box-shadow: 0 6px 18px rgb(17 39 27 / 0.08); }
 .site-kop.is-weg { transform: translateY(calc(-100% - 2px)); box-shadow: none; transition: transform var(--duur-weg) var(--ease-in), box-shadow var(--duur) ease; }
@@ -58,36 +58,44 @@
     font-weight: 700; font-size: var(--fs-sm); color: var(--c-olijf);
   }
   .navknop .icoon { width: 1.25rem; height: 1.25rem; }
+  .js .navknop { transition: color var(--duur-scherm) var(--ease-uit), border-color var(--duur-scherm) var(--ease-uit); }
   .site-kop__logo .woordmerk { height: 2.5rem; }
 }
+
+/* Menuknop: één knop die opent én sluit. De drie streepjes vormen een kruis (geen twee knoppen die over elkaar faden).
+   Als het menu open is, kleurt de kop mee met het paneel en ligt hij erboven (js/modules/navigatie.js). */
+.navknop__lijn { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .navknop__lijn { transition: transform var(--duur-scherm) var(--ease-uit), opacity var(--duur) ease; }
+}
+.navknop[aria-expanded="true"] .navknop__lijn--1 { transform: translateY(5.5px) rotate(45deg); }
+.navknop[aria-expanded="true"] .navknop__lijn--2 { opacity: 0; transform: scaleX(0.2); }
+.navknop[aria-expanded="true"] .navknop__lijn--3 { transform: translateY(-5.5px) rotate(-45deg); }
+.nav-open .site-kop { z-index: 70; background: var(--c-bosgroen); border-bottom-color: var(--c-bosgroen); box-shadow: none; transform: none; }
+.nav-open .site-kop__logo { color: var(--c-creme); }
+.nav-open .navknop { color: var(--c-creme) !important; border-color: var(--c-creme) !important; }
+.site-kop__logo { transition: color var(--duur-scherm) var(--ease-uit); }
 
 /* Mobiel menu (paneel) */
 .navpaneel {
   position: fixed; inset: 0; z-index: 60;
   background: var(--c-bosgroen); color: var(--c-creme);
   display: flex; flex-direction: column;
-  padding: var(--s-4) var(--goot) calc(var(--s-6) + env(safe-area-inset-bottom));
+  padding: var(--kop-h, 4.8rem) var(--goot) calc(var(--s-6) + env(safe-area-inset-bottom));
   overflow-y: auto;
 }
 .navpaneel[hidden] { display: none; }
-/* Het paneel komt binnen vanuit de Menu-knop rechtsboven; de menu-items volgen elkaar met 30 ms ertussen */
+/* Het paneel vervaagt in (de kop erboven kleurt tegelijk mee); de menu-items volgen elkaar met 30 ms ertussen */
 @media (prefers-reduced-motion: no-preference) {
-  .navpaneel:not([hidden]) { animation: paneel-in var(--duur-scherm) var(--ease-uit); transform-origin: top right; }
+  .navpaneel:not([hidden]) { animation: paneel-in var(--duur-scherm) var(--ease-uit); }
   .navpaneel:not([hidden]) .navpaneel__lijst li { animation: menu-item-in var(--duur-scherm) var(--ease-uit) both; animation-delay: calc(60ms + var(--i, 0) * 30ms); }
   .navpaneel.is-sluiten { animation: paneel-uit var(--duur-weg) var(--ease-in) forwards; }
   .navpaneel.is-sluiten .navpaneel__lijst li { animation: none; }
 }
-@keyframes paneel-in { from { opacity: 0; transform: translate(0.75rem, -0.75rem) scale(0.98); } }
-@keyframes paneel-uit { to { opacity: 0; transform: translate(0.5rem, -0.5rem) scale(0.99); } }
+@keyframes paneel-in { from { opacity: 0; } }
+@keyframes paneel-uit { to { opacity: 0; } }
 @keyframes menu-item-in { from { opacity: 0; transform: translateX(0.75rem); } }
-.navpaneel__kop { display: flex; align-items: center; justify-content: space-between; min-height: 3.75rem; }
-.navpaneel__kop .woordmerk { height: 2.5rem; width: auto; color: var(--c-creme); }
-.navpaneel__sluit {
-  display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: var(--s-2) var(--s-3);
-  background: transparent; color: var(--c-creme); border: 1px solid var(--c-creme); border-radius: var(--r-label); font-weight: 700;
-}
-.navpaneel__sluit .icoon { width: 1.25rem; height: 1.25rem; }
-.navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-6); }
+.navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-4); }
 .navpaneel__lijst a {
   display: block; padding: var(--s-2) 0; text-decoration: none;
   font-family: var(--f-display); font-size: clamp(2.25rem, 8vw, 3rem); line-height: 1.1; color: var(--c-creme);
@@ -125,7 +133,7 @@
   body { padding-bottom: calc(var(--balk-hoogte) + env(safe-area-inset-bottom)); }
 }
 
-/* Desktop: Reserveer-knop rechtsonder zodra de kop uit beeld is (js/modules/zwevend.js).
+/* Desktop: Reserveer-knop rechtsonder zodra je voorbij de bovenkant bent gescrold (js/modules/zwevend.js).
    Hij schuift vanaf de onderrand binnen (ease-out) en gaat sneller weer weg (ease-in). */
 .zwevend-reserveer { display: none; }
 @media (min-width: 64.0625rem) {

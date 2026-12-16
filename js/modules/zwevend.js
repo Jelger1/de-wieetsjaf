@@ -1,14 +1,21 @@
-// Desktop: zodra de kop met de Reserveer-knop wegschuift (js/modules/kop.js), komt rechtsonder een Reserveer-knop in beeld.
-// Komt de kop terug (omhoog scrollen), dan gaat deze knop weg: Reserveer staat dan weer rechtsboven.
-// Bij de voet (daar staat Reserveren ook) gaat hij weer weg. Op telefoons is er de actiebalk; daar blijft dit verborgen (CSS).
+// Desktop: zodra je voorbij de bovenkant van de pagina bent gescrold (de kop met de Reserveer-knop is dan één keer
+// weggeschoven), komt rechtsonder een Reserveer-knop in beeld. Die blijft staan, ook als de kop bij omhoog scrollen
+// terugkomt: anders bewegen kop en knop tegelijk en gebeurt er te veel op het scherm.
+// Weg gaat hij alleen bovenaan de pagina en bij de voet (daar staat Reserveren ook).
+// Op telefoons is er de actiebalk; daar blijft dit verborgen (CSS).
 export function initZwevendReserveer() {
   const el = document.querySelector('[data-zwevend-reserveer]');
   const kop = document.querySelector('.site-kop');
   const voet = document.querySelector('.site-voet');
   if (!el || !kop || !('IntersectionObserver' in window)) return;
-  let kopInBeeld = true;
+  // Onzichtbaar meetpunt over de oorspronkelijke plek van de kop, bovenaan het document
+  const boven = document.createElement('div');
+  boven.setAttribute('aria-hidden', 'true');
+  boven.style.cssText = `position:absolute;top:0;left:0;width:1px;height:${kop.offsetHeight}px;pointer-events:none;visibility:hidden`;
+  document.body.prepend(boven);
+  let bovenaan = true;
   let voetInBeeld = false;
-  const zet = () => el.classList.toggle('is-zichtbaar', !kopInBeeld && !voetInBeeld);
-  new IntersectionObserver(([e]) => { kopInBeeld = e.isIntersecting; zet(); }).observe(kop);
+  const zet = () => el.classList.toggle('is-zichtbaar', !bovenaan && !voetInBeeld);
+  new IntersectionObserver(([e]) => { bovenaan = e.isIntersecting; zet(); }).observe(boven);
   if (voet) new IntersectionObserver(([e]) => { voetInBeeld = e.isIntersecting; zet(); }).observe(voet);
 }

@@ -1,15 +1,18 @@
-// Mobiel menu: toegankelijk paneel met focusval, Escape om te sluiten en focus terug naar de knop.
-// Openen: het paneel komt vanuit de Menu-knop (rechtsboven) binnen, de items één voor één (zie css/layout.css).
+// Mobiel menu: één knop (Menu ↔ Sluiten) die opent en sluit; de streepjes vormen een kruis (css/layout.css).
+// Toegankelijk: focusval (kop + paneel), Escape om te sluiten, de rest van de pagina is 'inert', focus terug naar de knop.
+// De kop blijft boven het paneel liggen en kleurt mee, zodat logo en knop op hun plek blijven.
 const FOCUSBAAR = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export function initNavigatie() {
   const knop = document.querySelector('.navknop');
   const paneel = document.getElementById('navpaneel');
-  if (!knop || !paneel) return;
-  const sluitKnop = paneel.querySelector('.navpaneel__sluit');
-  const achtergrond = [document.querySelector('.site-kop'), document.querySelector('main'), document.querySelector('.site-voet'), document.querySelector('.actiebalk')].filter(Boolean);
+  const kop = document.querySelector('.site-kop');
+  if (!knop || !paneel || !kop) return;
+  const tekst = knop.querySelector('.navknop__tekst');
+  const achtergrond = [document.querySelector('main'), document.querySelector('.site-voet'), document.querySelector('.actiebalk')].filter(Boolean);
+  const isOpen = () => knop.getAttribute('aria-expanded') === 'true';
 
-  // Sluiten met een korte animatie (ease-in, 180 ms); bij 'minder beweging' meteen dicht.
+  // Sluiten met een korte animatie (ease-in); bij 'minder beweging' meteen dicht.
   const verberg = () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paneel.hidden = true; return; }
     paneel.classList.add('is-sluiten');
@@ -18,34 +21,40 @@ export function initNavigatie() {
     paneel.addEventListener('animationend', opEinde);
     setTimeout(() => { if (paneel.classList.contains('is-sluiten')) { paneel.removeEventListener('animationend', opEinde); klaar(); } }, 400);
   };
+  const zetStaat = (open) => {
+    knop.setAttribute('aria-expanded', String(open));
+    if (tekst) tekst.textContent = open ? 'Sluiten' : 'Menu';
+    document.documentElement.classList.toggle('nav-open', open);
+    achtergrond.forEach((el) => { el.inert = open; });
+  };
 
   const open = () => {
+    paneel.style.setProperty('--kop-h', `${kop.getBoundingClientRect().bottom}px`);
     paneel.classList.remove('is-sluiten');
     paneel.hidden = false;
-    knop.setAttribute('aria-expanded', 'true');
-    document.documentElement.classList.add('nav-open');
-    achtergrond.forEach((el) => { el.inert = true; });
-    (paneel.querySelector('[aria-current]') || sluitKnop).focus();
+    zetStaat(true);
     document.addEventListener('keydown', toets);
   };
-  const sluit = () => {
-    verberg();
-    knop.setAttribute('aria-expanded', 'false');
-    document.documentElement.classList.remove('nav-open');
-    achtergrond.forEach((el) => { el.inert = false; });
+  const sluit = ({ focus = true, animatie = true } = {}) => {
+    if (animatie) verberg(); else paneel.hidden = true;
+    zetStaat(false);
     document.removeEventListener('keydown', toets);
-    knop.focus();
+    if (focus) knop.focus();
   };
   function toets(e) {
     if (e.key === 'Escape') { e.preventDefault(); sluit(); return; }
     if (e.key !== 'Tab') return;
-    const items = [...paneel.querySelectorAll(FOCUSBAAR)].filter((el) => el.offsetParent !== null);
-    const eerste = items[0]; const laatste = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
-    else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
+    // Zelf de volgende kiezen: Safari slaat links standaard over met Tab, en dan zou de focus het menu uit lopen
+    const items = [...kop.querySelectorAll(FOCUSBAAR), ...paneel.querySelectorAll(FOCUSBAAR)].filter((el) => el.offsetParent !== null);
+    if (!items.length) return;
+    e.preventDefault();
+    const i = items.indexOf(document.activeElement);
+    const volgende = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i < 0 || i === items.length - 1 ? 0 : i + 1);
+    items[volgende].focus();
   }
-  knop.addEventListener('click', open);
-  sluitKnop.addEventListener('click', sluit);
-  paneel.addEventListener('click', (e) => { if (e.target.closest('a')) { paneel.hidden = true; document.documentElement.classList.remove('nav-open'); achtergrond.forEach((el) => { el.inert = false; }); } });
-  matchMedia('(min-width: 64.0625rem)').addEventListener('change', (e) => { if (e.matches && !paneel.hidden) sluit(); });
+  knop.addEventListener('click', () => (isOpen() ? sluit() : open()));
+  // Een link in het menu (of het logo): meteen dicht, zonder animatie, want de pagina wisselt
+  paneel.addEventListener('click', (e) => { if (e.target.closest('a')) sluit({ focus: false, animatie: false }); });
+  kop.addEventListener('click', (e) => { if (isOpen() && e.target.closest('a')) sluit({ focus: false, animatie: false }); });
+  matchMedia('(min-width: 64.0625rem)').addEventListener('change', (e) => { if (e.matches && isOpen()) sluit({ focus: false }); });
 }

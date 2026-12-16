@@ -96,11 +96,23 @@ test.describe('navigatie', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('#navpaneel')).toBeVisible();
     await expect(knop).toHaveAttribute('aria-expanded', 'true');
-    for (let i = 0; i < 20; i++) await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.getElementById('navpaneel').contains(document.activeElement))).toBe(true);
+    // Eén knop die opent en sluit: hij blijft op zijn plek en heet nu ‘Sluiten’
+    await expect(knop).toHaveText('Sluiten');
+    // Focus blijft in het menu (paneel of de kop erboven), nooit op de pagina eronder
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => [document.getElementById('navpaneel'), document.querySelector('.site-kop')].some((el) => el.contains(document.activeElement)))).toBe(true);
+    }
     await page.keyboard.press('Escape');
     await expect(page.locator('#navpaneel')).toBeHidden();
     await expect(knop).toBeFocused();
+    await expect(knop).toHaveText('Menu');
+    // Met dezelfde knop weer open en dicht
+    await knop.click();
+    await expect(page.locator('#navpaneel')).toBeVisible();
+    await knop.click();
+    await expect(page.locator('#navpaneel')).toBeHidden();
+    await expect(knop).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('zonder JavaScript is de navigatie zichtbaar', async ({ browser }) => {
@@ -316,7 +328,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     expect((await request.get('/api/aanvraag')).status()).toBe(405);
   });
 
-  test('desktop: Reserveer-knop komt rechtsonder in beeld zodra de kop wegscrolt', async ({ page }) => {
+  test('desktop: Reserveer-knop komt rechtsonder in beeld en blijft staan tot bovenaan of de voet', async ({ page }) => {
     test.skip(test.info().project.name.startsWith('mobiel'), 'op telefoons is er de actiebalk');
     await blokkeerExtern(page);
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -326,6 +338,15 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.evaluate(() => scrollTo(0, 1500));
     await expect(zwevend).toBeVisible();
     await expect(zwevend).toHaveText('Reserveer een tafel');
+    // Omhoog scrollen (de kop komt terug): de knop blijft staan, anders beweegt er te veel tegelijk
+    for (const y of [1400, 1250, 1100, 950]) { await page.evaluate((y) => scrollTo(0, y), y); await page.waitForTimeout(60); }
+    await expect(page.locator('.site-kop')).not.toHaveClass(/is-weg/);
+    await expect(zwevend).toBeVisible();
+    // Helemaal bovenaan: weg (daar staat Reserveer in de kop)
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(zwevend).toBeHidden();
+    await page.evaluate(() => scrollTo(0, 1500));
+    await expect(zwevend).toBeVisible();
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await expect(zwevend).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });

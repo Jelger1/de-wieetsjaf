@@ -52,27 +52,25 @@
   padding: 0.12em 0.22em 0.02em; line-height: 0.92;
 }
 
-/* Gouden streep onder het accentwoord (social posts). Als onderstreping, gemeten vanaf de onderkant van de letters:
-   een rand (border) zou onder het hele tekstvak komen, en Bebas reserveert daar ruimte voor staartjes die het niet heeft. */
-.streep {
-  text-decoration: underline var(--c-goud);
-  text-decoration-thickness: var(--lijn-dik);
-  text-underline-offset: 0.08em;
-  text-decoration-skip-ink: none;
+/* Accentwoord in een kop: alleen een andere kleur, geen onderstreping (die lees je als een link).
+   Goud op donker; op licht het verdonkerde goud (oker, contrast 5,4:1 op papier). */
+.accent, .streep { color: var(--c-oker-tekst); }
+.donker .accent, .donker .streep { color: var(--c-goud); }
+
+/* Scheidingspunt tussen korte gegevens (‘18.00 uur · keuken tot 20.00 uur’) en in reeksen: overal hetzelfde ronde
+   puntje dat meeschaalt met de tekst. De bouwstap maakt dit van ‘ · ’ in de HTML; js/lib/punt.js doet het in scripts. */
+.punt, .reeks li + li::before {
+  display: inline-block; width: 0.3em; height: 0.3em; flex: none;
+  border-radius: 50%; background: currentColor; opacity: 0.55; vertical-align: 0.1em;
 }
-.donker .accent { color: var(--c-goud); }
 
 /* Brede kapitalen-regel (ondertitel social posts). Spaarzaam gebruiken. */
 .ondertitel { font-weight: 700; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.14em; }
 
-/* ‘Lunch ◉ Diner ◉ Borrel ◉ Feestzaal’ */
+/* ‘Lunch · Diner · Borrel · Feestzaal’ (puntje: zie .punt) */
 .reeks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.7rem; font-size: var(--fs-lead); list-style: none; padding: 0; }
 .reeks li { display: inline-flex; align-items: center; gap: 0.7rem; }
-.reeks li + li::before {
-  content: ""; width: 0.6em; height: 0.6em; border-radius: 50%;
-  background: radial-gradient(circle, currentColor 0 30%, transparent 32% 52%, currentColor 54% 100%);
-  opacity: 0.7;
-}
+.reeks li + li::before { content: ""; }
 
 .lead { font-size: var(--fs-lead); line-height: 1.55; font-weight: 300; }
 .donker .lead { font-weight: 400; }
@@ -151,7 +149,7 @@
 .tijden th { font-weight: 600; padding-right: var(--s-4); }
 .tijden td { text-align: right; font-variant-numeric: tabular-nums; }
 .tijden tr[data-vandaag="true"] th, .tijden tr[data-vandaag="true"] td { font-weight: 700; color: var(--c-bosgroen); }
-.tijden tr[data-vandaag="true"] th::after { content: " · vandaag"; font-weight: 400; font-size: var(--fs-xs); }
+.tijden tr[data-vandaag="true"] th::after { content: " (vandaag)"; font-weight: 400; font-size: var(--fs-xs); }
 .donker .tijden th, .donker .tijden td { border-color: rgb(245 230 197 / 0.2); }
 .donker .tijden tr[data-vandaag="true"] th, .donker .tijden tr[data-vandaag="true"] td { color: var(--c-goud); }
 
@@ -186,6 +184,25 @@
 .agenda__tekst h3 a { text-decoration: none; }
 .agenda__tekst h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .agenda__tekst p { margin-top: var(--s-2); }
+/* De beschrijving klapt uit onder ‘Meer info’: zo blijft de lijst rustig (titel, datum, prijs en knop blijven staan) */
+.agenda__meer { margin-top: var(--s-1); }
+.agenda__meer summary {
+  display: inline-flex; align-items: center; gap: 0.45rem; padding-block: 0.3rem; cursor: pointer; list-style: none;
+  font-weight: 600; font-size: var(--fs-sm); color: var(--c-olijf);
+}
+.agenda__meer summary::-webkit-details-marker { display: none; }
+.agenda__meer summary::after {
+  content: ""; width: 0.45em; height: 0.45em; border-right: 2px solid; border-bottom: 2px solid;
+  transform: translateY(-0.15em) rotate(45deg); transition: transform var(--duur) var(--ease-uit);
+}
+.agenda__meer[open] summary::after { transform: translateY(0.1em) rotate(-135deg); }
+.agenda__meer summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.agenda__meer p { margin-top: var(--s-1); max-width: 60ch; }
+@media (prefers-reduced-motion: no-preference) {
+  .agenda__meer { interpolate-size: allow-keywords; }
+  .agenda__meer::details-content { block-size: 0; overflow: clip; transition: block-size var(--duur-scherm) var(--ease-uit), content-visibility var(--duur-scherm) allow-discrete; }
+  .agenda__meer[open]::details-content { block-size: auto; }
+}
 .agenda__meta { font-size: var(--fs-sm); font-weight: 600; color: var(--c-olijf); }
 .agenda__actie { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--s-2); }
 @media (min-width: 48rem) { .agenda__actie { grid-column: 3; } }

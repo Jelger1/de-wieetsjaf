@@ -44,15 +44,11 @@ function kop(ctx, actief) {
     </nav>
     <div class="site-kop__acties">
       ${reserveerKnop(ctx, { tekst: 'Reserveer', klasse: 'knop knop--reserveer', bron: 'kop' })}
-      <button class="navknop" type="button" aria-expanded="false" aria-controls="navpaneel">${icoon('menu')}<span>Menu</span></button>
+      <button class="navknop" type="button" aria-expanded="false" aria-controls="navpaneel"><svg class="icoon navknop__icoon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path class="navknop__lijn navknop__lijn--1" d="M3 6.5h18"/><path class="navknop__lijn navknop__lijn--2" d="M3 12h18"/><path class="navknop__lijn navknop__lijn--3" d="M3 17.5h18"/></svg><span class="navknop__tekst">Menu</span></button>
     </div>
   </div>
 </header>
-<div class="navpaneel donker" id="navpaneel" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="navpaneel__kop">
-    <a href="/" aria-label="Dé Wieëtsjaf, naar de homepage">${woordmerk()}</a>
-    <button class="navpaneel__sluit" type="button">${icoon('sluiten')}<span>Sluiten</span></button>
-  </div>
+<div class="navpaneel donker" id="navpaneel" hidden>
   <nav aria-label="Hoofdmenu (mobiel)">
     <ul class="navpaneel__lijst">${[{ href: '/', label: 'Home' }, ...NAVIGATIE, { href: '/reserveren/', label: 'Reserveren' }].map((n, i) => navLink(n, actief).replace('<li>', `<li style="--i:${i}">`))}</ul>
     <ul class="navpaneel__extra">${NAVIGATIE_EXTRA.map((n) => navLink(n, actief))}</ul>

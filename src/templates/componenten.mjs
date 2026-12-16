@@ -95,7 +95,7 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
     <div class="agenda__tekst">
       <${kop}><a href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
       <p class="agenda__meta"><span data-bm="datumtekst">${esc(e.datumTekst || fmtDatum(e.start))}</span>${e.prijs ? ` · ${esc(e.prijs)}` : ''}</p>
-      <p>${esc(e.kort)}</p>
+      ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p></details>` : ''}
     </div>
     ${knop && (e.reserveren?.verplicht || isUitverkocht(e)) ? `<div class="agenda__actie">${isUitverkocht(e) ? uitverkochtLabel() : reserveerLink(ctx, e)}</div>` : ''}
   </li>`;
