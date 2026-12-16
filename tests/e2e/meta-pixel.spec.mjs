@@ -1,0 +1,68 @@
+// De Meta Pixel staat uit (data/integraties.json → metaPixel), maar moet goed werken zodra hij aangaat.
+// Testpagina met het echte js/meta-pixel.js, consent.js en meten.js. Het fbevents.js van Meta is hier een leeg
+// bestand: alle fbq-aanroepen blijven dan in fbq.queue staan, en er gaat niets naar Meta.
+import { test, expect } from '@playwright/test';
+
+const pagina = (domeinen) => `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Pixeltest</title><link rel="stylesheet" href="/css/site.css"></head><body>
+<main><h1>Test</h1><p><a href="tel:+31455000000">Bel ons</a> <a href="#" data-reserveer data-bron="test">Reserveer</a></p></main>
+<footer><button type="button" data-consent-open>Cookievoorkeuren</button></footer>
+<script type="text/plain" data-consent="marketing" data-src="/js/meta-pixel.js" data-pixel="123" data-domeinen="${domeinen}"></script>
+<script type="module">
+  import { initConsent } from '/js/modules/consent.js';
+  import { initMeten } from '/js/modules/meten.js';
+  document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }); // geen echte tel:-link openen
+  initMeten();
+  initConsent({ actief: true, versie: 1, categorieen: [{ id: 'marketing', naam: 'Marketing', uitleg: 'y', cookies: ['_fbp', '_fbc'] }] });
+</script>
+</body></html>`;
+
+let cdn;
+let meta;
+test.beforeEach(async ({ page }) => {
+  cdn = 0;
+  meta = 0;
+  await page.route('**/__pixel-test/menukaart/', (r) => r.fulfill({ contentType: 'text/html', body: pagina('localhost,www.wieetsjaf.nl') }));
+  await page.route('**/__pixel-test/ander-domein/', (r) => r.fulfill({ contentType: 'text/html', body: pagina('www.wieetsjaf.nl') }));
+  await page.route('https://connect.facebook.net/**', (r) => { cdn++; r.fulfill({ contentType: 'text/javascript', body: '' }); });
+  await page.route('https://www.facebook.com/**', (r) => { meta++; r.abort(); });
+});
+
+const wachtrij = (page) => page.evaluate(() => (window.fbq?.queue || []).map((a) => Array.from(a)));
+
+test('pixel laadt pas na toestemming, zonder automatische metingen, en zet meetpunten om', async ({ page }) => {
+  await page.goto('/__pixel-test/menukaart/');
+  await expect(page.locator('dialog.toestemming')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+  expect(cdn).toBe(0);
+
+  await page.getByRole('button', { name: 'Alles accepteren' }).click();
+  await expect.poll(() => wachtrij(page)).toContainEqual(['track', 'PageView']);
+  const begin = await wachtrij(page);
+  expect(begin.slice(0, 3)).toEqual([['set', 'autoConfig', false, '123'], ['init', '123'], ['track', 'PageView']]);
+  expect(begin).toContainEqual(['track', 'ViewContent', { content_name: 'menukaart', content_category: 'kaart' }]);
+  expect(cdn).toBe(1);
+
+  await page.getByRole('link', { name: 'Bel ons' }).click();
+  await page.getByRole('link', { name: 'Reserveer' }).click();
+  const daarna = await wachtrij(page);
+  expect(daarna).toContainEqual(['track', 'Contact', { content_name: 'bellen' }]);
+  expect(daarna).toContainEqual(['trackCustom', 'ReserveerKlik', { bron: 'test', dienst: '' }]);
+  // Nooit persoonsgegevens: geen 'advanced matching' bij init, geen @ of telefoonnummer in de gegevens
+  expect(JSON.stringify(daarna)).not.toMatch(/@|\+31/);
+  expect(meta).toBe(0);
+});
+
+test('weigeren: geen pixel; op een ander domein dan opgegeven ook niet', async ({ page }) => {
+  await page.goto('/__pixel-test/menukaart/');
+  await page.getByRole('button', { name: 'Alles weigeren' }).click();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+
+  await page.goto('/__pixel-test/ander-domein/');
+  await page.getByRole('button', { name: 'Cookievoorkeuren' }).click();
+  await page.getByRole('button', { name: 'Alles accepteren' }).click();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+  expect(cdn).toBe(0);
+});

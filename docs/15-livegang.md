@@ -133,6 +133,7 @@ De oude site staat onaangeroerd bij Versio en is binnen een paar minuten terug.
 - **Google Search Console:** domein verifiëren (Cloudflare kan het TXT-record zelf zetten) en de sitemap `https://www.wieetsjaf.nl/sitemap.xml` indienen.
 - **Google Bedrijfsprofiel:** de links voor website, menu (`/menukaart/`) en reserveren bijwerken.
 - **Lopende Meta-advertenties (gondel) en de links in de bio's op Instagram en Facebook:** klik ze allemaal aan. Ze moeten op de juiste pagina uitkomen, niet op een 404 of de home.
+- **Meta Pixel:** zet in `data/integraties.json` `metaPixel.actief` en `consent.actief` op `true` en push. Controleer daarna op je telefoon of de cookiemelding verschijnt, en met *Gebeurtenissen testen* in Meta Events Manager of PageView binnenkomt. Meer in docs/09, ‘Meta Pixel’.
 - **Guestplan en Untappd:** doen ze het niet op het nieuwe domein (op pages.dev werkten ze wel), vraag dan bij hen of het domein toegevoegd moet worden.
 
 ## Stap 5. Daarna

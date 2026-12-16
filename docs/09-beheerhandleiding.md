@@ -197,7 +197,9 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
 | `kaart_bekeken`, `kaart_klik` | Menukaart- of bierkaartpagina geopend / link ernaartoe |
 | `menukaart_pdf`, `bierkaart_embed` | Pdf gedownload / Untappd-kaart geladen |
 | `nieuwsbrief_aanmelding`, `nieuwsbrief_aanmelding_mislukt` | Aanmeldformulier nieuwsbrief verstuurd (de bevestigingsmail is onderweg) / lukte niet (met `status`) |
-| `kluis_interesse`, `kluis_aanvraag` | Klik op ‘Vraag De Kluis aan’ / aanvraag opgesteld (met soort en aantal) |
+| `kluis_interesse` | Klik op ‘Vraag De Kluis aan’ |
+| `aanvraag_verstuurd`, `aanvraag_terugval` | Aanvraag (De Kluis of groep) is verstuurd, met soort en aantal / versturen lukte niet, de gast kreeg de mailknop |
+| `video_start` | Een video is gestart |
 | `arrangement_interesse` | Klik naar een arrangement, High Wine of Beermonday |
 
 **Let op:** een klik op reserveren is géén reservering. Afgeronde reserveringen ziet alleen Guestplan (zie `05-guestplan-integratie.md`).
@@ -212,7 +214,50 @@ Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wi
 
 - Nieuwsbrief aanmelden: staat aan (`site.json` → `nieuwsbrief.aanmelden`). Het formulier staat op `/over-ons/#nieuwsbrief` en onder de agenda, met een link ‘Nieuwsbrief’ in de voet. Zie hieronder.
 - Cadeaukaart: vul `site.json` → `cadeaukaart.shopUrl`. De knop ‘Bestel een cadeaukaart’ verschijnt dan.
-- Tracking (bijvoorbeeld Meta Pixel): **eerst** `integraties.json` → `consent.actief: true`, dan het script toevoegen met `type="text/plain" data-consent="marketing"`. Pas de privacy- en cookiepagina aan.
+- Tracking: de Meta Pixel staat klaar, zie hieronder. Een ander script: **eerst** `integraties.json` → `consent.actief: true`, dan het script toevoegen met `type="text/plain" data-consent="marketing" data-src="…"`. Pas de privacy- en cookiepagina aan.
+
+### Meta Pixel (klaar, staat uit)
+
+De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertentieaccount De Wieetsjaf. Hij had op 16-12-2026 nog nooit iets ontvangen.
+
+**Aanzetten:** zet in `data/integraties.json` zowel `metaPixel.actief` als `consent.actief` op `true`. Zonder cookiemelding weigert de bouw de pixel. Daarna gebeurt dit vanzelf:
+- Elke pagina krijgt de cookiemelding met alleen de keuze ‘Marketing’ (statistieken staan op `inGebruik: false`).
+- `js/meta-pixel.js` staat geblokkeerd in de pagina en laadt pas na toestemming.
+- De beveiligingsheader laat `connect.facebook.net` en `www.facebook.com` dan toe (alleen als de pixel aan staat).
+- De privacyverklaring en de cookiepagina tonen de tekst over de pixel. De stukken staan in `privacy.md` tussen `<!-- als metaPixel -->` en `<!-- /als -->`, en in `cookies.json` (`alleenMetPixel`).
+- **De pixel werkt alleen op `metaPixel.domeinen`** (nu www.wieetsjaf.nl). Op pages.dev en de GitHub-preview zie je wel de melding, maar er gaat niets naar Meta. Zo komen er geen testbezoeken in de cijfers.
+
+**Wat Meta krijgt** (na toestemming, zonder namen, mailadressen of telefoonnummers; automatische metingen door Meta staan uit):
+
+| Gebeurtenis bij Meta | Wanneer |
+|---|---|
+| PageView | Elke pagina |
+| ViewContent (menukaart, bierkaart) | Menukaart- of bierkaartpagina |
+| Contact (bellen, mailen) | Klik op telefoonnummer of e-mailadres |
+| FindLocation | Klik op de routelink |
+| Lead (kluis of groep) | Aanvraag verstuurd |
+| CompleteRegistration (nieuwsbrief) | Aanmelding voor de nieuwsbrief verstuurd |
+| ReserveerKlik (eigen) | Klik op een reserveerknop, met `bron` en `dienst` |
+| ReserveringGeopend (eigen) | Het Guestplan-venster is echt geopend |
+| ArrangementBekeken (eigen) | Klik naar een arrangement, High Wine of Beermonday |
+
+Een afgeronde reservering ziet Meta niet: die ziet alleen Guestplan. Wil je in advertenties sturen op reserveringen, maak dan in Events Manager een *aangepaste conversie* op ‘ReserveringGeopend’, of vraag Guestplan of hun widget zelf een afgeronde reservering aan de pixel kan doorgeven.
+
+**In Meta Events Manager (eenmalig):**
+- Bij Instellingen → *Verkeersmachtigingen*: een lijst met toegestane domeinen (wieetsjaf.nl), zodat niemand anders de pixel kan vervuilen.
+- *Automatische geavanceerde matching* uit laten: de site stuurt bewust geen persoonsgegevens.
+- Testen kan met *Gebeurtenissen testen* en de Meta Pixel Helper, op www.wieetsjaf.nl. Geautomatiseerde testbrowsers (Playwright) negeert Meta.
+
+**Na het aanzetten:** meet de cookies opnieuw (`node tests/meet-cookies.mjs`) en zet de datum in `cookies.json`. Laat de eigenaar de tekst in de privacyverklaring controleren (de punten tussen [vierkante haken]).
+
+**Getest (16-12-2026):** lokaal met het echte fbevents.js. De verzoeken naar Meta werden lokaal afgevangen, er kwam niets bij Meta binnen. Resultaat:
+- vóór toestemming niets;
+- na accepteren PageView en ViewContent, met de cookie _fbp;
+- na een klik op Reserveren ReserveerKlik en ReserveringGeopend;
+- na intrekken is de cookie weg en stopt de pixel;
+- geen meldingen van de beveiligingsheader (CSP).
+
+Vaste test: `tests/e2e/meta-pixel.spec.mjs`.
 
 ### Aanmelden voor de nieuwsbrief (dubbele bevestiging)
 

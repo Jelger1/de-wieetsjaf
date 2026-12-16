@@ -30,7 +30,19 @@ Doe je mee aan ons loyaltyprogramma of gebruik je een cadeaukaart, dan verwerken
 Stuur je ons een sollicitatie, dan gebruiken we je gegevens alleen voor de sollicitatieprocedure.
 
 ### Deze website
+<!-- zonder metaPixel -->
 Onze website gebruikt geen analytische of tracking-cookies en laadt geen advertentiepixels. Lettertypes en afbeeldingen staan op onze eigen server. Onze hostingpartij Cloudflare houdt voor de beveiliging technische gegevens bij, zoals je IP-adres en het tijdstip van je bezoek. Meer hierover op de pagina [cookies](/cookies/).
+<!-- /zonder -->
+<!-- als metaPixel -->
+Onze website gebruikt geen analytische cookies. Alleen als je daar toestemming voor geeft, laden we de Meta Pixel (zie hieronder). Lettertypes en afbeeldingen staan op onze eigen server. Onze hostingpartij Cloudflare houdt voor de beveiliging technische gegevens bij, zoals je IP-adres en het tijdstip van je bezoek. Meer hierover op de pagina [cookies](/cookies/).
+
+### Advertenties op Facebook en Instagram (Meta Pixel)
+Geef je toestemming voor ‘Marketing’, dan laden we de Meta Pixel van Meta Platforms Ireland Ltd. (Dublin). Daarmee zien we of mensen die onze advertenties op Facebook of Instagram zagen, daarna onze site bekijken of bijvoorbeeld op Reserveren klikken. Ook kunnen we zo advertenties laten zien aan mensen die onze site eerder bezochten.
+
+Meta krijgt daarvoor gegevens over je bezoek: welke pagina’s je bekijkt en wat je aanklikt (zoals Reserveren, bellen of een aanvraag versturen), je IP-adres, gegevens over je browser en apparaat, en de cookies _fbp en _fbc. Ben je ingelogd bij Facebook of Instagram, dan kan Meta dit aan je account koppelen. We sturen zelf geen naam, e-mailadres of telefoonnummer mee.
+
+Voor het verzamelen en doorgeven van deze gegevens zijn wij en Meta samen verantwoordelijk. Wat Meta daarna met de gegevens doet, valt onder het [privacybeleid van Meta](https://www.facebook.com/privacy/policy/). Meta kan gegevens ook in de Verenigde Staten verwerken. Grondslag: je toestemming. Intrekken kan altijd via ‘Cookievoorkeuren’ onderaan elke pagina; dan wissen we de cookies en stopt de pixel. **[Te bevestigen: de afspraken met Meta over de gezamenlijke verantwoordelijkheid (Business Tools-voorwaarden) en de doorgifte naar de VS.]**
+<!-- /als -->
 
 ## Met wie delen we gegevens?
 We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen in onze opdracht verwerken:
@@ -51,6 +63,9 @@ We bewaren gegevens niet langer dan nodig:
 - **Mails en aanvragen** (zoals voor De Kluis, groepen of een vraag): tot 2 jaar na het laatste contact.
 - **Sollicitaties**: tot 4 weken na afloop van de sollicitatie. Geef je toestemming, dan bewaren we je sollicitatie tot 1 jaar, voor een volgende vacature.
 - **Nieuwsbrief**: zolang je bent aangemeld. Meld je je af, dan zetten we je e-mailadres op een afmeldlijst, zodat je geen nieuwsbrief meer van ons krijgt.
+<!-- als metaPixel -->
+- **Meta Pixel**: de cookies _fbp en _fbc vervallen na 90 dagen. Hoe lang Meta de gegevens zelf bewaart, staat in het privacybeleid van Meta.
+<!-- /als -->
 
 Gegevens die we voor de belastingdienst moeten bewaren, bewaren we 7 jaar.
 

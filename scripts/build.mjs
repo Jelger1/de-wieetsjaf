@@ -27,6 +27,9 @@ const t0 = Date.now();
 const site = leesJson('data/site.json');
 const basisUrl = (process.env.SITE_URL || (productie ? site.url : 'http://localhost:4321')).replace(/\/$/, '');
 const integraties = leesJson('data/integraties.json');
+// Meta Pixel: alleen samen met de cookiemelding (het script laadt pas na toestemming, zie js/meta-pixel.js).
+const metaPixel = integraties.metaPixel?.actief && integraties.metaPixel.id ? integraties.metaPixel : null;
+if (metaPixel && !integraties.consent?.actief) { console.error('Weigering: de Meta Pixel staat aan, maar de cookiemelding (consent.actief) niet.'); process.exit(1); }
 // Statische preview in een submap (GitHub Pages) heeft geen serverfuncties: daar is /api/bierkaart er niet.
 // Dan meteen de officiële Untappd-embed aanbieden, zonder eerst een verzoek dat toch mislukt.
 if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus === 'auto') integraties.bierkaart.modus = 'embed';
@@ -78,7 +81,7 @@ const css = cssBron
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
-const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, bierkaart, vandaag, productie, testmodus, versie, inlineScript };
+const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, bierkaart, vandaag, productie, testmodus, versie, inlineScript, metaPixel };
 
 // ------------------------------------------------------------- Uitvoer
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -212,11 +215,11 @@ schrijf('_redirects', `${geordend.join('\n')}\n`);
 // Beveiligingsheaders
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'sha256-${inlineHash}' https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com`,
+  `script-src 'self' 'sha256-${inlineHash}' https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com${metaPixel ? ' https://connect.facebook.net' : ''}`,
   "style-src 'self' 'unsafe-inline' https://assets.untappd.com",
   "img-src 'self' data: https:",
   "font-src 'self' data: https://assets.untappd.com",
-  `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io`,
+  `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io${metaPixel ? ' https://connect.facebook.net https://www.facebook.com' : ''}`,
   "frame-src https://widget.guestplan.com https://guestplan.io https://challenges.cloudflare.com https://js.stripe.com https://m.stripe.network https://hooks.stripe.com https://business.untappd.com https://service2.loyaltyinabox.com",
   "form-action 'self' https:",
   "base-uri 'self'",

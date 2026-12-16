@@ -153,7 +153,7 @@ export function pagina(ctx, p) {
   const config = {
     reserveren: ctx.integraties.reserveren,
     bierkaart: ctx.integraties.bierkaart,
-    consent: ctx.integraties.consent,
+    consent: { ...ctx.integraties.consent, categorieen: ctx.integraties.consent.categorieen.filter((c) => c.inGebruik !== false) },
     tijden: ctx.tijden,
     telefoon: ctx.site.telefoon,
     terugkerend: ctx.agenda.terugkerend.map(({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum }) => ({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum })),
@@ -190,7 +190,7 @@ ${p.preload || ''}
 <link rel="stylesheet" href="/css/site.css?v=${ctx.versie}">
 <script>${ctx.inlineScript}</script>
 ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
-<script type="application/json" id="site-config">${JSON.stringify(config).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="site-config">${JSON.stringify(config, (k, v) => (k.startsWith('_') ? undefined : v)).replace(/</g, '\\u003c')}</script>
 </head>
 <body class="${p.bodyKlasse || ''}">
 <a class="skiplink" href="#inhoud">Naar de inhoud</a>
@@ -200,7 +200,8 @@ ${kop(ctx, p.actief || p.pad)}
 ${p.inhoud}
 </main>
 ${voet(ctx, p.pad)}
-${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
+${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="/js/meta-pixel.js?v=${ctx.versie}" data-pixel="${esc(ctx.metaPixel.id)}" data-domeinen="${esc((ctx.metaPixel.domeinen || []).join(','))}"></script>
+` : ''}${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
 </body>
 </html>
 `;
