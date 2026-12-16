@@ -65,6 +65,8 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene in de age
 
 **Lokaal.** `npm run dev` bouwt met `data/agenda.json` (geen internet nodig). Met de echte agenda: `node scripts/inhoud-ophalen.mjs --als-het-kan && node scripts/build.mjs --inhoud`. Het beheer werkt lokaal op http://localhost:4321/beheer/ tegen de echte database: let op wat je opslaat.
 
+**Eerste eigenaren.** Uitnodigen via Team kan alleen als je al eigenaar bent. De eerste eigenaren maak je daarom met `node scripts/beheer/eigenaar-toevoegen.mjs --naam "Voornaam" adres@voorbeeld.nl` (eerst met `--droog` om te zien wat er gebeurt). Het script maakt het account, geeft de rol eigenaar en stuurt dezelfde uitnodigingsmail als het beheer. Ook handig als alle eigenaren hun toegang kwijt zijn.
+
 **Livegang op www.wieetsjaf.nl.** Zet `BEHEER_URL=https://www.wieetsjaf.nl/beheer/` in `.env` en draai `node scripts/beheer/installeer.mjs`. Dat zet de link in de mails en de toegestane adressen goed.
 
 **Tests.** `tests/e2e/beheer.spec.mjs` test inloggen, de link uit de mail, de rondleiding, toevoegen, conflicten, verwijderen met ongedaan maken, team en toegankelijkheid. Supabase wordt daar nagebootst (`tests/e2e/beheer-nep.mjs`). De regels zelf: `tests/unit/agenda-regels.test.mjs`.
