@@ -31,7 +31,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
       </ul>
       <p class="klein">Reserveren verloopt via Guestplan. In onze <a href="/privacy/">privacyverklaring</a> lees je wat er met je gegevens gebeurt.</p>
     </div>
-    ${picture('interieur-zaal', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 28rem, 90vw' })}
+    ${picture('interieur-zaal', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 28rem, 90vw', laden: 'eager', prioriteit: true })}
   </div>
 </section>`;
 

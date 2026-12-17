@@ -1,5 +1,5 @@
 import { esc, html, picture, icoon, fmtEuro } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel } from '../templates/layout.mjs';
 import { naadlogo } from '../templates/componenten.mjs';
 
 const actueel = (ctx, a) => a.actief !== false && (!a.tot || a.tot >= ctx.vandaag);
@@ -40,7 +40,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
   <div class="container arr-lijst">
     ${lijst.map((a, i) => html`
     <article class="arr ${i % 2 ? 'arr--om' : ''}" data-eind="${esc(a.tot || '9999-12-31')}">
-      ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--43 arr__foto', sizes: '(min-width: 56rem) 34rem, 100vw' }) : `<div class="arr__typo" aria-hidden="true"><span>${esc(a.titel)}</span></div>`}
+      ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--43 arr__foto', sizes: '(min-width: 56rem) 34rem, 100vw', ...(i === 0 ? { laden: 'eager', prioriteit: true } : {}) }) : `<div class="arr__typo" aria-hidden="true"><span>${esc(a.titel)}</span></div>`}
       <div class="arr__tekst stapel">
         <p class="ondertitel">${esc(a.ondertitel || '')}</p>
         <h2><a href="/arrangementen/${a.id}/">${esc(a.titel)}</a></h2>
@@ -67,7 +67,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
 
   return pagina(ctx, {
     pad: '/arrangementen/',
-    titel: 'Arrangementen in Kerkrade: seizoensmenu’s en High Wine',
+    titel: 'Arrangementen: seizoensmenu’s en High Wine',
     omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: ${lijst.map((x) => x.titel).join(', ') || 'speciale menu’s'}, plus Beermonday en High Wine op vaste data.`.slice(0, 158),
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
@@ -121,7 +121,7 @@ ${isGondel ? html`
     <ol class="gondel-gangen">${a.gangen.map((g) => `<li><p class="ondertitel">${esc(g.label)}</p><h3>${esc(g.titel)}</h3><p>${esc(g.tekst)}</p></li>`)}</ol>
     <div class="gondel-extras">
       <h3 class="kop-3">Extra’s bij het menu</h3>
-      <ul class="reeks" aria-label="Extra’s">${a.extras.map((x) => `<li>${esc(x)}</li>`)}</ul>
+      <ul class="reeks">${a.extras.map((x) => `<li>${esc(x)}</li>`)}</ul>
       <p class="klein">Dranken en extra’s worden apart berekend.</p>
     </div>
   </div>
@@ -155,7 +155,7 @@ ${isGondel ? html`
       html: pagina(ctx, {
         pad: `/arrangementen/${a.id}/`,
         actief: '/arrangementen/',
-        titel: isGondel ? 'Alpine Gondel Dining in Kerkrade: dineren in een privégondel' : `${a.titel}${a.ondertitel ? ` · ${a.ondertitel}` : ''}`,
+        titel: isGondel ? 'Alpine Gondel Dining: privégondel in Kerkrade' : passendeTitel(a.titel, a.ondertitel, `${a.titel} in Kerkrade`),
         omschrijving: `${a.kort}`.slice(0, 158),
         inhoud,
         jsonld: [kruimelJsonLd(ctx, kruimel)],

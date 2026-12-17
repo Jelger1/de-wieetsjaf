@@ -18,7 +18,7 @@ export async function teamScherm(vak) {
       <h2 id="uitnodigen-titel">Iemand uitnodigen</h2>
       <form class="stapel" data-uitnodigen novalidate>
         <div class="rij rij--2">
-          <div class="veld"><label for="u-naam">Naam</label><input class="invoer" id="u-naam" name="naam" maxlength="80" autocomplete="off" placeholder="Bijvoorbeeld: Lisa">
+          <div class="veld"><label for="u-naam">Naam</label><input type="text" class="invoer" id="u-naam" name="naam" maxlength="80" autocomplete="off" placeholder="Bijvoorbeeld: Lisa">
             <p class="veld__fout" data-fout-voor="naam" hidden></p></div>
           <div class="veld"><label for="u-email">E-mailadres</label><input class="invoer" id="u-email" name="email" type="email" autocomplete="off" placeholder="naam@voorbeeld.nl">
             <p class="veld__fout" data-fout-voor="email" hidden></p></div>

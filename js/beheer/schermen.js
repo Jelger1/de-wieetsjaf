@@ -107,7 +107,7 @@ export async function account(vak) {
       <form class="stapel" data-naam-form novalidate>
         <div class="veld">
           <label for="naam">Je naam ${hulp('Deze naam ziet de rest van het team bij wijzigingen, zoals ‘Lisa heeft Kerstmenu aangepast’. Bezoekers van de site zien hem nooit.', 'Waarom je naam?')}</label>
-          <input class="invoer" id="naam" name="naam" maxlength="80" autocomplete="name" value="${esc(ik.naam)}" required>
+          <input type="text" class="invoer" id="naam" name="naam" maxlength="80" autocomplete="name" value="${esc(ik.naam)}" required>
           <p class="veld__fout" data-fout-voor="naam" hidden></p>
         </div>
         <div class="veld"><span class="veld__label">E-mailadres</span><p>${esc(ik.email)}</p>
@@ -257,7 +257,7 @@ export function rondleiding({ opnieuw = false } = {}) {
       <p class="klein">Stap ${stap + 1} van ${STAPPEN.length}</p>
       <h2 class="venster__titel" tabindex="-1">${s.kop}</h2>
       <p>${s.tekst}</p>
-      ${stap === 0 && vraagNaam ? `<div class="veld"><label for="rl-naam">Hoe heet je?</label><input class="invoer" id="rl-naam" name="naam" maxlength="80" autocomplete="name" value="${esc(naam)}">
+      ${stap === 0 && vraagNaam ? `<div class="veld"><label for="rl-naam">Hoe heet je?</label><input type="text" class="invoer" id="rl-naam" name="naam" maxlength="80" autocomplete="name" value="${esc(naam)}">
         <p class="veld__uitleg">Je collega’s zien dan bij wijzigingen wie wat heeft gedaan.</p></div>` : ''}
       <div class="stippen" aria-hidden="true">${STAPPEN.map((_, i) => `<span${i === stap ? ' aria-current="step"' : ''}></span>`).join('')}</div>
       <div class="knoppen knoppen--tussen">

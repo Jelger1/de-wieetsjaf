@@ -28,7 +28,7 @@ ${paginakop(ctx, {
       <p>Weet je niet waar je moet beginnen? Vraag het een van ons. We vertellen je graag wat er ligt en wat bij jouw smaak past.</p>
     </div>
     <div class="fridge-intro__beelden">
-      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 64rem) 24rem, 90vw' })}
+      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 64rem) 24rem, 90vw', laden: 'eager', prioriteit: true })}
     </div>
   </div>
 </section>
@@ -53,7 +53,7 @@ ${paginakop(ctx, {
         <p>De actuele tap- en flessenlijst houden we bij in Untappd. Op de <a href="/bierkaart/">bierkaart</a> zie je wat er nu is.</p>
       </div>
     </div>
-    <ul class="fridge-galerij" aria-label="Foto’s uit de walk-in fridge">
+    <ul class="fridge-galerij">
       <li>${picture('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
       <li>${picture('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
       <li>${picture('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
@@ -85,7 +85,7 @@ ${paginakop(ctx, {
 
   return pagina(ctx, {
     pad: '/walk-in-fridge/',
-    titel: 'Walk-in fridge: kies zelf je speciaalbier in Kerkrade',
+    titel: 'Walk-in fridge: kies zelf je speciaalbier',
     omschrijving: `In de walk-in fridge van Dé Wieëtsjaf in Kerkrade loop je zelf naar binnen en kies je uit ${a.bieren} bieren en ${a.wijnen} wijnen. Plus ${a.tappunten} tappunten.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],

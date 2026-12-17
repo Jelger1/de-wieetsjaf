@@ -77,7 +77,7 @@ ${paginakop(ctx, {
 
   return pagina(ctx, {
     pad: '/high-wine/',
-    titel: 'High Wine in Kerkrade: wijnen met bijpassende gerechtjes',
+    titel: 'High Wine in Kerkrade: wijn met gerechtjes',
     omschrijving: 'High Wine bij Dé Wieëtsjaf in Kerkrade: een reeks wijnen, elk met een bijpassend gerechtje uit onze keuken. Op vaste data, reserveren is verplicht.',
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...edities.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],

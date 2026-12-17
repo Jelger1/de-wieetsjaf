@@ -39,11 +39,11 @@ export function aanvraagFormulier(ctx, { soort, id, wensenVoorbeeld = '', standa
     </fieldset>
     <div class="veld"><label for="${v('wensen')}">Wensen <span class="optioneel">(optioneel)</span></label><textarea class="invoer aanvraag__wensen" id="${v('wensen')}" name="wensen" rows="2" maxlength="2000" data-meegroeien${wensenVoorbeeld ? ` placeholder="${esc(wensenVoorbeeld)}"` : ''}></textarea></div>
     <div class="aanvraag__raster aanvraag__wie">
-      <div class="veld"><label for="${v('naam')}">Naam</label><input class="invoer" id="${v('naam')}" name="naam" autocomplete="name" maxlength="80" required></div>
+      <div class="veld"><label for="${v('naam')}">Naam</label><input type="text" class="invoer" id="${v('naam')}" name="naam" autocomplete="name" maxlength="80" required></div>
       <div class="veld"><label for="${v('email')}">E-mail</label><input class="invoer" id="${v('email')}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required data-ongeldig="Dit e-mailadres klopt niet. Kijk het even na."></div>
       <div class="veld"><label for="${v('tel')}">Telefoon <span class="optioneel">(optioneel)</span></label><input class="invoer" id="${v('tel')}" name="telefoon" type="tel" autocomplete="tel" maxlength="30"></div>
     </div>
-    <div class="aanvraag__val" aria-hidden="true"><label>Laat dit veld leeg <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="aanvraag__val" aria-hidden="true"><label>Laat dit veld leeg <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="aanvraag__fout" role="alert" data-aanvraag-fout hidden></p>
     <div class="knoppen"><button class="knop" type="submit" data-tekst-bezig="Versturen…">${esc(def.knop)}</button></div>
     <p class="klein">Vrijblijvend: het is nog geen reservering. We nemen zo snel mogelijk contact met je op. Lees in de <a href="/privacy/">privacyverklaring</a> wat we met je gegevens doen.</p>

@@ -69,6 +69,12 @@ export function alleBeelden() {
     .map((k) => { const { item, gen, bestand } = beeld(k); return { sleutel: k, alt: item.alt, ratio: gen.ratio, src: `/assets/images/${bestand}-${gen.varianten[0].w}.${(gen.formaten || ['avif', 'webp']).includes('webp') ? 'webp' : 'jpg'}` }; });
 }
 export const beeldAlt = (key) => beeld(key).item.alt;
+/** Pad naar de grootste versie van een beeld (WebP als die er is), bijvoorbeeld voor structured data. */
+export function beeldPad(key) {
+  const { gen, bestand } = beeld(key);
+  if (!(gen.formaten || ['avif', 'webp']).includes('webp')) return `/assets/images/${gen.fallback.replace(key, bestand)}`;
+  return `/assets/images/${bestand}-${gen.varianten[gen.varianten.length - 1].w}.webp`;
+}
 export const beeldRatio = (key) => beeld(key).gen.ratio;
 
 /**

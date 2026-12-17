@@ -53,7 +53,7 @@ ${paginakop(ctx, {
     titel: 'Bierkaart',
     lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de walk-in fridge liggen er nog eens ${esc(a.bieren)} op fles. Hieronder zie je wat er nu op de kaart staat.`,
     kruimel,
-    extra: '<ul class="springlijst" aria-label="Op deze pagina"><li><a href="#actueel">Nu op de kaart</a></li><li><a href="#sanctus">Sanctus, ons eigen bier</a></li><li><a href="#wijn">Wijn</a></li><li><a href="/walk-in-fridge/">De walk-in fridge</a></li></ul>',
+    extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#actueel">Nu op de kaart</a></li><li><a href="#sanctus">Sanctus, ons eigen bier</a></li><li><a href="#wijn">Wijn</a></li><li><a href="/walk-in-fridge/">De walk-in fridge</a></li></ul></nav>',
   })}
 
 <section class="sectie bierkaart" id="actueel" aria-labelledby="actueel-titel">

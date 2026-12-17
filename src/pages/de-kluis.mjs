@@ -81,7 +81,7 @@ ${paginakop(ctx, {
 
   return pagina(ctx, {
     pad: '/de-kluis/',
-    titel: 'De Kluis: vergaderen in een bankkluis in Kerkrade',
+    titel: 'De Kluis: vergaderen in een oude bankkluis',
     omschrijving: `Vergaderen, proeven of een besloten feest in de oude Rabobank-kluis onder Dé Wieëtsjaf in Kerkrade. Tot ${k.maxPersonen} personen, met scherm, wifi en airco.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],

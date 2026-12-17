@@ -23,7 +23,7 @@ export default function home(ctx) {
   <div class="container held__raster">
     <div class="held__tekst">
       <h1 class="blokkop" id="held-titel"><span>Welkom bij</span><span>Dé Wieëtsjaf</span></h1>
-      <ul class="reeks" aria-label="Wat je bij ons kunt doen"><li>Lunch</li><li>Diner</li><li>Borrel</li><li>Feestzaal</li></ul>
+      <ul class="reeks"><li>Lunch</li><li>Diner</li><li>Borrel</li><li>Feestzaal</li></ul>
       <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en je bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen.</p>
       <div class="knoppen">
         ${reserveerKnop(ctx, { bron: 'home-held' })}
@@ -181,7 +181,7 @@ ${agenda.length ? html`
 
   return pagina(ctx, {
     pad: '/',
-    titel: 'Dé Wieëtsjaf | Restaurant & speciaalbier aan de Markt in Kerkrade',
+    titel: 'Dé Wieëtsjaf | Restaurant & speciaalbier in Kerkrade',
     omschrijving: `Lunch, diner en speciaalbier in het oude Rabobank-gebouw aan de Markt in Kerkrade. Walk-in fridge met ${a.bieren} bieren, ${a.tappunten} tappunten en De Kluis.`,
     inhoud,
     jsonld: [websiteJsonLd(ctx), restaurantJsonLd(ctx)],

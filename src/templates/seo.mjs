@@ -24,6 +24,7 @@ export function restaurantJsonLd(ctx) {
     geo: { '@type': 'GeoCoordinates', latitude: s.geo.lat, longitude: s.geo.lng },
     openingHoursSpecification: schemaOpeningHours(ctx.tijden),
     servesCuisine: ['Nederlands', 'Limburgs', 'Internationaal'],
+    ...(s.prijsklasse ? { priceRange: s.prijsklasse } : {}),
     acceptsReservations: 'True',
     hasMenu: `${ctx.basisUrl}/menukaart/`,
     sameAs: [s.social.instagram, s.social.facebook, s.social.untappd],

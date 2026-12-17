@@ -207,6 +207,19 @@ ${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="
 `;
 }
 
+/**
+ * Zoekresultaten tonen ± 60 tekens titel; achter elke titel komt nog ' | Dé Wieëtsjaf' (15 tekens).
+ * Past 'titel · toevoeging' niet, dan de terugval (standaard alleen de titel).
+ */
+export const passendeTitel = (titel, toevoeging, terugval = titel) => (toevoeging && `${titel} · ${toevoeging}`.length <= 45 ? `${titel} · ${toevoeging}` : terugval);
+
+/** Omschrijving voor zoekresultaten (max. ± 155 tekens): de lange versie als die past, anders de korte, anders afgekapt op een heel woord. */
+export function passendeOmschrijving(lang, kort = lang, max = 155) {
+  if (lang.length <= max) return lang;
+  if (kort.length <= max) return kort;
+  return `${kort.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
+
 export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '' }) {
   // Een titel met een heel lang woord (zoals 'loyaltyprogramma') krijgt een bredere kop,
   // anders past dat woord niet binnen de 16ch en wordt het midden in het woord afgebroken.

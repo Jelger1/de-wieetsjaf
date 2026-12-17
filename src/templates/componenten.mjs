@@ -1,5 +1,5 @@
 // Herbruikbare bouwstenen voor pagina's.
-import { esc, html, fmtPrijs, fmtEuro, datumDelen, fmtDatum, picture, icoon } from '../lib/html.mjs';
+import { esc, html, fmtPrijs, fmtEuro, datumDelen, fmtDatum, picture, icoon, beeldPad } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, terugkerendeData } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -126,12 +126,15 @@ export function evenementJsonLd(ctx, e) {
     address: { '@type': 'PostalAddress', streetAddress: ctx.site.adres.straat, postalCode: ctx.site.adres.postcode, addressLocality: ctx.site.adres.plaats, addressCountry: 'NL' },
   };
   const tijd = (iso) => (iso.length > 10 ? `${iso}:00${offsetAmsterdam(iso)}` : iso);
+  // Alleen een datum, maar wel een aanvangstijd bekend (zoals bij het kerstdiner)? Dan die tijd erbij.
+  const begin = e.start.length === 10 && /^\d{2}:\d{2}$/.test(e.tijd || '') ? `${e.start}T${e.tijd}` : e.start;
   const j = {
     '@context': 'https://schema.org', '@type': 'Event', name: e.titel, description: e.omschrijving || e.kort,
-    startDate: tijd(e.start), eventStatus: 'https://schema.org/EventScheduled',
+    startDate: tijd(begin), eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: plaats,
     organizer: { '@type': 'Organization', name: ctx.site.naam, url: ctx.basisUrl },
     url: ctx.basisUrl + evenementLink(e),
+    image: [ctx.basisUrl + (e.afbeelding ? beeldPad(e.afbeelding) : '/assets/og/og-standaard.jpg')],
   };
   if (e.eind && !e.eindOnbekend) j.endDate = tijd(e.eind);
   if (e.gratis) j.isAccessibleForFree = true;
@@ -156,7 +159,7 @@ export const SANCTUS = [
 
 export function lenzen({ kop = 'h3', compact = false } = {}) {
   return html`<ul class="lenzen${compact ? ' lenzen--compact' : ''}">
-    ${SANCTUS.map((b) => `<li class="lens">${picture(`lens-${b.id}`, { sizes: compact ? '(min-width: 64rem) 8rem, 6.5rem' : '(min-width: 56rem) 13rem, 60vw', alt: `Taplens van ${b.naam}` })}
+    ${SANCTUS.map((b) => `<li class="lens">${picture(`lens-${b.id}`, { sizes: compact ? '(max-width: 34rem) 6.5rem, 8rem' : '(max-width: 34rem) 6.5rem, 13rem', alt: `Taplens van ${b.naam}` })}
       <${kop}>${b.naam.replace('Sanctus ', 'Sanctus <br>')}</${kop}>
       <p><strong>${b.stijl} · ${b.abv}</strong><br>${b.smaak}</p></li>`)}
   </ul>`;

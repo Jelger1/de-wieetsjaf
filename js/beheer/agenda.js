@@ -153,7 +153,7 @@ export async function agendaFormulier(vak, id, params) {
           <legend><span class="blok__nummer" aria-hidden="true">1</span> Wat is het?</legend>
           <div class="veld">
             <label for="titel">Titel</label>
-            <input class="invoer" id="titel" name="titel" maxlength="${LIMIET.titel + 20}" required placeholder="Bijvoorbeeld: Wine in Bloom" value="${esc(f.titel)}">
+            <input type="text" class="invoer" id="titel" name="titel" maxlength="${LIMIET.titel + 20}" required placeholder="Bijvoorbeeld: Wine in Bloom" value="${esc(f.titel)}">
             ${teller('titel', LIMIET.titel)}${fout('titel')}
           </div>
           <div class="veld">
@@ -183,7 +183,7 @@ export async function agendaFormulier(vak, id, params) {
               <button class="knop knop--tekst" type="button" data-datum-zelf>${f.datumTekst ? 'Automatisch maken' : 'Zelf aanpassen'}</button></p>
             <div class="veld" data-datum-eigen ${f.datumTekst ? '' : 'hidden'}>
               <label for="datumTekst">Eigen tekst voor de datum ${hulp('Handig als het niet in één regel past, bijvoorbeeld: ‘Donderdag 26 t/m zaterdag 28 november, aanvang tussen 16.00 en 17.30 uur’. De datum en begintijd hierboven blijven nodig voor de volgorde en voor Google.', 'Wanneer pas ik de datum zelf aan?')}</label>
-              <input class="invoer" id="datumTekst" name="datumTekst" maxlength="140" value="${esc(f.datumTekst || '')}">
+              <input type="text" class="invoer" id="datumTekst" name="datumTekst" maxlength="140" value="${esc(f.datumTekst || '')}">
             </div>
           </div>
         </fieldset>
@@ -192,7 +192,7 @@ export async function agendaFormulier(vak, id, params) {
           <legend><span class="blok__nummer" aria-hidden="true">3</span> Prijs en reserveren</legend>
           <div class="veld">
             <label for="prijs">Prijs <span class="veld__optie">(mag leeg)</span> ${hulp('Schrijf het zoals gasten het moeten lezen, bijvoorbeeld ‘€ 49,50 p.p.’ of ‘€ 40,50 p.p. (3 gangen)’. Is het gratis? Schrijf dan ‘Gratis’.', 'Hoe schrijf ik de prijs?')}</label>
-            <input class="invoer" id="prijs" name="prijs" maxlength="${LIMIET.prijs + 10}" placeholder="€ 49,50 p.p." value="${esc(f.prijs || '')}">
+            <input type="text" class="invoer" id="prijs" name="prijs" maxlength="${LIMIET.prijs + 10}" placeholder="€ 49,50 p.p." value="${esc(f.prijs || '')}">
             ${fout('prijs')}
           </div>
           <div class="veld">
@@ -204,7 +204,7 @@ export async function agendaFormulier(vak, id, params) {
           </div>
           <div class="veld" data-guestplan>
             <label for="guestplanService">Guestplan-code <span class="veld__optie">(mag leeg)</span> ${hulp('Elk evenement heeft in Guestplan een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>EqvgKbP</code>. Leeg gelaten? Dan opent de knop het gewone reserveerscherm.', 'Waar vind ik de Guestplan-code?')}</label>
-            <input class="invoer invoer--code" id="guestplanService" name="guestplanService" maxlength="12" autocomplete="off" spellcheck="false" placeholder="EqvgKbP" value="${esc(f.reserveren?.guestplanService || '')}">
+            <input type="text" class="invoer invoer--code" id="guestplanService" name="guestplanService" maxlength="12" autocomplete="off" spellcheck="false" placeholder="EqvgKbP" value="${esc(f.reserveren?.guestplanService || '')}">
             ${fout('guestplanService')}
           </div>
           <label class="schakel"><input type="checkbox" name="uitverkocht" ${f.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Zet dit aan als alle plaatsen weg zijn. Dan staat er ‘Uitverkocht’ in plaats van de reserveerknop.', 'Wat doet uitverkocht?')}</label>
@@ -235,7 +235,7 @@ export async function agendaFormulier(vak, id, params) {
           <label class="schakel"><input type="checkbox" name="reeks" ${f.reeks === 'high-wine' ? 'checked' : ''}> Dit is een High Wine ${hulp('Dan staat het evenement ook groot op de High Wine-pagina en op de homepage.', 'Wat doet High Wine?')}</label>
           <div class="veld">
             <label for="link">Extra knop naar een pagina <span class="veld__optie">(mag leeg)</span> ${hulp('Bijvoorbeeld naar het menu: <code>/arrangementen/kerstmenu-2026/</code>. Begin met / voor een pagina op deze site, of met https:// voor een andere site. De knop heet ‘Bekijk het menu’.', 'Wat is de extra knop?')}</label>
-            <input class="invoer" id="link" name="link" placeholder="/arrangementen/…" value="${esc(f.link || '')}">
+            <input type="text" class="invoer" id="link" name="link" placeholder="/arrangementen/…" value="${esc(f.link || '')}">
             ${fout('link')}
           </div>
           <div class="veld">
@@ -252,7 +252,7 @@ export async function agendaFormulier(vak, id, params) {
           </div>
           <div class="veld">
             <label for="ondertitel">Ondertitel <span class="veld__optie">(mag leeg)</span></label>
-            <input class="invoer" id="ondertitel" name="ondertitel" maxlength="${LIMIET.ondertitel}" value="${esc(f.ondertitel || '')}">
+            <input type="text" class="invoer" id="ondertitel" name="ondertitel" maxlength="${LIMIET.ondertitel}" value="${esc(f.ondertitel || '')}">
             ${fout('ondertitel')}
           </div>
         </details>
@@ -278,14 +278,14 @@ export async function agendaFormulier(vak, id, params) {
 
   // ---------- herhaalbare regels: reserveerknoppen en feiten
   const dienstRegel = (d = {}) => `<div class="regel" data-dienst>
-      <input class="invoer" aria-label="Tekst op de knop" placeholder="Reserveer zaterdag" maxlength="40" data-d="label" value="${esc(d.label || '')}">
-      <input class="invoer invoer--code" aria-label="Guestplan-code" placeholder="Code" maxlength="12" data-d="service" spellcheck="false" value="${esc(d.service || '')}">
+      <input type="text" class="invoer" aria-label="Tekst op de knop" placeholder="Reserveer zaterdag" maxlength="40" data-d="label" value="${esc(d.label || '')}">
+      <input type="text" class="invoer invoer--code" aria-label="Guestplan-code" placeholder="Code" maxlength="12" data-d="service" spellcheck="false" value="${esc(d.service || '')}">
       <label class="schakel schakel--klein"><input type="checkbox" data-d="uitverkocht" ${d.uitverkocht ? 'checked' : ''}> Uitverkocht</label>
       <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze reserveerknop weghalen">Weg</button>
     </div>`;
   const feitRegel = ([k, v] = ['', '']) => `<div class="regel" data-feit>
-      <input class="invoer" aria-label="Naam, bijvoorbeeld Wijnen" placeholder="Wijnen" maxlength="40" data-f="k" value="${esc(k)}">
-      <input class="invoer" aria-label="Waarde, bijvoorbeeld 6 glazen" placeholder="6 glazen" maxlength="120" data-f="v" value="${esc(v)}">
+      <input type="text" class="invoer" aria-label="Naam, bijvoorbeeld Wijnen" placeholder="Wijnen" maxlength="40" data-f="k" value="${esc(k)}">
+      <input type="text" class="invoer" aria-label="Waarde, bijvoorbeeld 6 glazen" placeholder="6 glazen" maxlength="120" data-f="v" value="${esc(v)}">
       <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze regel weghalen">Weg</button>
     </div>`;
   dienstenBak.innerHTML = (f.reserveren?.diensten || []).map(dienstRegel).join('');
@@ -513,7 +513,7 @@ function kiesFoto(huidig, titel) {
         </label>
         <div class="veld">
           <label for="foto-alt">Wat staat er op de foto? ${hulp('Een telefoon leest dit voor aan bezoekers die slecht zien, en Google gebruikt het. Bijvoorbeeld: ‘Drie glazen rode wijn met kleine gerechtjes op een houten tafel’.', 'Waarom beschrijven?')}</label>
-          <input class="invoer" id="foto-alt" maxlength="${LIMIET.alt}" value="${esc(huidig.afbeelding.startsWith('upload:') ? huidig.info?.alt || '' : '')}">
+          <input type="text" class="invoer" id="foto-alt" maxlength="${LIMIET.alt}" value="${esc(huidig.afbeelding.startsWith('upload:') ? huidig.info?.alt || '' : '')}">
           <p class="veld__fout" data-fout-upload role="alert" hidden></p>
         </div>
         <div class="knoppen knoppen--eind"><button class="knop" type="button" data-upload>Foto gebruiken</button></div>

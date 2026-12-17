@@ -1,5 +1,5 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving } from '../templates/layout.mjs';
 import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
@@ -43,7 +43,7 @@ ${nieuwsbriefBlok(ctx, { id: 'nb-agenda', lead: 'Hoor als eerste over nieuwe eve
   return pagina(ctx, {
     pad: '/agenda/',
     titel: 'Agenda & evenementen in Kerkrade',
-    omschrijving: 'Evenementen bij Dé Wieëtsjaf in Kerkrade: Beermonday elke eerste maandag van de maand, proeverijen, kerstdiner en carnavalsontbijt. Bekijk de agenda en reserveer.',
+    omschrijving: 'Evenementen bij Dé Wieëtsjaf in Kerkrade: Beermonday elke eerste maandag van de maand, proeverijen, kerstdiner en carnavalsontbijt. Bekijk de agenda.',
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...lijst.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],
     bodyKlasse: 'pagina-agenda',
@@ -180,8 +180,8 @@ ${beermondayVideos(bm.videos)}
       html: pagina(ctx, {
         pad: `/agenda/${e.id}/`,
         actief: '/agenda/',
-        titel: `${e.titel} · ${datumBlokTekst(e.start)}`,
-        omschrijving: `${e.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`.slice(0, 158),
+        titel: passendeTitel(e.titel, datumBlokTekst(e.start)),
+        omschrijving: passendeOmschrijving(`${e.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, e.kort),
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(e.bevestigd ? [evenementJsonLd(ctx, e)] : [])],
         ogType: 'article',
         inhoud: html`

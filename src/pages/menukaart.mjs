@@ -10,7 +10,7 @@ function groep(menu, g) {
   const bron = g.ref ? menu.kaarten.flatMap((k) => k.groepen).find((x) => x.id === g.ref) : g;
   const items = bron.items || [];
   if (g.stijl === 'uitgelicht') {
-    return html`<section class="menugroep menugroep--uitgelicht" aria-labelledby="g-${g.id}">
+    return html`<section class="menugroep menugroep--uitgelicht">
       <div class="paneel">
         <h3 class="paneel__titel" id="g-${g.id}">${g.favoriet ? `${icoon('hart', 'merk-hart')} ` : ''}${esc(g.titel)}</h3>
         ${g.intro ? `<p class="menugroep__intro">${esc(g.intro)}</p>` : ''}
@@ -19,7 +19,7 @@ function groep(menu, g) {
       </div>
     </section>`;
   }
-  return html`<section class="menugroep" aria-labelledby="g-${g.id}" data-veg-groep="${g.id === 'vegetarisch'}">
+  return html`<section class="menugroep" data-veg-groep="${g.id === 'vegetarisch'}">
     <h3 class="label" id="g-${g.id}">${esc(g.titel)}</h3>
     ${g.intro ? `<p class="menugroep__intro">${esc(g.intro)}</p>` : ''}
     ${gerechtenLijst(items, opties)}
@@ -59,7 +59,8 @@ ${paginakop(ctx, {
     <button class="linkknop alleen-js" type="button" data-print>Deze kaart printen</button>
   </p>
 
-  <dl class="legenda" aria-label="Uitleg van de tekens">
+  <h2 class="sr-only">Uitleg van de tekens</h2>
+  <dl class="legenda">
     <div><dt>${icoon('hart', 'merk-hart')}<span class="sr-only">Hartje</span></dt><dd>Favoriet van het huis</dd></div>
     <div><dt>${icoon('pin', 'merk-pin')}<span class="sr-only">Pin</span></dt><dd>Lokaal recept</dd></div>
     <div><dt><span class="veg" aria-hidden="true">V</span><span class="sr-only">V</span></dt><dd>Vegetarisch</dd></div>
@@ -114,7 +115,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/menukaart/',
     titel: 'Menukaart: lunchen en dineren in Kerkrade',
-    omschrijving: 'De menukaart van Dé Wieëtsjaf aan de Markt in Kerkrade: lunchplankje, Limburgs zuurvlees, Wieëtsjaf burger, diner, borrelhapjes, kids en desserts. Met prijzen.',
+    omschrijving: 'Menukaart van Dé Wieëtsjaf in Kerkrade: lunchplankje, Limburgs zuurvlees, Wieëtsjaf burger, diner, borrelhapjes, kids en desserts. Met prijzen.',
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), menuJsonLd(ctx)],
     modules: ['menukaart'],

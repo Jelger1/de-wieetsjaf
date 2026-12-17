@@ -18,7 +18,7 @@ ${paginakop(ctx, {
     titel: 'Met een groep',
     lead: 'Met collega’s, je vereniging of de hele familie? Je schuift bij ons met een groep aan in de zaak, of je zit samen apart in De Kluis, de oude bankkluis in de kelder.',
     kruimel,
-    extra: '<ul class="springlijst" aria-label="Op deze pagina"><li><a href="#groepen">In de zaak</a></li><li><a href="#kluis">De Kluis</a></li><li><a href="#bedrijven">Bedrijven & kerst</a></li><li><a href="#verenigingen">Verenigingen</a></li><li><a href="#aanvragen">Aanvragen</a></li></ul>',
+    extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#groepen">In de zaak</a></li><li><a href="#kluis">De Kluis</a></li><li><a href="#bedrijven">Bedrijven & kerst</a></li><li><a href="#verenigingen">Verenigingen</a></li><li><a href="#aanvragen">Aanvragen</a></li></ul></nav>',
   })}
 
 <section class="sectie" id="groepen" aria-labelledby="groep-titel">
@@ -86,7 +86,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/groepen/',
     titel: 'Met een groep eten in Kerkrade',
-    omschrijving: 'Met een groep eten bij Dé Wieëtsjaf in Kerkrade: shared plates vanaf 10 personen, kerstborrels en personeelsfeesten, of apart in De Kluis, de oude bankkluis.',
+    omschrijving: 'Met een groep bij Dé Wieëtsjaf in Kerkrade: shared plates vanaf 10 personen, kerstborrels en personeelsfeesten, of apart in De Kluis, de oude bankkluis.',
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-groepen',

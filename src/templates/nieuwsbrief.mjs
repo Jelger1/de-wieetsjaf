@@ -41,9 +41,9 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = 'Hoor als eers
     <form class="nb-form alleen-js" data-nb-aanmelden data-endpoint="${esc(nieuwsbriefEndpoint(ctx))}" novalidate>
       <div class="nb-form__velden">
         <div class="veld"><label for="${v('email')}">E-mailadres</label><input class="invoer" id="${v('email')}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></div>
-        <div class="veld"><label for="${v('voornaam')}">Voornaam <span class="optioneel">(optioneel)</span></label><input class="invoer" id="${v('voornaam')}" name="voornaam" autocomplete="given-name" maxlength="40"></div>
+        <div class="veld"><label for="${v('voornaam')}">Voornaam <span class="optioneel">(optioneel)</span></label><input type="text" class="invoer" id="${v('voornaam')}" name="voornaam" autocomplete="given-name" maxlength="40"></div>
       </div>
-      <div class="aanvraag__val" aria-hidden="true"><label>Laat dit veld leeg <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="aanvraag__val" aria-hidden="true"><label>Laat dit veld leeg <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <p class="nb-form__fout" role="alert" data-nb-fout hidden></p>
       <div class="knoppen"><button class="knop" type="submit" data-tekst-bezig="Even geduld…">Aanmelden</button></div>
       <p class="klein">Je krijgt eerst een mail om je aanmelding te bevestigen. Afmelden kan altijd, met de link onderaan elke nieuwsbrief. Lees in de <a href="/privacy/">privacyverklaring</a> wat we met je gegevens doen.</p>

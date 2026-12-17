@@ -118,11 +118,13 @@ if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart))
 // Scheidingspunt: ' · ' tussen korte gegevens wordt overal hetzelfde ronde puntje dat meeschaalt met de tekst (.punt).
 // Alleen in zichtbare tekst in <body>: niet in attributen, <title>, scripts (JSON-LD), <style>, <textarea> of <option>.
 // Het puntje plakt aan het woord ervoor (&nbsp;), zodat een regel nooit met een puntje begint.
+// In dezelfde stap: ons telefoonnummer nooit over twee regels (vaste spaties tussen de cijfergroepen).
+const telefoonHeel = site.telefoon.weergave.replace(/ /g, '&nbsp;');
 function punten(html) {
   const i = html.indexOf('<body');
   if (i < 0) return html;
   const delen = html.slice(i).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]+>)/);
-  return html.slice(0, i) + delen.map((d, n) => (n % 2 ? d : d.replace(/ · /g, '&nbsp;<span class="punt" aria-hidden="true"></span> '))).join('');
+  return html.slice(0, i) + delen.map((d, n) => (n % 2 ? d : d.replace(/ · /g, '&nbsp;<span class="punt" aria-hidden="true"></span> ').split(site.telefoon.weergave).join(telefoonHeel))).join('');
 }
 const paginas = [];
 // Pagina's buiten de sitemap die wel een geldig doel voor een redirect zijn (zoals /werken-bij/ zonder vacature).

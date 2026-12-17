@@ -4,6 +4,8 @@
   "naamZonderAccenten": "De Wieetsjaf",
   "omschrijving": "Restaurant, café en speciaalbierzaak aan de Markt in Kerkrade. Lunch, diner, borrel en feestzaal, met meer dan 200 bieren en 50 wijnen in de walk-in fridge.",
   "sinds": 2008,
+  "prijsklasse": "€€",
+  "_prijsklasse": "Voor Google (priceRange): €€ = middenklasse. Op de menukaart kosten hoofdgerechten ongeveer € 20 tot € 38.",
   "aanbod": {
     "_uitleg": "Kerncijfers die op meerdere pagina's staan (home, bierkaart, walk-in fridge, over ons, Google). Pas ze alleen hier aan. Bron bieren/wijnen: menukaart 2026 ('meer dan 200 bieren en 50 wijnen'). Tappunten: 19, bevestigd door de eigenaar (15-12-2026).",
     "bieren": "meer dan 200",
