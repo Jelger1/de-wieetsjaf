@@ -184,14 +184,15 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
   - `AANVRAAG_HERKOMST` (optioneel): sites die mogen versturen, standaard de github.io-preview, wieetsjaf.pages.dev en (www.)wieetsjaf.nl.
 - **Lokaal testen:** `npm run dev` stuurt het formulier naar de eigen dev-server en verstuurt niets; de opgestelde mails komen als html in `.cache/aanvragen/`. Echt versturen kan lokaal alleen met `AANVRAAG_ECHT=1` plus een sleutel, en alleen naar een testadres.
 
-## Meten (staat klaar, verstuurt niets)
+## Meten
 
-`js/modules/meten.js` zet gebeurtenissen klaar voor een meettool. Zolang er geen tool is (en dus geen toestemming nodig is), gebeurt er niets. Komt er na toestemming Google Tag Manager of iets vergelijkbaars dat `window.dataLayer` aanmaakt, dan komen deze gebeurtenissen vanzelf binnen als `event: 'wieetsjaf_meting'` met een `actie`:
+`js/modules/meten.js` zet gebeurtenissen klaar voor een meettool. Zelf verstuurt het niets; de Meta Pixel (na toestemming) zet ze om, zie ‘Meta Pixel’. Komt er na toestemming Google Tag Manager of iets vergelijkbaars dat `window.dataLayer` aanmaakt, dan komen deze gebeurtenissen vanzelf binnen als `event: 'wieetsjaf_meting'` met een `actie`:
 
 | actie | Wanneer |
 |---|---|
 | `reserveer_klik` | Klik op een reserveerknop (met `bron`, bijv. `home-held`, `actiebalk`, en `dienst` bij arrangementen) |
 | `reserveer_venster_open` | Het Guestplan-venster is echt geopend |
+| `reservering_afgerond` | De gast heeft in de Guestplan-widget een reservering afgerond (event `guestplan:booking-created` van Guestplan), met `dienst`, `personen` en bij een aanbetaling `bedrag` en `valuta`. Geen naam, contactgegevens, datum of tijd |
 | `reserveer_terugval` | Het venster opende niet; de bezoeker ging naar de Guestplan-pagina |
 | `bel_klik`, `mail_klik`, `route_klik` | Klik op telefoonnummer, e-mailadres of routelink |
 | `kaart_bekeken`, `kaart_klik` | Menukaart- of bierkaartpagina geopend / link ernaartoe |
@@ -202,7 +203,7 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
 | `video_start` | Een video is gestart |
 | `arrangement_interesse` | Klik naar een arrangement, High Wine of Beermonday |
 
-**Let op:** een klik op reserveren is géén reservering. Afgeronde reserveringen ziet alleen Guestplan (zie `05-guestplan-integratie.md`).
+**Let op:** een klik op reserveren is géén reservering. Een afgeronde reservering komt alleen binnen als de gast in de widget op de site reserveert, niet via de losse Guestplan-pagina (bijvoorbeeld als het venster niet opende) of telefonisch.
 
 ## Redirects en verlopen pagina’s
 
@@ -237,11 +238,12 @@ De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertenti
 | FindLocation | Klik op de routelink |
 | Lead (kluis of groep) | Aanvraag verstuurd |
 | CompleteRegistration (nieuwsbrief) | Aanmelding voor de nieuwsbrief verstuurd |
-| ReserveerKlik (eigen) | Klik op een reserveerknop, met `bron` en `dienst` |
+| InitiateCheckout (reservering) | Klik op een reserveerknop; `content_name` is de knop (`bron`), `content_ids` de Guestplan-dienst bij arrangementen |
 | ReserveringGeopend (eigen) | Het Guestplan-venster is echt geopend |
+| Schedule (reservering) | Reservering afgerond in de Guestplan-widget; `content_name` is de dienst, plus `personen`, en bij een aanbetaling `value` en `currency` (de aanbetaling, niet de hele rekening) |
 | ArrangementBekeken (eigen) | Klik naar een arrangement, High Wine of Beermonday |
 
-Een afgeronde reservering ziet Meta niet: die ziet alleen Guestplan. Wil je in advertenties sturen op reserveringen, maak dan in Events Manager een *aangepaste conversie* op ‘ReserveringGeopend’, of vraag Guestplan of hun widget zelf een afgeronde reservering aan de pixel kan doorgeven.
+Sturen in advertenties: kies als conversie **Schedule** (echte reserveringen). Komen er in het begin te weinig binnen om op te sturen, kies dan **InitiateCheckout** (klik op reserveren). Voor alleen de gondel: een *aangepaste conversie* op Schedule met `content_name` bevat ‘Gondel’. Schedule komt van het event dat de Guestplan-widget zelf geeft (https://docs.guestplan.com/#/analytics, gecontroleerd in hun widgetcode op 17-12-2026); een echte testreservering is nog niet gedaan.
 
 **In Meta Events Manager (eenmalig):**
 - Bij Instellingen → *Verkeersmachtigingen*: een lijst met toegestane domeinen (wieetsjaf.nl, en tot de livegang ook wieetsjaf.pages.dev), zodat niemand anders de pixel kan vervuilen.
@@ -253,11 +255,11 @@ Een afgeronde reservering ziet Meta niet: die ziet alleen Guestplan. Wil je in a
 **Getest (16-12-2026):** lokaal met het echte fbevents.js. De verzoeken naar Meta werden lokaal afgevangen, er kwam niets bij Meta binnen. Resultaat:
 - vóór toestemming niets;
 - na accepteren PageView en ViewContent, met de cookie _fbp;
-- na een klik op Reserveren ReserveerKlik en ReserveringGeopend;
+- na een klik op Reserveren ReserveerKlik en ReserveringGeopend (sinds 17-12-2026 heet de klik InitiateCheckout);
 - na intrekken is de cookie weg en stopt de pixel;
 - geen meldingen van de beveiligingsheader (CSP).
 
-Vaste test: `tests/e2e/meta-pixel.spec.mjs`.
+Vaste test: `tests/e2e/meta-pixel.spec.mjs` (ook met een nagebootst Guestplan-event voor een afgeronde reservering).
 
 ### Aanmelden voor de nieuwsbrief (dubbele bevestiging)
 

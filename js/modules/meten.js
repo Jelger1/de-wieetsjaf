@@ -3,8 +3,10 @@
 // - Komt er later (na toestemming, via het consent-mechanisme) Google Tag Manager of een andere tool die
 //   window.dataLayer aanmaakt, dan krijgt die deze gebeurtenissen vanzelf binnen.
 // - Andere scripts kunnen luisteren naar het DOM-event 'wieetsjaf:meting'.
-// Let op: 'reserveer_klik' en 'reserveer_venster_open' zijn GEEN afgeronde reserveringen. Die meet alleen
-// Guestplan zelf (zie docs/05-guestplan-integratie.md).
+// Let op: 'reserveer_klik' en 'reserveer_venster_open' zijn GEEN afgeronde reserveringen. Een afgeronde
+// reservering meldt de Guestplan-widget zelf met het browser-event 'guestplan:booking-created' op window
+// (https://docs.guestplan.com/#/analytics); dat wordt hier 'reservering_afgerond'. Daarin zitten geen
+// naam of contactgegevens: alleen dienst, aantal personen, datum/tijd en bij een aanbetaling het bedrag (euro).
 // Overzicht van alle gebeurtenissen: docs/09-beheerhandleiding.md, 'Meten'.
 
 export function meet(actie, gegevens = {}) {
@@ -27,6 +29,14 @@ export function initMeten() {
     else if (/\/arrangementen\/[^/]+\/|\/high-wine\/|\/agenda\/beermonday\//.test(href)) meet('arrangement_interesse', { doel: href, bron });
     else if (/\/menukaart\/|\/bierkaart\//.test(href)) meet('kaart_klik', { doel: href, bron });
   }, { capture: true });
+  window.addEventListener('guestplan:booking-created', (e) => {
+    const d = e.detail || {};
+    meet('reservering_afgerond', {
+      dienst: String(d.service || ''),
+      personen: Number(d.partySize) || 0,
+      ...(Number(d.amount) > 0 ? { bedrag: Number(d.amount), valuta: String(d.currency || 'EUR') } : {}),
+    });
+  });
   const p = location.pathname;
   if (/\/(menukaart|bierkaart)\/$/.test(p)) meet('kaart_bekeken', { kaart: p.replaceAll('/', '') });
 }

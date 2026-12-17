@@ -26,6 +26,8 @@ Alles staat centraal in `data/integraties.json` → `reserveren.guestplan`.
    Het laadscript van Guestplan kent sinds kort ook een iframemodus (`iframe[data-gstpln-widget-host]`). Ons account laadt nu in scriptmodus, maar `reserveren.js` herkent beide.
 5. **Focus:** het venster van Guestplan is een zijpaneel (geen modale dialoog) in een shadow root. Na openen zet de site de focus op het eerste bedienbare element in het paneel; na sluiten gaat de focus terug naar de knop waarmee het werd geopend.
 
+6. **Afgeronde reservering meten:** de widget geeft na een reservering het browser-event `guestplan:booking-created` op `window`, ook in iframemodus (de loader zet het door), en zet `event: 'booking'` in `window.dataLayer` (https://docs.guestplan.com/#/analytics). Inhoud volgens hun widgetcode (17-12-2026): `partySize`, `date`, `time`, `service` (naam van de dienst), `referral`, `accountId`, en alleen bij een dienst met betaling `amount` (in euro’s, al gedeeld door 100) en `currency`. Geen naam of contactgegevens. `js/modules/meten.js` maakt er `reservering_afgerond` van; de Meta Pixel stuurt dat als Schedule (zie 09, ‘Meta Pixel’). Een reservering via de losse Guestplan-pagina (terugval of directe link) komt niet op onze site binnen en telt dus niet mee.
+
 Waarom pas bij een klik: de Guestplan-bundel is ±3 MB en laadt ook Stripe, dat cookies plaatst (zie `04-juridische-audit.md`). Op de oude site gebeurde dat bij elk bezoek.
 
 ## Plekken met een reserveerknop

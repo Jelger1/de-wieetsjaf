@@ -38,7 +38,8 @@
 
   const kort = (t) => String(t ?? '').slice(0, 60);
   // Onze meetpunten → gebeurtenissen van Meta. Standaardgebeurtenissen waar ze kloppen, anders een eigen naam.
-  // Let op: een klik op reserveren is géén reservering; afgeronde reserveringen ziet alleen Guestplan.
+  // Een klik op reserveren is nog géén reservering (InitiateCheckout). Een afgeronde reservering in de
+  // Guestplan-widget wordt Schedule, met de aanbetaling als waarde als die er is.
   const naarMeta = {
     kaart_bekeken: (d) => ['track', 'ViewContent', { content_name: kort(d.kaart), content_category: 'kaart' }],
     bel_klik: () => ['track', 'Contact', { content_name: 'bellen' }],
@@ -46,7 +47,17 @@
     route_klik: () => ['track', 'FindLocation', {}],
     aanvraag_verstuurd: (d) => ['track', 'Lead', { content_name: kort(d.doel || 'aanvraag'), content_category: kort(d.soort) }],
     nieuwsbrief_aanmelding: () => ['track', 'CompleteRegistration', { content_name: 'nieuwsbrief' }],
-    reserveer_klik: (d) => ['trackCustom', 'ReserveerKlik', { bron: kort(d.bron), dienst: kort(d.dienst) }],
+    reserveer_klik: (d) => ['track', 'InitiateCheckout', {
+      content_category: 'reservering',
+      content_name: kort(d.bron),
+      ...(d.dienst ? { content_ids: [kort(d.dienst)] } : {}),
+    }],
+    reservering_afgerond: (d) => ['track', 'Schedule', {
+      content_category: 'reservering',
+      content_name: kort(d.dienst || 'reservering'),
+      ...(d.personen ? { personen: d.personen } : {}),
+      ...(d.bedrag ? { value: d.bedrag, currency: kort(d.valuta || 'EUR') } : {}),
+    }],
     reserveer_venster_open: (d) => ['trackCustom', 'ReserveringGeopend', { bron: kort(d.bron), dienst: kort(d.dienst) }],
     arrangement_interesse: (d) => ['trackCustom', 'ArrangementBekeken', { pagina: kort(d.doel) }],
   };
