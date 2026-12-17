@@ -1,7 +1,10 @@
 // Nieuwsbrief: aanmelden met dubbele bevestiging. Alles via de lokale dev-server (/api/nieuwsbrief-aanmelden),
 // die niets verstuurt en niets opslaat. Externe verzoeken zijn geblokkeerd.
 import { test, expect } from '@playwright/test';
-import { blokkeerExtern, volgFouten } from './helpers.mjs';
+import { blokkeerExtern, volgFouten, keuzeGemaakt } from './helpers.mjs';
+
+// De cookiemelding is al beantwoord, zodat hij de pagina niet afdekt.
+test.use({ storageState: keuzeGemaakt() });
 
 const CODE = 'Abc123_-'.repeat(5) + 'xyz'; // 43 tekens, zoals een echte code
 

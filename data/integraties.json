@@ -30,7 +30,7 @@
   },
   "consent": {
     "_uitleg": "Cookiemelding. Zolang er geen niet-noodzakelijke cookies of trackers zijn, staat hij uit (geen melding nodig). Voor de Meta Pixel: zie metaPixel hieronder (die zet de pixel geblokkeerd in de pagina). Een ander script blokkeer je zo: type=\"text/plain\" data-consent=\"marketing\" data-src=\"…\"; het laadt pas na toestemming (zie docs/04-juridische-audit.md). Categorieën met inGebruik: false komen niet in de melding. Trekt een bezoeker zijn toestemming in, dan worden de cookies onder 'cookies' (voorvoegsels) gewist en wordt de pagina herladen, zodat een al geladen pixel stopt. Bij een nieuwe dienst: de cookienamen hier toevoegen, de pagina Cookies en de privacyverklaring bijwerken en 'versie' ophogen (dan krijgt iedereen de vraag opnieuw).",
-    "actief": false,
+    "actief": true,
     "categorieen": [
       { "id": "statistiek", "naam": "Statistieken", "uitleg": "Helpt ons te zien welke pagina’s worden bezocht.", "cookies": ["_ga"], "inGebruik": false },
       { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram.", "cookies": ["_fbp", "_fbc"] }
@@ -38,10 +38,10 @@
     "versie": 1
   },
   "metaPixel": {
-    "_uitleg": "Meta Pixel voor advertenties op Facebook en Instagram: 'Pixel van De Wieetsjaf' uit het advertentieaccount De Wieetsjaf (gevonden 16-12-2026, had nog nooit iets ontvangen). Het ID is openbaar (staat straks in elke pagina). Aanzetten: 'actief' op true ÉN consent.actief op true; de bouw weigert de pixel zonder cookiemelding. Het script (js/meta-pixel.js) laadt pas na toestemming voor 'Marketing', en alleen op de domeinen hieronder. Zie docs/09-beheerhandleiding.md, 'Meta Pixel'.",
+    "_uitleg": "Meta Pixel voor advertenties op Facebook en Instagram: 'Pixel van De Wieetsjaf' uit het advertentieaccount De Wieetsjaf (gevonden 16-12-2026, had nog nooit iets ontvangen). Het ID is openbaar (staat straks in elke pagina). Aanzetten: 'actief' op true ÉN consent.actief op true; de bouw weigert de pixel zonder cookiemelding. Het script (js/meta-pixel.js) laadt pas na toestemming voor 'Marketing', en alleen op de domeinen hieronder. Zie docs/09-beheerhandleiding.md, 'Meta Pixel'. Sinds 17-12-2026 aan, ook op de testsite wieetsjaf.pages.dev (voor advertenties die daarheen linken); bij de livegang wieetsjaf.pages.dev hier weghalen (docs/15, stap 4).",
     "id": "201717983500126",
-    "actief": false,
-    "domeinen": ["www.wieetsjaf.nl"]
+    "actief": true,
+    "domeinen": ["www.wieetsjaf.nl", "wieetsjaf.pages.dev"]
   },
   "aanvraag": {
     "_uitleg": "Aanvraagformulier De Kluis en groepen. Op de echte site post het naar deze Supabase-functie (supabase/functions/aanvraag, plaatsen met node scripts/beheer/installeer.mjs). Lokaal en in de tests post het naar /api/aanvraag van de dev-server, die niets verstuurt. Waar de aanvragen heen gaan: geheim AANVRAAG_NAAR (tot de livegang het adres van JelgersDesign, daarna info@wieetsjaf.nl).",

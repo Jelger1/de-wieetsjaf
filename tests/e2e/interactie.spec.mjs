@@ -1,7 +1,10 @@
 // Interactie: navigatie, reserveren (Guestplan nagebootst; er wordt NOOIT echt gereserveerd), menukaart, bierkaart.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { blokkeerExtern, volgFouten } from './helpers.mjs';
+import { blokkeerExtern, volgFouten, keuzeGemaakt } from './helpers.mjs';
+
+// De cookiemelding is al beantwoord, zodat hij de pagina niet afdekt.
+test.use({ storageState: keuzeGemaakt() });
 
 const GUESTPLAN_NEP = `
   // Nagebootste Guestplan-loader voor tests: legt vast hoe de site de widget aanroept.
@@ -55,7 +58,7 @@ test.describe('reserveren', () => {
   });
 
   test('zonder JavaScript is reserveren een gewone link', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.locator('a[data-reserveer]').first()).toHaveAttribute('href', /^https:\/\/guestplan\.io\//);
@@ -116,7 +119,7 @@ test.describe('navigatie', () => {
   });
 
   test('zonder JavaScript is de navigatie zichtbaar', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.locator('#hoofdnav a[href="/menukaart/"]')).toBeVisible();

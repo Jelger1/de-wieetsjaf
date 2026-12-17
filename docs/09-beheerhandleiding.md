@@ -214,18 +214,18 @@ Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wi
 
 - Nieuwsbrief aanmelden: staat aan (`site.json` → `nieuwsbrief.aanmelden`). Het formulier staat op `/over-ons/#nieuwsbrief` en onder de agenda, met een link ‘Nieuwsbrief’ in de voet. Zie hieronder.
 - Cadeaukaart: vul `site.json` → `cadeaukaart.shopUrl`. De knop ‘Bestel een cadeaukaart’ verschijnt dan.
-- Tracking: de Meta Pixel staat klaar, zie hieronder. Een ander script: **eerst** `integraties.json` → `consent.actief: true`, dan het script toevoegen met `type="text/plain" data-consent="marketing" data-src="…"`. Pas de privacy- en cookiepagina aan.
+- Tracking: de Meta Pixel staat aan (met de cookiemelding), zie hieronder. Een ander script: het script toevoegen met `type="text/plain" data-consent="marketing" data-src="…"`. Pas de privacy- en cookiepagina aan.
 
-### Meta Pixel (klaar, staat uit)
+### Meta Pixel (aan sinds 17-12-2026)
 
-De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertentieaccount De Wieetsjaf. Hij had op 16-12-2026 nog nooit iets ontvangen.
+De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertentieaccount De Wieetsjaf. Hij had op 16-12-2026 nog nooit iets ontvangen. Sinds 17-12-2026 staat hij aan, met de cookiemelding, ook op de testsite wieetsjaf.pages.dev: daar linken de advertenties naar zolang de nieuwe site nog niet live is.
 
-**Aanzetten:** zet in `data/integraties.json` zowel `metaPixel.actief` als `consent.actief` op `true`. Zonder cookiemelding weigert de bouw de pixel. Daarna gebeurt dit vanzelf:
+**Aan- en uitzetten:** zet in `data/integraties.json` zowel `metaPixel.actief` als `consent.actief` op `true`. Zonder cookiemelding weigert de bouw de pixel. Daarna gebeurt dit vanzelf:
 - Elke pagina krijgt de cookiemelding met alleen de keuze ‘Marketing’ (statistieken staan op `inGebruik: false`).
 - `js/meta-pixel.js` staat geblokkeerd in de pagina en laadt pas na toestemming.
 - De beveiligingsheader laat `connect.facebook.net` en `www.facebook.com` dan toe (alleen als de pixel aan staat).
 - De privacyverklaring en de cookiepagina tonen de tekst over de pixel. De stukken staan in `privacy.md` tussen `<!-- als metaPixel -->` en `<!-- /als -->`, en in `cookies.json` (`alleenMetPixel`).
-- **De pixel werkt alleen op `metaPixel.domeinen`** (nu www.wieetsjaf.nl). Op pages.dev en de GitHub-preview zie je wel de melding, maar er gaat niets naar Meta. Zo komen er geen testbezoeken in de cijfers.
+- **De pixel werkt alleen op `metaPixel.domeinen`** (nu www.wieetsjaf.nl en wieetsjaf.pages.dev). Op de GitHub-preview en lokaal zie je wel de melding, maar gaat er niets naar Meta. Bij de livegang wieetsjaf.pages.dev uit de lijst halen (docs/15, stap 4), zodat alleen de echte site meetelt.
 
 **Wat Meta krijgt** (na toestemming, zonder namen, mailadressen of telefoonnummers; automatische metingen door Meta staan uit):
 
@@ -244,9 +244,9 @@ De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertenti
 Een afgeronde reservering ziet Meta niet: die ziet alleen Guestplan. Wil je in advertenties sturen op reserveringen, maak dan in Events Manager een *aangepaste conversie* op ‘ReserveringGeopend’, of vraag Guestplan of hun widget zelf een afgeronde reservering aan de pixel kan doorgeven.
 
 **In Meta Events Manager (eenmalig):**
-- Bij Instellingen → *Verkeersmachtigingen*: een lijst met toegestane domeinen (wieetsjaf.nl), zodat niemand anders de pixel kan vervuilen.
+- Bij Instellingen → *Verkeersmachtigingen*: een lijst met toegestane domeinen (wieetsjaf.nl, en tot de livegang ook wieetsjaf.pages.dev), zodat niemand anders de pixel kan vervuilen.
 - *Automatische geavanceerde matching* uit laten: de site stuurt bewust geen persoonsgegevens.
-- Testen kan met *Gebeurtenissen testen* en de Meta Pixel Helper, op www.wieetsjaf.nl. Geautomatiseerde testbrowsers (Playwright) negeert Meta.
+- Testen kan met *Gebeurtenissen testen* en de Meta Pixel Helper, op wieetsjaf.pages.dev (en na de livegang op www.wieetsjaf.nl). Geautomatiseerde testbrowsers (Playwright) negeert Meta.
 
 **Na het aanzetten:** meet de cookies opnieuw (`node tests/meet-cookies.mjs`) en zet de datum in `cookies.json`. Laat de eigenaar de tekst in de privacyverklaring controleren (de punten tussen [vierkante haken]).
 

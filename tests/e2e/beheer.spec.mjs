@@ -2,9 +2,12 @@
 // Supabase wordt hier nagebootst (page.route): de tests raken nooit de echte database, sturen geen mail en publiceren niets.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { volgFouten, blokkeerExtern } from './helpers.mjs';
+import { volgFouten, blokkeerExtern, keuzeGemaakt } from './helpers.mjs';
 
 import { nepSupabase, WACHTWOORD } from './beheer-nep.mjs';
+
+// De cookiemelding is al beantwoord, zodat hij de pagina niet afdekt.
+test.use({ storageState: keuzeGemaakt() });
 
 async function inloggen(page) {
   await page.goto('/beheer/');
