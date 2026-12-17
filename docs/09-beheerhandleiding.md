@@ -218,7 +218,7 @@ Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wi
 
 ### Meta Pixel (aan sinds 17-12-2026)
 
-De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertentieaccount De Wieetsjaf. Hij had op 16-12-2026 nog nooit iets ontvangen. Sinds 17-12-2026 staat hij aan, met de cookiemelding, ook op de testsite wieetsjaf.pages.dev: daar linken de advertenties naar zolang de nieuwe site nog niet live is.
+De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertentieaccount De Wieetsjaf. Hij had op 16-12-2026 nog nooit iets ontvangen. Sinds 17-12-2026 staat hij aan, met de cookiemelding, ook op de testsite wieetsjaf.pages.dev: zo kunnen advertenties al naar de nieuwe pagina’s linken (zoals de gondelpagina) voordat de nieuwe site live is.
 
 **Aan- en uitzetten:** zet in `data/integraties.json` zowel `metaPixel.actief` als `consent.actief` op `true`. Zonder cookiemelding weigert de bouw de pixel. Daarna gebeurt dit vanzelf:
 - Elke pagina krijgt de cookiemelding met alleen de keuze ‘Marketing’ (statistieken staan op `inGebruik: false`).

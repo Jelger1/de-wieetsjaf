@@ -38,7 +38,7 @@
     "versie": 1
   },
   "metaPixel": {
-    "_uitleg": "Meta Pixel voor advertenties op Facebook en Instagram: 'Pixel van De Wieetsjaf' uit het advertentieaccount De Wieetsjaf (gevonden 16-12-2026, had nog nooit iets ontvangen). Het ID is openbaar (staat straks in elke pagina). Aanzetten: 'actief' op true ÉN consent.actief op true; de bouw weigert de pixel zonder cookiemelding. Het script (js/meta-pixel.js) laadt pas na toestemming voor 'Marketing', en alleen op de domeinen hieronder. Zie docs/09-beheerhandleiding.md, 'Meta Pixel'. Sinds 17-12-2026 aan, ook op de testsite wieetsjaf.pages.dev (voor advertenties die daarheen linken); bij de livegang wieetsjaf.pages.dev hier weghalen (docs/15, stap 4).",
+    "_uitleg": "Meta Pixel voor advertenties op Facebook en Instagram: 'Pixel van De Wieetsjaf' uit het advertentieaccount De Wieetsjaf (gevonden 16-12-2026, had nog nooit iets ontvangen). Het ID is openbaar (staat straks in elke pagina). Aanzetten: 'actief' op true ÉN consent.actief op true; de bouw weigert de pixel zonder cookiemelding. Het script (js/meta-pixel.js) laadt pas na toestemming voor 'Marketing', en alleen op de domeinen hieronder. Zie docs/09-beheerhandleiding.md, 'Meta Pixel'. Sinds 17-12-2026 aan, ook op de testsite wieetsjaf.pages.dev (zodat advertenties al naar de nieuwe pagina’s kunnen linken); bij de livegang wieetsjaf.pages.dev hier weghalen (docs/15, stap 4).",
     "id": "201717983500126",
     "actief": true,
     "domeinen": ["www.wieetsjaf.nl", "wieetsjaf.pages.dev"]
