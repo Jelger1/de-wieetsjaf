@@ -12,6 +12,25 @@ function gangenLijst(m) {
   </section>`;
 }
 
+/**
+ * Beeld bovenaan de gondelpagina: een foto (laadt meteen, telt als grootste beeld voor de snelheid) met
+ * daaroverheen een stille, rondlopende video zonder bediening (bewuste keuze: alleen een loop).
+ * js/modules/held-video.js start die pas na het laden van de pagina, en niet bij 'minder beweging' of
+ * databesparing: dan blijft de foto staan. De bronnen staan in data-src-webm/-mp4 (nog geen <source>), zodat
+ * geen enkele browser de video ophaalt voordat het script hem start; zonder JavaScript laadt er niets van.
+ */
+function heldMedia(ctx, a) {
+  const foto = a.held?.afbeelding || a.afbeeldingen[0];
+  const fotoHtml = picture(foto, { klasse: 'held-media__foto', sizes: '(min-width: 60rem) 46vw, 100vw', laden: 'eager', prioriteit: true });
+  if (!a.held?.video) return `<div class="naadblok__foto held-media">${fotoHtml}</div>`;
+  const v = `/assets/video/${a.held.video}`;
+  return html`<div class="naadblok__foto held-media" data-held-video>
+    ${fotoHtml}
+    <video class="held-media__video" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"
+      data-src-webm="${v}.webm?v=${ctx.versie}" data-src-mp4="${v}.mp4?v=${ctx.versie}"></video>
+  </div>`;
+}
+
 export default function arrangementen(ctx) {
   const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }];
   const lijst = ctx.arrangementen.filter((a) => actueel(ctx, a));
@@ -69,12 +88,14 @@ export function paginas(ctx) {
     const inhoud = html`
 ${isGondel ? html`
 <section class="gondel-held naadblok donker">
-  ${picture(a.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw', laden: 'eager', prioriteit: true })}
+  <div class="container container--smal gondel-held__kop">
+    <nav class="kruimel" aria-label="Kruimelpad"><ol><li><a href="/">Home</a></li><li><a href="/arrangementen/">Arrangementen</a></li><li aria-current="page">${esc(a.titel)}</li></ol></nav>
+    <h1>Alpine<br><span class="accent streep">Gondel Dining</span></h1>
+  </div>
+  ${heldMedia(ctx, a)}
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo', { laden: 'eager' })}
     <div class="container container--smal naadblok__tekst">
-      <nav class="kruimel" aria-label="Kruimelpad"><ol><li><a href="/">Home</a></li><li><a href="/arrangementen/">Arrangementen</a></li><li aria-current="page">${esc(a.titel)}</li></ol></nav>
-      <h1>Alpine<br><span class="accent streep">Gondel Dining</span></h1>
       <p class="ondertitel">${esc(a.ondertitel)}</p>
       <p class="lead">${esc(a.kort)}</p>
       <div class="knoppen naadblok__knoppen">${reserveer}</div>
@@ -141,6 +162,7 @@ ${isGondel ? html`
         ogBeeld: isGondel ? '/assets/og/og-gondel.jpg' : undefined,
         noindex: verlopen,
         bodyKlasse: isGondel ? 'pagina-gondel' : 'pagina-arrangement',
+        modules: isGondel && a.held?.video ? ['held-video'] : [],
       }),
       geenSitemap: verlopen,
     };

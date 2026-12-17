@@ -37,6 +37,8 @@
     "gondel-07":        { "bron": "Fotografie-Gondola-Dé Wieëtsjaf/Gondola-Dé Wieëtsjaf-07.jpg", "alt": "Fles Cuvée Dé Wieëtsjaf met een glas rode wijn op tafel in de gondel", "breedtes": [480, 800, 1200], "uitsnede": { "x0": 0.0, "x1": 0.71 } },
     "gondel-09":        { "bron": "Fotografie-Gondola-Dé Wieëtsjaf/Gondola-Dé Wieëtsjaf-09.jpg", "alt": "Twee gasten proosten in een gondel achter een kerstboom vol lichtjes", "breedtes": [480, 800, 1200, 1600] },
     "gondel-11":        { "bron": "Fotografie-Gondola-Dé Wieëtsjaf/Gondola-Dé Wieëtsjaf-11.jpg", "alt": "Gasten in een gondel met roze gordijntjes, gezien vanaf het terras", "breedtes": [480, 800, 1200, 1600] },
+    "gondel-proost":    { "bron": "Instagram Alpine Gondel Dining/Kerst/Kerst-3661.jpg", "alt": "Vier gasten proosten in de open deur van een gondel met kerstgroen, roze gordijntjes en een plank met vleeswaren", "breedtes": [480, 800, 1200, 1600] },
+    "gondel-held":      { "bron": "Instagram Alpine Gondel Dining/Kerst/Kerst-3667.jpg", "alt": "Zes gasten proosten aan tafel in een gondel met kerstgroen, lichtjes, roze gordijntjes en een plank met brezels en vleeswaren", "breedtes": [480, 800, 1200, 1600], "uitsnede": { "y0": 0.08, "y1": 0.913 } },
     "sanctus-tap":      { "bron": "videos/_assets/img/barman.jpg", "alt": "Barman tapt een Sanctus aan de tap met de lenzen van Fusion, Mordax en Equinox", "breedtes": [480, 800, 1200] },
     "lens-fusion":      { "bron": "videos/_assets/img/lens-fusion.png", "alt": "Taplens Sanctus Fusion", "breedtes": [240, 480], "transparant": true },
     "lens-mordax":      { "bron": "videos/_assets/img/lens-mordax.png", "alt": "Taplens Sanctus Mordax", "breedtes": [240, 480], "transparant": true },

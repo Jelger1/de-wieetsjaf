@@ -555,6 +555,50 @@
   "fallback": "gondel-11-480.jpg",
   "ratio": 0.6667
  },
+ "gondel-proost": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 320
+   },
+   {
+    "w": 800,
+    "h": 533
+   },
+   {
+    "w": 1200,
+    "h": 800
+   },
+   {
+    "w": 1600,
+    "h": 1067
+   }
+  ],
+  "fallback": "gondel-proost-480.jpg",
+  "ratio": 1.5
+ },
+ "gondel-held": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 600
+   },
+   {
+    "w": 800,
+    "h": 1000
+   },
+   {
+    "w": 1200,
+    "h": 1499
+   },
+   {
+    "w": 1600,
+    "h": 1999
+   }
+  ],
+  "fallback": "gondel-held-480.jpg",
+  "ratio": 0.8003
+ },
  "sanctus-tap": {
   "varianten": [
    {

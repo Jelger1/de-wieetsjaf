@@ -82,8 +82,13 @@
         ],
         "_bron": "Guestplan-services 'Alpine Gondel Dining evening/afternoon' (publieke widget-API, 24-11-2026)"
       },
+      "held": {
+        "_uitleg": "Bovenaan de gondelpagina: foto (ook zonder JavaScript en bij 'minder beweging') met daaroverheen de video uit assets/video (gemaakt met scripts/gondel-held-video.py).",
+        "afbeelding": "gondel-held",
+        "video": "gondel-held"
+      },
       "afbeeldingen": [
-        "gondel-06",
+        "gondel-proost",
         "gondel-03",
         "gondel-09",
         "gondel-04",

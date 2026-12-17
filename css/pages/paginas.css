@@ -38,14 +38,48 @@
 .gangen__oms { display: block; margin-top: 0.2rem; }
 
 /* Alpine Gondel Dining */
-/* Gondel-held: naadblok (zie components.css) */
+/* Gondel-held: naadblok (zie components.css), met de titel apart (.gondel-held__kop).
+   Telefoon/tablet: titel bovenaan op groen, dan de video, dan het logo op de naad en de rest van de tekst.
+   Zo staat 'Alpine Gondel Dining' meteen in beeld zonder tekst over de video.
+   Vanaf 60rem: video links over de volle hoogte, titel en tekst samen rechts, logo op de verticale naad. */
 .gondel-held .naadblok__band { padding-bottom: var(--s-6); }
+.gondel-held__kop { display: grid; gap: var(--s-3); justify-items: center; text-align: center; padding-block: var(--s-5); }
 .gondel-held .kruimel ol { justify-content: center; }
-@media (min-width: 60rem) { .gondel-held .kruimel ol { justify-content: flex-start; } }
+@media (max-width: 59.99rem) {
+  /* De huidige pagina staat al groot in de titel eronder */
+  .gondel-held .kruimel li[aria-current] { display: none; }
+}
+@media (min-width: 60rem) {
+  .gondel-held { grid-template-rows: 1fr auto auto 1fr; }
+  .gondel-held .held-media { grid-column: 1; grid-row: 1 / -1; }
+  .gondel-held__kop {
+    grid-column: 2; grid-row: 2; justify-items: start; text-align: left; margin: 0; max-width: 46rem;
+    padding-block: var(--s-8) var(--s-2); padding-inline: clamp(5.5rem, 7vw, 8rem) clamp(2rem, 5vw, 6rem);
+  }
+  .gondel-held .kruimel ol { justify-content: flex-start; }
+  /* Logo op de naad van het hele blok, niet alleen van de band: kolom 1 is 5/11 van de breedte */
+  .gondel-held .naadblok__band { grid-column: 2; grid-row: 3; position: static; padding-top: 0; }
+  .gondel-held .naadblok__logo { left: calc(100% * 5 / 11); top: 50%; }
+  .gondel-held .naadblok__tekst { margin: 0; }
+}
 .gondel-held .kruimel a, .gondel-held .kruimel li { color: rgb(245 230 197 / 0.85); }
 .gondel-held .kruimel li + li::before { color: rgb(245 230 197 / 0.5); }
 .gondel-held h1 { font-size: clamp(3rem, 2rem + 5vw, 6rem); }
 .gondel-held .ondertitel { color: var(--c-salie); }
+/* Beeld bovenaan: foto met daaroverheen de video (js/modules/held-video.js). Op de telefoon vierkant, zodat de
+   titel meteen in beeld staat; de video is 4:5 en staat met het belangrijkste in het midden, dus vierkant snijdt
+   alleen wat plafond en tafelrand weg. Geen waas over het beeld: de titel staat eronder in de groene band. */
+.held-media { position: relative; overflow: hidden; background: var(--c-bosgroen); }
+.held-media__foto { display: block; }
+.gondel-held .held-media__foto img { aspect-ratio: 1 / 1; object-position: 50% 50%; }
+@media (min-width: 40rem) { .gondel-held .held-media__foto img { aspect-ratio: 5 / 4; } }
+@media (min-width: 60rem) { .gondel-held .held-media__foto img { aspect-ratio: auto; } }
+.held-media__video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 700ms var(--ease-uit);
+}
+.held-media.speelt .held-media__video { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .held-media__video { transition: none; } }
 .gondel-menu h2 { text-align: center; }
 .gondel-menu > .container > .ondertitel { text-align: center; color: var(--c-salie); }
 .gondel-gangen { list-style: none; padding: 0; display: grid; gap: var(--s-6); margin-top: var(--s-7); counter-reset: gang; }

@@ -445,6 +445,44 @@ test('uitverkochte evenementen: geen reserveerknop, wel "Uitverkocht", ook voor 
   expect(ld.find((j) => j['@type'] === 'Event')?.offers?.availability).toBe('https://schema.org/SoldOut');
 });
 
+test('Gondelpagina: titel meteen in beeld op de telefoon, video speelt pas na het laden en zonder bediening', async ({ page, browserName }) => {
+  await blokkeerExtern(page);
+  const fouten = volgFouten(page);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/arrangementen/alpine-gondel-dining/');
+  // Titel volledig zichtbaar boven de vaste balk onderin (Bel/Route/Reserveer)
+  const h1 = await page.locator('h1').boundingBox();
+  expect(h1.y + h1.height).toBeLessThan(600);
+  await expect(page.locator('h1')).toHaveText(/Alpine\s*Gondel Dining/);
+  const blok = page.locator('[data-held-video]');
+  await expect(blok.locator('img')).toHaveAttribute('fetchpriority', 'high');
+  const video = blok.locator('video');
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('loop', true);
+  await expect(video).not.toHaveAttribute('controls');
+  await expect(blok.locator('button')).toHaveCount(0);
+  // AV1-webm speelt in Chromium en Firefox; de WebKit-build van Playwright kan dat niet overal
+  if (browserName !== 'webkit') await expect(blok).toHaveClass(/speelt/, { timeout: 10_000 });
+  expect(fouten.filter((f) => !f.includes('Failed to load resource'))).toEqual([]);
+});
+
+test('Gondelpagina met ‘minder beweging’: alleen de foto, niets van de video geladen', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const videoVerzoeken = [];
+  page.on('request', (r) => { if (r.url().includes('/assets/video/')) videoVerzoeken.push(r.url()); });
+  await page.goto('/arrangementen/alpine-gondel-dining/');
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(500);
+  const video = page.locator('[data-held-video] video');
+  // Bronnen staan in data-src: zonder start door het script heeft de video geen bron en haalt hij niets op
+  expect(await video.evaluate((v) => ({ bron: v.currentSrc, data: v.readyState, gepauzeerd: v.paused })))
+    .toEqual({ bron: '', data: 0, gepauzeerd: true });
+  expect(videoVerzoeken).toEqual([]);
+  await expect(page.locator('[data-held-video]')).not.toHaveClass(/speelt/);
+  await expect(page.locator('[data-held-video] img')).toBeVisible();
+});
+
 test("Beermonday-video's: niets laden vóór een klik, daarna de eigen speler met bediening", async ({ page }) => {
   // Alleen de bediening; afspelen zelf kan de Playwright-Chromium niet (geen H.264)
   await blokkeerExtern(page);

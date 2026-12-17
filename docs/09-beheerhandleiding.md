@@ -114,6 +114,7 @@ De papieren kaart staat als pdf in `assets/downloads/` en wordt op `/menukaart/`
 
 - `actief: false` haalt een arrangement van de site; `tot: "2027-01-21"` laat het na die datum automatisch verdwijnen.
 - `uitgelicht: true`: het arrangement staat groot op de homepage (één tegelijk).
+- `afbeeldingen`: de eerste foto staat op de homepage en in het overzicht op `/arrangementen/`. Kies daarvoor een liggende foto: op de telefoon toont de site hem in 4:3. Bij de gondels is dat `gondel-proost`.
 - `archiveren: true`: de pagina blijft bestaan met de melding “niet te boeken” (zonder indexering); `false`: de pagina verdwijnt.
 - Guestplan-services staan onder `reserveren` (`guestplanService` of een lijst `diensten`).
 
@@ -145,6 +146,22 @@ De speler is eigen werk in de huisstijl (`js/modules/video.js`, sjabloon in `src
 3. Voeg de still toe in `data/afbeeldingen.json` (sleutel `bm-video-naam`, breedtes `[480, 960]`) en draai `npm run images`.
 4. Voeg een regel toe in `data/agenda.json` → Beermonday → `videos` (nieuwste bovenaan): `titel`, `datum` (of `null`), `bestand`, `poster`, `duur` in seconden, `ondertiteld` en `maker` (naam en website van wie de video maakte, nu `Filmerij`, https://filmerij.nl/). Hebben alle video's dezelfde maker, dan staat er één regel onder het overzicht ("Video's gemaakt door Filmerij"). Anders staat de maker bij elke video. De maker komt ook in `humans.txt`.
 5. **Een video vervangen? Geef het nieuwe bestand een nieuwe naam** (bijvoorbeeld `-v2`). Bestanden in `assets/` worden een jaar in de browser bewaard, dus onder dezelfde naam ziet een terugkerende bezoeker nog de oude video.
+
+### Video bovenaan de gondelpagina
+
+Bovenaan `/arrangementen/alpine-gondel-dining/` loopt de bewerkte Instagram-reel als stille loop, zonder knoppen. Hij staat over een foto heen (`held.afbeelding` in `data/arrangementen.json`, nu `gondel-held`).
+- De video start pas als de pagina helemaal geladen is. Daardoor blijven de foto, de titel en de knoppen even snel als zonder video.
+- Wie op de telefoon of computer ‘minder beweging’ of databesparing aan heeft staan, ziet alleen de foto. Zonder JavaScript ook.
+- Buiten beeld pauzeert de video.
+- Bestanden: `assets/video/gondel-held.webm` (AV1, ± 1,8 MB) en `gondel-held.mp4` (H.264, ± 2,1 MB, voor oudere iPhones). Beide zijn 720×900 en ± 16 seconden.
+- Opmaak: `css/pages/paginas.css`. Script: `js/modules/held-video.js`.
+
+Andere video erin zetten:
+1. Pas het pad naar de bron aan in `scripts/gondel-held-video.py` en draai `python scripts/gondel-held-video.py`.
+   - Het script snijdt een 4:5-uitsnede uit het midden van een staande video.
+   - Op telefoons toont de site daar weer het vierkante midden van. Zorg dus dat in elk shot de gondel en het eten in het midden staan.
+2. Gebruik een nieuwe naam (zie punt 5 hierboven): hernoem de uitvoer en zet die naam bij `held.video` in `data/arrangementen.json`.
+3. Weg met de video? Haal `video` weg bij `held`. Dan staat er alleen de foto.
 
 Let op bij nieuwe video's:
 - **Ondertitels.** Wordt er gesproken? Zet dan ondertitels in beeld, want veel mensen kijken zonder geluid en het is beter voor de toegankelijkheid.

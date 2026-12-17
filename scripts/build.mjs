@@ -268,7 +268,7 @@ const basisPad = new URL(basisUrl).pathname.replace(/\/$/, '');
 if (basisPad) {
   const pre = (u) => (u.startsWith('/') && !u.startsWith('//') && !u.startsWith(`${basisPad}/`) ? basisPad + u : u);
   const herschrijf = (s) => s
-    .replace(/\b(href|src|action|poster)="(\/[^"]*)"/g, (_, a, u) => `${a}="${pre(u)}"`)
+    .replace(/\b(href|src|action|poster|src-webm|src-mp4)="(\/[^"]*)"/g, (_, a, u) => `${a}="${pre(u)}"`)
     .replace(/\b(srcset|imagesrcset)="([^"]*)"/g, (_, a, v) => `${a}="${v.split(',').map((d) => pre(d.trim())).join(', ')}"`)
     .replace(/url\((["']?)(\/[^)"']*)\1\)/g, (_, q, u) => `url(${q}${pre(u)}${q})`)
     .replace(/"(start_url|src|apiPad)":\s*"(\/[^"]*)"/g, (_, k, u) => `"${k}":"${pre(u)}"`)
