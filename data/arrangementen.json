@@ -3,13 +3,16 @@
   "items": [
     {
       "id": "alpine-gondel-dining",
-      "titel": "Alpine Gondel",
-      "ondertitel": "Nieuw: Bites & Drinks, al vanaf 2 personen",
+      "titel": "Borrelen of dineren in een gondel",
+      "kop": [
+        "Borrelen of dineren",
+        "in een gondel"
+      ],
       "actief": true,
       "uitgelicht": true,
       "vanaf": "2026-11-01",
       "tot": "2027-01-21",
-      "kort": "Jullie eigen verwarmde gondel op ons terras aan de Markt. Kom borrelen of uit eten: met Bites & Drinks al vanaf 2 personen, of met ons vaste 2-gangenmenu.",
+      "kort": "Jullie eigen verwarmde gondel op ons terras aan de Markt in Kerkrade. Nieuw: Bites & Drinks, al vanaf 2 personen. Of kies ons vaste 2-gangenmenu.",
       "prijs": "Vanaf € 25 p.p.",
       "feiten": [
         [
@@ -77,13 +80,13 @@
       },
       "afbeeldingen": [
         "gondel-proost",
-        "gondel-03",
-        "gondel-09",
-        "gondel-04",
-        "gondel-11",
+        "gondel-buiten",
+        "gondel-plank",
+        "gondel-tafel",
+        "gondel-gasten",
         "gondel-07"
       ],
-      "bron": "Instagram-campagne Alpine Gondel Dining (V3, nov. 2026), fotografie Gondola; Bites & Drinks: Micha (app, 21-12-2026)",
+      "bron": "Instagram-campagne Alpine Gondel Dining (V3, nov. 2026), fotografie Gondola; Bites & Drinks: Micha (app, 21-12-2026); foto's pagina: kerstshoot 3-12-2026 (map Kerst)",
       "archiveren": true,
       "periode": "Tot en met 21 januari 2027",
       "opties": [
@@ -111,8 +114,7 @@
             }
           ],
           "daarna": {
-            "titel": "Jullie kiezen",
-            "tekst": "Borrel verder met een goed glas wijn of speciaalbier, bestel nog wat lekkers of dineer uitgebreid à la carte. Het kan allemaal."
+            "tekst": "Daarna kiezen jullie zelf: borrel verder met een goed glas wijn of speciaalbier, bestel nog wat lekkers of dineer uitgebreid à la carte."
           }
         },
         {
@@ -137,8 +139,7 @@
             }
           ],
           "daarna": {
-            "titel": "Alpine Shared Dining",
-            "tekst": "Een selectie warme, winterse gerechten om samen te delen, in de vertrouwde shared-diningstijl van Dé Wieëtsjaf."
+            "tekst": "Daarna komen er warme, winterse gerechten op tafel om samen te delen, in de vertrouwde shared-diningstijl van Dé Wieëtsjaf."
           }
         }
       ],
@@ -149,7 +150,7 @@
     },
     {
       "id": "kerstmenu-2026",
-      "titel": "Kerstmenu 2026",
+      "titel": "Kerstmenu op 1e en 2e Kerstdag",
       "ondertitel": "1e & 2e Kerstdag",
       "actief": true,
       "uitgelicht": false,

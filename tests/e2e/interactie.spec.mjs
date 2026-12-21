@@ -453,7 +453,7 @@ test('Gondelpagina: titel meteen in beeld op de telefoon, video speelt pas na he
   // Titel volledig zichtbaar boven de vaste balk onderin (Bel/Route/Reserveer)
   const h1 = await page.locator('h1').boundingBox();
   expect(h1.y + h1.height).toBeLessThan(600);
-  await expect(page.locator('h1')).toHaveText(/Alpine\s*Gondel/);
+  await expect(page.locator('h1')).toHaveText(/Borrelen of dineren\s*in een gondel/);
   const blok = page.locator('[data-held-video]');
   await expect(blok.locator('img')).toHaveAttribute('fetchpriority', 'high');
   const video = blok.locator('video');

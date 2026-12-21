@@ -65,9 +65,8 @@ ${seizoen ? html`
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo')}
     <div class="container container--smal naadblok__tekst">
-      <h2 id="seizoen-titel">${esc(seizoen.titel.split(' ').slice(0, 1).join(' '))}<br><span class="accent streep">${esc(seizoen.titel.split(' ').slice(1).join(' '))}</span></h2>
-      <p class="ondertitel">${esc(seizoen.periode || seizoen.ondertitel)}</p>
-      <p class="lead">${esc(seizoen.kort)}</p>
+      <h2 id="seizoen-titel">${esc(seizoen.kop?.[0] ?? seizoen.titel.split(' ').slice(0, 1).join(' '))}<br><span class="accent streep">${esc(seizoen.kop?.[1] ?? seizoen.titel.split(' ').slice(1).join(' '))}</span></h2>
+      <p class="lead">${esc(seizoen.kort)}${seizoen.periode ? ` ${esc(seizoen.periode)}.` : ''}</p>
       <div class="knoppen naadblok__knoppen">
         ${seizoen.opties?.length
           ? `<a class="knop" href="/arrangementen/${seizoen.id}/#kiezen">Kies en reserveer</a>`

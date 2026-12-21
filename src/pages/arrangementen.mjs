@@ -73,7 +73,6 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
     <article class="arr ${i % 2 ? 'arr--om' : ''}" data-eind="${esc(a.tot || '9999-12-31')}">
       ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--43 arr__foto', sizes: '(min-width: 56rem) 34rem, 100vw', ...(i === 0 ? { laden: 'eager', prioriteit: true } : {}) }) : `<div class="arr__typo" aria-hidden="true"><span>${esc(a.titel)}</span></div>`}
       <div class="arr__tekst stapel">
-        <p class="ondertitel">${esc(a.ondertitel || '')}</p>
         <h2><a href="/arrangementen/${a.id}/">${esc(a.titel)}</a></h2>
         <p>${esc(a.kort)}</p>
         ${a.prijs ? `<p class="arr__prijs">${esc(a.prijs)}</p>` : ''}
@@ -123,13 +122,12 @@ ${isGondel ? html`
 <section class="gondel-held naadblok donker">
   <div class="container container--smal gondel-held__kop">
     <nav class="kruimel" aria-label="Kruimelpad"><ol><li><a href="/">Home</a></li><li><a href="/arrangementen/">Arrangementen</a></li><li aria-current="page">${esc(a.titel)}</li></ol></nav>
-    <h1>Alpine<br><span class="accent streep">Gondel</span></h1>
+    <h1>${a.kop ? `${esc(a.kop[0])}<br><span class="accent streep">${esc(a.kop[1])}</span>` : esc(a.titel)}</h1>
   </div>
   ${heldMedia(ctx, a)}
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo', { laden: 'eager' })}
     <div class="container container--smal naadblok__tekst">
-      <p class="ondertitel">${esc(a.ondertitel)}</p>
       <p class="lead">${esc(a.kort)}</p>
       <div class="knoppen naadblok__knoppen">${reserveer}</div>
     </div>
@@ -152,7 +150,7 @@ ${isGondel ? html`
   <div class="container">
     <h2 id="gm-titel">Altijd eerst de <span class="accent streep">Alpenplank</span></h2>
     <p class="lead gondel-menu__plank"><strong>${esc(a.gangen[0].titel)}:</strong> ${esc(a.gangen[0].tekst)}</p>
-    <ol class="gondel-gangen">${(a.opties || []).map((o) => `<li><p class="ondertitel">Daarna bij ${esc(o.titel)}</p><h3>${esc(o.daarna.titel)}</h3><p>${esc(o.daarna.tekst)}</p></li>`)}</ol>
+    <ol class="gondel-gangen">${(a.opties || []).map((o) => `<li><h3>${esc(o.titel)}</h3><p>${esc(o.daarna.tekst)}</p></li>`)}</ol>
     <p class="klein gondel-menu__noot">Dranken worden apart berekend.</p>
   </div>
 </section>

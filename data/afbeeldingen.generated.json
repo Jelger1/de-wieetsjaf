@@ -555,6 +555,82 @@
   "fallback": "gondel-11-480.jpg",
   "ratio": 0.6667
  },
+ "gondel-buiten": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 720
+   },
+   {
+    "w": 800,
+    "h": 1200
+   },
+   {
+    "w": 1200,
+    "h": 1800
+   },
+   {
+    "w": 1600,
+    "h": 2400
+   }
+  ],
+  "fallback": "gondel-buiten-480.jpg",
+  "ratio": 0.6667
+ },
+ "gondel-plank": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 720
+   },
+   {
+    "w": 800,
+    "h": 1200
+   },
+   {
+    "w": 1200,
+    "h": 1800
+   }
+  ],
+  "fallback": "gondel-plank-480.jpg",
+  "ratio": 0.6667
+ },
+ "gondel-tafel": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 720
+   },
+   {
+    "w": 800,
+    "h": 1200
+   },
+   {
+    "w": 1200,
+    "h": 1800
+   }
+  ],
+  "fallback": "gondel-tafel-480.jpg",
+  "ratio": 0.6667
+ },
+ "gondel-gasten": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 720
+   },
+   {
+    "w": 800,
+    "h": 1200
+   },
+   {
+    "w": 1200,
+    "h": 1800
+   }
+  ],
+  "fallback": "gondel-gasten-480.jpg",
+  "ratio": 0.6666
+ },
  "gondel-proost": {
   "varianten": [
    {

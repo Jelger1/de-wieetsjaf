@@ -104,6 +104,7 @@
 .gondel-optie__punten li:first-child { font-weight: 700; }
 .gondel-optie__actie { margin-top: auto; padding-top: var(--s-4); display: grid; gap: var(--s-3); }
 .gondel-wisselen { max-width: 46rem; margin: var(--s-7) auto 0; display: grid; gap: var(--s-2); }
+.gondel-kies + .sectie:not(.donker) { padding-top: 0; }
 
 .gondel-menu h2 { text-align: center; }
 .gondel-menu > .container > .ondertitel { text-align: center; color: var(--c-salie); }
