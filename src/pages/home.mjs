@@ -69,10 +69,12 @@ ${seizoen ? html`
       <p class="ondertitel">${esc(seizoen.periode || seizoen.ondertitel)}</p>
       <p class="lead">${esc(seizoen.kort)}</p>
       <div class="knoppen naadblok__knoppen">
-        ${(seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
-          .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
+        ${seizoen.opties?.length
+          ? `<a class="knop" href="/arrangementen/${seizoen.id}/#kiezen">Kies en reserveer</a>`
+          : (seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
+            .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
       </div>
-      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">Menu, tijden en aanbetaling</a>
+      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">${seizoen.opties?.length ? 'Prijzen, tijden en aanbetaling' : 'Menu, tijden en aanbetaling'}</a>
     </div>
     <div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>
   </div>

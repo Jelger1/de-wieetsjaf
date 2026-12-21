@@ -13,7 +13,7 @@ const hanken = b64('assets/fonts/hanken-grotesk.woff2');
 
 const BEELDEN = [
   { uit: 'og-standaard.jpg', foto: 'assets/images/interieur-bar-800.webp', kop: 'Restaurant & speciaalbier', sub: 'Markt 47 · Kerkrade · sinds 2008' },
-  { uit: 'og-gondel.jpg', foto: 'assets/images/gondel-06-1200.webp', kop: 'Alpine Gondel Dining', sub: 'Je eigen privégondel · 4 tot 6 personen' },
+  { uit: 'og-gondel.jpg', foto: 'assets/images/gondel-06-1200.webp', kop: 'Alpine Gondel', sub: 'Borrelen of dineren · 2 tot 6 personen' },
   { uit: 'og-bierkaart.jpg', foto: 'assets/images/sanctus-tap-800.webp', kop: 'Bierkaart', sub: '200+ speciaalbieren · Sanctus van de tap' },
   { uit: 'og-menukaart.jpg', foto: 'assets/images/gerechten-tafel-600.webp', kop: 'Menukaart', sub: 'Lunch · Diner · Borrel' },
 ];

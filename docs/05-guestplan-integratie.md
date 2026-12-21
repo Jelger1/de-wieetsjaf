@@ -10,6 +10,7 @@
 | Restaurant-ID bij Guestplan | 5078 (uit de widget-API, ter info) | Netwerkverkeer bij openen van de widget |
 | Directe link (zonder JavaScript) | `https://guestplan.io/?i=9f563a…1d9` | Huidige site; geeft HTTP 200 (volledige reserveringspagina) |
 | Servicelink kerstmenu | `https://widget.guestplan.com/?id=4MgTmJ409f563a…&locale=nl` → servicecode **4MgTmJ4** | Huidige kerstmenupagina |
+| Gondel Bites & Drinks (21-12-2026) | **C8H5hB5** avond · **KYXbsSr** middag. Links van de eigenaar (app, 21-12-2026). Plank € 25 p.p., daarna vrij bestellen; 2–6 p.; aanvang 12–14 / 17–19 uur; aanbetaling € 50 per gondel | Micha (app) |
 | Services (publieke widget-API, 24-11-2026) | **LzwJrAP** Alpine Gondel Dining evening (23-11-2026 t/m 21-01-2027, start 17:00–18:00, 4–6 p., 180 min, aanbetaling € 100) · **8BFcwYf** idem afternoon (start 12:00–13:00) · **4MgTmJ4** Kerst 2026 (25–26 dec, start 18:00–19:00, aanbetaling € 25 p.p.) · **JZUP2ap** Volkstoneel Menu (26–28 nov, 3 gangen € 40,50) · **95qZvh6**/**SDNvxND** restaurant laag/hoog zitten | Gelezen uit het netwerkverkeer bij openen van de widget (niets gereserveerd) |
 
 Alles staat centraal in `data/integraties.json` → `reserveren.guestplan`.

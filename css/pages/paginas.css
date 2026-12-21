@@ -80,8 +80,35 @@
 }
 .held-media.speelt .held-media__video { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .held-media__video { transition: none; } }
+/* Gondel: twee opties naast elkaar. Bites & Drinks (uitgelicht) in bosgroen, het menu op een beige paneel,
+   zodat je in één oogopslag ziet welke nieuw is. Knoppen staan onderaan, ook als de teksten verschillen in lengte. */
+.gondel-kies__titel, .gondel-kies__lead { text-align: center; }
+.gondel-kies__lead { max-width: var(--max-tekst); margin: var(--s-3) auto 0; }
+.gondel-opties { display: grid; gap: var(--s-6); margin-top: var(--s-7); }
+@media (min-width: 52rem) { .gondel-opties { grid-template-columns: 1fr 1fr; align-items: stretch; } }
+.gondel-optie {
+  position: relative; display: flex; flex-direction: column; gap: var(--s-3);
+  background: var(--c-paneel); border-radius: var(--r-paneel);
+  padding: var(--s-7) clamp(1.25rem, 3vw, 2.5rem) var(--s-6);
+}
+.gondel-optie--uitgelicht { background: var(--c-bosgroen); }
+.gondel-optie__label { position: absolute; top: 0; left: clamp(1.25rem, 3vw, 2.5rem); transform: translateY(-50%); margin: 0; }
+.gondel-optie--uitgelicht .gondel-optie__label { background: var(--c-goud); color: var(--c-bosgroen); }
+.gondel-optie__titel { font-size: var(--fs-h2); line-height: 0.95; }
+.gondel-optie__prijs { font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1; letter-spacing: 0.02em; color: var(--c-oker-tekst); }
+.gondel-optie--uitgelicht .gondel-optie__prijs { color: var(--c-goud); }
+.gondel-optie__punten { list-style: none; padding: 0; margin: var(--s-2) 0 0; display: grid; gap: var(--s-2); }
+.gondel-optie__punten li { display: grid; grid-template-columns: 0.55rem 1fr; gap: 0.75rem; align-items: baseline; }
+.gondel-optie__punten li::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--c-oker-tekst); transform: translateY(-0.1em); }
+.gondel-optie--uitgelicht .gondel-optie__punten li::before { background: var(--c-goud); }
+.gondel-optie__punten li:first-child { font-weight: 700; }
+.gondel-optie__actie { margin-top: auto; padding-top: var(--s-4); display: grid; gap: var(--s-3); }
+.gondel-wisselen { max-width: 46rem; margin: var(--s-7) auto 0; display: grid; gap: var(--s-2); }
+
 .gondel-menu h2 { text-align: center; }
 .gondel-menu > .container > .ondertitel { text-align: center; color: var(--c-salie); }
+.gondel-menu__plank { max-width: 46rem; margin: var(--s-4) auto 0; text-align: center; }
+.gondel-menu__noot { text-align: center; margin-top: var(--s-6); }
 .gondel-gangen { list-style: none; padding: 0; display: grid; gap: var(--s-6); margin-top: var(--s-7); counter-reset: gang; }
 @media (min-width: 56rem) { .gondel-gangen { grid-template-columns: 1fr 1fr; gap: var(--s-8); } }
 .gondel-gangen li { border-top: var(--lijn-dik) solid var(--c-goud); padding-top: var(--s-5); display: grid; gap: var(--s-2); }

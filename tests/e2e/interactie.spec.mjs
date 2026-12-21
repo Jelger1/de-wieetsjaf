@@ -453,7 +453,7 @@ test('Gondelpagina: titel meteen in beeld op de telefoon, video speelt pas na he
   // Titel volledig zichtbaar boven de vaste balk onderin (Bel/Route/Reserveer)
   const h1 = await page.locator('h1').boundingBox();
   expect(h1.y + h1.height).toBeLessThan(600);
-  await expect(page.locator('h1')).toHaveText(/Alpine\s*Gondel Dining/);
+  await expect(page.locator('h1')).toHaveText(/Alpine\s*Gondel/);
   const blok = page.locator('[data-held-video]');
   await expect(blok.locator('img')).toHaveAttribute('fetchpriority', 'high');
   const video = blok.locator('video');
@@ -464,6 +464,25 @@ test('Gondelpagina: titel meteen in beeld op de telefoon, video speelt pas na he
   // AV1-webm speelt in Chromium en Firefox; de WebKit-build van Playwright kan dat niet overal
   if (browserName !== 'webkit') await expect(blok).toHaveClass(/speelt/, { timeout: 10_000 });
   expect(fouten.filter((f) => !f.includes('Failed to load resource'))).toEqual([]);
+});
+
+test('Gondelpagina: twee opties (Bites & Drinks en het menu), elk met eigen prijs en eigen Guestplan-diensten', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/arrangementen/alpine-gondel-dining/');
+  const bd = page.locator('#bites-drinks');
+  const menu = page.locator('#shared-menu');
+  await expect(bd.locator('h3')).toHaveText('Bites & Drinks');
+  await expect(bd).toContainText('€ 25 p.p.');
+  await expect(bd).toContainText('2 tot 6 personen');
+  await expect(bd).toContainText('€ 50 aanbetaling');
+  await expect(bd).toContainText('Geen verplicht diner');
+  await expect(menu).toContainText('€ 49,50 p.p.');
+  await expect(menu).toContainText('€ 100 aanbetaling');
+  expect(await bd.locator('[data-reserveer]').evaluateAll((a) => a.map((x) => x.dataset.service))).toEqual(['C8H5hB5', 'KYXbsSr']);
+  expect(await menu.locator('[data-reserveer]').evaluateAll((a) => a.map((x) => x.dataset.service))).toEqual(['LzwJrAP', '8BFcwYf']);
+  // De knop bovenaan springt naar de keuze, niet meteen naar één dienst
+  await expect(page.locator('.gondel-held a.knop')).toHaveAttribute('href', '#kiezen');
+  await expect(page.locator('main')).not.toContainText('Geen à la carte');
 });
 
 test('Gondelpagina met ‘minder beweging’: alleen de foto, niets van de video geladen', async ({ page }) => {
