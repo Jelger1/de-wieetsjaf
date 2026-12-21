@@ -12,8 +12,8 @@
       "uitgelicht": true,
       "vanaf": "2026-11-01",
       "tot": "2027-01-21",
-      "kort": "Jullie eigen verwarmde gondel op ons terras aan de Markt in Kerkrade. Nieuw: Bites & Drinks, al vanaf 2 personen. Of kies ons vaste 2-gangenmenu.",
-      "prijs": "Vanaf € 25 p.p.",
+      "kort": "Jullie eigen verwarmde gondel op ons terras aan de Markt in Kerkrade. Nieuw: Bites & Drinks, € 50 voor de hele gondel. Of kies ons vaste 2-gangenmenu.",
+      "prijs": "Vanaf € 50 per gondel",
       "feiten": [
         [
           "Waar",
@@ -33,7 +33,7 @@
         ],
         [
           "Dranken",
-          "Worden apart berekend"
+          "Bij Bites & Drinks heb je € 25 tegoed voor drankjes. Wat je daarboven drinkt, en bij het Alpine Shared Menu alle dranken, betaal je apart"
         ],
         [
           "Allergieën",
@@ -90,17 +90,17 @@
       "periode": "Tot en met 21 januari 2027",
       "opties": [
         {
-          "_uitleg": "Nieuw sinds 21-12-2026 (Micha, app). Tijden = aanvang. Aanbetaling gaat van de rekening af (gebruiker, 21-12-2026). Duur: zo lang je wilt, niet expliciet noemen. Guestplan: avond C8H5hB5, middag KYXbsSr (links van Micha, 21-12-2026).",
+          "_uitleg": "Nieuw sinds 21-12-2026 (Micha, app). Prijs (Micha bevestigd 21-12-2026, 16.19 uur): de Alpine Brettljause kost € 25 PER GONDEL, niet p.p., en is genoeg voor 6 personen. De € 50 aanbetaling gaat van de rekening af, dus na de plank is er nog € 25 tegoed voor drankjes. Tijden = aanvang. Duur: zo lang je wilt, niet expliciet noemen. Guestplan: avond C8H5hB5, middag KYXbsSr (links van Micha, 21-12-2026).",
           "id": "bites-drinks",
           "label": "Nieuw",
           "titel": "Bites & Drinks",
-          "prijs": "Alpenplank € 25 p.p.",
-          "kort": "Jullie beginnen met de Alpine Brettljause, onze rijkgevulde Alpenplank. Daarna bepalen jullie zelf: gezellig borrelen, nog wat lekkers bestellen of uitgebreid à la carte dineren.",
+          "prijs": "€ 50 voor de hele gondel",
+          "kort": "Daarvoor krijgen jullie de Alpine Brettljause, onze rijkgevulde Alpenplank, en € 25 tegoed voor drankjes. Daarna bepalen jullie zelf: verder borrelen, nog wat lekkers bestellen of uitgebreid à la carte dineren.",
           "punten": [
             "Geen verplicht diner",
             "2 tot 6 personen",
             "Aanvang ’s avonds tussen 17.00 en 19.00 uur, ’s middags tussen 12.00 en 14.00 uur",
-            "€ 50 aanbetaling per gondel, die gaat van de rekening af"
+            "De € 50 betaal je bij het reserveren. Wat je daarna nog bestelt, reken je achteraf af"
           ],
           "diensten": [
             {
@@ -148,10 +148,10 @@
         "Een gewone tafel gereserveerd en toch liever in de gondel? Annuleer je reservering en boek hierboven een gondel."
       ],
       "plank": {
-        "_uitleg": "Blok 'Wat ligt er op de Alpenplank?' op de gondelpagina. Prijzen: Micha, app 21-12-2026 (plank € 25 p.p. bij Bites & Drinks; bij het menu is de plank de 1e gang).",
-        "tekst": "Kazen, fijne vleeswaren, brood en verrassende lekkernijen. De plank staat midden op tafel, zodat iedereen ervan kan pakken.",
+        "_uitleg": "Blok 'Wat ligt er op de Alpenplank?' op de gondelpagina. Prijzen: Micha, app 21-12-2026 (plank € 25 per gondel bij Bites & Drinks, niet p.p., genoeg voor 6 personen; bij het menu is de plank de 1e gang).",
+        "tekst": "Kazen, fijne vleeswaren, brood en verrassende lekkernijen. De plank staat midden op tafel, zodat iedereen ervan kan pakken. Eén plank is genoeg voor de hele gondel, ook met z’n zessen.",
         "uitleg": "Bij ons heet hij de Alpine Brettljause, naar de klassieke plank uit de Oostenrijkse berghut. Hij staat bij allebei de opties als eerste op tafel.",
-        "prijs": "Bij Bites & Drinks betaal je € 25 p.p. voor de plank. Bij het Alpine Shared Menu is de plank de eerste gang."
+        "prijs": "Bij Bites & Drinks kost de plank € 25 voor de hele gondel, niet per persoon. Bij het Alpine Shared Menu is hij de eerste gang."
       }
     },
     {

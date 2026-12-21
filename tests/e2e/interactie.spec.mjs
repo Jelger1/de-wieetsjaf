@@ -472,9 +472,12 @@ test('Gondelpagina: twee opties (Bites & Drinks en het menu), elk met eigen prij
   const bd = page.locator('#bites-drinks');
   const menu = page.locator('#shared-menu');
   await expect(bd.locator('h3')).toHaveText('Bites & Drinks');
-  await expect(bd).toContainText('€ 25 p.p.');
+  // Bites & Drinks kost € 50 per gondel (plank € 25 voor de hele gondel + € 25 drankentegoed), nooit p.p. (Micha 21-12-2026)
+  await expect(bd).toContainText('€ 50 voor de hele gondel');
+  await expect(bd).toContainText('€ 25 tegoed voor drankjes');
+  await expect(bd).not.toContainText('p.p.');
   await expect(bd).toContainText('2 tot 6 personen');
-  await expect(bd).toContainText('€ 50 aanbetaling');
+  await expect(page.locator('.gondel-plank')).toContainText('€ 25 voor de hele gondel, niet per persoon');
   await expect(bd).toContainText('Geen verplicht diner');
   await expect(menu).toContainText('€ 49,50 p.p.');
   await expect(menu).toContainText('€ 100 aanbetaling');
