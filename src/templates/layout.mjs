@@ -28,13 +28,20 @@ function navLink(item, actief, klasse = '') {
   return `<li><a href="${item.href}"${huidig}${klasse ? ` class="${klasse}"` : ''}>${esc(item.label)}</a></li>`;
 }
 
-export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'knop', service = null, bron = '' } = {}) {
+export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'knop', service = null, bron = '', aria = '' } = {}) {
   const g = ctx.integraties.reserveren.guestplan;
   const href = service ? g.serviceLink.replace('{service}', service).replace('{accessKey}', g.accessKey) : g.directeLink;
-  return `<a class="${klasse}" href="${esc(href)}" data-reserveer${service ? ` data-service="${esc(service)}"` : ''}${bron ? ` data-bron="${esc(bron)}"` : ''} rel="noopener">${esc(tekst)}</a>`;
+  return `<a class="${klasse}" href="${esc(href)}" data-reserveer${service ? ` data-service="${esc(service)}"` : ''}${bron ? ` data-bron="${esc(bron)}"` : ''}${aria ? ` aria-label="${esc(aria)}"` : ''} rel="noopener">${esc(tekst)}</a>`;
 }
 
-function kop(ctx, actief) {
+// Vaste Reserveer-knoppen (kop, actiebalk, zwevend). Een pagina met eigen keuzes (de gondelpagina) geeft
+// reserveerAnker mee: dan springen die knoppen naar de keuzes op de pagina, in plaats van het gewone
+// tafelreserveren te openen. Zo boekt niemand per ongeluk een gewone tafel terwijl hij een gondel zoekt.
+function vasteReserveerKnop(ctx, anker, opts) {
+  return anker ? `<a class="${opts.klasse}" href="${esc(anker.href)}">${esc(anker.tekst?.[opts.bron] || opts.tekst)}</a>` : reserveerKnop(ctx, opts);
+}
+
+function kop(ctx, actief, anker = null) {
   return html`
 <header class="site-kop">
   <div class="container site-kop__binnen">
@@ -43,7 +50,7 @@ function kop(ctx, actief) {
       <ul class="hoofdnav__lijst">${NAVIGATIE.map((n) => navLink(n, actief))}</ul>
     </nav>
     <div class="site-kop__acties">
-      ${reserveerKnop(ctx, { tekst: 'Reserveer', klasse: 'knop knop--reserveer', bron: 'kop' })}
+      ${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer', klasse: 'knop knop--reserveer', bron: 'kop' })}
       <button class="navknop" type="button" aria-expanded="false" aria-controls="navpaneel"><svg class="icoon navknop__icoon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path class="navknop__lijn navknop__lijn--1" d="M3 6.5h18"/><path class="navknop__lijn navknop__lijn--2" d="M3 12h18"/><path class="navknop__lijn navknop__lijn--3" d="M3 17.5h18"/></svg><span class="navknop__tekst">Menu</span></button>
     </div>
   </div>
@@ -67,7 +74,7 @@ function kop(ctx, actief) {
 export const MAKER = { naam: 'JelgersDesign', url: 'https://jelgersdesign.nl/', persoon: 'Jelger Sieler' };
 const MAKER_LOGO = '<svg class="site-voet__maker-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#080a0d"/><g transform="translate(91 102.2) scale(1.3043)"><path fill="#03bcca" d="M244.05,41.54l-56.7,39.7-9.35-4.97-21.23-11.27-13.63-7.23c-.8-.43-1.77-.37-2.52.15l-12.5,8.75-.19-.1-57.35-30.45,13.72-9.6,17.93-12.56c23.79-16.66,54.91-18.57,80.56-4.95l15.74,8.36,14.93,7.93,21.23,11.27,9.35,4.97Z"/><path fill="#f3fffd" d="M253,149.99l-56.77,39.75-27.91,19.54-17.95,12.57c-23.79,16.66-54.91,18.57-80.56,4.95l-23.48-12.46-27.9-14.81-9.35-4.96,56.72-39.72,9.35,4.96,26.6,14.12c.8.43,1.77.37,2.52-.15l23.47-16.43c1.48-1.03,1.34-3.27-.25-4.11l-24.41-12.96-9.35-4.96-21.23-11.27,56.77-39.75,21.23,11.27,9.35,4.96,27.9,14.81,65.28,34.65Z"/><polygon fill="#f10067" points="114.31 76.36 57.54 116.11 0 85.57 56.77 45.81 114.31 76.36"/></g></svg>';
 
-function voet(ctx, pad = '') {
+function voet(ctx, pad = '', anker = null) {
   const s = ctx.site;
   const j = s.juridisch;
   const juridischeRegel = [j.statutaireNaam, j.kvkNummer && `KvK ${j.kvkNummer}`, j.btwId && `btw ${j.btwId}`].filter(Boolean).join(' · ');
@@ -136,9 +143,9 @@ function voet(ctx, pad = '') {
 <nav class="actiebalk" aria-label="Snelle acties">
   <a href="tel:${s.telefoon.e164}">${icoon('telefoon')}<span>Bel</span></a>
   <a href="${esc(s.routeUrl)}" rel="noopener">${icoon('route')}<span>Route</span></a>
-  ${reserveerKnop(ctx, { tekst: 'Reserveer', klasse: 'actiebalk__reserveer', bron: 'actiebalk' })}
+  ${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer', klasse: 'actiebalk__reserveer', bron: 'actiebalk' })}
 </nav>
-${pad === '/reserveren/' ? '' : `<div class="zwevend-reserveer" data-zwevend-reserveer>${reserveerKnop(ctx, { tekst: 'Reserveer een tafel', klasse: 'knop knop--goud zwevend-reserveer__knop', bron: 'zwevend' })}</div>`}`;
+${pad === '/reserveren/' ? '' : `<div class="zwevend-reserveer" data-zwevend-reserveer>${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer een tafel', klasse: 'knop knop--goud zwevend-reserveer__knop', bron: 'zwevend' })}</div>`}`;
 }
 
 /**
@@ -195,11 +202,11 @@ ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringi
 <body class="${p.bodyKlasse || ''}">
 <a class="skiplink" href="#inhoud">Naar de inhoud</a>
 ${ctx.testmodus ? '<div class="melding melding--testdata" role="status" style="border-radius:0;text-align:center">Lokale testomgeving – niet publiceren</div>' : ''}
-${kop(ctx, p.actief || p.pad)}
+${kop(ctx, p.actief || p.pad, p.reserveerAnker)}
 <main id="inhoud" tabindex="-1">
 ${p.inhoud}
 </main>
-${voet(ctx, p.pad)}
+${voet(ctx, p.pad, p.reserveerAnker)}
 ${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="/js/meta-pixel.js?v=${ctx.versie}" data-pixel="${esc(ctx.metaPixel.id)}" data-domeinen="${esc((ctx.metaPixel.domeinen || []).join(','))}"></script>
 ` : ''}${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
 </body>

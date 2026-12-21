@@ -106,20 +106,10 @@
 .gondel-wisselen { max-width: 46rem; margin: var(--s-7) auto 0; display: grid; gap: var(--s-2); }
 .gondel-kies + .sectie:not(.donker) { padding-top: 0; }
 
-.gondel-menu h2 { text-align: center; }
-.gondel-menu > .container > .ondertitel { text-align: center; color: var(--c-salie); }
-.gondel-menu__plank { max-width: 46rem; margin: var(--s-4) auto 0; text-align: center; }
-.gondel-menu__noot { text-align: center; margin-top: var(--s-6); }
-.gondel-gangen { list-style: none; padding: 0; display: grid; gap: var(--s-6); margin-top: var(--s-7); counter-reset: gang; }
-@media (min-width: 56rem) { .gondel-gangen { grid-template-columns: 1fr 1fr; gap: var(--s-8); } }
-.gondel-gangen li { border-top: var(--lijn-dik) solid var(--c-goud); padding-top: var(--s-5); display: grid; gap: var(--s-2); }
-.gondel-gangen .ondertitel { color: var(--c-goud); }
-.gondel-extras { margin-top: var(--s-8); text-align: center; display: grid; gap: var(--s-3); justify-items: center; }
-.gondel-extras .reeks { justify-content: center; }
-.weetjes { list-style: none; padding: 0; display: grid; gap: var(--s-6); margin-top: var(--s-6); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.weetjes li { background: var(--c-bosgroen); color: var(--c-creme); padding: var(--s-6) var(--s-5); display: grid; gap: var(--s-2); justify-items: center; text-align: center; }
-.weetjes h3 { color: var(--c-goud); font-size: var(--fs-h3); }
-.weetjes__icoon { width: 7rem; height: auto; margin-bottom: var(--s-2); }
+/* Wat ligt er op de Alpenplank? (donker) · Goed om te weten · Zo ziet het eruit */
+.gondel-plank__prijs { color: var(--c-goud); font-weight: 700; }
+.gondel-feiten + .gondel-sfeer { padding-top: 0; }
+.gondel-sfeer__lead { max-width: var(--max-tekst); margin-top: var(--s-4); }
 .gondel-galerij { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); margin-top: var(--s-7); }
 @media (max-width: 40rem) { .gondel-galerij { grid-template-columns: 1fr 1fr; } .gondel-galerij > :last-child { display: none; } }
 

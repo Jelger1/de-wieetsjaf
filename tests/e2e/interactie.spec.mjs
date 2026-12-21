@@ -483,6 +483,23 @@ test('Gondelpagina: twee opties (Bites & Drinks en het menu), elk met eigen prij
   // De knop bovenaan springt naar de keuze, niet meteen naar één dienst
   await expect(page.locator('.gondel-held a.knop')).toHaveAttribute('href', '#kiezen');
   await expect(page.locator('main')).not.toContainText('Geen à la carte');
+  // Elke reserveerknop heeft een eigen naam voor schermlezers (niet twee keer 'Reserveer voor de avond')
+  await expect(page.getByRole('link', { name: 'Reserveer voor de avond: Bites & Drinks' })).toHaveAttribute('data-service', 'C8H5hB5');
+  await expect(page.getByRole('link', { name: 'Reserveer voor de avond: Alpine Shared Menu' })).toHaveAttribute('data-service', 'LzwJrAP');
+  // De vaste knoppen (kop, actiebalk, zwevend) openen hier geen gewone tafel, maar springen naar de keuze
+  for (const sel of ['.site-kop .knop--reserveer', '.actiebalk__reserveer', '.zwevend-reserveer__knop']) {
+    await expect(page.locator(sel)).toHaveAttribute('href', '#kiezen');
+    await expect(page.locator(sel)).not.toHaveAttribute('data-reserveer', /.*/);
+  }
+  await expect(page.locator('.zwevend-reserveer__knop')).toHaveText('Reserveer een gondel');
+});
+
+test('Op andere pagina’s openen de vaste Reserveer-knoppen gewoon het tafelreserveren', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/menukaart/');
+  for (const sel of ['.site-kop .knop--reserveer', '.actiebalk__reserveer', '.zwevend-reserveer__knop']) {
+    await expect(page.locator(sel)).toHaveAttribute('data-reserveer', '');
+  }
 });
 
 test('Gondelpagina met ‘minder beweging’: alleen de foto, niets van de video geladen', async ({ page }) => {

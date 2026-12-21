@@ -1,4 +1,4 @@
-import { esc, html, picture, icoon, fmtEuro } from '../lib/html.mjs';
+import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel } from '../templates/layout.mjs';
 import { naadlogo } from '../templates/componenten.mjs';
 
@@ -41,8 +41,8 @@ function gondelOpties(ctx, a) {
   return html`
 <section class="sectie gondel-kies" id="kiezen" aria-labelledby="gk-titel">
   <div class="container">
-    <h2 id="gk-titel" class="gondel-kies__titel">Borrelen of <span class="accent streep">dineren?</span></h2>
-    <p class="lead gondel-kies__lead">Bij allebei zitten jullie in je eigen verwarmde gondel en begin je met de Alpenplank. Daarna kiezen jullie zelf.</p>
+    <h2 id="gk-titel" class="gondel-kies__titel">Kies uit <span class="accent streep">twee opties</span></h2>
+    <p class="lead gondel-kies__lead">Bij allebei is de gondel alleen voor jullie en staat eerst de Alpenplank op tafel. Het verschil is wat er daarna komt.</p>
     <div class="gondel-opties">
       ${a.opties.map((o) => html`
       <article class="gondel-optie${o.label ? ' gondel-optie--uitgelicht donker' : ''}" id="${esc(o.id)}" aria-labelledby="go-${esc(o.id)}">
@@ -52,7 +52,7 @@ function gondelOpties(ctx, a) {
         <p>${esc(o.kort)}</p>
         <ul class="gondel-optie__punten">${o.punten.map((p) => `<li>${esc(p)}</li>`)}</ul>
         <div class="gondel-optie__actie">
-          <div class="knoppen">${o.diensten.map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `arr-${a.id}-${o.id}-${i}` }))}</div>
+          <div class="knoppen">${o.diensten.map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `arr-${a.id}-${o.id}-${i}`, aria: `${d.label}: ${o.titel}` }))}</div>
           ${o.noot ? `<p class="klein">${esc(o.noot)} ${tel}</p>` : ''}
         </div>
       </article>`)}
@@ -137,33 +137,32 @@ ${verlopen ? '<div class="container" style="margin-top:var(--s-6)"><p class="mel
 
 ${isGondel && !verlopen && a.opties?.length ? gondelOpties(ctx, a) : ''}
 ${isGondel ? html`
-<section class="sectie gondel-info">
+${a.plank ? html`
+<section class="sectie donker gondel-plank" aria-labelledby="gp-titel">
   <div class="container raster-7-5">
-    <div class="proza stapel">
-      ${a.verhaal.map((p) => `<p${p === a.verhaal[0] ? ' class="lead"' : ''}>${esc(p)}</p>`)}
+    <div class="stapel">
+      <h2 id="gp-titel">Wat ligt er op de <span class="accent streep">Alpenplank?</span></h2>
+      <p class="lead">${esc(a.plank.tekst)}</p>
+      <p>${esc(a.plank.uitleg)}</p>
+      <p class="gondel-plank__prijs">${esc(a.plank.prijs)}</p>
+    </div>
+    ${picture(a.afbeeldingen[2], { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 26rem, 90vw' })}
+  </div>
+</section>` : ''}
+<section class="sectie gondel-feiten" aria-labelledby="gf-titel">
+  <div class="container raster-7-5">
+    <div class="stapel">
+      <h2 id="gf-titel">Goed om te weten</h2>
       ${feiten}
     </div>
     ${picture(a.afbeeldingen[1], { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 26rem, 90vw' })}
   </div>
 </section>
-<section class="sectie donker gondel-menu" aria-labelledby="gm-titel">
+<section class="sectie gondel-sfeer" aria-labelledby="gs-titel">
   <div class="container">
-    <h2 id="gm-titel">Altijd eerst de <span class="accent streep">Alpenplank</span></h2>
-    <p class="lead gondel-menu__plank"><strong>${esc(a.gangen[0].titel)}:</strong> ${esc(a.gangen[0].tekst)}</p>
-    <ol class="gondel-gangen">${(a.opties || []).map((o) => `<li><h3>${esc(o.titel)}</h3><p>${esc(o.daarna.tekst)}</p></li>`)}</ol>
-    <p class="klein gondel-menu__noot">Dranken worden apart berekend.</p>
-  </div>
-</section>
-<section class="sectie gondel-weten" aria-labelledby="gw-titel">
-  <div class="container">
-    <h2 id="gw-titel">Goed om te weten</h2>
-    <ul class="weetjes">
-      <li>${icoon('gondel-4-tot-6', 'weetjes__icoon')}<h3>2 tot 6 personen</h3><p>Bites & Drinks al vanaf 2 personen, het menu vanaf 4. De gondel is alleen voor jullie.</p></li>
-      <li>${icoon('brettl-plank', 'weetjes__icoon')}<h3>Geen verplicht diner</h3><p>Bij Bites & Drinks bestel je na de plank wat je wilt. Of je borrelt gewoon gezellig.</p></li>
-      <li>${icoon('glazen', 'weetjes__icoon')}<h3>Dranken</h3><p>Worden apart berekend.</p></li>
-      <li>${icoon('allergie', 'weetjes__icoon')}<h3>Allergieën?</h3><p>Geef ze vooraf door bij je reservering.</p></li>
-    </ul>
-    <div class="gondel-galerij">${a.afbeeldingen.slice(2, 5).map((k) => picture(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
+    <h2 id="gs-titel">Zo ziet het eruit</h2>
+    ${a.verhaal.map((p) => `<p class="lead gondel-sfeer__lead">${esc(p)}</p>`)}
+    <div class="gondel-galerij">${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[0]].filter(Boolean).map((k) => picture(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
     <div class="knoppen" style="margin-top:var(--s-7)">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Vragen? Bel ${esc(ctx.site.telefoon.weergave)}</a></div>
   </div>
 </section>` : html`
@@ -191,6 +190,7 @@ ${isGondel ? html`
         noindex: verlopen,
         bodyKlasse: isGondel ? 'pagina-gondel' : 'pagina-arrangement',
         modules: isGondel && a.held?.video ? ['held-video'] : [],
+        reserveerAnker: isGondel && !verlopen && a.opties?.length ? { href: '#kiezen', tekst: { zwevend: 'Reserveer een gondel' } } : null,
       }),
       geenSitemap: verlopen,
     };

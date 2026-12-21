@@ -25,7 +25,7 @@
         ],
         [
           "Gezelschap",
-          "Bites & Drinks met 2 tot 6 personen, het Alpine Shared Menu met 4 tot 6 personen. De gondel is alleen voor jullie"
+          "De gondel is alleen voor jullie. Bites & Drinks met 2 tot 6 personen, het Alpine Shared Menu met 4 tot 6 personen"
         ],
         [
           "Aanbetaling",
@@ -59,8 +59,7 @@
         "Shared dessert"
       ],
       "verhaal": [
-        "Je hoeft deze winter niet naar Oostenrijk om in een gondel te zitten. Op ons terras staan gondels met ski’s ertegenaan, lichtjes in de kerstbomen en een tafel vol eten om samen te delen.",
-        "In Oostenrijk is een Brettljause een houten plank (‘Brettl’) vol hartige lekkernijen voor tussendoor (‘Jause’): dé klassieker in de berghut. Bij ons begin je er altijd mee, welke optie je ook kiest."
+        "Je hoeft deze winter niet naar Oostenrijk om in een gondel te zitten. Op ons terras staan gondels met ski’s ertegenaan, lichtjes in de kerstbomen en een tafel vol eten om samen te delen."
       ],
       "reserveren": {
         "via": "guestplan",
@@ -98,9 +97,9 @@
           "prijs": "Alpenplank € 25 p.p.",
           "kort": "Jullie beginnen met de Alpenplank. Daarna bepalen jullie zelf: gezellig borrelen, nog wat lekkers bestellen of uitgebreid à la carte dineren.",
           "punten": [
-            "Geen verplicht diner: bestel na de plank wat je wilt",
+            "Geen verplicht diner",
             "2 tot 6 personen",
-            "Aanvang tussen 12.00 en 14.00 uur of tussen 17.00 en 19.00 uur",
+            "Aanvang ’s avonds tussen 17.00 en 19.00 uur, ’s middags tussen 12.00 en 14.00 uur",
             "€ 50 aanbetaling per gondel"
           ],
           "diensten": [
@@ -124,7 +123,8 @@
           "kort": "Ons vaste menu: eerst de Alpenplank, daarna warme, winterse gerechten om samen te delen.",
           "punten": [
             "4 tot 6 personen",
-            "Aanvang tussen 12.00 en 13.00 uur of tussen 17.00 en 18.00 uur, ongeveer 3 uur",
+            "Aanvang ’s avonds tussen 17.00 en 18.00 uur, ’s middags tussen 12.00 en 13.00 uur",
+            "Duurt ongeveer 3 uur",
             "€ 100 aanbetaling per gondel",
             "Erbij te boeken: welkomstbubbel, wijn- of Sanctus-bierarrangement en shared dessert"
           ],
@@ -146,7 +146,13 @@
       "wisselen": [
         "Al een gondel geboekt voor het Alpine Shared Menu? Je mag ter plekke ook kiezen voor Bites & Drinks. Zeg het gewoon tegen ons.",
         "Een gewone tafel gereserveerd en toch liever in de gondel? Annuleer je reservering en boek hierboven een gondel."
-      ]
+      ],
+      "plank": {
+        "_uitleg": "Blok 'Wat ligt er op de Alpenplank?' op de gondelpagina. Prijzen: Micha, app 21-12-2026 (plank € 25 p.p. bij Bites & Drinks; bij het menu is de plank de 1e gang).",
+        "tekst": "Kazen, fijne vleeswaren, brood en verrassende lekkernijen. De plank staat midden op tafel, zodat iedereen ervan kan pakken.",
+        "uitleg": "In Oostenrijk heet zo’n plank een Brettljause: de klassieker uit de berghut. Bij ons staat hij bij allebei de opties als eerste op tafel.",
+        "prijs": "Bij Bites & Drinks betaal je € 25 p.p. voor de plank. Bij het Alpine Shared Menu is de plank de eerste gang."
+      }
     },
     {
       "id": "kerstmenu-2026",
