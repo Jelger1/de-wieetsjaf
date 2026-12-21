@@ -29,7 +29,7 @@
         ],
         [
           "Aanbetaling",
-          "Bites & Drinks € 50, het Alpine Shared Menu € 100 per gondel. Annuleer je tot 2 dagen van tevoren, dan krijg je die terug. Daarna helaas niet meer"
+          "Bites & Drinks € 50, het Alpine Shared Menu € 100 per gondel. Die gaat van de rekening af. Annuleer je tot 2 dagen van tevoren, dan krijg je hem terug. Daarna helaas niet meer"
         ],
         [
           "Dranken",
@@ -90,7 +90,7 @@
       "periode": "Tot en met 21 januari 2027",
       "opties": [
         {
-          "_uitleg": "Nieuw sinds 21-12-2026 (Micha, app). Tijden = aanvang. Duur en verrekening van de aanbetaling zijn niet bevestigd: niet noemen. Guestplan: avond C8H5hB5, middag KYXbsSr (links van Micha, 21-12-2026).",
+          "_uitleg": "Nieuw sinds 21-12-2026 (Micha, app). Tijden = aanvang. Aanbetaling gaat van de rekening af (gebruiker, 21-12-2026). Duur: zo lang je wilt, niet expliciet noemen. Guestplan: avond C8H5hB5, middag KYXbsSr (links van Micha, 21-12-2026).",
           "id": "bites-drinks",
           "label": "Nieuw",
           "titel": "Bites & Drinks",
@@ -100,7 +100,7 @@
             "Geen verplicht diner",
             "2 tot 6 personen",
             "Aanvang ’s avonds tussen 17.00 en 19.00 uur, ’s middags tussen 12.00 en 14.00 uur",
-            "€ 50 aanbetaling per gondel"
+            "€ 50 aanbetaling per gondel, die gaat van de rekening af"
           ],
           "diensten": [
             {
@@ -125,7 +125,7 @@
             "4 tot 6 personen",
             "Aanvang ’s avonds tussen 17.00 en 18.00 uur, ’s middags tussen 12.00 en 13.00 uur",
             "Duurt ongeveer 3 uur",
-            "€ 100 aanbetaling per gondel",
+            "€ 100 aanbetaling per gondel, die gaat van de rekening af",
             "Erbij te boeken: welkomstbubbel, wijn- of Sanctus-bierarrangement en shared dessert"
           ],
           "diensten": [
