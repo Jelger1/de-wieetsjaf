@@ -206,7 +206,7 @@ const berichten = fs.existsSync(path.join(root, 'data/redirects-berichten.json')
 // Vangnet: een redirect mag nooit naar een pagina wijzen die (inmiddels) niet meer gebouwd wordt, zoals een
 // verlopen arrangement of evenement. Dan gaat hij naar de dichtstbijzijnde bovenliggende pagina die wel bestaat.
 // Een redirect vanaf een pad dat zelf een pagina is, vervalt (anders is die pagina onbereikbaar of ontstaat een lus).
-const bestaat = new Set([...paginas, ...extraDoelen]);
+const bestaat = new Set([...paginas, ...extraDoelen, '/sitemap.xml']);
 const naarBestaand = (doel) => {
   if (!doel.startsWith('/')) return doel;
   const [pad] = doel.split('#');

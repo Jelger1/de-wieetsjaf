@@ -1,6 +1,8 @@
 {
   "_uitleg": "301-redirects van de oude WordPress-URL's naar de nieuwe structuur. De bouwstap maakt hiervan dist/_redirects (Cloudflare Pages/Netlify-formaat). Volledige onderbouwing: docs/07-seo-en-redirects.md. Regels voor de oude nieuwsberichten worden aangevuld door scripts/redirects-berichten.mjs; een regel hier gaat voor.",
   "regels": [
+    { "van": "/sitemap_index.xml", "naar": "/sitemap.xml" },
+    { "van": "/wp-sitemap.xml", "naar": "/sitemap.xml" },
     { "van": "/info/", "naar": "/contact/" },
     { "van": "/contact", "naar": "/contact/" },
     { "van": "/wijnkaart/", "naar": "/bierkaart/#wijn" },

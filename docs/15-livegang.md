@@ -8,7 +8,9 @@
 - ✔ **Stap 1 is klaar:** wieetsjaf.nl staat in het Cloudflare-account van JelgersDesign (Free, status ‘pending’) met alle 23 regels op DNS only. De nameservers van Cloudflare geven op alle 23 hetzelfde antwoord als die van Versio.
 - ✔ **Akkoord van Micha (24-12-2026):** live mag vandaag, de privacyverklaring is goed, aanvragen voor De Kluis en groepen gaan naar info@ (staat al zo ingesteld).
 - ✔ **LIVE sinds 24-12-2026, ± 14.56 uur** via de korte route hieronder (alleen www). Gecontroleerd: 27 pagina's op telefoon en computer, alle 655 doorverwijzingen, mail-records, reserveerknop, formulieren (niets verstuurd) en het inlogscherm van het beheer. `BEHEER_URL` staat op www.
-- ⏳ Een deel van de internetproviders geeft nog het oude adres (oude site), naar verwachting tot ± 19.30 uur. Pas daarna: `NIEUWSBRIEF_PAGINA_URL` op www zetten en Micha uitnodigen (de knop in die mail werkt een uur).
+- ⏳ Een deel van de internetproviders geeft nog het oude adres (oude site), naar verwachting tot ± 19.30 uur. Pas daarna: `NIEUWSBRIEF_PAGINA_URL` op www zetten.
+- Micha uitnodigen voor het beheer: maandag 28-12-2026, samen met uitleg van JelgersDesign (de knop in die mail werkt een uur).
+- Google Bedrijfsprofiel: doet de zaak zelf. Links op Instagram en Facebook kloppen al.
 - **Les voor een volgende keer:** het certificaat bleef 4,5 uur op ‘pending’ staan, ook toen de DNS al goed was. Eén keer `cf pages projects domains edit www.wieetsjaf.nl --project-name wieetsjaf` gaf het binnen een halve minuut. Doe dat pas als alle nameservers het nieuwe A-antwoord geven, en niet herhaald achter elkaar.
 - **Waarom omzetten bij Versio langer duurt (gemeten 24-12-2026):** de nameservers kregen de wijziging pas na ± 45 minuten, en onthouden daarna oude antwoorden per soort vraag, steeds met de volle bewaartijd (4 uur). Een oud antwoord kan zo tot 2 × de bewaartijd blijven rondgaan. Versio kan dat geheugen legen (‘DNS-cache wissen voor www.wieetsjaf.nl’). Het certificaat komt pas als Google overal het nieuwe antwoord krijgt.
 - ⏳ Back-up van de oude site: nog niet compleet (184 van 27.570 bestanden, geen database).
@@ -162,7 +164,7 @@ De oude site staat onaangeroerd bij Versio en is binnen een paar minuten terug.
 
 ## Stap 4. Dezelfde dag
 
-- **Google Search Console:** domein verifiëren (Cloudflare kan het TXT-record zelf zetten) en de sitemap `https://www.wieetsjaf.nl/sitemap.xml` indienen.
+- **Google Search Console:** maak een property met URL-voorvoegsel `https://www.wieetsjaf.nl/`, kies ‘HTML-tag’ en zet de code in `data/integraties.json` → `zoekmachines.googleVerificatie` (laten staan). Dien daarna `sitemap.xml` in. De oude adressen `/sitemap_index.xml` en `/wp-sitemap.xml` sturen door. Een Domeinproperty (TXT-record) kan later, als de nameservers bij Cloudflare staan.
 - **Google Bedrijfsprofiel:** de links voor website, menu (`/menukaart/`) en reserveren bijwerken.
 - **Lopende Meta-advertenties (gondel) en de links in de bio's op Instagram en Facebook:** klik ze allemaal aan. Ze moeten op de juiste pagina uitkomen, niet op een 404 of de home.
 - **Meta Pixel:** staat al aan sinds 17-12-2026 (ook op wieetsjaf.pages.dev). Haal nu in `data/integraties.json` `wieetsjaf.pages.dev` uit `metaPixel.domeinen` en push; zet in Events Manager bij *Verkeersmachtigingen* alleen nog wieetsjaf.nl. Controleer daarna op je telefoon of de cookiemelding verschijnt, en met *Gebeurtenissen testen* in Meta Events Manager of PageView binnenkomt. Meer in docs/09, ‘Meta Pixel’.

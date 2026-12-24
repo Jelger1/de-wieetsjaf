@@ -161,6 +161,7 @@ export function pagina(ctx, p) {
   const url = ctx.basisUrl + p.pad;
   const titel = p.pad === '/' ? p.titel : `${p.titel} | ${ctx.site.naam}`;
   const robots = ctx.productie && !p.noindex ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
+  const googleCodes = ctx.productie && p.pad === '/' ? ctx.integraties.zoekmachines?.googleVerificatie || [] : [];
   const og = ctx.basisUrl + (p.ogBeeld || '/assets/og/og-standaard.jpg');
   const config = {
     reserveren: ctx.integraties.reserveren,
@@ -180,7 +181,7 @@ export function pagina(ctx, p) {
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(p.omschrijving)}">
 <link rel="canonical" href="${esc(url)}">
-<meta name="robots" content="${robots}">
+<meta name="robots" content="${robots}">${googleCodes.map((c) => `\n<meta name="google-site-verification" content="${esc(c)}">`).join('')}
 <meta name="theme-color" content="#11271b">
 <meta property="og:type" content="${p.ogType || 'website'}">
 <meta property="og:locale" content="nl_NL">
