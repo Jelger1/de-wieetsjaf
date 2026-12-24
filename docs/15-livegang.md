@@ -1,6 +1,14 @@
 # Livegang www.wieetsjaf.nl: stappenplan
 
-*Opgesteld 16-12-2026. Nog niets uitgevoerd: eerst toegang tot Versio via Rai (docs/10, punt 40).*
+*Opgesteld 16-12-2026, bijgewerkt 24-12-2026.*
+
+**Stand 24-12-2026:**
+- ✔ Toegang tot Versio is er (account overgedragen door Rai, met akkoord van Micha).
+- ✔ DNS-lijst uit Versio vergeleken met de tabel hieronder: compleet. DNSSEC staat uit.
+- ✔ **Stap 1 is klaar:** wieetsjaf.nl staat in het Cloudflare-account van JelgersDesign (Free, status ‘pending’) met alle 23 regels op DNS only. De nameservers van Cloudflare geven op alle 23 hetzelfde antwoord als die van Versio.
+- ⏳ Stap 0: back-up van de oude site en lijst met mailboxen en doorstuuradressen.
+- ⏳ Stap 2: nameservers omzetten naar **blair.ns.cloudflare.com** en **glen.ns.cloudflare.com** (voorstel: maandag 28 december).
+- ⏳ Stap 3: website omzetten (voorstel: dinsdagochtend 5 januari 2027, met akkoord van Micha).
 
 De overstap gaat in twee losse stappen:
 
@@ -48,7 +56,9 @@ Na de livegang draai je het met `--alles`. Dan controleert het ook alle 655 door
 | rsend | CNAME | send.forge.rmta.net | nieuwsbrief (Resend) | **blijft** |
 | links | CNAME | links2.resend-dns.com | nieuwsbrief: klikmeting | **blijft** |
 
-Van buitenaf zie je alleen de namen waar je zelf naar vraagt. Er kunnen dus records zijn die hier ontbreken, zoals een DKIM-sleutel van de mailserver of een verificatiecode van Google. Daarom haal je in stap 0 eerst de volledige lijst uit Versio.
+De lijst in Versio (24-12-2026) bevat daarnaast alleen `localhost` (A 127.0.0.1 en AAAA ::1) en `dmarc` zonder streepje ervoor (dubbel, doet niets). Ze zijn meegenomen naar Cloudflare. De mailserver heeft geen eigen DKIM-sleutel.
+
+**Drie extra domeinen** in hetzelfde Versio-account: dewieetsjaf.nl, cafeinkerkrade.nl en cafedewieetsjaf.nl. Ze staan op de oude server en sturen elk adres, met pad, door (302) naar https://www.wieetsjaf.nl. Ze hebben eigen nameservers en een eigen certificaat. Bij de overstap hoeft daar niets te veranderen, zolang het hostingpakket blijft lopen. Controleer ze na stap 3.
 
 ---
 
@@ -63,7 +73,9 @@ Van buitenaf zie je alleen de namen waar je zelf naar vraagt. Er kunnen dus reco
    - niet op een dag dat er een nieuwsbrief uitgaat;
    - met akkoord van Micha.
 
-## Stap 1. Domein toevoegen in Cloudflare (nog niets live)
+## Stap 1. Domein toevoegen in Cloudflare (nog niets live) ✔ gedaan op 24-12-2026
+
+www en wieetsjaf.nl hebben in Cloudflare een TTL van 5 minuten (bij Versio 4 uur), zodat omzetten en terugdraaien in stap 3 snel gaat.
 
 1. Ga in het Cloudflare-account van JelgersDesign naar **Add a domain**. Vul `wieetsjaf.nl` in en kies het gratis abonnement (**Free**).
 2. Cloudflare leest de bestaande records zelf in. **Vergelijk dat met de tabel** en vul aan wat ontbreekt. Vaak missen `resend._domainkey`, `_dmarc`, `send`, `rsend` en `links`.
@@ -71,6 +83,7 @@ Van buitenaf zie je alleen de namen waar je zelf naar vraagt. Er kunnen dus reco
 4. **Instellingen voor de zone:**
    - **Scrape Shield → Email Address Obfuscation: uit.** Anders zet Cloudflare een script in de pagina's dat onze beveiliging blokkeert, en raken de mailto-links in de war.
    - **Rocket Loader: uit** (staat standaard uit).
+   - **Always Use HTTPS: aan.** Werkt pas zodra de site zelf via Cloudflare loopt (stap 3).
    - **Web Analytics:** niet automatisch laten invoegen.
 5. Cloudflare geeft twee nameservers (`…ns.cloudflare.com`). Noteer ze. De status ‘Pending Nameserver Update’ is normaal.
 
