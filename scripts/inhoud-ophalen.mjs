@@ -7,7 +7,7 @@
 //   node scripts/inhoud-ophalen.mjs --vergelijk <url>  alleen kijken of de inhoud verschilt van wat online staat
 //                                                      (<url>/inhoud-status.json); schrijft nodig=true|false naar $GITHUB_OUTPUT
 //
-// Daarna: node scripts/build.mjs --inhoud   (bouwt met deze inhoud in plaats van data/agenda.json, menukaart.json en openingstijden.json)
+// Daarna: node scripts/build.mjs --inhoud   (bouwt met deze inhoud in plaats van data/agenda.json, arrangementen.json, menukaart.json en openingstijden.json)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { naarSite } from '../js/lib/agenda-regels.js';
 import { tijdenNaarSite, TIJDEN_ID } from '../js/lib/tijden-regels.js';
 import { groepNaarSite } from '../js/lib/menu-regels.js';
+import { beermondayNaarSite, BEERMONDAY_ID } from '../js/lib/beermonday-regels.js';
+import { arrNaarSite } from '../js/lib/arrangement-regels.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UIT = path.join(ROOT, '.cache/inhoud');
@@ -38,6 +40,37 @@ async function download(url, doel) {
   if (!r.ok) throw new Error(`foto niet gevonden (HTTP ${r.status}): ${url.split('/site-beelden/')[1]}`);
   fs.mkdirSync(path.dirname(doel), { recursive: true });
   fs.writeFileSync(doel, Buffer.from(await r.arrayBuffer()));
+}
+
+/** Geüploade foto: naar de eigen server halen (zoals de privacyverklaring belooft) en registreren als gewone afbeelding */
+async function haalFoto(e, naam, beelden, waarschuwingen) {
+  const info = e.afbeeldingInfo || {};
+  delete e.afbeeldingInfo;
+  if (!String(e.afbeelding || '').startsWith('upload:')) return;
+  const pad = e.afbeelding.slice(7);
+  const breedtes = (info.breedtes || []).filter((w) => Number.isInteger(w) && w > 0 && w <= 2400);
+  if (!/^[a-z0-9][a-z0-9\-/]*$/.test(pad) || !breedtes.length || !info.ratio) {
+    waarschuwingen.push(`${naam}: foto onvolledig, zonder foto gebouwd`);
+    delete e.afbeelding;
+    return;
+  }
+  try {
+    const basis = `${config.url}/storage/v1/object/public/site-beelden/${pad}`;
+    // Normaal webp in alle breedtes + één jpg als terugval; oudere Safari uploadt alleen jpg (formaat 'jpg')
+    const alleenJpg = info.formaat === 'jpg';
+    const terugval = breedtes.includes(960) ? 960 : breedtes[Math.min(1, breedtes.length - 1)];
+    if (!alleenJpg) for (const w of breedtes) await download(`${basis}-${w}.webp`, path.join(UIT, 'beelden', `${pad}-${w}.webp`));
+    await download(`${basis}-${terugval}.jpg`, path.join(UIT, 'beelden', `${pad}-${terugval}.jpg`));
+    const sleutel = `upload-${pad.replace(/[^a-z0-9]+/g, '-')}`;
+    beelden[sleutel] = {
+      item: { alt: String(info.alt || '').slice(0, 200), alias: `beheer/${pad}` },
+      gen: { varianten: breedtes.map((w) => ({ w, h: Math.round(w / info.ratio) })), fallback: `beheer/${pad}-${terugval}.jpg`, ratio: info.ratio, formaten: alleenJpg ? [] : ['webp'] },
+    };
+    e.afbeelding = sleutel;
+  } catch (fout) {
+    waarschuwingen.push(`${naam}: ${fout.message}; zonder foto gebouwd`);
+    delete e.afbeelding;
+  }
 }
 
 async function hoofd() {
@@ -65,45 +98,30 @@ async function hoofd() {
     const e = naarSite(r.id, r.data);
     if (!e) { waarschuwingen.push(`agenda '${r.id}' overgeslagen: titel, datum of korte tekst ontbreekt`); continue; }
     status[`agenda/${r.id}`] = r.bijgewerkt_op;
-    // Geüploade foto: naar de eigen server halen (zoals de privacyverklaring belooft) en registreren als gewone afbeelding
-    if (String(e.afbeelding || '').startsWith('upload:')) {
-      const pad = e.afbeelding.slice(7);
-      const info = e.afbeeldingInfo || {};
-      const breedtes = (info.breedtes || []).filter((w) => Number.isInteger(w) && w > 0 && w <= 2400);
-      if (!/^[a-z0-9][a-z0-9\-/]*$/.test(pad) || !breedtes.length || !info.ratio) {
-        waarschuwingen.push(`agenda '${r.id}': foto onvolledig, zonder foto gebouwd`);
-        delete e.afbeelding;
-      } else {
-        try {
-          const basis = `${config.url}/storage/v1/object/public/site-beelden/${pad}`;
-          // Normaal webp in alle breedtes + één jpg als terugval; oudere Safari uploadt alleen jpg (formaat 'jpg')
-          const alleenJpg = info.formaat === 'jpg';
-          const terugval = breedtes.includes(960) ? 960 : breedtes[Math.min(1, breedtes.length - 1)];
-          if (!alleenJpg) for (const w of breedtes) await download(`${basis}-${w}.webp`, path.join(UIT, 'beelden', `${pad}-${w}.webp`));
-          await download(`${basis}-${terugval}.jpg`, path.join(UIT, 'beelden', `${pad}-${terugval}.jpg`));
-          const sleutel = `upload-${pad.replace(/[^a-z0-9]+/g, '-')}`;
-          beelden[sleutel] = {
-            item: { alt: String(info.alt || '').slice(0, 200), alias: `beheer/${pad}` },
-            gen: { varianten: breedtes.map((w) => ({ w, h: Math.round(w / info.ratio) })), fallback: `beheer/${pad}-${terugval}.jpg`, ratio: info.ratio, formaten: alleenJpg ? [] : ['webp'] },
-          };
-          e.afbeelding = sleutel;
-        } catch (fout) {
-          waarschuwingen.push(`agenda '${r.id}': ${fout.message}; zonder foto gebouwd`);
-          delete e.afbeelding;
-        }
-      }
-    }
-    delete e.afbeeldingInfo;
+    await haalFoto(e, `agenda '${r.id}'`, beelden, waarschuwingen);
     evenementen.push(e);
   }
-  // Openingstijden en menukaart. Klopt daar iets niet (kan alleen buiten het beheer om), dan stopt de bouw: de vorige
+  // Arrangementen: precies wat in het beheer op de site staat
+  const arrangementen = [];
+  for (const r of rijen.filter((x) => x.soort === 'arrangement')) {
+    const a = arrNaarSite(r.id, r.data);
+    if (!a) throw new Error(`arrangement '${r.id}' in het beheer klopt niet`);
+    status[`arrangement/${r.id}`] = r.bijgewerkt_op;
+    await haalFoto(a, `arrangement '${r.id}'`, beelden, waarschuwingen);
+    arrangementen.push(a);
+  }
+  // Beermonday, openingstijden en menukaart. Klopt daar iets niet (kan alleen buiten het beheer om), dan stopt de bouw: de vorige
   // versie van de site blijft staan, liever dan verkeerde tijden of prijzen.
   let openingstijden = null;
+  let beermonday = null;
   const menukaart = {};
   for (const r of rijen) {
     if (r.soort === 'openingstijden' && r.id === TIJDEN_ID) {
       openingstijden = tijdenNaarSite(r.data);
       if (!openingstijden) throw new Error('de openingstijden in het beheer kloppen niet');
+    } else if (r.soort === 'beermonday' && r.id === BEERMONDAY_ID) {
+      beermonday = beermondayNaarSite(r.data);
+      if (!beermonday) throw new Error('Beermonday in het beheer klopt niet');
     } else if (r.soort === 'menukaart') {
       menukaart[r.id] = groepNaarSite(r.data);
       if (!menukaart[r.id]) throw new Error(`menukaart '${r.id}' in het beheer klopt niet`);
@@ -112,8 +130,8 @@ async function hoofd() {
   }
   evenementen.sort((a, b) => a.start.localeCompare(b.start));
   fs.mkdirSync(UIT, { recursive: true });
-  fs.writeFileSync(path.join(UIT, 'agenda.json'), JSON.stringify({ opgehaald: new Date().toISOString(), vingerafdruk: afdruk, status, evenementen, beelden, openingstijden, menukaart }, null, 1));
-  console.log(`Inhoud opgehaald: ${evenementen.length} evenementen, ${Object.keys(beelden).length} eigen foto's, ${Object.keys(menukaart).length} menugroepen, openingstijden ${openingstijden ? 'ja' : 'nee'} (vingerafdruk ${afdruk})`);
+  fs.writeFileSync(path.join(UIT, 'agenda.json'), JSON.stringify({ opgehaald: new Date().toISOString(), vingerafdruk: afdruk, status, evenementen, beelden, beermonday, arrangementen, openingstijden, menukaart }, null, 1));
+  console.log(`Inhoud opgehaald: ${evenementen.length} evenementen, ${arrangementen.length} arrangementen, Beermonday ${beermonday ? 'ja' : 'nee'}, ${Object.keys(beelden).length} eigen foto's, ${Object.keys(menukaart).length} menugroepen, openingstijden ${openingstijden ? 'ja' : 'nee'} (vingerafdruk ${afdruk})`);
   for (const w of waarschuwingen) console.log(`  ! ${w}`);
 }
 

@@ -67,7 +67,7 @@ ${paginakop(ctx, {
       <h2 id="tap-titel">En van de tap</h2>
       <p class="lead">Aan de bar zitten ${a.tappunten} tappunten. Daar wisselen de bieren met het seizoen, en daar schenken we Sanctus: ons eigen bier van Brouwerij Rolduc, dat je alleen hier drinkt.</p>
       <p><a class="tekstlink" href="/bierkaart/">Bekijk wat er nu op de tap staat</a></p>
-      <p>Elke eerste maandag van de maand is het <a href="/agenda/beermonday/">Beermonday</a>: dan komt er een brouwerij langs en proef je mee.</p>
+      ${ctx.beermonday ? '<p>Elke eerste maandag van de maand is het <a href="/agenda/beermonday/">Beermonday</a>: dan komt er een brouwerij langs en proef je mee.</p>' : ''}
     </div>
     ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
   </div>

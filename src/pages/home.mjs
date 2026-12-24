@@ -1,8 +1,9 @@
 import { esc, html, picture, icoon, fmtBedrag } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, keukenLatereDag, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, keukenLatereDag, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { fmtBereik } from '../../js/modules/tijden.js';
+import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
@@ -27,7 +28,9 @@ export default function home(ctx) {
   const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${ctx.tijden.kaarten[id] ? `<span class="kaartkop__tijd">${fmtBereik(ctx.tijden.kaarten[id])}</span>` : ''}</p>
         <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}</h3>`;
   const agenda = komendeEvenementen(ctx, { max: 4 });
-  const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && (!x.tot || x.tot >= ctx.vandaag));
+  const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && x.afbeeldingen?.[0] && (!x.tot || x.tot >= ctx.vandaag));
+  const seizoenKop = seizoen && (seizoen.kop || kopDelen(seizoen.titel));
+  const seizoenTot = seizoen?.tot && !/t\/m|tot en met/i.test(seizoen.kort) ? ` ${periodeTekst(seizoen.tot)}.` : '';
 
   const inhoud = html`
 <section class="held" aria-labelledby="held-titel" data-meetzone="home-held">
@@ -78,17 +81,17 @@ ${seizoen ? html`
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo')}
     <div class="container container--smal naadblok__tekst">
-      <h2 id="seizoen-titel">${esc(seizoen.kop?.[0] ?? seizoen.titel.split(' ').slice(0, 1).join(' '))}<br><span class="accent streep">${esc(seizoen.kop?.[1] ?? seizoen.titel.split(' ').slice(1).join(' '))}</span></h2>
-      <p class="lead">${esc(seizoen.kort)}${seizoen.periode ? ` ${esc(seizoen.periode)}.` : ''}</p>
+      <h2 id="seizoen-titel">${seizoenKop[1] ? `${esc(seizoenKop[0])}<br><span class="accent streep">${esc(seizoenKop[1])}</span>` : `<span class="accent streep">${esc(seizoenKop[0])}</span>`}</h2>
+      <p class="lead">${esc(seizoen.kort)}${seizoenTot}</p>
       <div class="knoppen naadblok__knoppen">
-        ${seizoen.opties?.length
+        ${seizoen.uitverkocht ? uitverkochtLabel() : seizoen.opties?.length
           ? `<a class="knop" href="/arrangementen/${seizoen.id}/#kiezen">Kies en reserveer</a>`
           : (seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
             .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
       </div>
-      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">${seizoen.opties?.length ? 'Prijzen, tijden en aanbetaling' : 'Menu, tijden en aanbetaling'}</a>
+      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">${seizoen.opties?.length ? 'Prijzen, tijden en aanbetaling' : seizoen.menus?.length ? 'Bekijk het menu' : 'Alle details'}</a>
     </div>
-    <div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>
+    ${seizoen.id === GONDEL_ID ? `<div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>` : ''}
   </div>
 </section>` : ''}
 

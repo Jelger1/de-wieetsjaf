@@ -2,15 +2,16 @@
 // Gebruik:  node scripts/build.mjs               (lokaal, noindex)
 //           node scripts/build.mjs --productie  (SITE_URL uit env, indexeerbaar)
 //           node scripts/build.mjs --testdata   (lokale testdata bierkaart; NOOIT met --productie)
-//           node scripts/build.mjs --inhoud     (agenda, menukaart en openingstijden uit het beheer: eerst node scripts/inhoud-ophalen.mjs)
+//           node scripts/build.mjs --inhoud     (inhoud uit het beheer: agenda, Beermonday, arrangementen, menukaart, openingstijden; eerst node scripts/inhoud-ophalen.mjs)
 // Zonder --inhoud komt alles uit data/*.json (vast en voorspelbaar: zo draaien de tests).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { root, leesJson, registreerBeelden } from '../src/lib/html.mjs';
-import { nuInKerkrade, fmtBereik } from '../js/modules/tijden.js';
+import { nuInKerkrade, fmtBereik, terugkerendeData } from '../js/modules/tijden.js';
 import { groepNaarSite } from '../js/lib/menu-regels.js';
+import { samenvoegen, uitBestand } from '../js/lib/arrangement-regels.js';
 import { MAKER } from '../src/templates/layout.mjs';
 
 const args = new Set(process.argv.slice(2));
@@ -46,6 +47,9 @@ if (metInhoud) {
   inhoud = JSON.parse(fs.readFileSync(path.join(INHOUD, 'agenda.json'), 'utf8'));
   agenda.evenementen = inhoud.evenementen;
   registreerBeelden(inhoud.beelden);
+  // Beermonday: tekst, tijd en edities uit het beheer; de video's en de regel (eerste maandag) uit data/agenda.json
+  if (inhoud.beermonday) Object.assign(agenda.terugkerend.find((t) => t.id === 'beermonday'), inhoud.beermonday);
+  else waarschuwingen.push('Beermonday staat niet in het beheer; data/agenda.json gebruikt.');
   if (inhoud.openingstijden) Object.assign(tijden, inhoud.openingstijden);
   else waarschuwingen.push('openingstijden staan niet in het beheer; data/openingstijden.json gebruikt.');
   // Menukaart: gerechten en teksten per groep uit het beheer; de indeling en stijl blijven uit data/menukaart.json
@@ -64,7 +68,19 @@ if (metInhoud) {
 for (const k of ['zaak', 'keuken', 'kaarten']) tijden[k] = Object.fromEntries(Object.entries(tijden[k]).filter(([n]) => !n.startsWith('_')));
 for (const k of menu.kaarten) k.tijden = tijden.kaarten[k.id] ? fmtBereik(tijden.kaarten[k.id]) : null;
 const vandaag = process.env.BOUWDATUM || nuInKerkrade().iso;
-const arrangementen = leesJson('data/arrangementen.json').items.filter((a) => a.actief !== false && (!a.tot || a.tot >= vandaag || a.archiveren));
+// Arrangementen: met --inhoud precies wat in het beheer op de site staat (net als de agenda); de vormgeving van de
+// gondelpagina (kop, video, foto's) komt altijd uit data/arrangementen.json.
+const arrBestand = leesJson('data/arrangementen.json').items;
+const alleArrangementen = samenvoegen(arrBestand, inhoud?.arrangementen ?? arrBestand.filter((a) => a.actief !== false).map(uitBestand));
+const arrangementen = alleArrangementen.filter((a) => !a.tot || a.tot >= vandaag || a.archiveren);
+const beermonday = terugkerendeData(agenda.terugkerend.find((t) => t.id === 'beermonday'), vandaag, 1).length > 0;
+// Links die iemand in het beheer invult, kunnen naar een arrangement of evenement gaan dat intussen van de site is
+const linkBestaat = (href) => {
+  const [, soort, id] = String(href || '').match(/^\/(arrangementen|agenda)\/([^/#]+)/) || [];
+  if (!id) return Boolean(href);
+  if (soort === 'arrangementen') return arrangementen.some((a) => a.id === id);
+  return id === 'beermonday' ? beermonday : agenda.evenementen.some((e) => e.id === id && (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10) >= vandaag);
+};
 
 let bierkaart = null;
 const snapshot = path.join(root, 'data/bierkaart.snapshot.json');
@@ -98,7 +114,7 @@ const css = cssBron
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
-const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, bierkaart, vandaag, productie, testmodus, versie, inlineScript, metaPixel };
+const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, testmodus, versie, inlineScript, metaPixel };
 
 // ------------------------------------------------------------- Uitvoer
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -210,6 +226,14 @@ for (const r of [...redirects.regels, ...berichten]) {
   if (naar !== r.naar) waarschuwingen.push(`redirect ${r.van}: doel ${r.naar} bestaat niet (meer), nu naar ${naar}.`);
   redirectRegels.push(`${r.van} ${naar} ${r.code || 301}`);
 }
+// Een arrangement dat van de site is (voorbij of uitgezet): bezoekers met een oude link naar het overzicht. Tijdelijk
+// (302), want volgend jaar kan hetzelfde adres weer een pagina zijn.
+const alVan = new Set(redirectRegels.map((r) => r.split(' ')[0]));
+for (const id of new Set([...arrBestand, ...alleArrangementen].map((a) => a.id))) {
+  const pad = `/arrangementen/${id}/`;
+  if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} /arrangementen/ 302`);
+}
+if (!beermonday) redirectRegels.push('/agenda/beermonday/ /agenda/ 302');
 // Cloudflare vergelijkt het pad letterlijk: '/lunch/' vangt '/lunch' niet. WordPress stuurde adressen zonder slash
 // zelf door, en op QR-codes en drukwerk staat vaak de korte vorm. Dus ook elke regel zonder de slash aan het eind
 // (ruim onder de grens van 2.000 vaste regels van Cloudflare Pages).

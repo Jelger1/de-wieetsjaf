@@ -1,8 +1,9 @@
 import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel } from '../templates/layout.mjs';
-import { naadlogo } from '../templates/componenten.mjs';
+import { naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
+import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
 
-const actueel = (ctx, a) => a.actief !== false && (!a.tot || a.tot >= ctx.vandaag);
+const actueel = (ctx, a) => !a.tot || a.tot >= ctx.vandaag;
 
 function gangenLijst(m) {
   return html`<section class="gangen" aria-label="${esc(m.titel)}">
@@ -31,20 +32,22 @@ function heldMedia(ctx, a) {
   </div>`;
 }
 
+const keuzes = (a) => (a.opties || []).filter((o) => !o.verborgen);
+
 /**
  * Gondelpagina: twee opties naast elkaar (Bites & Drinks en het Alpine Shared Menu), elk met eigen prijs,
- * tijden, aanbetaling en reserveerknoppen. De ids van de kaarten zijn ankers (#bites-drinks, #shared-menu),
+ * tijden, aanbetaling en reserveerknoppen. Een keuze kan in het beheer uit; dan past de kop zich aan. De ids van de kaarten zijn ankers (#bites-drinks, #shared-menu),
  * zodat advertenties en de nieuwsbrief direct naar één optie kunnen linken. Daaronder: al gereserveerd?
  */
 function gondelOpties(ctx, a) {
-  const tel = `<a href="tel:${ctx.site.telefoon.e164}">${esc(ctx.site.telefoon.weergave)}</a>`;
+  const opties = keuzes(a);
   return html`
 <section class="sectie gondel-kies" id="kiezen" aria-labelledby="gk-titel">
   <div class="container">
-    <h2 id="gk-titel" class="gondel-kies__titel">Kies uit <span class="accent streep">twee opties</span></h2>
-    <p class="lead gondel-kies__lead">Bij allebei is de gondel alleen voor jullie en staat eerst de Alpenplank op tafel. Het verschil is wat er daarna komt.</p>
+    <h2 id="gk-titel" class="gondel-kies__titel">${opties.length > 1 ? 'Kies uit <span class="accent streep">twee opties</span>' : 'Reserveer jullie <span class="accent streep">gondel</span>'}</h2>
+    <p class="lead gondel-kies__lead">${opties.length > 1 ? 'Bij allebei is de gondel alleen voor jullie en staat eerst de Alpenplank op tafel. Het verschil is wat er daarna komt.' : 'De gondel is alleen voor jullie, en de Alpenplank staat als eerste op tafel.'}</p>
     <div class="gondel-opties">
-      ${a.opties.map((o) => html`
+      ${opties.map((o) => html`
       <article class="gondel-optie${o.label ? ' gondel-optie--uitgelicht donker' : ''}" id="${esc(o.id)}" aria-labelledby="go-${esc(o.id)}">
         ${o.label ? `<p class="label gondel-optie__label">${esc(o.label)}</p>` : ''}
         <h3 id="go-${esc(o.id)}" class="gondel-optie__titel">${esc(o.titel)}</h3>
@@ -52,8 +55,7 @@ function gondelOpties(ctx, a) {
         <p>${esc(o.kort)}</p>
         <ul class="gondel-optie__punten">${o.punten.map((p) => `<li>${esc(p)}</li>`)}</ul>
         <div class="gondel-optie__actie">
-          <div class="knoppen">${o.diensten.map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `arr-${a.id}-${o.id}-${i}`, aria: `${d.label}: ${o.titel}` }))}</div>
-          ${o.noot ? `<p class="klein">${esc(o.noot)} ${tel}</p>` : ''}
+          <div class="knoppen">${o.uitverkocht ? uitverkochtLabel() : o.diensten.map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `arr-${a.id}-${o.id}-${i}`, aria: `${d.label}: ${o.titel}` }))}</div>
         </div>
       </article>`)}
     </div>
@@ -77,7 +79,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
         <p>${esc(a.kort)}</p>
         ${a.prijs ? `<p class="arr__prijs">${esc(a.prijs)}</p>` : ''}
         <div class="knoppen">
-          <a class="knop" href="/arrangementen/${a.id}/">Bekijk ${esc(a.titel.toLowerCase().startsWith('kerst') || a.titel.toLowerCase().startsWith('chef') ? 'het menu' : 'alle details')}</a>
+          <a class="knop" href="/arrangementen/${a.id}/">Bekijk ${a.menus?.length ? 'het menu' : 'alle details'}</a>${a.uitverkocht ? uitverkochtLabel() : ''}
         </div>
       </div>
     </article>`)}
@@ -88,7 +90,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
   <div class="container">
     <h2 id="vast-titel" class="kop-3">Steeds terug</h2>
     <ul class="arr-vast__lijst">
-      <li><a href="/agenda/beermonday/">Beermonday</a><span>Elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop.</span></li>
+      ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a><span>Elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop.</span></li>' : ''}
       <li><a href="/high-wine/">High Wine</a><span>Een reeks wijnen met bijpassende gerechtjes, op vaste data. Reserveren verplicht.</span></li>
       <li><a href="/de-kluis/">De Kluis</a><span>Vergaderen of een besloten gezelschap in de oude bankkluis, op aanvraag.</span></li>
     </ul>
@@ -98,7 +100,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
   return pagina(ctx, {
     pad: '/arrangementen/',
     titel: 'Arrangementen: seizoensmenu’s en High Wine',
-    omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: ${lijst.map((x) => x.titel).join(', ') || 'speciale menu’s'}, plus Beermonday en High Wine op vaste data.`.slice(0, 158),
+    omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: ${lijst.map((x) => x.titel).join(', ') || 'speciale menu’s'}, plus ${ctx.beermonday ? 'Beermonday en ' : ''}High Wine op vaste data.`.slice(0, 158),
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-arrangementen',
@@ -109,9 +111,9 @@ export function paginas(ctx) {
   return ctx.arrangementen.filter((a) => actueel(ctx, a) || a.archiveren).map((a) => {
     const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }, { label: a.titel, href: `/arrangementen/${a.id}/` }];
     const verlopen = !actueel(ctx, a);
-    const isGondel = a.id === 'alpine-gondel-dining';
+    const isGondel = a.id === GONDEL_ID;
     const diensten = a.reserveren?.diensten;
-    const reserveer = verlopen ? '' : isGondel && a.opties?.length
+    const reserveer = verlopen ? '' : a.uitverkocht ? uitverkochtLabel() : isGondel && a.opties?.length
       ? '<a class="knop" href="#kiezen">Kies en reserveer</a>'
       : (diensten
       ? diensten.map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `arr-${a.id}-${i}` })).join('')
@@ -161,16 +163,17 @@ ${a.plank ? html`
 <section class="sectie gondel-sfeer" aria-labelledby="gs-titel">
   <div class="container">
     <h2 id="gs-titel">Zo ziet het eruit</h2>
-    ${a.verhaal.map((p) => `<p class="lead gondel-sfeer__lead">${esc(p)}</p>`)}
+    ${(a.verhaal || []).map((p) => `<p class="lead gondel-sfeer__lead">${esc(p)}</p>`)}
     <div class="gondel-galerij">${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[0]].filter(Boolean).map((k) => picture(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
     <div class="knoppen" style="margin-top:var(--s-7)">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Vragen? Bel ${esc(ctx.site.telefoon.weergave)}</a></div>
   </div>
 </section>` : html`
 <section class="sectie">
-  <div class="container arr-menus">
-    ${(a.menus || []).map(gangenLijst)}
-  </div>
-  <div class="container" style="margin-top:var(--s-7)">
+  ${a.tekst ? `<div class="container" style="margin-bottom:var(--s-7)"><div class="proza stapel">${a.tekst.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>` : ''}
+  ${a.menus?.length ? `<div class="container arr-menus">
+    ${a.menus.map(gangenLijst).join('')}
+  </div>` : ''}
+  <div class="container"${a.tekst || a.menus?.length ? ' style="margin-top:var(--s-7)"' : ''}>
     ${feiten ? `<div style="max-width:var(--max-tekst);margin-bottom:var(--s-6)">${feiten}</div>` : ''}
     <div class="knoppen">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
     <p class="klein" style="margin-top:var(--s-4)">Allergieën of dieetwensen? Geef ze door bij je reservering.</p>
