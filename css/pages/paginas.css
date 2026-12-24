@@ -382,6 +382,8 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
    Op de pagina: een brede foto met een knop. De kijker vult het hele scherm: het beeld, een kruisje, zoomknoppen
    en onderin de plekken waar je kunt staan. Toestand via data-staat (laden, fout), data-sleept en data-gebruikt. */
 .rondkijken { margin-top: var(--s-5); }
+.zaal { align-items: start; }
+.zaal + .rondkijken { margin-top: var(--s-7); }
 .rondkijken-sectie__lead { margin-top: var(--s-3); max-width: 44rem; }
 .rondkijken__start { position: relative; display: block; border-radius: var(--r-paneel); overflow: hidden; background: var(--c-bosgroen); }
 .rondkijken__beeld { display: block; aspect-ratio: 4 / 3; }

@@ -199,3 +199,13 @@ document.querySelectorAll('[data-kies-doel]').forEach((link) => {
     setTimeout(() => form.elements.datum.focus({ preventScroll: true }), 50);
   });
 });
+
+// 'Vraag de zaal aan': zet de wens vast klaar, zodat in de aanvraag staat dat het om de zaal gaat. Eigen tekst blijft staan.
+document.querySelectorAll('[data-kies-wens]').forEach((link) => {
+  link.addEventListener('click', () => {
+    const veld = document.querySelector(link.getAttribute('href'))?.querySelector('[data-aanvraag]')?.elements.wensen;
+    if (!veld || veld.value.trim()) return;
+    veld.value = link.dataset.kiesWens;
+    veld.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+});

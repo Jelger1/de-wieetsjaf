@@ -3,7 +3,8 @@
 /* --- Held: kop in blokken (voorkant menukaart) + fotocollage met rond logo op de naad --- */
 .held { padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) clamp(3rem, 2rem + 4vw, 5.5rem); overflow: hidden; }
 .held__raster { display: grid; gap: var(--s-7); align-items: center; }
-@media (min-width: 64rem) { .held__raster { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s-8); } }
+@media (min-width: 48rem) { .held__raster { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+@media (min-width: 64rem) { .held__raster { gap: var(--s-8); } }
 .held__tekst { display: grid; gap: var(--s-5); justify-items: start; }
 .held .blokkop { font-size: clamp(3rem, 1.6rem + 6vw, 6rem); margin-block: var(--s-1); }
 .held .reeks { color: var(--c-olijf); font-weight: 400; }
@@ -15,12 +16,33 @@
 .held__foto2 { position: absolute; right: 0; bottom: 0; width: clamp(8.5rem, 34%, 14rem); }
 .held__logo { position: absolute; left: clamp(1rem, 5%, 2rem); bottom: clamp(2rem, 7vw, 3.25rem); }
 @media (min-width: 64rem) { .held__beeld { padding: 0 0 5.5rem 0; } }
-/* Mobiel: eerst de tekst en de knoppen; de collage iets compacter zodat de vandaag-band snel in beeld komt */
-@media (max-width: 40rem) {
-  .held { padding-top: var(--s-6); }
-  .held__raster { gap: var(--s-6); }
-  .held__beeld { padding-bottom: 3.5rem; }
+/* Telefoon: de barman aan de tap over de hele breedte met de titel erop, dan de tekst en de knoppen, en de foto van
+   de bar sluit met het ronde logo op de naad aan op de vandaag-band. De titel staat linksboven, zodat het gezicht,
+   de taplenzen en het glas vrij blijven. De twee kolommen lossen op (display: contents) in één raster. */
+@media (max-width: 47.99rem) {
+  .held { position: relative; z-index: 1; padding-block: 0; overflow: visible; }
+  .held__raster { gap: var(--s-5); justify-items: start; }
+  .held__tekst, .held__beeld { display: contents; }
+  .held__foto, .held__foto2 { position: relative; width: auto; max-width: none; justify-self: stretch; margin-inline: calc(-1 * var(--goot)); }
+  .held__foto2 {
+    grid-area: 1 / 1; aspect-ratio: auto; height: clamp(22rem, 125vw, 40rem);
+    /* Alleen onderaan gescheurd: bovenaan sluit de foto aan op de menubalk */
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 21px) no-repeat, url("/assets/brand/scheur-onder.svg") bottom / 100% 22px no-repeat;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 21px) no-repeat, url("/assets/brand/scheur-onder.svg") bottom / 100% 22px no-repeat;
+  }
+  .held__foto2 img { object-position: 50% 0; }
+  .held .blokkop { grid-area: 1 / 1; align-self: start; z-index: 1; margin-top: var(--s-5); }
+  .held .reeks { order: 1; }
+  .held .lead { order: 2; }
+  .held .knoppen { order: 3; }
+  .held__status { order: 4; margin-top: 0; }
+  .held__foto { order: 5; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
+  .held__logo { left: auto; right: var(--goot); bottom: 0; translate: 0 50%; }
 }
+/* Grote telefoon of kleine tablet: iets lager in de foto, zodat de tap met de lenzen in beeld blijft */
+@media (min-width: 37.5rem) and (max-width: 47.99rem) { .held__foto2 img { object-position: 50% 45%; } }
+/* Heel smal: de vier woorden blijven op één regel */
+@media (max-width: 22rem) { .held .reeks, .held .reeks li { column-gap: 0.45rem; } .held .reeks { font-size: 1.0625rem; } }
 
 /* --- Vandaag-band --- */
 .vandaag { padding-block: var(--s-6); }

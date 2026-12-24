@@ -46,8 +46,8 @@ export default function home(ctx) {
       <p class="status held__status" data-status="zaak" hidden></p>
     </div>
     <div class="held__beeld">
-      ${picture('interieur-bar', { klasse: 'foto foto--43 held__foto', sizes: '(min-width: 64rem) 36rem, 100vw', laden: 'eager', prioriteit: true })}
-      ${picture('team-tap', { klasse: 'foto foto--45 foto--scheur held__foto2', sizes: '(min-width: 64rem) 14rem, 40vw' })}
+      ${picture('interieur-bar', { klasse: 'foto foto--43 held__foto', sizes: '(min-width: 64rem) 36rem, (min-width: 48rem) 48vw, 100vw', laden: 'eager' })}
+      ${picture('sanctus-tap', { klasse: 'foto foto--45 foto--scheur held__foto2', sizes: '(min-width: 48rem) 14rem, 100vw', laden: 'eager', prioriteit: true })}
       ${naadlogo('held__logo', { laden: 'eager' })}
     </div>
   </div>

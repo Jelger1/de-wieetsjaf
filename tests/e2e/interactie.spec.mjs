@@ -86,6 +86,25 @@ test.describe('reserveren', () => {
   });
 });
 
+test.describe('homepage op de telefoon', () => {
+  test('bovenaan staat een foto over de hele breedte met de titel erop', async ({ page }) => {
+    await blokkeerExtern(page);
+    for (const breedte of [320, 390, 767]) {
+      await page.setViewportSize({ width: breedte, height: 844 });
+      await page.goto('/');
+      const foto = await page.locator('.held__foto2').boundingBox();
+      const titel = await page.locator('.held .blokkop').boundingBox();
+      const kop = await page.locator('.site-kop').boundingBox();
+      expect(Math.round(foto.x)).toBe(0);
+      expect(Math.round(foto.width)).toBe(breedte);
+      expect(Math.abs(foto.y - (kop.y + kop.height)), 'foto sluit aan op de menubalk').toBeLessThanOrEqual(2);
+      expect(titel.y).toBeGreaterThan(foto.y);
+      expect(titel.y + titel.height).toBeLessThan(foto.y + foto.height / 2);
+      await expect(page.locator('.held__foto2 img')).toHaveJSProperty('complete', true);
+    }
+  });
+});
+
 test.describe('navigatie', () => {
   test('skiplink springt naar de inhoud', async ({ page, browserName }) => {
     await blokkeerExtern(page);
@@ -317,6 +336,14 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.locator('#bedrijven').getByRole('link', { name: 'Vraag de mogelijkheden aan' }).click();
     await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of kerstborrel' })).toBeChecked();
     await expect(page.locator('#gr-datum')).toBeFocused();
+    // 'Vraag de zaal aan' zet de wens klaar, maar laat eigen tekst staan
+    const wensen = page.locator('#aanvragen textarea[name="wensen"]');
+    const zaal = page.locator('#zaal').getByRole('link', { name: 'Vraag de zaal aan' });
+    await zaal.click();
+    await expect(wensen).toHaveValue('We willen graag de zaal.');
+    await wensen.fill('Met een podium');
+    await zaal.click();
+    await expect(wensen).toHaveValue('Met een podium');
     await page.goto('/de-kluis/');
     await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
   });

@@ -17,7 +17,7 @@ export default function groepen(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Met een groep',
-    lead: 'Met collega’s, je vereniging of de hele familie? Je schuift bij ons met een groep aan in de zaak, of je zit samen apart in De Kluis, de oude bankkluis in de kelder.',
+    lead: 'Met collega’s, je vereniging of de hele familie? Je kunt bij ons aanschuiven in de zaak, de zaal aanvragen of samen apart zitten in De Kluis, de oude bankkluis in de kelder.',
     kruimel,
     extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#groepen">In de zaak</a></li><li><a href="#zaal">De zaal</a></li><li><a href="#kluis">De Kluis</a></li><li><a href="#bedrijven">Bedrijven & kerst</a></li><li><a href="#verenigingen">Verenigingen</a></li><li><a href="#aanvragen">Aanvragen</a></li></ul></nav>',
   })}
@@ -40,8 +40,19 @@ ${paginakop(ctx, {
 
 <section class="sectie rondkijken-sectie" id="zaal" aria-labelledby="rondkijken-titel">
   <div class="container">
-    <h2 id="rondkijken-titel">Kijk rond in de zaal</h2>
-    <p class="lead rondkijken-sectie__lead">De zaal is ook beschikbaar voor groepen. Laat weten met hoeveel mensen jullie komen, dan kijken we samen wat er kan. <a href="#aanvragen">Vraag&nbsp;de&nbsp;zaal&nbsp;aan</a></p>
+    <div class="raster-5-7 zaal">
+      <div class="stapel">
+        <h2 id="rondkijken-titel">De zaal</h2>
+        <p class="lead">Van een repetitie met je koor tot een feest: in de zaal kan veel, altijd in overleg. Laat weten met hoeveel mensen jullie komen en wat jullie willen doen.</p>
+        <div class="knoppen"><a class="knop" href="#aanvragen" data-kies-wens="We willen graag de zaal.">Vraag de zaal aan</a></div>
+      </div>
+      <dl class="feiten">
+        <div><dt>Aanwezig</dt><dd>Een eigen bar, een scherm en wifi</dd></div>
+        <div><dt>Muziek</dt><dd>Regel je zelf</dd></div>
+        <div><dt>Tijden</dt><dd>In overleg</dd></div>
+        <div><dt>Rolstoel</dt><dd>De zaal is bereikbaar met een rolstoel</dd></div>
+      </dl>
+    </div>
     ${rondkijken('zaal')}
   </div>
 </section>
