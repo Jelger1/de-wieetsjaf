@@ -1,17 +1,14 @@
 // Agenda in het beheer: de lijst (op de site / concepten / voorbij) en het formulier met voorbeeld, fotokeuze en uitleg.
-import { config, agendaLijst, agendaToevoegen, agendaOpslaan, agendaVerwijderen, fotoUploaden, uploadUrl, naarDeSite, onderweg, foutTekst } from './api.js';
+import { config, item as haalItem, agendaLijst, agendaToevoegen, agendaOpslaan, agendaVerwijderen, naarDeSite, onderweg, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten } from './ui.js';
 import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, isDatum } from '../lib/agenda-regels.js';
+import { terugkerendeData } from '../modules/tijden.js';
+import { beermondayNaarSite, BEERMONDAY_ID } from '../lib/beermonday-regels.js';
+import { fotoSrc, fotoVan, kiesFoto } from './foto.js';
 import { staat } from './staat.js';
 
 const eindVan = (rij) => String(rij.data?.eind || rij.data?.start || '').slice(0, 10);
 const opSiteUrl = (id) => `${config.basis}/agenda/${encodeURIComponent(id)}/`;
-const fotoVan = (sleutel) => config.fotos.find((f) => f.sleutel === sleutel);
-function fotoSrc(afbeelding, info) {
-  if (!afbeelding) return '';
-  if (afbeelding.startsWith('upload:')) return info ? uploadUrl(afbeelding.slice(7), info) : '';
-  return fotoVan(afbeelding)?.src || '';
-}
 const datumBlok = (iso) => {
   if (!isDatum(String(iso || '').slice(0, 10))) return '<div class="datum datum--leeg" aria-hidden="true"><span class="datum__dag">?</span></div>';
   const k = datumKort(iso);
@@ -20,7 +17,7 @@ const datumBlok = (iso) => {
 
 // -------------------------------------------------------------------------------------------------- lijst
 export async function agendaLijstScherm(vak) {
-  const rijen = await agendaLijst();
+  const [rijen, bmRij] = await Promise.all([agendaLijst(), haalItem('beermonday', BEERMONDAY_ID).catch(() => null)]);
   const teken = () => {
     const vandaag = vandaagIso();
     const opDatum = (a, b) => String(a.data.start).localeCompare(String(b.data.start));
@@ -35,7 +32,7 @@ export async function agendaLijstScherm(vak) {
         <a class="knop" href="#/agenda/nieuw"><span aria-hidden="true">+</span> Nieuw evenement</a>
         <p>Wat hier <strong>op de site</strong> staat, zien bezoekers op de agenda en de homepage. Voorbije evenementen verdwijnen vanzelf van de site.</p>
       </div>
-      <p class="info"><span aria-hidden="true">ℹ</span><span><strong>Beermonday</strong> (elke eerste maandag) staat er vanzelf in en zie je hier niet. ${hulp('Moet een Beermonday vervallen of verschuiven? Vraag het de beheerder van de website (zie Hulp).', 'Waarom staat Beermonday er niet tussen?')}</span></p>
+      ${bmRij ? beermondayItem(bmRij, bezigNaarSite.has(`beermonday/${BEERMONDAY_ID}`)) : ''}
       <section aria-labelledby="online-titel" class="stapel">
         <h2 id="online-titel" class="sectiekop">Op de site <span class="teller">${online.length}</span></h2>
         ${online.length ? lijst(online) : `<div class="leeg kaart"><p>Er staat nu niets in de agenda op de site.</p><a class="knop" href="#/agenda/nieuw">Eerste evenement toevoegen</a></div>`}
@@ -87,6 +84,22 @@ export async function agendaLijstScherm(vak) {
       },
     });
   };
+}
+
+/** Beermonday staat vanzelf in de agenda (elke eerste maandag) en heeft een eigen scherm */
+function beermondayItem(r, bezigNaarSite) {
+  const t = beermondayNaarSite(r.data);
+  const [eerste] = t ? terugkerendeData({ ...t, regel: 'eerste-maandag' }, vandaagIso(), 1) : [];
+  const aan = r.data.actief !== false;
+  return `<section aria-label="Beermonday"><ul class="lijst"><li class="item item--vast${aan ? '' : ' item--concept'}">
+    ${datumBlok(eerste)}
+    <div class="item__tekst">
+      <a class="item__titel" href="#/beermonday">Beermonday</a>
+      <p class="item__meta">${!aan ? 'Staat nu niet op de site' : eerste ? `Elke eerste maandag. Volgende brouwerij: ${esc(t.brouwerijPerDatum[eerste] || 'nog niet ingevuld')}` : 'Geen datum gepland'}</p>
+      <div class="labels"><span class="label">Komt vanzelf terug</span>${aan && bezigNaarSite ? '<span class="label label--bezig">Onderweg naar de site</span>' : ''}</div>
+    </div>
+    <div class="item__acties"><a class="knop knop--klein" href="#/beermonday">Brouwerij en datums</a></div>
+  </li></ul></section>`;
 }
 
 function item(r, isVoorbij, bezigNaarSite) {
@@ -483,122 +496,6 @@ export async function agendaFormulier(vak, id, params) {
         console.error(fout);
         melding(foutTekst(fout), { soort: 'fout' });
       }
-    });
-  });
-}
-
-// ------------------------------------------------------------------------------------------- foto kiezen
-function kiesFoto(huidig, titel) {
-  return new Promise((klaar) => {
-    let gekozen = null;
-    let bestand = null;
-    const d = venster(`<div class="venster__binnen">
-      <h2 class="venster__titel">Kies een foto</h2>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tab-bieb" aria-controls="paneel-bieb" aria-selected="true">Onze foto’s</button>
-        <button type="button" role="tab" id="tab-upload" aria-controls="paneel-upload" aria-selected="false" tabindex="-1">Eigen foto uploaden</button>
-      </div>
-      <div id="paneel-bieb" role="tabpanel" aria-labelledby="tab-bieb" class="stapel stapel--klein">
-        <label class="sr-only" for="foto-zoek">Zoek een foto</label>
-        <input class="invoer" type="search" id="foto-zoek" placeholder="Zoek, bijvoorbeeld wijn, gondel of bier" autocomplete="off">
-        <div class="fotos" data-fotos>${config.fotos.map((f) => `<button type="button" data-foto="${esc(f.sleutel)}" data-zoek="${esc(`${f.sleutel} ${f.alt}`.toLowerCase())}" aria-pressed="${f.sleutel === huidig.afbeelding}" aria-label="${esc(f.alt)}"><img src="${esc(f.src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>
-      </div>
-      <div id="paneel-upload" role="tabpanel" aria-labelledby="tab-upload" class="stapel" hidden>
-        <label class="upload" data-sleep>
-          <span data-upload-voorbeeld class="upload__voorbeeld" hidden></span>
-          <strong data-upload-kop>Sleep een foto hierheen</strong>
-          <span class="knop knop--rand knop--klein">Of kies een bestand</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="sr-only" data-bestand>
-          <span class="veld__uitleg">Liefst liggend, scherp en minstens 1600 pixels breed. Geen tekst of logo’s in beeld. Alleen foto’s die je zelf hebt gemaakt of mag gebruiken.</span>
-        </label>
-        <div class="veld">
-          <label for="foto-alt">Wat staat er op de foto? ${hulp('Een telefoon leest dit voor aan bezoekers die slecht zien, en Google gebruikt het. Bijvoorbeeld: ‘Drie glazen rode wijn met kleine gerechtjes op een houten tafel’.', 'Waarom beschrijven?')}</label>
-          <input type="text" class="invoer" id="foto-alt" maxlength="${LIMIET.alt}" value="${esc(huidig.afbeelding.startsWith('upload:') ? huidig.info?.alt || '' : '')}">
-          <p class="veld__fout" data-fout-upload role="alert" hidden></p>
-        </div>
-        <div class="knoppen knoppen--eind"><button class="knop" type="button" data-upload>Foto gebruiken</button></div>
-      </div>
-      <div class="knoppen knoppen--eind"><button class="knop knop--rand" type="button" data-sluit>Annuleren</button></div>
-    </div>`, { klasse: 'venster--breed' });
-    d.addEventListener('close', () => klaar(gekozen));
-    $('[data-sluit]', d).addEventListener('click', () => d.close());
-
-    // tabs
-    const tabs = $$('[role="tab"]', d);
-    const kies = (tab) => {
-      for (const t of tabs) {
-        const actief = t === tab;
-        t.setAttribute('aria-selected', String(actief));
-        t.tabIndex = actief ? 0 : -1;
-        $(`#${t.getAttribute('aria-controls')}`, d).hidden = !actief;
-      }
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => kies(t));
-      t.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        const volgende = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
-        kies(volgende); volgende.focus();
-      });
-    });
-    if (huidig.afbeelding.startsWith('upload:')) kies(tabs[1]);
-
-    // bibliotheek
-    $('#foto-zoek', d).addEventListener('input', (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      for (const b of $$('[data-foto]', d)) b.hidden = q && !b.dataset.zoek.includes(q);
-    });
-    $('[data-fotos]', d).addEventListener('click', (e) => {
-      const b = e.target.closest('[data-foto]');
-      if (!b) return;
-      gekozen = { afbeelding: b.dataset.foto, info: null };
-      d.close();
-    });
-
-    // uploaden
-    const sleep = $('[data-sleep]', d);
-    const invoer = $('[data-bestand]', d);
-    const foutEl = $('[data-fout-upload]', d);
-    const zetFout = (t) => { foutEl.textContent = t; foutEl.hidden = !t; };
-    const neem = (b) => {
-      zetFout('');
-      if (!b) return;
-      if (!/^image\//.test(b.type) && !/\.(heic|heif)$/i.test(b.name)) return zetFout('Dit is geen foto. Kies een JPG- of PNG-bestand.');
-      if (b.size > 30 * 1024 * 1024) return zetFout('Deze foto is te groot (meer dan 30 MB). Kies een kleinere.');
-      bestand = b;
-      const vb = $('[data-upload-voorbeeld]', d);
-      vb.hidden = false;
-      vb.style.backgroundImage = `url("${URL.createObjectURL(b)}")`;
-      $('[data-upload-kop]', d).textContent = b.name;
-      $('#foto-alt', d).focus();
-    };
-    invoer.addEventListener('change', () => neem(invoer.files[0]));
-    sleep.addEventListener('dragover', (e) => { e.preventDefault(); sleep.classList.add('is-sleep'); });
-    sleep.addEventListener('dragleave', () => sleep.classList.remove('is-sleep'));
-    sleep.addEventListener('drop', (e) => { e.preventDefault(); sleep.classList.remove('is-sleep'); neem(e.dataTransfer.files[0]); });
-    $('[data-upload]', d).addEventListener('click', async (e) => {
-      const alt = $('#foto-alt', d).value.replace(/\s+/g, ' ').trim();
-      if (!bestand && huidig.afbeelding.startsWith('upload:')) {
-        // alleen de beschrijving aangepast
-        if (!alt) return zetFout('Beschrijf kort wat er op de foto staat.');
-        gekozen = { afbeelding: huidig.afbeelding, info: { ...huidig.info, alt } };
-        return d.close();
-      }
-      if (!bestand) return zetFout('Kies eerst een foto.');
-      if (!alt) { $('#foto-alt', d).focus(); return zetFout('Beschrijf kort wat er op de foto staat.'); }
-      await bezig(e.currentTarget, 'Uploaden…', async () => {
-        try {
-          const naam = maakId(titel || 'foto', '', []).slice(0, 40).replace(/-+$/, '') || 'foto';
-          const r = await fotoUploaden(bestand, naam);
-          gekozen = { afbeelding: `upload:${r.pad}`, info: { ...r.info, alt } };
-          d.close();
-        } catch (fout) {
-          console.error(fout);
-          zetFout(/decode|InvalidState|source image|EncodingError/i.test(`${fout?.name} ${fout?.message}`)
-            ? 'Deze foto kan je browser niet openen. Kies een JPG- of PNG-bestand (op een iPhone: deel de foto eerst als JPG).'
-            : foutTekst(fout));
-        }
-      });
     });
   });
 }

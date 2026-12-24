@@ -18,7 +18,7 @@ const LOKAAL = ['http://localhost:4321/beheer/', 'http://localhost:4322/beheer/'
 
 // 1. Tabellen -------------------------------------------------------------------------------------------
 if (!alleenControle) {
-  for (const bestand of ['supabase/beheer/001-beheer.sql', 'supabase/beheer/002-tijden-menukaart.sql', 'supabase/aanvraag/001-aanvraag.sql', 'supabase/nieuwsbrief/001-aanmelden.sql']) {
+  for (const bestand of ['supabase/beheer/001-beheer.sql', 'supabase/beheer/002-soorten.sql', 'supabase/aanvraag/001-aanvraag.sql', 'supabase/nieuwsbrief/001-aanmelden.sql']) {
     const uit = await sb.sql(fs.readFileSync(path.join(ROOT, bestand), 'utf8'));
     console.log(`Tabellen (${bestand}):`, uit.map((r) => `${r.tabel} ${r.count}`).join(' · '));
   }
@@ -104,7 +104,10 @@ const [stand] = await sb.sql(`select
   (select count(*) from public.site_items where soort = 'agenda')::int as agenda,
   (select count(*) from public.site_items where soort = 'agenda' and op_site)::int as agenda_op_site,
   (select count(*) from public.site_items where soort = 'menukaart')::int as menugroepen,
-  (select count(*) from public.site_items where soort = 'openingstijden')::int as tijden`);
-console.log(`Stand: ${stand.beheerders} beheerders (${stand.eigenaren} eigenaar), agenda ${stand.agenda} items (${stand.agenda_op_site} op de site), menukaart ${stand.menugroepen} groepen, openingstijden ${stand.tijden ? 'ja' : 'NEE'}`);
-if (!stand.tijden || !stand.menugroepen) console.log('! Zet de openingstijden en menukaart over: node scripts/beheer/tijden-menu-overzetten.mjs');
+  (select count(*) from public.site_items where soort = 'openingstijden')::int as tijden,
+  (select count(*) from public.site_items where soort = 'beermonday')::int as beermonday,
+  (select count(*) from public.site_items where soort = 'arrangement')::int as arrangementen`);
+console.log(`Stand: ${stand.beheerders} beheerders (${stand.eigenaren} eigenaar), agenda ${stand.agenda} items (${stand.agenda_op_site} op de site), menukaart ${stand.menugroepen} groepen, openingstijden ${stand.tijden ? 'ja' : 'NEE'}, Beermonday ${stand.beermonday ? 'ja' : 'NEE'}, ${stand.arrangementen} arrangementen`);
+const mist = [['openingstijden', stand.tijden], ['menukaart', stand.menugroepen], ['beermonday', stand.beermonday], ['arrangement', stand.arrangementen]].filter(([, n]) => !n).map(([s]) => s);
+if (mist.length) console.log(`! Nog niet in het beheer: node scripts/beheer/inhoud-overzetten.mjs ${mist.join(' ')}`);
 console.log(`Beheer: ${BEHEER_URL}`);

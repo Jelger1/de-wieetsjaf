@@ -1,4 +1,4 @@
-// Gegevens van het beheer: inloggen (Supabase Auth), de inhoud (tabel site_items: agenda, menukaart, openingstijden), het team en het seintje naar de site.
+// Gegevens van het beheer: inloggen (Supabase Auth), de inhoud (tabel site_items: agenda, Beermonday, arrangementen, menukaart, openingstijden), het team en het seintje naar de site.
 // Wat iemand mag, bepaalt de database (Row Level Security); deze code toont alleen wat de database teruggeeft.
 
 export const config = JSON.parse(document.getElementById('beheer-config').textContent);
@@ -56,7 +56,7 @@ export async function team() {
   return data;
 }
 
-// ------------------------------------------------------------------- inhoud: agenda, menukaart, openingstijden
+// ------------------------------------------------------------------------- inhoud (elke soort dezelfde tabel)
 export async function itemsLijst(soort) {
   const { data, error } = await sb.from('site_items').select(KOLOMMEN).eq('soort', soort);
   if (error) throw error;
@@ -84,10 +84,11 @@ export async function itemOpslaan(soort, id, data, opSite, notitie, versie, { fo
 export const agendaLijst = () => itemsLijst('agenda');
 export const agendaToevoegen = (...a) => itemToevoegen('agenda', ...a);
 export const agendaOpslaan = (...a) => itemOpslaan('agenda', ...a);
-export async function agendaVerwijderen(id) {
-  const { error } = await sb.from('site_items').delete().eq('soort', 'agenda').eq('id', id);
+export async function itemVerwijderen(soort, id) {
+  const { error } = await sb.from('site_items').delete().eq('soort', soort).eq('id', id);
   if (error) throw error;
 }
+export const agendaVerwijderen = (id) => itemVerwijderen('agenda', id);
 export async function laatsteWijzigingen(aantal = 8) {
   const { data, error } = await sb.from('site_log').select('id,op,soort,item_id,actie,naam,oud,nieuw').neq('naam', 'systeem').order('op', { ascending: false }).limit(aantal);
   if (error) throw error;

@@ -76,17 +76,23 @@ export function controleerBeermonday(f, { vandaag = '' } = {}) {
   return { fouten, waarschuwingen };
 }
 
-/** Voor de site: dezelfde velden als in data/agenda.json → terugkerend. null als het niet klopt. */
-export function beermondayNaarSite(data) {
-  if (!data || typeof data !== 'object') return null;
+/** Dezelfde velden als in data/agenda.json → terugkerend (zonder controle, ook voor het voorbeeld in het beheer) */
+export function siteVorm(data) {
   const d = beermondayNaarOpslag(data);
-  if (Object.keys(controleerBeermonday({ ...d, edities: d.edities.map((e) => ({ ...e, verplaatst: Boolean(e.naar) })) }).fouten).length) return null;
   return {
     actief: d.actief, tijd: d.tijd, kort: d.kort, omschrijving: d.omschrijving,
     uitzonderingen: d.edities.filter((e) => e.vervalt || e.naar).map((e) => e.datum),
     extraData: d.edities.filter((e) => e.naar).map((e) => e.naar),
     brouwerijPerDatum: Object.fromEntries(d.edities.filter((e) => e.brouwerij).map((e) => [e.naar || e.datum, e.brouwerij])),
   };
+}
+
+/** Voor de site: null als het niet klopt */
+export function beermondayNaarSite(data) {
+  if (!data || typeof data !== 'object') return null;
+  const d = beermondayNaarOpslag(data);
+  const { fouten } = controleerBeermonday({ ...d, edities: d.edities.map((e) => ({ ...e, verplaatst: Boolean(e.naar) })) });
+  return Object.keys(fouten).length ? null : siteVorm(d);
 }
 
 /** Andersom, voor het eenmalig overzetten: van data/agenda.json naar de vorm in de database */
