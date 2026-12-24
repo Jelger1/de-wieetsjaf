@@ -8,7 +8,8 @@
 - ✔ **Stap 1 is klaar:** wieetsjaf.nl staat in het Cloudflare-account van JelgersDesign (Free, status ‘pending’) met alle 23 regels op DNS only. De nameservers van Cloudflare geven op alle 23 hetzelfde antwoord als die van Versio.
 - ✔ **Akkoord van Micha (24-12-2026):** live mag vandaag, de privacyverklaring is goed, aanvragen voor De Kluis en groepen gaan naar info@ (staat al zo ingesteld).
 - ✔ **LIVE sinds 24-12-2026, ± 14.56 uur** via de korte route hieronder (alleen www). Gecontroleerd: 27 pagina's op telefoon en computer, alle 655 doorverwijzingen, mail-records, reserveerknop, formulieren (niets verstuurd) en het inlogscherm van het beheer. `BEHEER_URL` staat op www.
-- ⏳ Een deel van de internetproviders geeft nog het oude adres (oude site), naar verwachting tot ± 19.30 uur. Pas daarna: `NIEUWSBRIEF_PAGINA_URL` op www zetten.
+- ✔ **Nieuwsbrief (24-12-2026):** `NIEUWSBRIEF_PAGINA_URL` staat op `https://www.wieetsjaf.nl/nieuwsbrief/`, functies opnieuw geplaatst. Afmelden en bevestigen getest met verzonnen codes. Links in al verstuurde mails gaan nu ook naar de echte site.
+- Een enkele internetprovider kan op 24-12 tot ± 19.30 uur nog de oude site tonen.
 - Micha uitnodigen voor het beheer: maandag 28-12-2026, samen met uitleg van JelgersDesign (de knop in die mail werkt een uur).
 - Google Bedrijfsprofiel: doet de zaak zelf. Links op Instagram en Facebook kloppen al.
 - **Les voor een volgende keer:** het certificaat bleef 4,5 uur op ‘pending’ staan, ook toen de DNS al goed was. Eén keer `cf pages projects domains edit www.wieetsjaf.nl --project-name wieetsjaf` gaf het binnen een halve minuut. Doe dat pas als alle nameservers het nieuwe A-antwoord geven, en niet herhaald achter elkaar.
