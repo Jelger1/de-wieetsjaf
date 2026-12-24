@@ -136,7 +136,7 @@ function mailUitnodiging(naam: string, email: string, door: Beheerder, url: stri
   const doorNaam = door.naam || door.email;
   const onderwerp = 'Je account voor het beheer van de Wieëtsjaf-website';
   const html = mailHtml(`Welkom${voornaam ? `, ${voornaam}` : ''}!`, [
-    `${esc(doorNaam)} heeft je toegevoegd aan het beheer van de website van Dé Wieëtsjaf. Daar zet je zelf evenementen in de agenda en pas je ze aan.`,
+    `${esc(doorNaam)} heeft je toegevoegd aan het beheer van de website van Dé Wieëtsjaf. Daar beheer je zelf de agenda, de menukaart en de openingstijden.`,
     'Kies eerst een wachtwoord. Daarna krijg je een korte rondleiding.',
   ], { tekst: 'Kies je wachtwoord', url }, [
     `De knop werkt ${LINK_GELDIG}. Te laat? Ga naar <a href="${esc(BEHEER_URL)}" style="color:${KLEUR.groen};">het beheer</a> en kies ‘Wachtwoord vergeten of nog geen wachtwoord?’.`,

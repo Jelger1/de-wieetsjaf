@@ -324,3 +324,91 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 }
 /* Formulier: geen lege ruimte onder de opslaanbalk, dan schuift die aan het eind van de pagina niet omhoog over het voorbeeld */
 .hoofd:has(.opslaanbalk) { padding-bottom: 0; }
+
+/* ------------------------------------------------------------------ overzicht: vijf tegels (de eerste over twee kolommen) */
+@media (min-width: 48rem) { .raster--overzicht .tegel--hoofd { grid-column: span 2; } }
+.tegel__getal--tekst { font-size: 2.2rem; line-height: 3rem; }
+.log__precies { display: block; color: #5b5c55; margin-top: 0.15rem; }
+.log li > span { min-width: 0; flex: 1 1 14rem; }
+
+/* ------------------------------------------------------------------ menukaart */
+.menubalk { display: grid; gap: var(--s-3); }
+@media (min-width: 48rem) { .menubalk { grid-template-columns: minmax(0, 22rem) 1fr; align-items: end; } }
+.menubalk .knoppen { gap: var(--s-2); }
+.menubalk [data-zoek-teller]:empty { display: none; }
+[data-kaart], .menugroep { scroll-margin-top: 5.5rem; }
+[data-kaart][hidden], .menugroep[hidden], .gerechtlijst li[hidden] { display: none; }
+.menugroep { gap: var(--s-3); padding: var(--s-4); }
+.groepkop { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; }
+.groepkop h3 { display: flex; align-items: center; gap: var(--s-2); }
+.groepkop__acties { margin-left: auto; gap: var(--s-2); }
+.gerechtlijst { list-style: none; margin: 0 calc(var(--s-4) * -1) calc(var(--s-3) * -1); padding: 0; }
+.gerechtlijst li { border-top: 1px solid #eee7da; }
+.gerechtrij { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem var(--s-4); padding: var(--s-3) var(--s-4); color: inherit; text-decoration: none; }
+.gerechtrij:hover { background: #fbfaf7; }
+.gerechtrij:focus-visible { outline-offset: -3px; }
+.gerechtrij__naam { font-weight: 700; color: var(--c-bosgroen); }
+.gerechtrij:hover .gerechtrij__naam { text-decoration: underline; text-underline-offset: 0.2em; }
+.gerechtrij__naam .label, .gerechtrij__naam .veg-teken { display: inline-block; text-decoration: none; }
+.gerechtrij__prijs { font-weight: 700; text-align: right; max-width: 11rem; }
+.gerechtrij__oms { grid-column: 1 / -1; font-size: var(--fs-sm); color: #5b5c55; }
+.gerechtrij--weg .gerechtrij__naam, .gerechtrij--weg .gerechtrij__prijs { color: #6b6c64; }
+.veg-teken { font: 700 0.75rem/1 var(--f-tekst); color: #1f6b3a; border: 1.5px solid currentColor; border-radius: 4px; padding: 0.12rem 0.28rem; vertical-align: 0.1em; }
+.invoer--prijs { max-width: 9rem; }
+.keuzes--naast { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+.regel--prijs { grid-template-columns: 1fr 7rem auto; align-items: center; }
+.vb--gerecht { padding: var(--s-4); display: grid; gap: var(--s-2); }
+.vbg__kop { display: flex; justify-content: space-between; gap: var(--s-3); font-weight: 700; color: var(--c-bosgroen); }
+.vbg__prijs { text-align: right; flex: none; max-width: 50%; }
+.vbg__tip { font-size: var(--fs-sm); color: var(--c-oker-tekst); font-weight: 600; }
+.formulier--smal { max-width: 46rem; }
+.volgorde { list-style: none; margin: 0; padding: 0; display: grid; }
+.volgorde li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid #eee7da; }
+.volgorde li:last-child { border-bottom: 0; }
+.volgorde__knoppen { display: flex; gap: var(--s-2); flex: none; }
+.pijl { width: 2.75rem; height: 2.75rem; border: 1px solid var(--c-lijn); border-radius: 8px; background: #fff; color: var(--c-bosgroen); font: 700 1.2rem/1 var(--f-tekst); cursor: pointer; }
+.pijl:hover:not(:disabled) { background: var(--c-paneel); }
+.pijl:disabled { opacity: 0.35; cursor: default; }
+
+/* ------------------------------------------------------------------ openingstijden */
+.knoppen--krap { gap: var(--s-2); }
+.afw { border: 1px solid var(--c-lijn); border-radius: 8px; background: #fff; }
+.afw[open] { border-color: var(--c-bosgroen); }
+.afw > summary { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: 0.15rem var(--s-3); align-items: baseline; padding: var(--s-3) var(--s-4); cursor: pointer; list-style: none; }
+.afw > summary::-webkit-details-marker { display: none; }
+.afw > summary::after { content: "Aanpassen"; font: 600 var(--fs-sm)/1 var(--f-tekst); color: var(--c-bosgroen); text-decoration: underline; text-underline-offset: 0.2em; }
+.afw[open] > summary::after { content: "Dichtklappen"; }
+.afw[open] > summary { border-bottom: 1px solid var(--c-lijn); }
+.afw__datum { font-weight: 700; color: var(--c-oker-tekst); font-size: var(--fs-sm); }
+.afw__naam { font-weight: 700; color: var(--c-bosgroen); }
+.afw__tijd { grid-column: 2; grid-row: 2; font-size: var(--fs-sm); color: #5b5c55; }
+@media (max-width: 34rem) { .afw > summary { grid-template-columns: 1fr auto; } .afw__datum { grid-column: 1; } .afw__naam { grid-column: 1; } .afw__tijd { grid-column: 1; grid-row: auto; } .afw > summary::after { grid-column: 2; grid-row: 1; } }
+.afw > .stapel { padding: var(--s-4); }
+.afw [data-als-open][hidden] { display: none; }
+.meer > summary { cursor: pointer; font-weight: 700; font-size: var(--fs-sm); color: var(--c-bosgroen); }
+.meer > .stapel { margin-top: var(--s-3); }
+.week { display: grid; }
+.week__rij { display: grid; gap: var(--s-2) var(--s-4); padding: var(--s-3) 0; border-top: 1px solid #eee7da; align-items: start; }
+.week__rij:first-child { border-top: 0; }
+.week__dag { font-weight: 700; color: var(--c-bosgroen); }
+.week__deel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.week__deel .schakel { min-width: 6.4rem; }
+.week__deel .veld__fout { flex-basis: 100%; }
+.week__tijden { display: inline-flex; align-items: center; gap: 0.35rem; }
+.week__tijden[hidden], .week__dicht[hidden] { display: none; }
+.invoer--tijd { width: 7.6rem; padding-inline: 0.6rem 0.4rem; }
+@media (min-width: 52rem) {
+  .week__rij { grid-template-columns: 6.5rem 1fr 1fr; }
+  .week__dag { padding-top: 0.65rem; }
+  .week__deel { flex-direction: column; align-items: flex-start; min-height: 2.875rem; justify-content: center; }
+  .week--kaarten .week__rij { grid-template-columns: 6.5rem 1fr; }
+}
+.vb--tijden { padding: var(--s-4); display: grid; gap: var(--s-3); }
+.vbt { margin: 0; display: grid; font-size: var(--fs-sm); }
+.vbt > div { display: flex; justify-content: space-between; gap: var(--s-3); padding: 0.35rem 0; border-bottom: 1px solid #eee7da; }
+.vbt > div:last-child { border-bottom: 0; }
+.vbt dt { font-weight: 700; } .vbt dd { margin: 0; text-align: right; }
+.vbt dt span, .vbt dd span { display: block; font-weight: 400; color: #5b5c55; }
+.vbt--week dt { font-weight: 400; }
+.opslaanbalk__rechts { margin-left: auto; }
+select.invoer { appearance: auto; }

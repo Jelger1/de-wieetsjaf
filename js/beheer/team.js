@@ -5,8 +5,8 @@ import { esc, $, hulp, melding, bevestig, wanneer, bezig, toonFouten } from './u
 import { staat, isEigenaar, voorletters } from './staat.js';
 
 const ROL = {
-  eigenaar: { naam: 'Eigenaar', uitleg: 'beheert de agenda én het team' },
-  redacteur: { naam: 'Redacteur', uitleg: 'beheert de agenda' },
+  eigenaar: { naam: 'Eigenaar', uitleg: 'beheert de agenda, menukaart, openingstijden én het team' },
+  redacteur: { naam: 'Redacteur', uitleg: 'beheert de agenda, menukaart en openingstijden' },
 };
 
 export async function teamScherm(vak) {
@@ -26,8 +26,8 @@ export async function teamScherm(vak) {
         <div class="veld">
           <span class="veld__label" id="rol-label">Wat mag diegene? ${hulp('Een <strong>redacteur</strong> kan evenementen toevoegen, aanpassen en verwijderen. Een <strong>eigenaar</strong> kan dat ook, en kan daarnaast mensen uitnodigen en van de lijst halen. Twijfel je? Kies redacteur; je kunt het later veranderen.', 'Verschil tussen redacteur en eigenaar')}</span>
           <div class="keuzes" role="radiogroup" aria-labelledby="rol-label">
-            <label class="keuze"><input type="radio" name="rol" value="redacteur" checked><span><strong>Redacteur</strong>Beheert de agenda.</span></label>
-            <label class="keuze"><input type="radio" name="rol" value="eigenaar"><span><strong>Eigenaar</strong>Beheert de agenda én het team.</span></label>
+            <label class="keuze"><input type="radio" name="rol" value="redacteur" checked><span><strong>Redacteur</strong>Beheert de agenda, menukaart en openingstijden.</span></label>
+            <label class="keuze"><input type="radio" name="rol" value="eigenaar"><span><strong>Eigenaar</strong>Beheert dat allemaal én het team.</span></label>
           </div>
         </div>
         <p class="veld__uitleg">Diegene krijgt een mail met een knop om een wachtwoord te kiezen. Die knop werkt een uur; daarna kun je hieronder opnieuw uitnodigen.</p>
@@ -81,7 +81,7 @@ export async function teamScherm(vak) {
       if (!(await bevestig({ titel: `${ROL[nieuw].naam} maken?`, tekst: `${wie} ${ROL[nieuw].uitleg}.`, ja: `Maak ${ROL[nieuw].naam.toLowerCase()}` }))) return;
       await doe('rol-wijzigen', { rol: nieuw }, `${m.naam || m.email} is nu ${ROL[nieuw].naam.toLowerCase()}.`);
     } else if (knop.dataset.actie === 'intrekken') {
-      if (!(await bevestig({ titel: 'Toegang intrekken?', tekst: `${wie} kan daarna niet meer inloggen op het beheer. Wat diegene in de agenda heeft gezet, blijft gewoon staan. Later weer nodig? Dan nodig je diegene opnieuw uit.`, ja: 'Toegang intrekken', gevaar: true }))) return;
+      if (!(await bevestig({ titel: 'Toegang intrekken?', tekst: `${wie} kan daarna niet meer inloggen op het beheer. Wat diegene op de site heeft gezet, blijft gewoon staan. Later weer nodig? Dan nodig je diegene opnieuw uit.`, ja: 'Toegang intrekken', gevaar: true }))) return;
       await doe('toegang-intrekken', {}, `${m.naam || m.email} heeft geen toegang meer.`);
     }
   };

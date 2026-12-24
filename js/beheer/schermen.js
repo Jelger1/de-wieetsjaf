@@ -1,7 +1,10 @@
 // Schermen: overzicht (met laatste wijzigingen en terugzetten), je account, hulp en de rondleiding voor nieuwe mensen.
-import { sb, config, agendaLijst, agendaItem, agendaToevoegen, agendaOpslaan, laatsteWijzigingen, werkMijBij, team, naarDeSite, foutTekst } from './api.js';
+import { sb, config, itemsLijst, item, itemToevoegen, itemOpslaan, laatsteWijzigingen, werkMijBij, team, naarDeSite, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, vandaagIso, bezig, toonFouten } from './ui.js';
 import { staat, isEigenaar, voornaam } from './staat.js';
+import { soortInfo } from './soorten.js';
+import { status } from '../modules/tijden.js';
+import { dagenLos } from '../lib/tijden-regels.js';
 
 const groet = () => {
   const uur = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Amsterdam' }));
@@ -11,19 +14,22 @@ const eindVan = (rij) => String(rij.data?.eind || rij.data?.start || '').slice(0
 
 // ------------------------------------------------------------------------------------------------ overzicht
 export async function overzicht(vak) {
-  const [rijen, log, mensen] = await Promise.all([agendaLijst(), laatsteWijzigingen(12).catch(() => []), team().catch(() => [])]);
+  const [rijen, menu, tijden, log, mensen] = await Promise.all([itemsLijst('agenda'), itemsLijst('menukaart'), itemsLijst('openingstijden'), laatsteWijzigingen(12).catch(() => []), team().catch(() => [])]);
   const vandaag = vandaagIso();
   const komend = rijen.filter((r) => eindVan(r) >= vandaag);
   const online = komend.filter((r) => r.op_site).length;
   const concepten = komend.length - online;
-  const bestaat = new Set(rijen.map((r) => r.id));
+  const bestaat = new Set([['agenda', rijen], ['menukaart', menu], ['openingstijden', tijden]].flatMap(([soort, lijst]) => lijst.map((r) => `${soort}/${r.id}`)));
+  const gerechten = menu.flatMap((r) => r.data.items || []);
+  const even = gerechten.filter((g) => g.verborgen).length;
+  const nu = tijden[0] ? status({ ...tijden[0].data, afwijkend: dagenLos(tijden[0].data.afwijkend || []) }, 'zaak').tekst : '';
   const ik = staat.ik;
 
   vak.innerHTML = `<div class="paginatitel">
       <h1>${groet()}${ik.naam ? `, ${esc(voornaam(ik.naam))}` : ''}</h1>
       <p>Wat wil je doen?</p>
     </div>
-    <div class="raster raster--3">
+    <div class="raster raster--3 raster--overzicht">
       <a class="tegel tegel--hoofd" href="#/agenda/nieuw">
         <span class="tegel__getal" aria-hidden="true">+</span>
         <h2>Nieuw evenement</h2>
@@ -35,6 +41,18 @@ export async function overzicht(vak) {
         <h2>${online === 1 ? 'Evenement' : 'Evenementen'} op de site</h2>
         <p>${concepten ? `En ${concepten} ${concepten === 1 ? 'concept' : 'concepten'} die alleen het team ziet.` : 'Komende evenementen die bezoekers nu zien.'}</p>
         <span class="tegel__actie">Bekijken en aanpassen</span>
+      </a>
+      <a class="tegel" href="#/menukaart">
+        <span class="tegel__getal">${gerechten.length}</span>
+        <h2>Gerechten op de menukaart</h2>
+        <p>${even ? `Waarvan ${even} tijdelijk van de kaart.` : 'Pas prijzen en teksten aan, of zet een gerecht even uit.'}</p>
+        <span class="tegel__actie">Naar de menukaart</span>
+      </a>
+      <a class="tegel" href="#/openingstijden">
+        <span class="tegel__getal tegel__getal--tekst">Open?</span>
+        <h2>Openingstijden</h2>
+        <p>${nu ? `${esc(nu)}.` : ''} Pas de tijden aan of voeg een feestdag toe.</p>
+        <span class="tegel__actie">Naar de openingstijden</span>
       </a>
       <a class="tegel" href="#/team">
         <span class="tegel__getal">${mensen.length || 1}</span>
@@ -52,7 +70,8 @@ export async function overzicht(vak) {
     const knop = e.target.closest('[data-terug]');
     if (!knop) return;
     const l = log[Number(knop.dataset.terug)];
-    const titel = l.oud?.data?.titel || l.item_id;
+    const info = soortInfo(l.soort, l.item_id, l.oud?.data);
+    const titel = info.naam;
     const ok = await bevestig({
       titel: l.actie === 'verwijderd' ? 'Terugzetten?' : 'Vorige versie terugzetten?',
       tekst: l.actie === 'verwijderd'
@@ -63,7 +82,7 @@ export async function overzicht(vak) {
     if (!ok) return;
     await bezig(knop, 'Bezig…', async () => {
       try {
-        await zetTerug(l);
+        await zetTerug(l, info);
         melding(`‘${titel}’ is teruggezet.`);
         overzicht(vak);
       } catch (fout) { melding(fout.eigen ? fout.message : foutTekst(fout), { soort: 'fout' }); }
@@ -72,30 +91,33 @@ export async function overzicht(vak) {
 }
 
 function logRegel(l, i, log, bestaat) {
-  const titel = l.nieuw?.data?.titel || l.oud?.data?.titel || l.item_id;
+  const info = soortInfo(l.soort, l.item_id, l.nieuw?.data || l.oud?.data);
+  const sleutel = (x) => `${x.soort}/${x.item_id}`;
+  const er = bestaat.has(sleutel(l));
+  const precies = l.actie === 'gewijzigd' ? info.verschil(l.oud?.data, l.nieuw?.data) : '';
   let wat = { toegevoegd: 'toegevoegd', gewijzigd: 'aangepast', verwijderd: 'verwijderd' }[l.actie] || l.actie;
   if (l.actie === 'gewijzigd' && l.oud && l.nieuw && l.oud.op_site !== l.nieuw.op_site) wat = l.nieuw.op_site ? 'op de site gezet' : 'van de site gehaald (concept)';
   if (l.actie === 'toegevoegd' && l.nieuw && !l.nieuw.op_site) wat = 'als concept toegevoegd';
   // Terugzetten alleen bij de nieuwste regel van een item, anders wordt het verwarrend
-  const nieuwste = log.findIndex((x) => x.item_id === l.item_id) === i;
-  const kan = nieuwste && l.oud && (l.actie === 'verwijderd' ? !bestaat.has(l.item_id) : l.actie === 'gewijzigd' && bestaat.has(l.item_id));
-  const link = bestaat.has(l.item_id) ? `<a href="#/agenda/${encodeURIComponent(l.item_id)}">${esc(titel)}</a>` : esc(titel);
-  return `<li><span><strong>${esc(l.naam || 'Iemand')}</strong> heeft ‘${link}’ ${wat} <span class="klein">· ${esc(wanneer(l.op))}</span></span>
+  const nieuwste = log.findIndex((x) => sleutel(x) === sleutel(l)) === i;
+  const kan = nieuwste && l.oud && (l.actie === 'verwijderd' ? !er : l.actie === 'gewijzigd' && er);
+  const link = er ? `<a href="${info.route}">${esc(info.naam)}</a>` : esc(info.naam);
+  return `<li><span><strong>${esc(l.naam || 'Iemand')}</strong> heeft ‘${link}’ ${wat} <span class="klein">· ${esc(wanneer(l.op))}</span>${precies ? `<span class="log__precies">${esc(precies)}</span>` : ''}</span>
     ${kan ? `<button class="knop knop--klein knop--licht" type="button" data-terug="${i}">${l.actie === 'verwijderd' ? 'Terugzetten' : 'Vorige versie terugzetten'}</button>` : ''}</li>`;
 }
 
-async function zetTerug(l) {
+async function zetTerug(l, info) {
   const o = l.oud;
   if (l.actie === 'verwijderd') {
-    const rij = await agendaToevoegen(l.item_id, o.data, o.op_site, o.notitie);
-    if (o.op_site) naarDeSite(`agenda/${l.item_id}`, rij.bijgewerkt_op, o.data.titel);
+    const rij = await itemToevoegen(l.soort, l.item_id, o.data, o.op_site, o.notitie);
+    if (o.op_site) naarDeSite(`${l.soort}/${l.item_id}`, rij.bijgewerkt_op, info.naam);
     return;
   }
-  const nu = await agendaItem(l.item_id);
-  if (!nu) throw Object.assign(new Error('Dit evenement bestaat niet meer.'), { eigen: true });
-  const { rij, conflict } = await agendaOpslaan(l.item_id, o.data, o.op_site, o.notitie, nu.bijgewerkt_op);
-  if (!rij) throw Object.assign(new Error(conflict ? 'Iemand anders past dit evenement net aan. Probeer het zo opnieuw.' : 'Terugzetten lukte niet.'), { eigen: true });
-  if (o.op_site || nu.op_site) naarDeSite(`agenda/${l.item_id}`, o.op_site ? rij.bijgewerkt_op : null, o.data.titel);
+  const nu = await item(l.soort, l.item_id);
+  if (!nu) throw Object.assign(new Error('Dit bestaat niet meer.'), { eigen: true });
+  const { rij, conflict } = await itemOpslaan(l.soort, l.item_id, o.data, o.op_site, o.notitie, nu.bijgewerkt_op);
+  if (!rij) throw Object.assign(new Error(conflict ? `Iemand anders past ${info.wat} net aan. Probeer het zo opnieuw.` : 'Terugzetten lukte niet.'), { eigen: true });
+  if (o.op_site || nu.op_site) naarDeSite(`${l.soort}/${l.item_id}`, o.op_site ? rij.bijgewerkt_op : null, info.naam);
 }
 
 // ------------------------------------------------------------------------------------------------- account
@@ -113,7 +135,7 @@ export async function account(vak) {
         <div class="veld"><span class="veld__label">E-mailadres</span><p>${esc(ik.email)}</p>
           <p class="veld__uitleg">Een ander e-mailadres gebruiken? Vraag een eigenaar om je met het nieuwe adres uit te nodigen.</p></div>
         <div class="veld"><span class="veld__label">Wat je mag</span>
-          <p>${ik.rol === 'eigenaar' ? '<strong>Eigenaar</strong>: je beheert de agenda én het team (mensen uitnodigen en eraf halen).' : '<strong>Redacteur</strong>: je beheert de agenda.'}</p></div>
+          <p>${ik.rol === 'eigenaar' ? '<strong>Eigenaar</strong>: je beheert de agenda, de menukaart, de openingstijden én het team (mensen uitnodigen en eraf halen).' : '<strong>Redacteur</strong>: je beheert de agenda, de menukaart en de openingstijden.'}</p></div>
         <div class="knoppen"><button class="knop" type="submit">Naam opslaan</button></div>
       </form>
     </section>
@@ -191,6 +213,10 @@ const VRAGEN = [
   ['Wat is een concept?', 'Een evenement dat nog niet op de site staat. Alleen het team ziet het. Handig als je nog op een prijs of foto wacht. Zet onderaan het formulier <strong>Op de site</strong> aan als het klaar is.'],
   ['Hoe haal ik een evenement van de site zonder het weg te gooien?', 'Open het evenement, zet <strong>Op de site</strong> uit en sla op. Het blijft dan als concept bewaard.'],
   ['Ik heb iets per ongeluk verwijderd of aangepast', 'Geen paniek. Op het <a href="#/">Overzicht</a> staan de laatste wijzigingen. Klik daar op <strong>Terugzetten</strong>.'],
+  ['Hoe pas ik een prijs op de menukaart aan?', 'Ga naar <a href="#/menukaart">Menukaart</a>, klik op het gerecht en verander de prijs. Staat hetzelfde gerecht ook bij lunch of diner, dan vraagt het beheer of de prijs daar ook mee moet.'],
+  ['Een gerecht is even op', 'Open het gerecht op de <a href="#/menukaart">Menukaart</a>, zet onderaan <strong>Op de kaart</strong> uit en sla op. Alles blijft bewaard; later zet je het zo weer aan.'],
+  ['Hoe geef ik door dat we op een feestdag dicht zijn?', 'Ga naar <a href="#/openingstijden">Openingstijden</a> en klik bij <em>Snel toevoegen</em> op de feestdag. Kies <strong>Gesloten</strong> of <strong>Open</strong> en sla op. Zet de dag ook dicht in Guestplan en in het Google Bedrijfsprofiel: die twee veranderen niet vanzelf mee.'],
+  ['Waarom is de pdf van de menukaart weg?', 'De pdf is een kopie van de papieren kaart. Zodra je op de site iets aan de kaart verandert, klopt de pdf niet meer en verdwijnt de link vanzelf. Bezoekers kunnen de kaart op de site wel printen. Is er een nieuwe papieren kaart? Stuur de pdf naar de beheerder van de website.'],
   ['Moet ik voorbije evenementen weghalen?', 'Nee. Een evenement verdwijnt vanzelf van de site zodra de (eind)datum voorbij is. In het beheer vind je het nog onder <em>Voorbij</em>, zodat je het later kunt kopiëren.'],
   ['Hetzelfde evenement nog een keer?', 'Klik in de agenda bij het oude evenement op <strong>Kopiëren</strong>. Alles staat er dan al in; je kiest alleen een nieuwe datum.'],
   ['Waar vind ik de Guestplan-code?', 'In Guestplan heeft elk evenement een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>EqvgKbP</code>. Weet je hem niet? Laat het veld leeg: de knop opent dan het gewone reserveerscherm.'],
@@ -226,9 +252,9 @@ export async function hulpScherm(vak) {
 
 // ---------------------------------------------------------------------------------------------- rondleiding
 const STAPPEN = [
-  { beeld: 'Hoi!', kop: 'Welkom bij het beheer', tekst: 'Hier zet je zelf evenementen op de website van Dé Wieëtsjaf: proeverijen, feestdagen en speciale avonden. In vier korte stappen zie je hoe het werkt.' },
-  { beeld: '+', kop: 'Iets in de agenda zetten', tekst: 'Klik op <strong>Nieuw evenement</strong>. Vul een titel, de datum en een korte tekst in. Ernaast (op je telefoon: eronder) zie je meteen hoe het er op de site uitziet.' },
-  { beeld: 'Aan / uit', kop: 'Concept of op de site', tekst: 'Onderaan het formulier staat de schakelaar <strong>Op de site</strong>. Uit = concept: alleen het team ziet het. Aan = iedereen ziet het, meestal binnen 10 minuten.' },
+  { beeld: 'Hoi!', kop: 'Welkom bij het beheer', tekst: 'Hier pas je zelf de website van Dé Wieëtsjaf aan: de agenda, de menukaart en de openingstijden. In vier korte stappen zie je hoe het werkt.' },
+  { beeld: '+', kop: 'Iets in de agenda zetten', tekst: 'Klik op <strong>Nieuw evenement</strong>. Vul een titel, de datum en een korte tekst in. Ernaast (op je telefoon: eronder) zie je meteen hoe het er op de site uitziet. Nog niet klaar? Zet <strong>Op de site</strong> uit: dan ziet alleen het team het.' },
+  { beeld: '€ 16,50', kop: 'Menukaart en openingstijden', tekst: 'Een prijs aanpassen? Klik bij <strong>Menukaart</strong> op het gerecht. Dicht op een feestdag? Voeg de dag toe bij <strong>Openingstijden</strong>. Alles wat je opslaat, staat meestal binnen 10 minuten op de site.' },
   { beeld: '?', kop: 'Je kunt niets kapotmaken', tekst: 'Zie je een rondje met een vraagteken? Klik erop voor uitleg. Iets per ongeluk verwijderd? Op het <strong>Overzicht</strong> zet je het met één klik terug. Meer vragen staan bij <strong>Hulp</strong>.' },
 ];
 

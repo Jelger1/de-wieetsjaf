@@ -5,7 +5,10 @@ import { esc, $, $$, melding, bevestig, venster } from './ui.js';
 import { staat, voorletters } from './staat.js';
 import { overzicht, account, hulpScherm, rondleiding } from './schermen.js';
 import { agendaLijstScherm, agendaFormulier } from './agenda.js';
+import { menuScherm, gerechtFormulier, groepFormulier } from './menu.js';
+import { tijdenScherm } from './tijden.js';
 import { teamScherm } from './team.js';
+import { soortInfo } from './soorten.js';
 
 const app = document.getElementById('app');
 const logo = () => document.getElementById('logo-sjabloon').innerHTML;
@@ -88,7 +91,7 @@ function geenToegang(email) {
 }
 
 // ------------------------------------------------------------------------------------- balk en navigatie
-const NAV = [['overzicht', '#/', 'Overzicht'], ['agenda', '#/agenda', 'Agenda'], ['team', '#/team', 'Team'], ['hulp', '#/hulp', 'Hulp']];
+const NAV = [['overzicht', '#/', 'Overzicht'], ['agenda', '#/agenda', 'Agenda'], ['menukaart', '#/menukaart', 'Menukaart'], ['openingstijden', '#/openingstijden', 'Openingstijden'], ['team', '#/team', 'Team'], ['hulp', '#/hulp', 'Hulp']];
 
 function schil() {
   const ik = staat.ik;
@@ -127,7 +130,7 @@ async function scherm({ focus = false } = {}) {
   const hoofd = $('#hoofd');
   if (!hoofd) return;
   const r = route();
-  const [deel, sub] = r.delen;
+  const [deel, sub, sub2] = r.delen;
   for (const a of $$('[data-nav]', app)) {
     if (a.dataset.nav === (deel || 'overzicht')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -142,6 +145,10 @@ async function scherm({ focus = false } = {}) {
     if (!deel) await overzicht(vak);
     else if (deel === 'agenda' && !sub) await agendaLijstScherm(vak);
     else if (deel === 'agenda') await agendaFormulier(vak, sub === 'nieuw' ? null : decodeURIComponent(sub), r.params);
+    else if (deel === 'menukaart' && !sub) await menuScherm(vak);
+    else if (deel === 'menukaart' && !sub2) await groepFormulier(vak, decodeURIComponent(sub));
+    else if (deel === 'menukaart') await gerechtFormulier(vak, decodeURIComponent(sub), sub2);
+    else if (deel === 'openingstijden') await tijdenScherm(vak);
     else if (deel === 'team') await teamScherm(vak);
     else if (deel === 'hulp') await hulpScherm(vak);
     else if (deel === 'account') await account(vak);
@@ -160,6 +167,8 @@ async function scherm({ focus = false } = {}) {
     if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
   }
 }
+
+addEventListener('opnieuw-laden', () => { if (staat.ik && !staat.bewaker?.()) scherm(); });
 
 // Navigeren, met een vangnet voor niet-opgeslagen wijzigingen
 let huidigeHash = location.hash;
@@ -203,9 +212,9 @@ async function controleerStatus() {
   if (!staat.ik || !onderweg().length) return;
   const { klaar, wacht } = await controleerOnline();
   for (const k of klaar) {
-    const id = k.sleutel.replace(/^agenda\//, '');
+    const [soort, ...id] = k.sleutel.split('/');
     if (k.versie === null) melding(`‘${k.titel}’ staat niet meer op de site.`);
-    else melding(`‘${k.titel}’ staat nu online.`, { actie: { tekst: 'Bekijk', doe: () => window.open(`${config.basis}/agenda/${id}/`, '_blank', 'noopener') } });
+    else melding(`‘${k.titel}’ staat nu online.`, { actie: { tekst: 'Bekijk', doe: () => window.open(soortInfo(soort, id.join('/')).site, '_blank', 'noopener') } });
   }
   const el = $('[data-status]');
   if (el && klaar.length && !wacht.length) {

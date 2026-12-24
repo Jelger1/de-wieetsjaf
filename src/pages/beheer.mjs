@@ -1,4 +1,4 @@
-// /beheer/: hier beheert het team van Dé Wieëtsjaf zelf de agenda (en later meer). Eén losse pagina zonder kop en voet
+// /beheer/: hier beheert het team van Dé Wieëtsjaf zelf de agenda, de menukaart en de openingstijden. Eén losse pagina zonder kop en voet
 // van de site; de app (js/beheer/app.js) tekent alles na het inloggen. Nooit in de sitemap, nooit indexeerbaar.
 // In deze HTML staat niets geheims: alleen de publieke (publishable) sleutel van Supabase. Wat iemand mag, regelt de
 // database met Row Level Security (zie supabase/beheer/001-beheer.sql).
@@ -17,6 +17,8 @@ export default function beheer(ctx) {
     functie: sb.functie,
     basis: ctx.basisUrl,
     fotos: alleBeelden(),
+    // Indeling van de menukaart (welke groep op welke kaart); de gerechten zelf komen uit de database
+    menukaart: ctx.menu.kaarten.map((k) => ({ id: k.id, titel: k.titel, groepen: k.groepen.map((g) => ({ id: g.id, titel: g.titel, ...(g.ref ? { ref: g.ref } : {}), ...(g.prijzen ? { plankje: true } : {}) })) })),
     versie: ctx.versie,
   };
   const v = ctx.versie;

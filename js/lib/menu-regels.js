@@ -31,7 +31,7 @@ export function introPlankje(prijzen) {
   const [a, b] = prijzen || [];
   if (!a) return '';
   const hoofdletter = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const bedrag = (n) => n.toFixed(2).replace('.', ',');
+  const bedrag = (n) => (Number.isFinite(n) ? n.toFixed(2).replace('.', ',') : '…');
   return `Kies ${a.label} voor ${bedrag(a.prijs)}.${b ? ` ${hoofdletter(b.label)} ${bedrag(b.prijs)}.` : ''}`;
 }
 

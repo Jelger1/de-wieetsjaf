@@ -126,17 +126,19 @@ export function controleerTijden(d, { vandaag = '' } = {}) {
   return { fouten, waarschuwingen };
 }
 
+/** Periodes (datum t/m eind) uitschrijven in losse dagen */
+export const dagenLos = (afwijkend) => afwijkend.flatMap(({ eind, ...a }) => {
+  const uit = [];
+  for (let iso = a.datum; iso <= (eind || a.datum) && uit.length <= LIMIET_TIJDEN.dagen; iso = plusDagen(iso, 1)) uit.push({ ...a, datum: iso });
+  return uit;
+});
+
 /** Voor de site: null als de gegevens niet kloppen. Periodes worden losse dagen. */
 export function tijdenNaarSite(data) {
   if (!data || typeof data !== 'object' || !data.zaak || !data.keuken) return null;
   const d = tijdenNaarOpslag(data);
   if (Object.keys(controleerTijden(d).fouten).length) return null;
-  const afwijkend = d.afwijkend.flatMap(({ eind, ...a }) => {
-    const uit = [];
-    for (let iso = a.datum; iso <= (eind || a.datum); iso = plusDagen(iso, 1)) uit.push({ ...a, datum: iso });
-    return uit;
-  });
-  return { zaak: d.zaak, keuken: d.keuken, kaarten: d.kaarten, afwijkend };
+  return { zaak: d.zaak, keuken: d.keuken, kaarten: d.kaarten, afwijkend: dagenLos(d.afwijkend) };
 }
 
 /** Wat is er veranderd? Kort, voor 'Laatste wijzigingen'. */

@@ -183,10 +183,10 @@ test.describe('beheer', () => {
     await page.getByRole('button', { name: 'Verwijderen' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Verwijderen' }).click();
     await expect(page.getByText('is verwijderd')).toBeVisible();
-    expect(db.items).toHaveLength(0);
+    expect(db.items.filter((r) => r.soort === 'agenda')).toHaveLength(0);
     await page.getByRole('button', { name: 'Ongedaan maken' }).click();
     await expect(page.getByText('staat er weer')).toBeVisible();
-    expect(db.items).toHaveLength(1);
+    expect(db.items.filter((r) => r.soort === 'agenda')).toHaveLength(1);
     await expect(page.getByRole('link', { name: 'Wine in Bloom 2027' })).toBeVisible();
     expect(fouten).toEqual([]);
   });
@@ -263,7 +263,7 @@ test.describe('beheer', () => {
     const html = await (await request.get('/beheer/')).text();
     const config = JSON.parse(html.match(/<script type="application\/json" id="beheer-config">([^<]+)<\/script>/)[1]);
     expect(config.publishableKey).toMatch(/^sb_publishable_/);
-    const scripts = ['app', 'api', 'agenda', 'team', 'schermen', 'inloggen', 'ui', 'staat'].map((n) => `/js/beheer/${n}.js`);
+    const scripts = ['app', 'api', 'agenda', 'menu', 'tijden', 'soorten', 'team', 'schermen', 'inloggen', 'ui', 'staat'].map((n) => `/js/beheer/${n}.js`);
     for (const pad of ['/beheer/', ...scripts]) {
       const tekst = await (await request.get(pad)).text();
       expect(tekst, pad).not.toMatch(/sb_secret_|service_role|re_[A-Za-z0-9]{8,}_|sbp_[a-f0-9]{20,}/);

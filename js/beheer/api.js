@@ -1,4 +1,4 @@
-// Gegevens van het beheer: inloggen (Supabase Auth), de agenda (tabel site_items), het team en het seintje naar de site.
+// Gegevens van het beheer: inloggen (Supabase Auth), de inhoud (tabel site_items: agenda, menukaart, openingstijden), het team en het seintje naar de site.
 // Wat iemand mag, bepaalt de database (Row Level Security); deze code toont alleen wat de database teruggeeft.
 
 export const config = JSON.parse(document.getElementById('beheer-config').textContent);
@@ -56,37 +56,40 @@ export async function team() {
   return data;
 }
 
-// ----------------------------------------------------------------------------------------------- agenda
-export async function agendaLijst() {
-  const { data, error } = await sb.from('site_items').select(KOLOMMEN).eq('soort', 'agenda');
+// ------------------------------------------------------------------- inhoud: agenda, menukaart, openingstijden
+export async function itemsLijst(soort) {
+  const { data, error } = await sb.from('site_items').select(KOLOMMEN).eq('soort', soort);
   if (error) throw error;
   return data;
 }
-export async function agendaItem(id) {
-  const { data, error } = await sb.from('site_items').select(KOLOMMEN).eq('soort', 'agenda').eq('id', id).maybeSingle();
+export async function item(soort, id) {
+  const { data, error } = await sb.from('site_items').select(KOLOMMEN).eq('soort', soort).eq('id', id).maybeSingle();
   if (error) throw error;
   return data;
 }
-export async function agendaToevoegen(id, data, opSite, notitie) {
-  const { data: rij, error } = await sb.from('site_items').insert({ soort: 'agenda', id, data, op_site: opSite, notitie }).select(KOLOMMEN).single();
+export async function itemToevoegen(soort, id, data, opSite, notitie) {
+  const { data: rij, error } = await sb.from('site_items').insert({ soort, id, data, op_site: opSite, notitie }).select(KOLOMMEN).single();
   if (error) throw error;
   return rij;
 }
 /** Opslaan met controle: is het item intussen door iemand anders gewijzigd, dan { conflict: huidige rij } */
-export async function agendaOpslaan(id, data, opSite, notitie, versie, { forceer = false } = {}) {
-  let q = sb.from('site_items').update({ data, op_site: opSite, notitie }).eq('soort', 'agenda').eq('id', id);
+export async function itemOpslaan(soort, id, data, opSite, notitie, versie, { forceer = false } = {}) {
+  let q = sb.from('site_items').update({ data, op_site: opSite, notitie }).eq('soort', soort).eq('id', id);
   if (!forceer) q = q.eq('bijgewerkt_op', versie);
   const { data: rijen, error } = await q.select(KOLOMMEN);
   if (error) throw error;
   if (rijen.length) return { rij: rijen[0] };
-  return { conflict: await agendaItem(id) };
+  return { conflict: await item(soort, id) };
 }
+export const agendaLijst = () => itemsLijst('agenda');
+export const agendaToevoegen = (...a) => itemToevoegen('agenda', ...a);
+export const agendaOpslaan = (...a) => itemOpslaan('agenda', ...a);
 export async function agendaVerwijderen(id) {
   const { error } = await sb.from('site_items').delete().eq('soort', 'agenda').eq('id', id);
   if (error) throw error;
 }
 export async function laatsteWijzigingen(aantal = 8) {
-  const { data, error } = await sb.from('site_log').select('id,op,soort,item_id,actie,naam,oud,nieuw').order('op', { ascending: false }).limit(aantal);
+  const { data, error } = await sb.from('site_log').select('id,op,soort,item_id,actie,naam,oud,nieuw').neq('naam', 'systeem').order('op', { ascending: false }).limit(aantal);
   if (error) throw error;
   return data;
 }
@@ -132,7 +135,7 @@ export function onderweg() {
   try { return JSON.parse(localStorage.getItem(WACHT) || '[]'); } catch { return []; }
 }
 function zetOnderweg(lijst) { localStorage.setItem(WACHT, JSON.stringify(lijst)); window.dispatchEvent(new CustomEvent('publicatie')); }
-/** sleutel 'agenda/<id>', versie = bijgewerkt_op (of null bij verwijderen) */
+/** sleutel '<soort>/<id>', versie = bijgewerkt_op (of null bij verwijderen) */
 export function naarDeSite(sleutel, versie, titel) {
   zetOnderweg([...onderweg().filter((o) => o.sleutel !== sleutel), { sleutel, versie, titel, sinds: Date.now() }]);
   clearTimeout(seintjeTimer);
