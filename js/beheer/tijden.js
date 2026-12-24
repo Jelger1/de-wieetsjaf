@@ -62,7 +62,7 @@ export async function tijdenScherm(vak) {
           <div class="week week--kaarten">${KAARTEN_MET_TIJD.map(([id, naam]) => `<div class="week__rij"><p class="week__dag">${naam}</p><div class="week__deel"><span class="week__tijden">${tijd(`kaarten-${id}-van`, d.kaarten?.[id]?.[0], `${naam} vanaf`)}<span aria-hidden="true">–</span>${tijd(`kaarten-${id}-tot`, d.kaarten?.[id]?.[1], `${naam} tot`)}</span>${fout(`kaarten-${id}-tot`)}</div></div>`).join('')}</div>
         </details>
       </div>
-      <aside class="voorbeeld" aria-label="Voorbeeld">
+      <aside class="voorbeeld" aria-label="Voorbeeld" tabindex="0">
         <p class="voorbeeld__kop">Zo staat het op de site</p>
         <div data-voorbeeld></div>
       </aside>
@@ -146,6 +146,7 @@ export async function tijdenScherm(vak) {
   };
 
   // ---------- voorbeeld en samenvattingen
+  let laatsteVoorstellen = null;
   const bijwerken = () => {
     for (const dag of WEEKVOLGORDE) {
       const zaak = form.elements[`zaak-${dag}-aan`].checked;
@@ -167,7 +168,10 @@ export async function tijdenScherm(vak) {
     }
     const o = tijdenNaarOpslag(lees());
     const geldig = o.afwijkend.filter((a) => isDatum(a.datum));
-    $('[data-voorstellen]', vak).innerHTML = `<button class="knop knop--klein" type="button" data-nieuw="">+ Andere dag</button>${feestdagVoorstellen(vandaag, geldig).map((f) => `<button class="knop knop--klein knop--licht" type="button" data-nieuw="${esc(JSON.stringify(f))}">+ ${esc(f.label)} <span class="klein">${esc(kort(f.datum))}</span></button>`).join('')}`;
+    const voorstellen = `<button class="knop knop--klein" type="button" data-nieuw="">+ Andere dag</button>${feestdagVoorstellen(vandaag, geldig).map((f) => `<button class="knop knop--klein knop--licht" type="button" data-nieuw="${esc(JSON.stringify(f))}">+ ${esc(f.label)} <span class="klein">${esc(kort(f.datum))}</span></button>`).join('')}`;
+    // Alleen vervangen als er iets verandert: anders verdwijnt de knop onder je vinger als een veld net 'change' meldt
+    const bakje = $('[data-voorstellen]', vak);
+    if (laatsteVoorstellen !== voorstellen) { laatsteVoorstellen = voorstellen; bakje.innerHTML = voorstellen; }
     const los = dagenLos(geldig);
     const straks = komendeAfwijkingen({ afwijkend: los }, vandaag, VOORUIT);
     const later = geldig.filter((a) => a.datum > plusDagen(vandaag, VOORUIT));

@@ -399,7 +399,10 @@ export async function groepFormulier(vak, groepId) {
       try {
         // Gerechten altijd uit de nieuwste versie, in de gekozen volgorde (iets nieuws van een collega komt achteraan)
         const plaats = new Map(o.items.map((x, i) => [x.naam, i]));
-        const res = await wijzigGroep(rij, (nu) => ({ ...o, items: [...nu.items].sort((a, b) => (plaats.get(a.naam) ?? 999) - (plaats.get(b.naam) ?? 999)) }));
+        // Teksten en prijzen die je niet hebt aangeraakt, blijven zoals ze nu zijn (ook als een collega ze net wijzigde)
+        const was = groepNaarOpslag(d);
+        const veranderd = Object.fromEntries(['titel', 'intro', 'noot', 'prijzen'].filter((k) => JSON.stringify(o[k]) !== JSON.stringify(was[k])).map((k) => [k, o[k]]));
+        const res = await wijzigGroep(rij, (nu) => ({ ...nu, ...veranderd, items: [...nu.items].sort((a, b) => (plaats.get(a.naam) ?? 999) - (plaats.get(b.naam) ?? 999)) }));
         naarDeSite(`menukaart/${groepId}`, res.rij.bijgewerkt_op, info.naam);
         staat.bewaker = null;
         staat.menuGroep = groepId;

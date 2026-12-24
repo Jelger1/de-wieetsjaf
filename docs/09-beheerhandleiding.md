@@ -1,6 +1,6 @@
 # 09 · Beheerhandleiding
 
-Voor medewerkers en de beheerder van de website. Alle inhoud staat in **JSON-bestanden in de map `data/`**. Na een wijziging bouwt de site zichzelf opnieuw (bij hosting via git automatisch na een commit).
+Voor medewerkers en de beheerder van de website. De agenda, menukaart en openingstijden pas je aan op **/beheer/** (`14-beheer.md`). De rest van de inhoud staat in **JSON-bestanden in de map `data/`**. Na een wijziging bouwt de site zichzelf opnieuw (bij hosting via git automatisch na een commit).
 
 > **Tip:** open JSON-bestanden in VS Code of een andere editor die fouten laat zien. Let op komma’s en aanhalingstekens. Gaat er iets mis, dan stopt de bouw met een foutmelding en blijft de oude site online.
 
@@ -29,7 +29,9 @@ Deze cijfers staan op de homepage, de bierkaart, de walk-in fridge-pagina, Over 
 - **`vacature.open`**: `true` zet de vacature uit `src/pages/werken-bij.mjs` op de site, met links in de voet en op Over ons. Bij `false` zegt `/werken-bij/` dat er geen vacatures zijn (niet in Google).
 - **`juridisch`** staat in de voet van elke pagina, in de privacyverklaring en in Google.
 
-## Openingstijden — `data/openingstijden.json`
+## Openingstijden — via het beheer op `/beheer/`
+
+Openingstijden en feestdagen pas je aan in het beheer (zie `14-beheer.md`). Het bestand `data/openingstijden.json` hieronder is alleen de terugval en wordt gebruikt voor lokale bouw en tests; een wijziging daarin verandert de live site niet.
 
 ```json
 "zaak":   { "ma": ["12:00", "23:00"], "vr": ["10:00", "00:00"], … },
@@ -42,7 +44,9 @@ Deze cijfers staan op de homepage, de bierkaart, de walk-in fridge-pagina, Over 
 ```
 De tijden verschijnen automatisch in de kop, de voet, op de contactpagina, in ‘Nu open’ en in Google (structured data).
 
-## Menukaart — `data/menukaart.json`
+## Menukaart — via het beheer op `/beheer/`
+
+Gerechten, prijzen, volgorde en teksten pas je aan in het beheer (zie `14-beheer.md`). In `data/menukaart.json` staan nog de indeling (groepen, kaarten, vormgeving), ‘Aan de bar’, de allergenenmelding en de pdf; de gerechten daarin zijn de terugval en worden gebruikt voor lokale bouw en tests.
 
 Elk gerecht:
 ```json
@@ -67,6 +71,8 @@ Elk gerecht:
 1. Laat de keuken `docs/allergenen-controlelijst.csv` invullen (een `x` per allergeen, plus naam en datum).
 2. `node scripts/allergenen-import.mjs` controleert de lijst.
 3. `node scripts/allergenen-import.mjs --publiceer` zet de allergenen in de menukaart. De site toont daarna per gerecht “Bevat: …”.
+
+> Sinds de menukaart uit het beheer komt (24-12-2026) schrijft deze import alleen naar `data/menukaart.json`. Voor de live site moeten de allergenen ook in de database komen. Dat bouwen we zodra de keuken de lijst heeft ingevuld.
 
 ## Evenementen — via het beheer op `/beheer/`
 

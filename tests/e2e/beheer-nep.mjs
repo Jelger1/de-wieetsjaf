@@ -8,13 +8,13 @@ export const WACHTWOORD = 'goed-wachtwoord-123';
 const lees = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
-export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon', afwijkend = null } = {}) {
+export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon', afwijkend = null, klok = () => Date.now() } = {}) {
   const gebruiker = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'test@voorbeeld.nl', email_confirmed_at: '2026-12-01T10:00:00Z', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: '2026-12-01T10:00:00Z' };
   const sessie = () => ({
-    access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: gebruiker.id, email: gebruiker.email, role: 'authenticated', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + 3600, iat: Math.floor(Date.now() / 1000) })}.aGFuZHRla2VuaW5n`,
-    token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'nep-ververs', user: gebruiker,
+    access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: gebruiker.id, email: gebruiker.email, role: 'authenticated', aud: 'authenticated', exp: Math.floor(klok() / 1000) + 3600, iat: Math.floor(klok() / 1000) })}.aGFuZHRla2VuaW5n`,
+    token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(klok() / 1000) + 3600, refresh_token: 'nep-ververs', user: gebruiker,
   });
-  const nu = () => new Date().toISOString();
+  const nu = () => new Date(klok()).toISOString();
   const rijVan = (soort, id, data) => ({ soort, id, op_site: true, notitie: null, aangemaakt_op: '2026-12-01T10:00:00Z', bijgewerkt_op: '2026-12-01T10:00:00.000002+00:00', bijgewerkt_naam: 'systeem', data });
   const db = {
     beheerders: [

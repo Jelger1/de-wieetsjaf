@@ -92,12 +92,26 @@ try {
   const weg = await als(t, `/rest/v1/site_items?soort=eq.agenda&id=eq.${itemId}`, { method: 'DELETE' });
   check('redacteur mag verwijderen', weg.status === 204, `HTTP ${weg.status}`);
 
+  // Menukaart en openingstijden: wijzigen mag, weghalen niet (met een eigen, onzichtbare proefgroep)
+  const groepPad = `/rest/v1/site_items?soort=eq.menukaart&id=eq.${itemId}`;
+  const groep = await als(t, '/rest/v1/site_items', { method: 'POST', body: { soort: 'menukaart', id: itemId, data: { titel: 'Controle', items: [] }, op_site: false } });
+  check('menukaart is een bekende soort', groep.status === 201, `HTTP ${groep.status}`);
+  const groepAan = await als(t, `${groepPad}&select=id`, { method: 'PATCH', body: { data: { titel: 'Controle 2', items: [] } }, prefer: 'return=representation' });
+  check('redacteur mag de menukaart wijzigen', groepAan.status === 200 && groepAan.json.length === 1, `HTTP ${groepAan.status}`);
+  await als(t, groepPad, { method: 'DELETE' });
+  const nogDaar = await sb.rest(`site_items?soort=eq.menukaart&id=eq.${itemId}&select=id`);
+  check('redacteur kan een menugroep NIET weghalen', nogDaar.length === 1);
+  const vreemd = await als(t, '/rest/v1/site_items', { method: 'POST', body: { soort: 'onbekend', id: itemId, data: {}, op_site: false } });
+  check('andere soorten worden geweigerd', vreemd.status >= 400, `HTTP ${vreemd.status}`);
+
   // --- ingelogd, maar niet in het team
   const b = buiten.token;
   const bTeam = await als(b, '/rest/v1/beheerders?select=user_id');
   check('buitenstaander ziet het team niet', bTeam.status === 200 && bTeam.json.length === 0);
   const bToe = await als(b, '/rest/v1/site_items', { method: 'POST', body: { soort: 'agenda', id: `${itemId}-b`, data, op_site: true } });
   check('buitenstaander mag niets toevoegen', bToe.status >= 400, `HTTP ${bToe.status}`);
+  const bMenu = await als(b, `${groepPad}&select=id`, { method: 'PATCH', body: { data: { titel: 'Kaping', items: [] } }, prefer: 'return=representation' });
+  check('buitenstaander mag de menukaart niet wijzigen', bMenu.status >= 400 || bMenu.json.length === 0, `HTTP ${bMenu.status}`);
   const bLog = await als(b, '/rest/v1/site_log?select=id&limit=1');
   check('buitenstaander ziet het logboek niet', bLog.status === 200 && bLog.json.length === 0);
   const bFoto = await als(b, `/storage/v1/object/site-beelden/agenda/controle-${stempel}-b.webp`, { method: 'POST', body: webp, kop: { 'Content-Type': 'image/webp' } });
@@ -108,7 +122,7 @@ try {
   check(`onverwachte fout: ${e.message}`, false);
 } finally {
   // --- opruimen
-  try { await sb.rest(`site_items?soort=eq.agenda&id=like.controle-beheer-${stempel}*`, { method: 'DELETE', prefer: 'return=minimal' }); } catch { /* al weg */ }
+  try { await sb.rest(`site_items?id=like.controle-beheer-${stempel}*`, { method: 'DELETE', prefer: 'return=minimal' }); } catch { /* al weg */ }
   try { await sb.rest(`site_log?item_id=like.controle-beheer-${stempel}*`, { method: 'DELETE', prefer: 'return=minimal' }); } catch (e) { console.log('! logregels opruimen mislukt:', e.message); }
   await fetch(`${sb.basis}/storage/v1/object/site-beelden`, { method: 'DELETE', headers: { apikey: env.SUPABASE_SECRET_KEY, Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [fotoPad] }) }).catch(() => {});
   for (const id of ids) await sb.auth(`admin/users/${id}`, { method: 'DELETE' }).catch((e) => console.log('! testaccount opruimen mislukt:', e.message));

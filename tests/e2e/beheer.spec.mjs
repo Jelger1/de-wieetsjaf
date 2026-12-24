@@ -191,6 +191,170 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('menukaart: prijs aanpassen bij lunch en diner, foutmeldingen en de site-status', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    await inloggen(page);
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Menukaart' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Menukaart' })).toBeVisible();
+    // Zoeken
+    await page.getByLabel('Zoek een gerecht').fill('zuurvlees');
+    await expect(page.getByText(/^\d+ gerechten gevonden$/)).toBeVisible();
+    await page.getByLabel('Zoek een gerecht').fill('zzzz');
+    await expect(page.getByText('Geen gerecht gevonden')).toBeVisible();
+    await page.getByLabel('Zoek een gerecht').fill('limburgs zuurvlees');
+    await page.getByRole('link', { name: /^Limburgs zuurvlees/ }).first().click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Limburgs zuurvlees' })).toBeVisible();
+    // Onleesbare prijs
+    await page.locator('#prijs').fill('duur');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText('Schrijf de prijs als 16,50.')).toBeVisible();
+    await expect(page.locator('#prijs')).toBeFocused();
+    expect(db.log).toHaveLength(0);
+    // Goede prijs, ook bij het andere gerecht
+    const rijen = () => db.items.filter((r) => r.soort === 'menukaart' && r.data.items.some((i) => /limburgs zuurvlees/i.test(i.naam)));
+    const prijzen = () => rijen().map((r) => r.data.items.find((i) => /limburgs zuurvlees/i.test(i.naam)).prijs);
+    const vooraf = prijzen();
+    await page.locator('#prijs').fill('23,75');
+    await expect(page.locator('.formulier .vbg__prijs')).toHaveText('23,75');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    if (vooraf.length > 1 && new Set(vooraf).size === 1) {
+      await expect(page.getByRole('heading', { name: 'Daar ook aanpassen?' })).toBeVisible();
+      await page.getByRole('button', { name: 'Ja, daar ook' }).click();
+    }
+    await expect(page.getByText(/Opgeslagen\. ‘Limburgs zuurvlees’/)).toBeVisible();
+    expect(prijzen()).toEqual(vooraf.map(() => 23.75));
+    await expect(page.locator('[data-status]')).toContainText('onderweg naar de site');
+    await expect(page.locator('.label--bezig').first()).toHaveText('Onderweg naar de site');
+    expect(fouten).toEqual([]);
+  });
+
+  test('menukaart: nieuw gerecht, tijdelijk van de kaart, verwijderen en ongedaan maken', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    const groep = () => db.items.find((r) => r.soort === 'menukaart' && r.id === 'voorgerechten').data.items;
+    const vooraf = structuredClone(groep());
+    await inloggen(page);
+    await page.goto('/beheer/#/menukaart/voorgerechten/nieuw');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText('Vul de naam van het gerecht in.')).toBeVisible();
+    await page.getByLabel('Naam', { exact: true }).fill('Erwtensoep');
+    await page.getByRole('radio', { name: /Meer prijzen/ }).check();
+    await page.locator('[data-p="prijs"]').nth(0).fill('9,50');
+    await page.locator('[data-p="prijs"]').nth(1).fill('6');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Erwtensoep’/)).toBeVisible();
+    expect(groep().at(-1)).toEqual({ naam: 'Erwtensoep', prijzen: [{ label: 'normaal', prijs: 9.5 }, { label: 'klein', prijs: 6 }] });
+    expect(groep().slice(0, -1)).toEqual(vooraf);
+    // Tijdelijk van de kaart
+    await page.getByRole('link', { name: /^Erwtensoep/ }).click();
+    await page.locator('.opslaanbalk').getByRole('checkbox').uncheck();
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText('staat niet op de site tot je het weer aanzet')).toBeVisible();
+    expect(groep().at(-1).verborgen).toBe(true);
+    // Verwijderen en terug
+    await page.getByRole('link', { name: /^Erwtensoep/ }).click();
+    await page.getByRole('button', { name: 'Gerecht verwijderen' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Verwijderen' }).click();
+    await expect(page.getByText('‘Erwtensoep’ is verwijderd.')).toBeVisible();
+    expect(groep()).toEqual(vooraf);
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+    await expect(page.getByText('‘Erwtensoep’ staat er weer.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Erwtensoep/ })).toBeVisible();
+    expect(groep().at(-1).naam).toBe('Erwtensoep');
+    expect(fouten).toEqual([]);
+  });
+
+  test('menukaart: volgorde, en een collega die in dezelfde groep bezig is', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    const rij = db.items.find((r) => r.soort === 'menukaart' && r.id === 'voorgerechten');
+    const [een, twee] = rij.data.items.map((i) => i.naam);
+    await inloggen(page);
+    await page.goto('/beheer/#/menukaart/voorgerechten');
+    await expect(page.getByRole('button', { name: `${een} omhoog` })).toBeDisabled();
+    await page.getByRole('button', { name: `${een} omlaag` }).click();
+    await expect(page.locator('.volgorde__naam').first()).toHaveText(twee);
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText(/^Opgeslagen\./)).toBeVisible();
+    expect(rij.data.items.slice(0, 2).map((i) => i.naam)).toEqual([twee, een]);
+
+    // Collega past een ander gerecht aan: beide wijzigingen blijven, zonder vraag
+    await page.goto('/beheer/#/menukaart/voorgerechten/0');
+    await expect(page.getByRole('heading', { level: 1, name: twee })).toBeVisible();
+    rij.data.items[1].omschrijving = 'Aangepast door de collega';
+    rij.bijgewerkt_op = '2026-12-24T09:00:00.000001+00:00';
+    await page.getByLabel(/^Omschrijving/).fill('Aangepast door mij');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Menukaart' })).toBeVisible();
+    expect(rij.data.items.slice(0, 2).map((i) => i.omschrijving)).toEqual(['Aangepast door mij', 'Aangepast door de collega']);
+
+    // Collega past hetzelfde gerecht aan: eerst vragen
+    await page.goto('/beheer/#/menukaart/voorgerechten/0');
+    await expect(page.getByLabel(/^Omschrijving/)).toHaveValue('Aangepast door mij');
+    rij.data.items[0].omschrijving = 'Van de collega';
+    rij.bijgewerkt_op = '2026-12-24T09:05:00.000001+00:00';
+    rij.bijgewerkt_naam = 'Collega';
+    await page.getByLabel(/^Omschrijving/).fill('Mijn nieuwe tekst');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Iemand anders was ook bezig' })).toBeVisible();
+    expect(rij.data.items[0].omschrijving).toBe('Van de collega');
+    await page.getByRole('button', { name: 'Mijn versie bewaren' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Menukaart' })).toBeVisible();
+    expect(rij.data.items[0].omschrijving).toBe('Mijn nieuwe tekst');
+    expect(fouten).toEqual([]);
+  });
+
+  test('openingstijden: feestdag toevoegen, controle, vaste week en terugzetten', async ({ page }) => {
+    await blokkeerExtern(page);
+    const klok = Date.parse('2027-04-01T10:00:00+02:00');
+    await page.clock.setFixedTime(klok);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page, { afwijkend: [], klok: () => klok });
+    const data = () => db.items.find((r) => r.soort === 'openingstijden').data;
+    const vooraf = structuredClone(data());
+    await inloggen(page);
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Openingstijden' }).click();
+    await page.getByRole('button', { name: /Koningsdag/ }).click();
+    const blok = page.locator('[data-dag]').last();
+    await expect(blok.getByLabel('Naam')).toHaveValue('Koningsdag');
+    await expect(blok.getByLabel('Datum')).toHaveValue('2027-04-27');
+    await blok.getByRole('radio', { name: 'Open', exact: true }).check();
+    await blok.getByLabel(/^Open vanaf/).fill('18:00');
+    await blok.getByLabel(/^Open tot/).fill('12:00');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(blok.getByText('De sluittijd ligt vóór de openingstijd')).toBeVisible();
+    await blok.getByLabel(/^Open vanaf/).fill('12:00');
+    await blok.getByLabel(/^Open tot/).fill('');
+    await blok.getByLabel(/^Toelichting/).fill('met live muziek');
+    await expect(blok.locator('[data-s-tijd]')).toHaveText('Vanaf 12.00 uur, met live muziek');
+    await expect(page.locator('.formulier .vb--tijden')).toContainText('Koningsdag');
+    // Een nieuwe dag zonder naam en datum mag niet
+    await page.getByRole('button', { name: '+ Andere dag' }).click();
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText('Kies een datum.')).toBeVisible();
+    await page.getByRole('button', { name: 'Deze dag weghalen' }).last().click();
+    // Maandag dicht: de keuken gaat mee
+    await page.getByRole('checkbox', { name: 'Zaak open op maandag' }).uncheck();
+    await expect(page.getByRole('checkbox', { name: 'Keuken open op maandag' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText('De nieuwe tijden staan binnen ongeveer 10 minuten op de site')).toBeVisible();
+    expect(data().afwijkend).toEqual([{ datum: '2027-04-27', label: 'Koningsdag', zaak: ['12:00', null], toelichting: 'met live muziek' }]);
+    expect(data().zaak.ma).toBe(null);
+    expect(data().keuken.ma).toBe(null);
+    expect(data().zaak.di).toEqual(vooraf.zaak.di);
+    // Op het overzicht: wat er is veranderd, en terugzetten
+    await expect(page.getByRole('heading', { level: 1, name: /Test/ })).toBeVisible();
+    await expect(page.getByText(/maandag · Koningsdag/)).toBeVisible();
+    await page.getByRole('button', { name: 'Vorige versie terugzetten' }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: /[Tt]erugzetten/ }).click();
+    await expect.poll(() => data()).toEqual(vooraf);
+    expect(fouten).toEqual([]);
+  });
+
   test('team: uitnodigen met controle, rol en toegang alleen voor eigenaren', async ({ page }) => {
     await blokkeerExtern(page);
     const db = await nepSupabase(page);
@@ -214,7 +378,7 @@ test.describe('beheer', () => {
     await expect.poll(() => db.verzoeken.find((v) => v.body?.actie === 'toegang-intrekken')?.body.user_id).toBe('00000000-0000-4000-8000-000000000002');
   });
 
-  test('toegankelijkheid (axe) van inloggen, overzicht en formulier', async ({ page }, info) => {
+  test('toegankelijkheid (axe) van inloggen, overzicht, formulier, menukaart en openingstijden', async ({ page }, info) => {
     test.skip(!/chromium/.test(info.project.name), 'axe alleen in Chromium');
     await blokkeerExtern(page);
     await nepSupabase(page);
@@ -231,8 +395,16 @@ test.describe('beheer', () => {
     await page.goto('/beheer/#/agenda/nieuw');
     await expect(page.getByLabel('Titel', { exact: true })).toBeVisible();
     await controleer();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    expect(overflow).toBe(false);
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(await overflow()).toBe(false);
+    for (const [pad, kop] of [['menukaart', 'Menukaart'], ['menukaart/voorgerechten', /Voorgerechten/], ['menukaart/voorgerechten/nieuw', 'Nieuw gerecht'], ['openingstijden', 'Openingstijden']]) {
+      await page.goto(`/beheer/#/${pad}`);
+      await expect(page.getByRole('heading', { level: 1, name: kop })).toBeVisible();
+      if (pad === 'openingstijden') await page.getByRole('button', { name: '+ Andere dag' }).click();
+      await controleer();
+      expect(await overflow(), pad).toBe(false);
+      if (pad === 'openingstijden') await page.getByRole('button', { name: 'Deze dag weghalen' }).last().click();
+    }
   });
 
   test('voorbeeld staat altijd helemaal in beeld, ook op een laag scherm met een lange datumregel', async ({ page }, info) => {
