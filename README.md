@@ -54,7 +54,7 @@ Zie **`docs/09-beheerhandleiding.md`**: openingstijden, menukaart, allergenen, e
 ## Testen
 
 ```bash
-npm run test:unit               # 9 eenheidstests (Untappd-kern, openingstijden, Beermonday-data)
+npm run test:unit               # eenheidstests (regels van het beheer, openingstijden, Untappd, formulieren)
 npx playwright install chromium firefox webkit   # eenmalig
 npx playwright test             # 240 end-to-end tests in 5 browserprofielen (start zelf een server op :4322)
 ```

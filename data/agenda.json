@@ -4,7 +4,7 @@
     {
       "id": "beermonday",
       "titel": "Beermonday",
-      "_beheer": "actief: false haalt Beermonday overal van de site. Valt een editie uit (bijv. feestdag)? Zet de datum in 'uitzonderingen'. Verplaatst naar een andere dag (zoals tweede paasdag)? Zet de oude datum in 'uitzonderingen' en de nieuwe in 'extraData'. Brouwerij of thema bekend? Vul 'brouwerijPerDatum' in. De site rekent de eerstvolgende editie zelf uit, ook in de browser van de bezoeker (tijdzone Kerkrade).",
+      "_beheer": "LET OP: op de online site telt het beheer (/beheer/, docs/14); hier blijven alleen de video's en de regel gelden. actief: false haalt Beermonday overal van de site. Valt een editie uit (bijv. feestdag)? Zet de datum in 'uitzonderingen'. Verplaatst naar een andere dag (zoals tweede paasdag)? Zet de oude datum in 'uitzonderingen' en de nieuwe in 'extraData'. Brouwerij of thema bekend? Vul 'brouwerijPerDatum' in. De site rekent de eerstvolgende editie zelf uit, ook in de browser van de bezoeker (tijdzone Kerkrade).",
       "actief": true,
       "bevestigd": true,
       "gratis": true,

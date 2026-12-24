@@ -78,7 +78,7 @@ Elk gerecht:
 
 **Evenementen zet je voortaan in het beheer**, niet meer in dit bestand: log in op `/beheer/` (nu https://jelger1.github.io/de-wieetsjaf/beheer/, na de livegang https://www.wieetsjaf.nl/beheer/). Daar kunnen het team en jij evenementen toevoegen, aanpassen, kopiëren en verwijderen, met een voorbeeld ernaast en uitleg bij elk vakje. Binnen ongeveer 10 minuten staat het op de site. Alles over inloggen, collega's uitnodigen en hoe het technisch werkt staat in [`14-beheer.md`](14-beheer.md).
 
-De online site haalt de evenementen uit het beheer. Het lijstje `evenementen` in `data/agenda.json` gebruikt de site alleen voor de lokale preview en de tests. **Beermonday** (`terugkerend`, hieronder) en de **video's** staan nog wél alleen in `data/agenda.json`.
+De online site haalt de evenementen uit het beheer. Het lijstje `evenementen` in `data/agenda.json` gebruikt de site alleen voor de lokale preview en de tests. **Beermonday** pas je ook aan in het beheer. Alleen de **video's** staan nog in `data/agenda.json`.
 
 De velden hieronder zijn dezelfde als in het beheerformulier. Ter naslag, voor wie lokaal test: kopieer een bestaand blok onder `evenementen` en pas het aan. (De `//`-uitleg hieronder is alleen ter verduidelijking: JSON kent geen commentaar, dus neem die niet over.)
 ```json
@@ -102,6 +102,8 @@ De velden hieronder zijn dezelfde als in het beheerformulier. Ter naslag, voor w
 
 ### Beermonday — `data/agenda.json` → `terugkerend`
 
+> **Op de online site telt het beheer** ([docs/14](14-beheer.md)). Onderstaande velden gebruikt de site alleen nog voor de lokale preview en de tests; de video’s en de regel (elke eerste maandag) blijven wel gelden.
+
 | Wat je wilt | Wat je doet |
 |---|---|
 | Brouwerij of thema bekendmaken | `"brouwerijPerDatum": { "2027-01-04": "Brouwerij Rolduc" }` |
@@ -117,6 +119,8 @@ De site rekent de eerstvolgende editie zelf uit, bij de bouw én in de browser v
 De papieren kaart staat als pdf in `assets/downloads/` en wordt op `/menukaart/` aangeboden (‘De papieren kaart als pdf’). Nieuwe kaart: vervang het bestand, en pas in `data/menukaart.json` → `pdf` het pad, de versie en de grootte aan. Let op: de pdf is een momentopname. De tekstversie op de site (uit `menukaart.json`) is leidend; werk beide tegelijk bij.
 
 ## Seizoensconcepten en arrangementen — `data/arrangementen.json`
+
+> **Op de online site telt het beheer** ([docs/14](14-beheer.md)). Onderstaande velden gebruikt de site alleen nog voor de lokale preview en de tests; `kop`, `held` en `afbeeldingen` van de gondelpagina blijven wel gelden.
 
 - `actief: false` haalt een arrangement van de site; `tot: "2027-01-21"` laat het na die datum automatisch verdwijnen.
 - `uitgelicht: true`: het arrangement staat groot op de homepage (één tegelijk).
