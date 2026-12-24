@@ -7,7 +7,9 @@
 - ✔ DNS-lijst uit Versio vergeleken met de tabel hieronder: compleet. DNSSEC staat uit.
 - ✔ **Stap 1 is klaar:** wieetsjaf.nl staat in het Cloudflare-account van JelgersDesign (Free, status ‘pending’) met alle 23 regels op DNS only. De nameservers van Cloudflare geven op alle 23 hetzelfde antwoord als die van Versio.
 - ✔ **Akkoord van Micha (24-12-2026):** live mag vandaag, de privacyverklaring is goed, aanvragen voor De Kluis en groepen gaan naar info@ (staat al zo ingesteld).
-- ⏳ **Livegang op 24-12-2026 via de korte route hieronder** (alleen www). Stap 2 en 3 zijn daarmee niet meer nodig om live te gaan; de nameservers volgen later.
+- ✔ **LIVE sinds 24-12-2026, ± 14.56 uur** via de korte route hieronder (alleen www). Gecontroleerd: 27 pagina's op telefoon en computer, alle 655 doorverwijzingen, mail-records, reserveerknop, formulieren (niets verstuurd) en het inlogscherm van het beheer. `BEHEER_URL` staat op www.
+- ⏳ Een deel van de internetproviders geeft nog het oude adres (oude site), naar verwachting tot ± 19.30 uur. Pas daarna: `NIEUWSBRIEF_PAGINA_URL` op www zetten en Micha uitnodigen (de knop in die mail werkt een uur).
+- **Les voor een volgende keer:** het certificaat bleef 4,5 uur op ‘pending’ staan, ook toen de DNS al goed was. Eén keer `cf pages projects domains edit www.wieetsjaf.nl --project-name wieetsjaf` gaf het binnen een halve minuut. Doe dat pas als alle nameservers het nieuwe A-antwoord geven, en niet herhaald achter elkaar.
 - **Waarom omzetten bij Versio langer duurt (gemeten 24-12-2026):** de nameservers kregen de wijziging pas na ± 45 minuten, en onthouden daarna oude antwoorden per soort vraag, steeds met de volle bewaartijd (4 uur). Een oud antwoord kan zo tot 2 × de bewaartijd blijven rondgaan. Versio kan dat geheugen legen (‘DNS-cache wissen voor www.wieetsjaf.nl’). Het certificaat komt pas als Google overal het nieuwe antwoord krijgt.
 - ⏳ Back-up van de oude site: nog niet compleet (184 van 27.570 bestanden, geen database).
 
