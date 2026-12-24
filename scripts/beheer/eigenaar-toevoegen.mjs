@@ -1,18 +1,21 @@
 // Eerste eigenaar(s) van het beheer aanmaken en uitnodigen. Daarna nodigt een eigenaar iedereen uit via Beheer → Team.
-//   node scripts/beheer/eigenaar-toevoegen.mjs --naam "Voornaam" adres@voorbeeld.nl [nog-een@voorbeeld.nl] [--droog]
+//   node scripts/beheer/eigenaar-toevoegen.mjs --naam "Voornaam" adres@voorbeeld.nl [nog-een@voorbeeld.nl] [--zonder-mail] [--droog]
 // Doet hetzelfde als de actie 'uitnodigen' in de functie (supabase/functions/beheer), maar zonder ingelogde eigenaar:
 // account maken (of bestaand account terugzetten), rol 'eigenaar' geven en de uitnodiging met de wachtwoordlink mailen.
+// --zonder-mail: account en rol klaarzetten zonder uitnodiging. Diegene vraagt dan zelf een wachtwoordlink aan via
+//   <beheer>/#/vergeten?email=<adres> ('Stuur me de mail'), op een moment dat het uitkomt (de uitnodiging werkt maar een uur).
 // --droog: alleen laten zien wat er zou gebeuren. Toont nooit sleutels of links.
 import { leesEnv, supabase } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const droog = args.includes('--droog');
+const zonderMail = args.includes('--zonder-mail');
 const naamIdx = args.indexOf('--naam');
 const naam = naamIdx >= 0 ? String(args[naamIdx + 1] || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
 const adressen = args.filter((a, i) => !a.startsWith('--') && i !== naamIdx + 1).map((a) => a.trim().toLowerCase());
 const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 120;
 if (!naam || !adressen.length || !adressen.every(emailOk)) {
-  console.error('Gebruik: node scripts/beheer/eigenaar-toevoegen.mjs --naam "Voornaam" adres@voorbeeld.nl [...] [--droog]');
+  console.error('Gebruik: node scripts/beheer/eigenaar-toevoegen.mjs --naam "Voornaam" adres@voorbeeld.nl [...] [--zonder-mail] [--droog]');
   process.exit(1);
 }
 
@@ -70,7 +73,7 @@ async function maakLink(type, email) {
 for (const email of adressen) {
   const [bestaand] = await sb.rest(`beheerders?email=eq.${encodeURIComponent(email)}&select=user_id,rol`);
   if (bestaand?.rol === 'eigenaar') { console.log(`${email}: is al eigenaar. Kwijt? Gebruik ‘Wachtwoord vergeten’ op het inlogscherm.`); continue; }
-  if (droog) { console.log(`${email}: zou ${bestaand ? 'eigenaar worden' : 'een account krijgen als eigenaar'} en een uitnodiging ontvangen (link naar ${BEHEER_URL}).`); continue; }
+  if (droog) { console.log(`${email}: zou ${bestaand ? 'eigenaar worden' : 'een account krijgen als eigenaar'} en ${zonderMail ? 'géén mail krijgen' : `een uitnodiging ontvangen (link naar ${BEHEER_URL})`}.`); continue; }
 
   let link = await maakLink('invite', email);
   if (!link.ok && (link.status === 422 || /exist|registered/i.test(link.bericht))) link = await maakLink('recovery', email);
@@ -82,6 +85,8 @@ for (const email of adressen) {
     method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
     body: { user_id: link.userId, email, naam, rol: 'eigenaar', onboarding_klaar: false },
   });
+
+  if (zonderMail) { console.log(`${email}: eigenaar, account staat klaar. Geen mail verstuurd.`); continue; }
 
   const url = `${BEHEER_URL}#/link?token_hash=${encodeURIComponent(link.tokenHash)}&type=${encodeURIComponent(link.type)}&email=${encodeURIComponent(email)}`;
   const m = mailUitnodiging(email, url);

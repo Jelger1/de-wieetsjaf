@@ -60,6 +60,18 @@ test.describe('beheer', () => {
     expect(db.verzoeken.find((v) => v.pad === '/functions/v1/beheer')?.body).toEqual({ actie: 'wachtwoord-vergeten', email: 'iemand@voorbeeld.nl' });
   });
 
+  test('link met e-mailadres (uitlegmail): adres staat al ingevuld, één klik stuurt de wachtwoordmail', async ({ page }) => {
+    await blokkeerExtern(page);
+    const db = await nepSupabase(page);
+    await page.goto('/beheer/#/vergeten?email=iemand%40voorbeeld.nl');
+    await expect(page.getByRole('heading', { name: 'Wachtwoord kiezen' })).toBeVisible();
+    await expect(page.getByLabel('E-mailadres')).toHaveValue('iemand@voorbeeld.nl');
+    expect(db.verzoeken.some((v) => v.pad === '/functions/v1/beheer')).toBe(false); // pas na een klik
+    await page.getByRole('button', { name: 'Stuur me de mail' }).click();
+    await expect(page.getByRole('heading', { name: 'Kijk in je mail' })).toBeVisible();
+    expect(db.verzoeken.find((v) => v.pad === '/functions/v1/beheer')?.body).toEqual({ actie: 'wachtwoord-vergeten', email: 'iemand@voorbeeld.nl' });
+  });
+
   test('link uit de uitnodiging: wachtwoord kiezen, daarna de rondleiding', async ({ page }) => {
     await blokkeerExtern(page);
     const fouten = volgFouten(page);

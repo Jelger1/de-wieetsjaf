@@ -41,7 +41,7 @@ async function opstarten() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
     staat.ik = null;
-    if (r.pad === '/vergeten') toonVergeten(app);
+    if (r.pad === '/vergeten') toonVergeten(app, r.params.get('email') || ''); // adres kan al in de link staan (uitlegmail)
     else toonInloggen(app, { melding: staat.melding });
     staat.melding = '';
     return;

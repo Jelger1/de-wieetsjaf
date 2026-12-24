@@ -70,7 +70,7 @@ export function toonVergeten(app, email = '') {
     </form>
     <p class="inlog__links"><a href="#/" data-terug>Terug naar inloggen</a></p>`);
   const form = $('[data-vergeten-form]', app);
-  form.email.focus();
+  (email ? form.querySelector('[type=submit]') : form.email).focus();
   $('[data-terug]', app).addEventListener('click', (e) => { e.preventDefault(); toonInloggen(app, { email: form.email.value }); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
