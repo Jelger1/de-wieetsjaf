@@ -181,7 +181,7 @@ export async function arrangementFormulier(vak, id, params) {
         <div class="veld"><label for="optie-${i}-punten">Lijstje met punten</label><textarea class="invoer" id="optie-${i}-punten" name="optie-${i}-punten" rows="6" aria-describedby="optie-${i}-uitleg">${esc((o.punten || []).join('\n'))}</textarea><p class="veld__uitleg" id="optie-${i}-uitleg">Elk punt op een nieuwe regel.</p>${fout(`optie-${i}-punten`)}</div>
         <div class="veld"><span class="veld__label">Reserveerknoppen ${reserveerHulp}</span><div class="stapel stapel--klein" data-diensten>${(o.diensten || []).map(dienstRegel).join('')}</div>${fout(`optie-${i}-diensten`)}
           <p><button class="knop knop--tekst knop--klein" type="button" data-dienst-erbij>+ Reserveerknop toevoegen</button></p></div>
-        <div class="veld"><label for="optie-${i}-label">Label boven de naam ${optie} ${hulp('Een kort woord, zoals ‘Nieuw’. De keuze met een label krijgt een donkere achtergrond en valt zo meer op.', 'Wat doet het label?')}</label><input type="text" class="invoer invoer--code" id="optie-${i}-label" name="optie-${i}-label" maxlength="20" placeholder="Nieuw" value="${esc(o.label || '')}">${fout(`optie-${i}-label`)}</div>
+        <div class="veld"><label for="optie-${i}-label">Label boven de naam ${optie} ${hulp('Een kort woord, zoals ‘Nieuw’. De keuze met een label krijgt een donkere achtergrond en valt zo meer op.', 'Wat doet het label?')}</label><input type="text" class="invoer" id="optie-${i}-label" name="optie-${i}-label" maxlength="20" placeholder="Nieuw" value="${esc(o.label || '')}">${fout(`optie-${i}-label`)}</div>
       </div>
     </details>`;
 
@@ -294,7 +294,7 @@ export async function arrangementFormulier(vak, id, params) {
       const n = $$('[data-gang]', el).filter((g) => $('[data-g="1"]', g).value.trim()).length;
       $('[data-s-naam]', el).textContent = v(`${k}-titel`).trim() || 'Nieuw menu';
       $('[data-s-prijs]', el).textContent = Number.isFinite(p) && p ? `€ ${prijsVeld(p)}` : 'Geen prijs';
-      $('[data-s-gangen]', el).textContent = `${n} ${n === 1 ? 'gang' : 'gangen'}`;
+      $('[data-s-gangen]', el).textContent = `${n} ${n === 1 ? 'onderdeel' : 'onderdelen'}`;
       const gangen = $$('[data-gang]', el);
       gangen.forEach((g, i) => { $('[data-omhoog]', g).disabled = !i; $('[data-omlaag]', g).disabled = i === gangen.length - 1; });
     });
