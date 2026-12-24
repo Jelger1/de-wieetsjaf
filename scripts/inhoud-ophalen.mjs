@@ -3,16 +3,18 @@
 //
 //   node scripts/inhoud-ophalen.mjs                    ophalen naar .cache/inhoud/; bij een storing stoppen (exit 1),
 //                                                      zodat er nooit een site met een verouderde agenda online komt
-//   node scripts/inhoud-ophalen.mjs --als-het-kan      lokaal: bij een storing een melding en verder met data/agenda.json
+//   node scripts/inhoud-ophalen.mjs --als-het-kan      lokaal: bij een storing een melding en verder met data/*.json
 //   node scripts/inhoud-ophalen.mjs --vergelijk <url>  alleen kijken of de inhoud verschilt van wat online staat
 //                                                      (<url>/inhoud-status.json); schrijft nodig=true|false naar $GITHUB_OUTPUT
 //
-// Daarna: node scripts/build.mjs --inhoud   (bouwt met deze inhoud in plaats van data/agenda.json → evenementen)
+// Daarna: node scripts/build.mjs --inhoud   (bouwt met deze inhoud in plaats van data/agenda.json, menukaart.json en openingstijden.json)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { naarSite } from '../js/lib/agenda-regels.js';
+import { tijdenNaarSite, TIJDEN_ID } from '../js/lib/tijden-regels.js';
+import { groepNaarSite } from '../js/lib/menu-regels.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UIT = path.join(ROOT, '.cache/inhoud');
@@ -94,10 +96,24 @@ async function hoofd() {
     delete e.afbeeldingInfo;
     evenementen.push(e);
   }
+  // Openingstijden en menukaart. Klopt daar iets niet (kan alleen buiten het beheer om), dan stopt de bouw: de vorige
+  // versie van de site blijft staan, liever dan verkeerde tijden of prijzen.
+  let openingstijden = null;
+  const menukaart = {};
+  for (const r of rijen) {
+    if (r.soort === 'openingstijden' && r.id === TIJDEN_ID) {
+      openingstijden = tijdenNaarSite(r.data);
+      if (!openingstijden) throw new Error('de openingstijden in het beheer kloppen niet');
+    } else if (r.soort === 'menukaart') {
+      menukaart[r.id] = groepNaarSite(r.data);
+      if (!menukaart[r.id]) throw new Error(`menukaart '${r.id}' in het beheer klopt niet`);
+    } else continue;
+    status[`${r.soort}/${r.id}`] = r.bijgewerkt_op;
+  }
   evenementen.sort((a, b) => a.start.localeCompare(b.start));
   fs.mkdirSync(UIT, { recursive: true });
-  fs.writeFileSync(path.join(UIT, 'agenda.json'), JSON.stringify({ opgehaald: new Date().toISOString(), vingerafdruk: afdruk, status, evenementen, beelden }, null, 1));
-  console.log(`Inhoud opgehaald: ${evenementen.length} evenementen, ${Object.keys(beelden).length} eigen foto's (vingerafdruk ${afdruk})`);
+  fs.writeFileSync(path.join(UIT, 'agenda.json'), JSON.stringify({ opgehaald: new Date().toISOString(), vingerafdruk: afdruk, status, evenementen, beelden, openingstijden, menukaart }, null, 1));
+  console.log(`Inhoud opgehaald: ${evenementen.length} evenementen, ${Object.keys(beelden).length} eigen foto's, ${Object.keys(menukaart).length} menugroepen, openingstijden ${openingstijden ? 'ja' : 'nee'} (vingerafdruk ${afdruk})`);
   for (const w of waarschuwingen) console.log(`  ! ${w}`);
 }
 
@@ -105,7 +121,7 @@ try {
   await hoofd();
 } catch (fout) {
   if (alsHetKan) {
-    console.warn(`Inhoud uit het beheer niet opgehaald (${fout.message}); de bouw gebruikt data/agenda.json.`);
+    console.warn(`Inhoud uit het beheer niet opgehaald (${fout.message}); de bouw gebruikt de bestanden in data/.`);
   } else {
     console.error(`Inhoud uit het beheer niet opgehaald: ${fout.message}`);
     process.exit(1);

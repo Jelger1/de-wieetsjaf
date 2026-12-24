@@ -1,7 +1,8 @@
 import { esc, html, picture, icoon, fmtBedrag } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, keukenLatereDag, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
+import { fmtBereik } from '../../js/modules/tijden.js';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
@@ -12,9 +13,19 @@ export default function home(ctx) {
   const m = ctx.menu;
   const s = ctx.site;
   const a = s.aanbod;
-  const lunch = ['Limburgs zuurvlees', 'De Wieëtsjaf burger'].map((n) => zoekGerecht(m, n)).filter(Boolean);
-  const diner = ['Gebakken eend', 'Gestoomde zeewolf', 'Gnocchi ricotta & spinazie'].map((n) => zoekGerecht(m, n)).filter(Boolean);
-  const plankje = m.kaarten[0].groepen.find((g) => g.id === 'lunchplankje');
+  // Vaste keuze; is een gerecht van de kaart (beheer), dan vult het eerste gerecht uit dezelfde groepen het gat
+  const kies = (namen, groepen) => {
+    const uit = namen.map((n) => zoekGerecht(m, n)).filter(Boolean);
+    const reserve = groepen.map((id) => m.kaarten.flatMap((k) => k.groepen).find((g) => g.id === id)?.items || []);
+    for (let i = 0; uit.length < namen.length && i < 10; i++) for (const lijst of reserve) if (lijst[i] && uit.length < namen.length && !uit.includes(lijst[i])) uit.push(lijst[i]);
+    return uit;
+  };
+  const lunch = kies(['Limburgs zuurvlees', 'De Wieëtsjaf burger'], ['classics']);
+  const diner = kies(['Gebakken eend', 'Gestoomde zeewolf', 'Gnocchi ricotta & spinazie'], ['specials', 'vis', 'vegetarisch', 'vlees']);
+  const plankje = m.kaarten.flatMap((k) => k.groepen).find((g) => g.id === 'lunchplankje');
+  const hoofdletter = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${ctx.tijden.kaarten[id] ? `<span class="kaartkop__tijd">${fmtBereik(ctx.tijden.kaarten[id])}</span>` : ''}</p>
+        <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}</h3>`;
   const agenda = komendeEvenementen(ctx, { max: 4 });
   const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && (!x.tot || x.tot >= ctx.vandaag));
 
@@ -86,18 +97,16 @@ ${seizoen ? html`
     <h2 class="sr-only" id="eten-titel">Eten bij Dé Wieëtsjaf</h2>
     <div class="eten__raster">
       <div class="eten__kaart">
-        <p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">Lunch</span><span class="kaartkop__tijd">11.00 – 17.00 uur</span></p>
-        <h3 class="sr-only">Lunch, van 11.00 tot 17.00 uur</h3>
-        <div class="paneel">
-          <p class="paneel__titel kop">Lunchplankje</p>
-          <p class="paneel__prijs"><span><strong>Kies 3 gerechten</strong> 16,50</span> <span><strong>Extra gerecht</strong> 5,50</span></p>
-          <p class="klein">${plankje.items.slice(0, 6).map((i) => esc(i.naam)).join(', ')} en meer.</p>
-        </div>
+        ${kaartkop('lunch', 'Lunch')}
+        ${plankje?.items.length ? `<div class="paneel">
+          <p class="paneel__titel kop">${esc(plankje.titel)}</p>
+          <p class="paneel__prijs">${plankje.prijzen.map((p, i) => `<span><strong>${esc(i ? hoofdletter(p.label) : `Kies ${p.label}`)}</strong> ${p.prijs.toFixed(2).replace('.', ',')}</span>`).join(' ')}</p>
+          <p class="klein">${plankje.items.slice(0, 6).map((i) => esc(i.naam)).join(', ')}${plankje.items.length > 6 ? ' en meer' : ''}.</p>
+        </div>` : ''}
         <ul class="gerechten">${lunch.map((i) => gerecht(i))}</ul>
       </div>
       <div class="eten__kaart">
-        <p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">Diner</span><span class="kaartkop__tijd">17.00 – 20.00 uur</span></p>
-        <h3 class="sr-only">Diner, van 17.00 tot 20.00 uur</h3>
+        ${kaartkop('diner', 'Diner')}
         <ul class="gerechten">${diner.map((i) => gerecht(i))}</ul>
         <p class="eten__meer"><a class="knop" href="/menukaart/">Naar de complete menukaart</a></p>
       </div>
@@ -176,7 +185,7 @@ ${agenda.length ? html`
     </div>
     <div class="bezoek__tijden">
       ${tijdenTabel(ctx.tijden, 'zaak', { caption: 'Openingstijden' })}
-      <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}. Op maandag vanaf 12.00 uur.</p>
+      <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}.${keukenLatereDag(ctx.tijden) ? ` ${hoofdletter(keukenLatereDag(ctx.tijden))}.` : ''}</p>
     </div>
     ${picture('gondel-04', { klasse: 'foto foto--45 bezoek__foto', sizes: '(min-width: 64rem) 22rem, 90vw' })}
   </div>

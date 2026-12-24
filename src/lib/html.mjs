@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fmtPrijs } from '../../js/lib/menu-regels.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const root = ROOT;
@@ -22,11 +23,7 @@ export const html = (strings, ...vals) => strings.reduce((out, s, i) => {
 export const leesJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
 /** 15 -> "15,-", 15.5 -> "15,50", 0.75 -> "0,75" (kaartnotatie, prijzen in euro) */
-export function fmtPrijs(n) {
-  if (n == null || Number.isNaN(n)) return '';
-  if (Number.isInteger(n)) return `${n},-`;
-  return n.toFixed(2).replace('.', ',');
-}
+export { fmtPrijs };
 export const fmtEuro = (n) => `€ ${Number.isInteger(n) ? `${n},-` : n.toFixed(2).replace('.', ',')}`;
 // Bedrag in een lopende zin: € 25, € 100, € 8,50 (zonder ',-').
 export const fmtBedrag = (n) => (Number.isInteger(n) ? `€ ${n}` : fmtEuro(n));

@@ -1,4 +1,5 @@
 {
+  "_beheer": "LET OP: de site gebruikt de gerechten, prijzen en teksten uit het beheer (/beheer/). Dit bestand bepaalt de indeling (kaarten, volgorde en stijl van de groepen, uitgelichte dranken, allergenenmelding) en is de terugval voor lokaal bouwen en de tests.",
   "_uitleg": "De vaste menukaart. Bron: menukaartafbeeldingen 1-9 op wieetsjaf.nl/menukaart (oktober 2026), letterlijk overgenomen; redactionele correcties staan in docs/09-beheerhandleiding.md. Prijzen in euro (getal met punt als decimaal). 'favoriet' = hartje op de kaart, 'streek' = locatiepin (lokaal recept), 'veg' = 'V' (vegetarisch) of 'V*' (vegetarisch mogelijk). Allergenen: zie 'allergenen' onderaan.",
   "versie": "2026-10",
   "bijgewerkt": "2026-10-05",
@@ -14,7 +15,6 @@
     {
       "id": "lunch",
       "titel": "Lunch",
-      "tijden": "11.00 – 17.00 uur",
       "groepen": [
         {
           "id": "lunchplankje",
@@ -85,7 +85,6 @@
     {
       "id": "diner",
       "titel": "Diner",
-      "tijden": "17.00 – 20.00 uur",
       "groepen": [
         {
           "id": "diner-soepen",
@@ -179,7 +178,6 @@
     {
       "id": "borrel",
       "titel": "Borrel",
-      "tijden": null,
       "groepen": [
         {
           "id": "sharing",
@@ -196,7 +194,6 @@
     {
       "id": "kids",
       "titel": "Kids",
-      "tijden": "11.00 – 20.00 uur",
       "groepen": [
         {
           "id": "kids-items",
@@ -215,8 +212,6 @@
     {
       "id": "desserts",
       "titel": "Desserts",
-      "tijden": "11.00 – 21.00 uur",
-      "_let_op": "De kaart zegt desserts tot 21:00, de keuken sluit volgens de openingstijden om 20:00. Laten bevestigen.",
       "groepen": [
         {
           "id": "desserts-items",

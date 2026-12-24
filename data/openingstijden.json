@@ -1,4 +1,5 @@
 {
+  "_beheer": "LET OP: de site gebruikt de openingstijden uit het beheer (/beheer/). Dit bestand is de terugval en wordt gebruikt voor lokaal bouwen en de tests.",
   "_uitleg": "Openingstijden van de zaak en de keuken. Tijden in 24-uursnotatie (HH:MM). '00:00' als sluittijd betekent middernacht. Dagen: ma, di, wo, do, vr, za, zo. Uitzonderingen (feestdagen, sluiting) zet je onder 'afwijkend' met een datum (JJJJ-MM-DD): 'zaak' is null (gesloten), [\"10:00\", \"18:00\"], [null, \"13:00\"] (tot 13.00 uur), [\"17:00\", null] (vanaf 17.00 uur) of [null, null] (open, zonder vaste tijden). 'toelichting' komt erachter te staan, 'icoon' is een bestand uit assets/icons. 'keuken' laat je weg als de keukentijd niet bekend is. Ze staan vanaf 30 dagen vooraf op de homepage, bij Contact en in de footer, en verdwijnen vanzelf. Bron: huidige website (contactpagina en footer), november 2026.",
   "tijdzone": "Europe/Amsterdam",
   "zaak": {
@@ -20,7 +21,15 @@
     "za": ["11:00", "20:00"],
     "zo": ["11:00", "20:00"]
   },
-  "afwijkendKop": "Open met de feestdagen",
+  "kaarten": {
+    "_uitleg": "Wanneer elke kaart geldt (menukaart, homepage en contactpagina). null = geen tijden.",
+    "_let_op": "De kaart zegt desserts tot 21.00 uur, de keuken sluit volgens de openingstijden om 20.00 uur. Laten bevestigen.",
+    "lunch": ["11:00", "17:00"],
+    "diner": ["17:00", "20:00"],
+    "borrel": null,
+    "kids": ["11:00", "20:00"],
+    "desserts": ["11:00", "21:00"]
+  },
   "_bronAfwijkend": "Doorgegeven door Micha op 24-12-2026.",
   "afwijkend": [
     { "datum": "2026-12-24", "label": "Kerstavond", "zaak": [null, "13:00"], "toelichting": "alleen voor cadeaubonnen", "icoon": "cadeau", "link": { "tekst": "Over de cadeaukaart", "href": "/cadeaukaart/" } },

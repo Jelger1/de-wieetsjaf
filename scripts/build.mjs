@@ -2,14 +2,15 @@
 // Gebruik:  node scripts/build.mjs               (lokaal, noindex)
 //           node scripts/build.mjs --productie  (SITE_URL uit env, indexeerbaar)
 //           node scripts/build.mjs --testdata   (lokale testdata bierkaart; NOOIT met --productie)
-//           node scripts/build.mjs --inhoud     (agenda uit het beheer: eerst node scripts/inhoud-ophalen.mjs)
-// Zonder --inhoud komt de agenda uit data/agenda.json (vast en voorspelbaar: zo draaien de tests).
+//           node scripts/build.mjs --inhoud     (agenda, menukaart en openingstijden uit het beheer: eerst node scripts/inhoud-ophalen.mjs)
+// Zonder --inhoud komt alles uit data/*.json (vast en voorspelbaar: zo draaien de tests).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { root, leesJson, registreerBeelden } from '../src/lib/html.mjs';
-import { nuInKerkrade } from '../js/modules/tijden.js';
+import { nuInKerkrade, fmtBereik } from '../js/modules/tijden.js';
+import { groepNaarSite } from '../js/lib/menu-regels.js';
 import { MAKER } from '../src/templates/layout.mjs';
 
 const args = new Set(process.argv.slice(2));
@@ -36,7 +37,7 @@ if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus
 const tijden = leesJson('data/openingstijden.json');
 const menu = leesJson('data/menukaart.json');
 const agenda = leesJson('data/agenda.json');
-// Agenda uit het beheer (/beheer/), opgehaald door scripts/inhoud-ophalen.mjs
+// Inhoud uit het beheer (/beheer/), opgehaald door scripts/inhoud-ophalen.mjs. Staat iets daar (nog) niet in, dan geldt het databestand.
 const metInhoud = args.has('--inhoud') || process.env.INHOUD === 'beheer';
 const INHOUD = path.join(root, '.cache/inhoud');
 let inhoud = null;
@@ -45,7 +46,23 @@ if (metInhoud) {
   inhoud = JSON.parse(fs.readFileSync(path.join(INHOUD, 'agenda.json'), 'utf8'));
   agenda.evenementen = inhoud.evenementen;
   registreerBeelden(inhoud.beelden);
+  if (inhoud.openingstijden) Object.assign(tijden, inhoud.openingstijden);
+  else waarschuwingen.push('openingstijden staan niet in het beheer; data/openingstijden.json gebruikt.');
+  // Menukaart: gerechten en teksten per groep uit het beheer; de indeling en stijl blijven uit data/menukaart.json
+  let anders = false;
+  for (const g of menu.kaarten.flatMap((k) => k.groepen).filter((x) => !x.ref)) {
+    const nieuw = inhoud.menukaart?.[g.id];
+    if (!nieuw) { waarschuwingen.push(`menukaart: groep '${g.id}' staat niet in het beheer; data/menukaart.json gebruikt.`); continue; }
+    if (JSON.stringify(nieuw) !== JSON.stringify(groepNaarSite(g))) anders = true;
+    for (const k of ['titel', 'intro', 'noot', 'prijzen', 'items']) if (nieuw[k] === undefined) delete g[k]; else g[k] = nieuw[k];
+  }
+  // De pdf is de papieren kaart waar data/menukaart.json van is overgenomen. Wijkt de kaart op de site af, dan zou de
+  // pdf oude gerechten of prijzen tonen: dan geen downloadlink (printen kan altijd).
+  if (anders && menu.pdf?.pad) { menu.pdf = null; waarschuwingen.push('menukaart: aangepast in het beheer, dus de link naar de oude pdf staat niet op de site.'); }
 }
+// Interne notities ('_let_op') horen niet op de site; de tijden bij Lunch, Diner … staan bij de openingstijden
+for (const k of ['zaak', 'keuken', 'kaarten']) tijden[k] = Object.fromEntries(Object.entries(tijden[k]).filter(([n]) => !n.startsWith('_')));
+for (const k of menu.kaarten) k.tijden = tijden.kaarten[k.id] ? fmtBereik(tijden.kaarten[k.id]) : null;
 const vandaag = process.env.BOUWDATUM || nuInKerkrade().iso;
 const arrangementen = leesJson('data/arrangementen.json').items.filter((a) => a.actief !== false && (!a.tot || a.tot >= vandaag || a.archiveren));
 

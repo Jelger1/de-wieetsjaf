@@ -1,6 +1,6 @@
 import { esc, html, picture, icoon, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
-import { gerechtenLijst, keukenSamenvatting } from '../templates/componenten.mjs';
+import { gerechtenLijst, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
 import { menuJsonLd } from '../templates/seo.mjs';
 
 const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails', kids: null, desserts: 'gerecht-dessert' };
@@ -8,7 +8,8 @@ const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails',
 function groep(menu, g) {
   const opties = { allergenen: menu.allergenen.geverifieerd === true };
   const bron = g.ref ? menu.kaarten.flatMap((k) => k.groepen).find((x) => x.id === g.ref) : g;
-  const items = bron.items || [];
+  const items = bron?.items || [];
+  if (!items.length) return ''; // alles tijdelijk van de kaart (beheer)
   if (g.stijl === 'uitgelicht') {
     return html`<section class="menugroep menugroep--uitgelicht">
       <div class="paneel">
@@ -29,19 +30,23 @@ function groep(menu, g) {
 
 export default function menukaart(ctx) {
   const m = ctx.menu;
+  const groepen = m.kaarten.flatMap((k) => k.groepen);
+  // Een kaart zonder gerechten (alles tijdelijk weg) verdwijnt ook uit de navigatie
+  const kaarten = m.kaarten.filter((k) => k.groepen.some((g) => (g.ref ? groepen.find((x) => x.id === g.ref) : g)?.items?.length));
+  const later = keukenLatereDag(ctx.tijden);
   const kruimel = [{ label: 'Menukaart', href: '/menukaart/' }];
   const allergeen = m.allergenen;
 
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Menukaart',
-    lead: `Lunch, diner, borrel en desserts. ${keukenSamenvatting(ctx.tijden)}; op maandag vanaf 12.00 uur. ${esc(m.prijsnotitie)}`,
+    lead: `Lunch, diner, borrel en desserts. ${keukenSamenvatting(ctx.tijden)}${later ? `; ${later}` : ''}. ${esc(m.prijsnotitie)}`,
     kruimel,
   })}
 
 <nav class="menunav" aria-label="Onderdelen van de menukaart">
   <div class="container">
-    <ul class="menunav__lijst">${m.kaarten.map((k) => `<li><a href="#${k.id}">${esc(k.titel)}</a></li>`)}<li><a href="#allergenen">Allergenen</a></li></ul>
+    <ul class="menunav__lijst">${kaarten.map((k) => `<li><a href="#${k.id}">${esc(k.titel)}</a></li>`)}<li><a href="#allergenen">Allergenen</a></li></ul>
   </div>
 </nav>
 
@@ -67,7 +72,7 @@ ${paginakop(ctx, {
     <div><dt><span class="veg" aria-hidden="true">V*</span><span class="sr-only">V met sterretje</span></dt><dd>Vegetarisch mogelijk</dd></div>
   </dl>
 
-  ${m.kaarten.map((k) => html`
+  ${kaarten.map((k) => html`
   <section class="menudeel" id="${k.id}" aria-labelledby="k-${k.id}">
     <header class="menudeel__kop">
       <h2 class="kaartkop" id="k-${k.id}"><span class="kaartkop__woord">${esc(k.titel)}</span>${k.tijden ? `<span class="kaartkop__tijd">${esc(k.tijden)}</span>` : ''}</h2>

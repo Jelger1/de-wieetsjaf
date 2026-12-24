@@ -95,9 +95,35 @@ export function komendeAfwijkingen(data, vandaagIso, dagen = 30) {
 
 // '1e kerstdag' + '2e kerstdag' = '1e & 2e kerstdag'
 function voegLabelsSamen(labels) {
+  labels = [...new Set(labels)]; // een periode heeft elke dag dezelfde naam
   const eind = labels.at(-1)?.split(' ').at(-1);
   if (labels.length < 2 || !labels.every((l) => l.includes(' ') && l.endsWith(` ${eind}`))) return labels.join(' & ');
   return `${labels.map((l) => l.slice(0, -eind.length - 1)).join(' & ')} ${eind}`;
+}
+
+/** Kop boven de afwijkende dagen: feestdagen, of een gewone kop als er ook iets anders tussen staat (vakantie, besloten feest) */
+const FEESTDAG = /nieuwjaar|carnaval|paas|pasen|koningsdag|hemelvaart|pinkster|kerst|oudejaar|oud en nieuw|sinterklaas|moederdag|vaderdag/i;
+export const kopAfwijkend = (dagen) => (dagen.every((d) => FEESTDAG.test(d.label || '')) ? 'Open met de feestdagen' : 'Andere openingstijden');
+
+const opsomming = (d) => (d.length < 2 ? d.join('') : `${d.slice(0, -1).join(', ')} en ${d.at(-1)}`);
+/** 'Keuken dagelijks tot 20.00 uur' · 'Keuken tot 20.00 uur, op maandag gesloten' */
+export function keukenSamenvatting(data) {
+  const open = WEEKVOLGORDE.filter((d) => data.keuken[d]);
+  const dicht = WEEKVOLGORDE.filter((d) => !data.keuken[d]);
+  const sluit = new Set(open.map((d) => data.keuken[d][1]));
+  if (sluit.size !== 1 || dicht.length > 3) return 'Keukentijden verschillen per dag';
+  const tot = `tot ${fmtTijd([...sluit][0])} uur`;
+  return dicht.length ? `Keuken ${tot}, op ${opsomming(dicht.map((d) => DAGNAMEN[d].toLowerCase()))} gesloten` : `Keuken dagelijks ${tot}`;
+}
+/** 'op maandag vanaf 12.00 uur' als de keuken op één dag later opent dan op de andere dagen; anders leeg */
+export function keukenLatereDag(data) {
+  const open = WEEKVOLGORDE.filter((d) => data.keuken[d]);
+  const tel = {};
+  for (const d of open) tel[data.keuken[d][0]] = (tel[data.keuken[d][0]] || 0) + 1;
+  const [meest, aantal] = Object.entries(tel).sort((a, b) => b[1] - a[1])[0] || [];
+  const anders = open.filter((d) => data.keuken[d][0] !== meest);
+  if (anders.length !== 1 || aantal < 2) return '';
+  return `op ${DAGNAMEN[anders[0]].toLowerCase()} vanaf ${fmtTijd(data.keuken[anders[0]][0])} uur`;
 }
 
 /** schema.org OpeningHoursSpecification */

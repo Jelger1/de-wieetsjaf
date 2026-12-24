@@ -1,6 +1,6 @@
 // Herbruikbare bouwstenen voor pagina's.
 import { esc, html, fmtPrijs, fmtEuro, datumDelen, fmtDatum, picture, icoon, beeldPad } from '../lib/html.mjs';
-import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, terugkerendeData, komendeAfwijkingen } from '../../js/modules/tijden.js';
+import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
 const VEG_LABEL = { V: 'Vegetarisch', 'V*': 'Vegetarisch mogelijk' };
@@ -54,9 +54,12 @@ export function tijdenTabel(tijden, soort = 'zaak', { caption = '', id = '' } = 
   </table>`;
 }
 
-export function keukenSamenvatting(tijden) {
-  const sluit = new Set(WEEKVOLGORDE.map((d) => tijden.keuken[d]?.[1]).filter(Boolean));
-  return sluit.size === 1 ? `Keuken dagelijks tot ${[...sluit][0].replace(':', '.')} uur` : 'Keukentijden verschillen per dag';
+export { keukenSamenvatting, keukenLatereDag };
+
+/** 'van 11.00 tot 17.00 uur' voor een kaart (lunch, diner …). Leeg als er geen tijden bij staan. */
+export function kaartTijd(tijden, id) {
+  const t = tijden.kaarten?.[id];
+  return t ? `van ${fmtTijd(t[0])} tot ${fmtTijd(t[1])} uur` : '';
 }
 
 /** Feestdagen en andere afwijkende dagen als datumblokken. Leeg als er niets aankomt; voorbije dagen verbergt js/modules/agenda.js. */
@@ -65,19 +68,21 @@ export function feestdagen(ctx, { id = '', zone = '' } = {}) {
   if (!dagen.length) return '';
   const hoofdletter = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   // Een link naar een evenement alleen als dat (nog) in de agenda staat
+  const kop = kopAfwijkend(dagen);
   const linkOk = (l) => l && (!l.href.startsWith('/agenda/') || ctx.agenda.evenementen.some((e) => l.href === `/agenda/${e.id}/`));
-  return html`<section class="feestdagen"${id ? ` id="${id}"` : ''} aria-label="${esc(ctx.tijden.afwijkendKop)}" data-eind="${dagen.at(-1).eind}"${zone ? ` data-meetzone="${zone}"` : ''}>
+  const periode = (d, a, b) => `${a.dag}${a.maand === b.maand ? '' : ` ${a.maand}`} ${Date.parse(d.eind) - Date.parse(d.start) > 864e5 ? 'tot en met' : 'en'} ${b.dag} ${b.maand}`;
+  return html`<section class="feestdagen"${id ? ` id="${id}"` : ''} aria-label="${esc(kop)}" data-eind="${dagen.at(-1).eind}"${zone ? ` data-meetzone="${zone}"` : ''}>
   <div class="container">
-    <h2 class="feestdagen__kop">${esc(ctx.tijden.afwijkendKop)}</h2>
+    <h2 class="feestdagen__kop">${esc(kop)}</h2>
     <ul class="feestdagen__lijst">
       ${dagen.map((d) => {
         const a = datumDelen(d.start);
         const b = datumDelen(d.eind);
         const meer = d.start !== d.eind;
         return `<li class="feestdag${d.tijden ? '' : ' feestdag--dicht'}" data-eind="${d.eind}">
-        <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${meer ? ' datumblok__dag--bereik' : ''}">${meer ? `${a.dag}–${b.dag}` : a.dag}</span><span class="datumblok__maand">${a.maandKort}</span></p>
+        <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${meer ? ' datumblok__dag--bereik' : ''}">${meer ? `${a.dag}–${b.dag}` : a.dag}</span><span class="datumblok__maand">${a.maandKort === b.maandKort ? a.maandKort : `${a.maandKort}–${b.maandKort}`}</span></p>
         <div class="feestdag__tekst">
-          <h3 class="feestdag__label">${esc(d.label)}<span class="sr-only">, ${meer ? `${a.dag} en ${b.dag} ${b.maand}` : `${a.weekdag} ${a.dag} ${a.maand}`}</span></h3>
+          <h3 class="feestdag__label">${esc(d.label)}<span class="sr-only">, ${meer ? periode(d, a, b) : `${a.weekdag} ${a.dag} ${a.maand}`}</span></h3>
           <p class="feestdag__tijd">${fmtBereik(d.tijden)}</p>
           ${d.toelichting ? `<p class="feestdag__uitleg">${esc(hoofdletter(d.toelichting))}</p>` : ''}
           ${linkOk(d.link) ? `<a class="tekstlink klein" href="${esc(d.link.href)}">${esc(d.link.tekst)}</a>` : ''}

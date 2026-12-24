@@ -1,6 +1,6 @@
 // Paginaschil: <head>, kop met navigatie, voet, mobiele actiebalk.
 import { esc, html, icoon, woordmerk } from '../lib/html.mjs';
-import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen } from '../../js/modules/tijden.js';
+import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
 
 // Hoofdmenu: wat bezoekers het vaakst zoeken, plus de twee dingen die alleen Dé Wieëtsjaf heeft.
@@ -102,7 +102,7 @@ function voet(ctx, pad = '', anker = null) {
           ${WEEKVOLGORDE.map((d) => `<dt>${DAGNAMEN[d].slice(0, 2)}</dt><dd>${fmtBereik(ctx.tijden.zaak[d])}</dd>`)}
         </dl>
         <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}. <a href="/contact/#openingstijden">Alle tijden</a></p>
-        ${afwijkingen.length ? `<p class="klein" data-eind="${afwijkingen.at(-1).eind}"><a href="/contact/#feestdagen">${esc(ctx.tijden.afwijkendKop)}</a></p>` : ''}
+        ${afwijkingen.length ? `<p class="klein" data-eind="${afwijkingen.at(-1).eind}"><a href="/contact/#feestdagen">${esc(kopAfwijkend(afwijkingen))}</a></p>` : ''}
       </div>
       <nav aria-label="Ontdek">
         <h2>Ontdek</h2>
@@ -163,7 +163,7 @@ export function pagina(ctx, p) {
     reserveren: ctx.integraties.reserveren,
     bierkaart: ctx.integraties.bierkaart,
     consent: { ...ctx.integraties.consent, categorieen: ctx.integraties.consent.categorieen.filter((c) => c.inGebruik !== false) },
-    tijden: ctx.tijden,
+    tijden: { zaak: ctx.tijden.zaak, keuken: ctx.tijden.keuken, afwijkend: ctx.tijden.afwijkend },
     telefoon: ctx.site.telefoon,
     terugkerend: ctx.agenda.terugkerend.map(({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum }) => ({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum })),
     versie: ctx.versie,

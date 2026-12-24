@@ -1,12 +1,13 @@
 import { esc, html, picture, icoon } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
-import { tijdenTabel, feestdagen } from '../templates/componenten.mjs';
+import { tijdenTabel, feestdagen, kaartTijd } from '../templates/componenten.mjs';
 import { restaurantJsonLd } from '../templates/seo.mjs';
 
 export default function contact(ctx) {
   const kruimel = [{ label: 'Contact', href: '/contact/' }];
   const s = ctx.site;
   const feest = feestdagen(ctx, { id: 'feestdagen', zone: 'contact-feestdagen' });
+  const eten = [['lunch', 'lunch'], ['diner', 'diner']].filter(([id]) => ctx.tijden.kaarten[id]).map(([id, naam]) => `${naam} ${kaartTijd(ctx.tijden, id)}`).join(', ').replace(/^./, (c) => c.toUpperCase());
   const inhoud = html`
 ${paginakop(ctx, { titel: 'Contact & openingstijden', lead: 'Je vindt ons midden in Kerkrade, aan de Markt. Bel, mail of kom gewoon langs.', kruimel })}
 
@@ -35,7 +36,7 @@ ${feest}
       <p class="status" data-status="zaak" hidden></p>
       ${tijdenTabel(ctx.tijden, 'zaak', { caption: 'Zaak' })}
       ${tijdenTabel(ctx.tijden, 'keuken', { caption: 'Keuken' })}
-      <p class="klein">Lunch van 11.00 tot 17.00 uur, diner van 17.00 tot 20.00 uur. Op feestdagen kunnen de tijden afwijken; ${feest ? 'die staan <a href="#feestdagen">bovenaan deze pagina</a>' : 'die staan dan hier en in de agenda'}.</p>
+      <p class="klein">${eten ? `${eten}. ` : ''}Op feestdagen kunnen de tijden afwijken; ${feest ? 'die staan <a href="#feestdagen">bovenaan deze pagina</a>' : 'die staan dan hier en in de agenda'}.</p>
     </div>
   </div>
 </section>
