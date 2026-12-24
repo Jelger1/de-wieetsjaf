@@ -1,0 +1,30 @@
+{
+  "_uitleg": "360°-foto's (rondkijken) op /de-kluis/, /walk-in-fridge/ en /groepen/. 'bron' = het origineel van Filmerij in de map '360-foto's Filmerij' naast dit project (niet in de repository). Na een wijziging: python scripts/rondkijken.py. 'draai' en 'hoogte' zijn de kijkrichting bij het openen, in graden (draai 0 = midden van de panoramafoto). Het eerste standpunt is ook de gewone foto op de pagina.",
+  "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" },
+  "plekken": {
+    "kluis": {
+      "naam": "De Kluis",
+      "alt": "De Kluis: een zaal in de oude bankkluis met lange houten tafels in een U, zwarte stoelen, een scherm en warme spotjes",
+      "standen": [
+        { "id": "kluis-tafels", "naam": "Bij de tafels", "bron": "DE_KLUIS2_360_FILMERIJ.jpg", "draai": 1, "hoogte": -8 },
+        { "id": "kluis-aan-tafel", "naam": "Aan tafel", "bron": "DE_KLUIS3_360_FILMERIJ.jpg", "draai": 3, "hoogte": -8 },
+        { "id": "kluis-deur", "naam": "Bij de deur", "bron": "DE_KLUIS1_360_FILMERIJ.jpg", "draai": 150, "hoogte": -8 }
+      ]
+    },
+    "fridge": {
+      "naam": "De walk-in fridge",
+      "alt": "De walk-in fridge van binnen: schappen vol flessen speciaalbier, een houten vat en een zwart-witte tegelvloer",
+      "standen": [
+        { "id": "fridge", "naam": "Binnen", "bron": "WALK-IN FRIDGE_360_FILMERIJ.jpg", "draai": -24, "hoogte": -6 }
+      ]
+    },
+    "zaal": {
+      "naam": "De zaal",
+      "alt": "De zaal met houten vloer, statafels, wandlampen en een eigen bar met groen licht",
+      "standen": [
+        { "id": "zaal-1", "naam": "Zicht op de bar", "bron": "DE_ZAAL1_360_FILMERIJ.jpg", "draai": 60, "hoogte": -6 },
+        { "id": "zaal-2", "naam": "Zicht op de zaal", "bron": "DE_ZAAL2_360_FILMERIJ.jpg", "draai": 5, "hoogte": -6 }
+      ]
+    }
+  }
+}

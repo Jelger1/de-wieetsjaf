@@ -2,11 +2,12 @@ import { esc, html, picture, fmtBedrag } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { keukenSamenvatting } from '../templates/componenten.mjs';
 import { aanvraagFormulier } from '../templates/aanvraag.mjs';
+import { rondkijken } from '../templates/rondkijken.mjs';
 
 // De Kluis: zakelijke propositie (vergaderen, proeverij, groepsuitje, besloten feest).
 // Feiten (aantal personen, zaalhuur, techniek, prijzen voor een vergadering) staan in data/site.json → kluis,
 // bevestigd door de eigenaar op 15-12-2026, net als bestellen via QR.
-// Er zijn nog geen foto's van De Kluis (docs/12-fotografie-shotlist.md); daarom tonen we hier alleen wat er geserveerd wordt.
+// De ruimte zelf zie je in de 360°-foto's van Filmerij (data/rondkijken.json). Foto's met gasten zijn er nog niet (docs/12-fotografie-shotlist.md).
 // Aanvragen: het formulier verstuurt via de Supabase-functie 'aanvraag' (Resend): een mail naar de zaak en een bevestiging naar de gast.
 // Lukt dat niet, dan staat de aanvraag klaar om te kopiëren of te mailen. Zonder JavaScript: een mail- en bellink.
 
@@ -21,6 +22,13 @@ ${paginakop(ctx, {
     kruimel,
     extra: '<p class="knoppen"><a class="knop" href="#aanvragen" data-meet="kluis_interesse">Vraag De Kluis aan</a></p>',
   })}
+
+<section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
+  <div class="container">
+    <h2 id="rondkijken-titel">Kijk rond in De Kluis</h2>
+    ${rondkijken('kluis', { laden: 'eager', prioriteit: true })}
+  </div>
+</section>
 
 <section class="sectie kluis donker" aria-labelledby="kluis-titel">
   <div class="container kluis__raster">
@@ -86,6 +94,6 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-kluis',
-    modules: ['aanvraag'],
+    modules: ['aanvraag', 'rondkijken'],
   });
 }

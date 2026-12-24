@@ -14,7 +14,9 @@
 | Team en gasten | team-dienblad, team-wijnwand, gasten, cocktails | 600 px | Over ons, groepen |
 | Gondels / terras winter | gondel-01 t/m 11 | 1600 px | Home (seizoen), gondelpagina |
 | Exterieur | gondel-04 (gevel ’s avonds, met gondels) | 1600 px | Home (bezoek) |
-| De Kluis | **geen** | – | – |
+| De Kluis (leeg) | 360-kluis en drie 360°-foto's van Filmerij (juni 2025) | 2400 px | /de-kluis/ |
+| De zaal (leeg) | 360-zaal en twee 360°-foto's van Filmerij | 2400 px | /groepen/ |
+| Walk-in fridge | 360-fridge en een 360°-foto van Filmerij | 2400 px | /walk-in-fridge/ |
 | Beermonday / evenementen | **geen** | – | – |
 
 De meeste interieur- en gerechtfoto’s zijn maar 600–800 px breed. Daarom staan ze op de site nooit schermbreed.
@@ -23,7 +25,7 @@ De meeste interieur- en gerechtfoto’s zijn maar 600–800 px breed. Daarom sta
 
 | # | Beeld | Compositie | Waar op de site |
 |---|---|---|---|
-| 1 | **De Kluis, leeg en gedekt** | Breed (3:2), vanaf de deur: lange tafel, kluisdeur of kluiswanden zichtbaar, warm licht | /de-kluis/ (kop), home (Kluis-blok) |
+| 1 | **De Kluis, gedekt** (leeg is er sinds 24-12-2026) | Breed (3:2), vanaf de deur: lange tafel, kluisdeur of kluiswanden zichtbaar, warm licht | /de-kluis/ (kop), home (Kluis-blok) |
 | 2 | **De Kluis in gebruik** | Groep aan tafel, scherm aan, koffie en vlaai op tafel (mensen met toestemming) | /de-kluis/ |
 | 3 | **Details van de kluis** | Kluisdeur, handgreep, wanddikte, oude bankelementen; staand 4:5 | /de-kluis/, social |
 | 4 | **Gast loopt de walk-in fridge in** | Van buiten naar binnen, deur open, gast kijkt naar de schappen; staand en breed | Home (fridge-blok), /walk-in-fridge/ (kop) |

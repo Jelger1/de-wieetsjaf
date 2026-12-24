@@ -1,6 +1,7 @@
 import { esc, html, picture } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { lenzen } from '../templates/componenten.mjs';
+import { rondkijken } from '../templates/rondkijken.mjs';
 
 // Landingspagina voor het onderdeel dat alleen Dé Wieëtsjaf heeft. Bronnen: menukaart 2026 (pagina 1 en 2:
 // 'Stap de fridge gerust binnen', 'meer dan 200 bieren en 50 wijnen', 'groot aanbod trappistenbieren',
@@ -30,6 +31,13 @@ ${paginakop(ctx, {
     <div class="fridge-intro__beelden">
       ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 64rem) 24rem, 90vw', laden: 'eager', prioriteit: true })}
     </div>
+  </div>
+</section>
+
+<section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
+  <div class="container">
+    <h2 id="rondkijken-titel">Kijk rond in de fridge</h2>
+    ${rondkijken('fridge')}
   </div>
 </section>
 
@@ -90,6 +98,7 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-fridge',
+    modules: ['rondkijken'],
     ogBeeld: '/assets/og/og-bierkaart.jpg',
   });
 }

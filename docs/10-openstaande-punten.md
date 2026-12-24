@@ -37,7 +37,7 @@ Op volgorde van prioriteit. ✅ = de site is er al op voorbereid (alleen de gege
 
 | # | Punt |
 |---|---|
-| 19 | **Nieuwe fotografie** in hoge resolutie: De Kluis (er zijn nog geen foto’s), gevel overdag en het terras in de zomer, het team, interieur en gerechten op ≥ 2000 px (de huidige foto’s zijn 600–800 px) |
+| 19 | **Nieuwe fotografie** in hoge resolutie: De Kluis met gasten (leeg is er sinds 24-12-2026), gevel overdag en het terras in de zomer, het team, interieur en gerechten op ≥ 2000 px (de huidige foto’s zijn 600–800 px) |
 | 20 | **Rond logo als vector** (nu alleen PNG van 509 px) en de naam van de broodletter van de menukaart (nu benaderd met Hanken Grotesk) |
 | 21 | **Google Bedrijfsprofiel** bijwerken (naam met accenten, website-, menu- en reserveerlink) en Search Console instellen |
 | 22 | **Statistieken**: wil je bezoekcijfers? Kies een privacyvriendelijke dienst zonder cookies, of zet het toestemmingsmechanisme aan. ✔ Meta Pixel achter de cookiemelding: eigenaar akkoord (16-12-2026). ✔ Klaargezet (16-12-2026): pixel 201717983500126 uit het advertentieaccount De Wieetsjaf, staat uit; aanzetten en controles in `09-beheerhandleiding.md`, ‘Meta Pixel’. ✔ **Aan sinds 17-12-2026**, met de cookiemelding, op www.wieetsjaf.nl en de testsite wieetsjaf.pages.dev (zodat advertenties al naar de nieuwe pagina’s kunnen linken); bij de livegang pages.dev eruit halen (docs/15, stap 4). **Nog open:** de punten tussen [haken] in de privacytekst over Meta |
@@ -54,7 +54,7 @@ Op volgorde van belang. Waar ‘staat al op de site’ staat, is de tekst gebase
 |---|---|---|
 | 27 | ~~**19 tappunten**~~ ✔ bevestigd (15-12-2026) | – |
 | 28 | ~~**De Kluis**~~ ✔ bereikbaarheid (1-12-2026) en feiten en prijzen (15-12-2026), zie punt 12. **Nog open:** welke originele details van de bankkluis zijn er nog (deur, kluisjes)? | `src/pages/de-kluis.mjs` |
-| 29 | **Foto’s van De Kluis**: er zijn er geen (bevestigd 15-12-2026). Zie `12-fotografie-shotlist.md`. Tot die tijd toont de site geen beeld van de ruimte zelf | `data/afbeeldingen.json` |
+| 29 | ~~**Foto’s van De Kluis**~~ ✔ 360°-foto’s van Filmerij op /de-kluis/, /walk-in-fridge/ en /groepen/ (24-12-2026). **Nog open:** de tekst zegt ‘één lange tafel’, op de foto’s staan de tafels in een U: klopt de tekst nog? En is de zaal te huur, en voor hoeveel personen? | `src/pages/de-kluis.mjs`, `src/pages/groepen.mjs` |
 | 30 | ~~**High Wine**: datum en prijs~~ ✔ Wine in Bloom, za 6 en zo 7 maart 2027, € 65 p.p., staat op de site met beide Guestplan-diensten (EqvgKbP en 9CeSB8Z). ✔ De aanbetaling is altijd € 25 per persoon (16-12-2026). **Nog open:** in Guestplan staat zaterdag nog als € 25 zonder ‘per persoon’; daar aanpassen (de site noemt geen bedrag). Hoeveel wijnen en gerechten? | `data/agenda.json` |
 | 31 | ~~**Beermonday**: kosten proefglazen~~ ✔ gratis op een gewone Beermonday; staat op de site en in Google (`isAccessibleForFree`) | – |
 | 32 | ~~**Walk-in fridge**~~ ✔ afrekenen (1-12-2026) en flessen mee naar huis: mag, met een cadeauverpakking voor 3 flesjes (15-12-2026). Staat op /walk-in-fridge/ en /cadeaukaart/ | – |

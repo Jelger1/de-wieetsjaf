@@ -1,0 +1,39 @@
+{
+  "_uitleg": "Gemaakt door scripts/rondkijken.py, niet met de hand aanpassen. 'standen': versie van de bestanden in assets/360 (gaat mee in het adres, zodat browsers na een wijziging de nieuwe halen).",
+  "maten": [
+    1536,
+    2048
+  ],
+  "klein": 256,
+  "standen": {
+    "kluis-tafels": "c3ff162c",
+    "kluis-aan-tafel": "df0d95c7",
+    "kluis-deur": "1deefa0c",
+    "fridge": "cd99182f",
+    "zaal-1": "9004737b",
+    "zaal-2": "cf68582f"
+  },
+  "fotos": {
+    "kluis": [
+      "kluis-tafels",
+      "c3ff162c",
+      1,
+      -8,
+      95
+    ],
+    "fridge": [
+      "fridge",
+      "cd99182f",
+      -24,
+      -6,
+      95
+    ],
+    "zaal": [
+      "zaal-1",
+      "9004737b",
+      60,
+      -6,
+      95
+    ]
+  }
+}

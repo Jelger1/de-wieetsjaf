@@ -377,3 +377,64 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 .hw-editie__datum { font-weight: 700; }
 .hw-editie .feiten { border-color: rgb(245 230 197 / 0.5); }
 .hw-editie .knoppen { margin-top: var(--s-3); }
+
+/* ---------------------------------------------- Rondkijken in een 360°-foto (js/modules/rondkijken.js)
+   Op de pagina: een brede foto met een knop. De kijker vult het hele scherm: het beeld, een kruisje, zoomknoppen
+   en onderin de plekken waar je kunt staan. Toestand via data-staat (laden, fout), data-sleept en data-gebruikt. */
+.rondkijken { margin-top: var(--s-5); }
+.rondkijken__start { position: relative; display: block; border-radius: var(--r-paneel); overflow: hidden; background: var(--c-bosgroen); }
+.rondkijken__beeld { display: block; aspect-ratio: 4 / 3; }
+@media (min-width: 40rem) { .rondkijken__beeld { aspect-ratio: 2 / 1; } }
+.rondkijken__knop { position: absolute; left: 50%; bottom: var(--s-5); translate: -50% 0; white-space: nowrap; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+.rondkijken__knop .icoon { width: 1.5rem; height: 1.5rem; }
+.rondkijken__start:focus-visible .rondkijken__knop { background: var(--c-creme); border-color: var(--c-creme); }
+
+.rondkijken-open { overflow: hidden; }
+.rondkijker {
+  width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; overflow: hidden;
+  background: var(--c-bosgroen); color: var(--c-creme);
+  --rand: max(var(--s-4), env(safe-area-inset-bottom));
+}
+.rondkijker::backdrop { background: var(--c-bosgroen); }
+.rondkijker__beeld { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.rondkijker__beeld:focus { outline: none; }
+.rondkijker__beeld:focus-visible::after { content: ""; position: absolute; inset: 4px; border: 2px solid var(--c-goud); pointer-events: none; }
+.rondkijker[data-sleept] .rondkijker__beeld { cursor: grabbing; }
+.rondkijker__beeld canvas { display: block; width: 100%; height: 100%; transition: opacity var(--duur-scherm) var(--ease-uit); }
+.rondkijker[data-staat] canvas { opacity: 0; }
+
+.rondkijker__naam, .rondkijker__hint, .rondkijker__knop, .rondkijker__standen { background: rgb(17 39 27 / 0.88); border-radius: var(--r-label); }
+.rondkijker__naam { position: absolute; left: max(var(--s-4), env(safe-area-inset-left)); top: max(var(--s-4), env(safe-area-inset-top)); padding: 0.5rem 0.8rem 0.35rem; font-size: 1.625rem; line-height: 1.15; pointer-events: none; }
+.rondkijker__knop { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; color: var(--c-creme); cursor: pointer; }
+.rondkijker__knop .icoon { width: 1.375rem; height: 1.375rem; }
+.rondkijker__sluit { position: absolute; right: max(var(--s-4), env(safe-area-inset-right)); top: max(var(--s-4), env(safe-area-inset-top)); }
+.rondkijker__zoom { position: absolute; right: max(var(--s-4), env(safe-area-inset-right)); bottom: var(--rand); display: grid; gap: 2px; }
+.rondkijker__hint {
+  position: absolute; left: 50%; bottom: calc(var(--rand) + 4.25rem); translate: -50% 0; padding: 0.45rem 0.85rem; white-space: nowrap;
+  font-weight: 600; pointer-events: none; transition: opacity var(--duur-scherm) var(--ease-uit);
+}
+.rondkijker[data-gebruikt] .rondkijker__hint, .rondkijker[data-staat] .rondkijker__hint { opacity: 0; }
+
+/* Op een smalle telefoon staan de plekken over de hele breedte en de zoomknoppen erboven */
+.rondkijker__standen { position: absolute; left: 50%; bottom: var(--rand); translate: -50% 0; display: flex; width: max-content; max-width: calc(100% - 2 * var(--s-4)); }
+.rondkijker__standen button {
+  min-height: 48px; padding: 0.5rem 1rem; border: 0; background: none; color: var(--c-creme); border-radius: var(--r-label);
+  font: 600 0.9375rem/1.2 var(--f-tekst); cursor: pointer;
+}
+.rondkijker__standen button[aria-pressed="true"] { background: var(--c-goud); color: var(--c-bosgroen); }
+@media (max-width: 48rem) { .rondkijker:has(.rondkijker__standen) .rondkijker__zoom { bottom: calc(var(--rand) + 4rem); } }
+.rondkijker button:focus-visible { outline: 3px solid var(--c-creme); outline-offset: 2px; }
+
+.rondkijker__laden { position: absolute; inset: 0; margin: auto; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid rgb(245 230 197 / 0.25); border-top-color: var(--c-creme); opacity: 0; pointer-events: none; }
+.rondkijker[data-staat="laden"] .rondkijker__laden { opacity: 1; transition: opacity var(--duur) ease 400ms; animation: rondkijker-laden 900ms linear infinite; }
+@keyframes rondkijker-laden { to { rotate: 1turn; } }
+.rondkijker__melding { position: absolute; inset: 0; margin: auto; width: min(24rem, calc(100% - 2rem)); height: max-content; display: grid; gap: var(--s-4); justify-items: center; text-align: center; }
+.rondkijker__melding[hidden] { display: none; }
+
+@media (hover: hover) {
+  .rondkijken__start:hover .rondkijken__knop { background: var(--c-creme); border-color: var(--c-creme); }
+  .rondkijker__knop:hover, .rondkijker__standen button:not([aria-pressed="true"]):hover { background: var(--c-creme); color: var(--c-bosgroen); }
+}
+@media (prefers-reduced-motion: no-preference) { .rondkijker[open] { animation: rondkijker-in var(--duur-scherm) var(--ease-uit); } }
+@keyframes rondkijker-in { from { opacity: 0; } }
+@media print { .rondkijken__knop { display: none; } }

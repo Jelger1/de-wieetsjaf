@@ -135,6 +135,7 @@ for (const f of fs.readdirSync(path.join(DIST, 'js'), { recursive: true }).filte
 }
 kopieerMap('assets/fonts', 'assets/fonts');
 kopieerMap('assets/images', 'assets/images');
+kopieerMap('assets/360', 'assets/360');
 if (inhoud && fs.existsSync(path.join(INHOUD, 'beelden'))) fs.cpSync(path.join(INHOUD, 'beelden'), path.join(DIST, 'assets/images/beheer'), { recursive: true });
 // Voor het beheer: welke versie van elk item staat online ('Staat online' na opslaan) en of er iets veranderd is
 schrijf('inhoud-status.json', JSON.stringify(inhoud
@@ -284,7 +285,7 @@ schrijf('_headers', `/*
 ${productie ? '  Strict-Transport-Security: max-age=31536000\n' : '  X-Robots-Tag: noindex, nofollow\n'}
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
-${['images', 'video', 'downloads', 'brand', 'og'].map((m) => `/assets/${m}/*
+${['images', '360', 'video', 'downloads', 'brand', 'og'].map((m) => `/assets/${m}/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400`).join('\n')}
 /css/*
   Cache-Control: public, max-age=31536000, immutable

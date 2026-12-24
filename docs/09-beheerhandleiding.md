@@ -157,6 +157,17 @@ De speler is eigen werk in de huisstijl (`js/modules/video.js`, sjabloon in `src
 4. Voeg een regel toe in `data/agenda.json` → Beermonday → `videos` (nieuwste bovenaan): `titel`, `datum` (of `null`), `bestand`, `poster`, `duur` in seconden, `ondertiteld` en `maker` (naam en website van wie de video maakte, nu `Filmerij`, https://filmerij.nl/). Hebben alle video's dezelfde maker, dan staat er één regel onder het overzicht ("Video's gemaakt door Filmerij"). Anders staat de maker bij elke video. De maker komt ook in `humans.txt`.
 5. **Een video vervangen? Geef het nieuwe bestand een nieuwe naam** (bijvoorbeeld `-v2`). Bestanden in `assets/` worden een jaar in de browser bewaard, dus onder dezelfde naam ziet een terugkerende bezoeker nog de oude video.
 
+### 360°-foto's (rondkijken)
+
+Op /de-kluis/, /walk-in-fridge/ en /groepen/ staat een gewone foto met de knop "Kijk rond". Pas na een klik laadt de kijker: eerst een klein bestand (± 20–60 kB), dan alleen de kanten die in beeld zijn. Er is geen Google Maps of ander extern programma voor nodig.
+
+1. Zet de originele panoramafoto (dubbel zo breed als hoog, bijvoorbeeld 11904 × 5952) in de map `360-foto's Filmerij` naast deze website. Die map gaat niet naar GitHub.
+2. Voeg een standpunt toe in `data/rondkijken.json`: `id`, `naam` (staat op de knop), `bron`, en met `draai` en `hoogte` waar je bij het openen naar kijkt.
+3. Draai `python scripts/rondkijken.py` en daarna `npm run images`. Het eerste standpunt van een plek wordt ook de gewone foto op de pagina.
+4. Andere foto of andere draai voor een bestaande plek? Draai dan `python scripts/afbeeldingen.py --alles`, anders blijft de oude gewone foto staan.
+
+Je kunt niet recht naar beneden kijken: daar staat in elke foto het statief met het logo van de maker. De gps-gegevens uit de camera gaan niet mee naar de website.
+
 ### Video bovenaan de gondelpagina
 
 Bovenaan `/arrangementen/alpine-gondel-dining/` loopt de bewerkte Instagram-reel als stille loop, zonder knoppen. Hij staat over een foto heen (`held.afbeelding` in `data/arrangementen.json`, nu `gondel-held`).
@@ -228,6 +239,7 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
 | `kluis_interesse` | Klik op ‘Vraag De Kluis aan’ |
 | `aanvraag_verstuurd`, `aanvraag_terugval` | Aanvraag (De Kluis of groep) is verstuurd, met soort en aantal / versturen lukte niet, de gast kreeg de mailknop |
 | `video_start` | Een video is gestart |
+| `rondkijken_start`, `rondkijken_stand` | Een 360°-foto is geopend (`plek`), of er is een andere plek gekozen (`stand`) |
 | `arrangement_interesse` | Klik naar een arrangement, High Wine of Beermonday |
 
 **Let op:** een klik op reserveren is géén reservering. Een afgeronde reservering komt alleen binnen als de gast in de widget op de site reserveert, niet via de losse Guestplan-pagina (bijvoorbeeld als het venster niet opende) of telefonisch.

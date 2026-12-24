@@ -1,6 +1,9 @@
 {
   "_uitleg": "Beeldregister. 'bron' is relatief aan de hoofdmap 'Dé Wieëtsjaf' (de map boven deze website). scripts/afbeeldingen.py maakt hiervan geoptimaliseerde AVIF- en WebP-versies in assets/images/. De originelen worden nooit aangepast. 'focus' = horizontaal,verticaal brandpunt (0-1) voor uitsneden. Nieuwe foto: voeg een regel toe en draai 'npm run images'.",
   "items": {
+    "360-kluis":        { "bron": "./assets/originals/360-kluis.jpg", "alt": "De Kluis: lange houten tafels in een U met zwarte stoelen eromheen, een scherm aan de muur en spots aan het plafond", "breedtes": [480, 800, 1200, 1800, 2400] },
+    "360-fridge":       { "bron": "./assets/originals/360-fridge.jpg", "alt": "In de walk-in fridge: aan alle kanten schappen vol flessen speciaalbier", "breedtes": [480, 800, 1200, 1800, 2400] },
+    "360-zaal":         { "bron": "./assets/originals/360-zaal.jpg", "alt": "De zaal met statafels en krukken op een houten vloer, een bar en een bakstenen muur met een scherm", "breedtes": [480, 800, 1200, 1800, 2400] },
     "interieur-neon":   { "bron": "wieetsjaf.nl/images/Impressie-04.jpg", "alt": "Groene neonletters ‘Wieëtsjaf’ op de bakstenen muur boven een petrolgroene bank", "breedtes": [400, 800] },
     "interieur-bar":    { "bron": "wieetsjaf.nl/images/Impressie-05.jpg", "alt": "De bar met groene toog, zwart-witte tegelvloer en flessen tot aan het plafond", "breedtes": [400, 800] },
     "interieur-tap":    { "bron": "wieetsjaf.nl/images/Impressie-06.jpg", "alt": "Tapinstallatie en barkrukken aan de groene bar", "breedtes": [400, 800] },

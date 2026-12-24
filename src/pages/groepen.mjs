@@ -1,6 +1,7 @@
 import { esc, html, picture, fmtBedrag } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { aanvraagFormulier } from '../templates/aanvraag.mjs';
+import { rondkijken } from '../templates/rondkijken.mjs';
 
 const VERENIGINGEN = [
   'Kirchroatsjer Vasteloavends Verain (KVV 1936)', 'Koninklijk Kerkraads Mannenkoor St. Lambertus', 'Sjun Jek', 'De Jekke Sjuppe',
@@ -34,6 +35,13 @@ ${paginakop(ctx, {
       <div class="knoppen"><a class="knop" href="tel:${s.telefoon.e164}">Bel ${esc(s.telefoon.weergave)}</a><a class="knop knop--rand" href="#aanvragen">Of vraag het online aan</a></div>
     </div>
     ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+  </div>
+</section>
+
+<section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
+  <div class="container">
+    <h2 id="rondkijken-titel">Kijk rond in de zaal</h2>
+    ${rondkijken('zaal')}
   </div>
 </section>
 
@@ -90,6 +98,6 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-groepen',
-    modules: ['aanvraag'],
+    modules: ['aanvraag', 'rondkijken'],
   });
 }
