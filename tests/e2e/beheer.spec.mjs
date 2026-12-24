@@ -355,6 +355,152 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('Beermonday: brouwerij, andere datum, vervallen, uitzetten en de agenda', async ({ page }) => {
+    await blokkeerExtern(page);
+    const klok = Date.parse('2026-12-10T10:00:00+01:00');
+    await page.clock.setFixedTime(klok);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page, { klok: () => klok });
+    const data = () => db.items.find((r) => r.soort === 'beermonday').data;
+    await inloggen(page);
+    await expect(page.locator('.tegel', { hasText: 'Volgende Beermonday' })).toContainText('4 jan');
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Agenda' }).click();
+    await page.getByRole('link', { name: 'Brouwerij en datums' }).click();
+    const jan = page.getByRole('group', { name: 'maandag 4 januari 2027' });
+    const feb = page.getByRole('group', { name: 'maandag 1 februari 2027' });
+    const mrt = page.getByRole('group', { name: 'maandag 1 maart 2027' });
+    await jan.getByLabel('Brouwerij').fill('Gulpener');
+    await expect(page.locator('.formulier .vb__titel').first()).toHaveText('Beermonday: Gulpener');
+    await feb.getByLabel('Gaat hij door?').selectOption('Vervalt');
+    await expect(feb.getByLabel('Brouwerij')).toBeDisabled();
+    await expect(page.locator('.formulier .vb--tijden')).not.toContainText('1 februari');
+    await mrt.getByLabel('Gaat hij door?').selectOption('Andere datum');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(mrt.getByText('Kies de nieuwe datum.')).toBeVisible();
+    await mrt.getByLabel('Nieuwe datum').fill('2027-03-08');
+    await mrt.getByLabel('Brouwerij').fill('Alfa');
+    await expect(page.locator('.formulier .vb--tijden')).toContainText('Maandag 8 maart 2027');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText('Beermonday staat binnen ongeveer 10 minuten bijgewerkt op de site')).toBeVisible();
+    expect(data().edities).toEqual([{ datum: '2027-01-04', brouwerij: 'Gulpener' }, { datum: '2027-02-01', vervalt: true }, { datum: '2027-03-01', brouwerij: 'Alfa', naar: '2027-03-08' }]);
+    expect(data().tijd).toBe('20:00');
+    // De agenda laat het meteen zien, het overzicht zegt wat er is veranderd
+    await expect(page.locator('.item--vast')).toContainText('Gulpener');
+    await page.goto('/beheer/#/');
+    await expect(page.getByText(/4 jan: Gulpener/)).toBeVisible();
+    // Helemaal uitzetten: eerst een vraag
+    await page.goto('/beheer/#/beermonday');
+    await expect(jan.getByLabel('Brouwerij')).toHaveValue('Gulpener');
+    await page.getByRole('checkbox', { name: /Op de site/ }).uncheck();
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText('verdwijnt overal van de site');
+    await page.getByRole('button', { name: 'Toch opslaan' }).click();
+    await expect.poll(() => data().actief).toBe(false);
+    expect(data().edities).toHaveLength(3);
+    expect(fouten).toEqual([]);
+  });
+
+  test('arrangementen: gondelprijs aanpassen, oude prijs in de tekst en één keuze uitzetten', async ({ page }) => {
+    await blokkeerExtern(page);
+    const klok = Date.parse('2026-12-10T10:00:00+01:00');
+    await page.clock.setFixedTime(klok);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page, { klok: () => klok });
+    const gondel = () => db.items.find((r) => r.id === 'alpine-gondel-dining');
+    const vooraf = structuredClone(gondel().data);
+    await inloggen(page);
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Arrangementen' }).click();
+    // De gondels hebben een vaste pagina: wel uit te zetten, niet te verwijderen
+    await expect(page.locator('.item', { hasText: 'Bites & Drinks' }).getByRole('button', { name: 'Verwijderen' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Borrelen of dineren in een gondel' }).click();
+    await page.locator('#optie-0-prijs').fill('€ 60 voor de hele gondel');
+    await page.locator('#prijs').fill('Vanaf € 60 per gondel');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText('In de tekst staat nog ‘€ 50’');
+    await page.getByRole('button', { name: 'Nog aanpassen' }).click();
+    expect(gondel().data).toEqual(vooraf);
+    // Een foute code in een dichtgeklapt blok: het blok gaat open
+    const tweede = page.locator('[data-optie="1"]');
+    await tweede.locator('summary').click();
+    await tweede.getByLabel('Guestplan-code').first().fill('fout!');
+    await tweede.locator('summary').click();
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(tweede.getByText('Elke reserveerknop heeft een code nodig')).toBeVisible();
+    await tweede.getByLabel('Guestplan-code').first().fill('8BFcwYf');
+    // Alpine Shared Menu even niet aanbieden
+    await tweede.getByRole('checkbox', { name: /Te kiezen op de site/ }).uncheck();
+    await expect(page.locator('.formulier [data-voorbeeld]')).not.toContainText('2 gangen');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await page.getByRole('button', { name: 'Toch opslaan' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Borrelen of dineren in een gondel’/)).toBeVisible();
+    expect(gondel().data.opties[0].prijs).toBe('€ 60 voor de hele gondel');
+    expect(gondel().data.opties[0].diensten).toEqual(vooraf.opties[0].diensten);
+    expect(gondel().data.opties[1].verborgen).toBe(true);
+    expect(gondel().data.plank).toEqual(vooraf.plank);
+    expect(gondel().data.wisselen).toEqual(vooraf.wisselen);
+    await expect(page.getByText('Alpine Shared Menu staat uit')).toBeVisible();
+    await expect(page.locator('[data-status]')).toContainText('1 wijziging onderweg naar de site');
+    expect(fouten).toEqual([]);
+  });
+
+  test('arrangementen: menu en gangen, uitverkocht, kopiëren, homepage en verwijderen', async ({ page }) => {
+    await blokkeerExtern(page);
+    const klok = Date.parse('2026-12-10T10:00:00+01:00');
+    await page.clock.setFixedTime(klok);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page, { klok: () => klok });
+    const rij = (id) => db.items.find((r) => r.soort === 'arrangement' && r.id === id);
+    const vooraf = structuredClone(rij('kerstmenu-2026').data);
+    await inloggen(page);
+    // Uitverkocht en de volgorde van de gangen
+    await page.goto('/beheer/#/arrangementen/kerstmenu-2026');
+    const menu = page.locator('[data-menu]').first();
+    await menu.locator('summary').click();
+    await menu.getByRole('button', { name: 'Deze gang omlaag' }).first().click();
+    await menu.getByLabel('Prijs p.p.').fill('negentig');
+    await page.getByRole('checkbox', { name: /Uitverkocht/ }).check();
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(menu.getByText('Schrijf de prijs als 49,50.')).toBeVisible();
+    await menu.getByLabel('Prijs p.p.').fill('89,50');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Kerstmenu/)).toBeVisible();
+    const [g0, g1, ...rest] = vooraf.menus[0].gangen;
+    expect(rij('kerstmenu-2026').data).toEqual({ ...vooraf, uitverkocht: true, menus: [{ ...vooraf.menus[0], gangen: [g1, g0, ...rest] }, vooraf.menus[1]] });
+    // Kopie voor volgend jaar: nieuwe titel en datum, eigen webadres, en groot op de homepage
+    const kerst = page.locator('.item', { hasText: 'Kerstmenu op' });
+    await expect(kerst).toContainText('Uitverkocht');
+    await kerst.getByRole('link', { name: 'Kopiëren' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Kopie van een arrangement' })).toBeVisible();
+    await page.getByLabel('Titel', { exact: true }).fill('Paasmenu');
+    await page.locator('#tot').fill('2027-03-29');
+    await page.getByText('Meer opties').click();
+    await page.getByRole('checkbox', { name: /Groot op de homepage/ }).check();
+    await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
+    await expect(page.getByText('Kies een foto.')).toBeVisible();
+    await page.getByRole('button', { name: 'Foto kiezen' }).click();
+    await page.getByRole('dialog').locator('[data-fotos] button').first().click();
+    await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Op de homepage staat nu ‘Borrelen of dineren in een gondel’ groot');
+    await page.getByRole('button', { name: 'Toch opslaan' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Paasmenu’/)).toBeVisible();
+    const paas = db.items.find((r) => r.data.titel === 'Paasmenu');
+    expect(paas.id).toBe('paasmenu-2027');
+    expect(paas.op_site).toBe(true);
+    expect(paas.data.uitgelicht).toBe(true);
+    expect(paas.data.uitverkocht).toBeUndefined();
+    expect(rij('alpine-gondel-dining').data.uitgelicht).toBeUndefined();
+    // Verwijderen en ongedaan maken
+    const item = page.locator('.item', { hasText: 'Paasmenu' });
+    await item.getByRole('button', { name: 'Verwijderen' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Verwijderen' }).click();
+    await expect(page.getByText('‘Paasmenu’ is verwijderd.')).toBeVisible();
+    expect(rij('paasmenu-2027')).toBeUndefined();
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+    await expect(page.getByText('staat er weer')).toBeVisible();
+    expect(rij('paasmenu-2027').data.titel).toBe('Paasmenu');
+    expect(fouten).toEqual([]);
+  });
+
   test('team: uitnodigen met controle, rol en toegang alleen voor eigenaren', async ({ page }) => {
     await blokkeerExtern(page);
     const db = await nepSupabase(page);
@@ -378,7 +524,7 @@ test.describe('beheer', () => {
     await expect.poll(() => db.verzoeken.find((v) => v.body?.actie === 'toegang-intrekken')?.body.user_id).toBe('00000000-0000-4000-8000-000000000002');
   });
 
-  test('toegankelijkheid (axe) van inloggen, overzicht, formulier, menukaart en openingstijden', async ({ page }, info) => {
+  test('toegankelijkheid (axe) van alle schermen', async ({ page }, info) => {
     test.skip(!/chromium/.test(info.project.name), 'axe alleen in Chromium');
     await blokkeerExtern(page);
     await nepSupabase(page);
@@ -397,10 +543,11 @@ test.describe('beheer', () => {
     await controleer();
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(await overflow()).toBe(false);
-    for (const [pad, kop] of [['menukaart', 'Menukaart'], ['menukaart/voorgerechten', /Voorgerechten/], ['menukaart/voorgerechten/nieuw', 'Nieuw gerecht'], ['openingstijden', 'Openingstijden']]) {
+    for (const [pad, kop] of [['menukaart', 'Menukaart'], ['menukaart/voorgerechten', /Voorgerechten/], ['menukaart/voorgerechten/nieuw', 'Nieuw gerecht'], ['openingstijden', 'Openingstijden'], ['agenda', 'Agenda'], ['beermonday', 'Beermonday'], ['arrangementen', 'Arrangementen'], ['arrangementen/alpine-gondel-dining', /gondel/], ['arrangementen/kerstmenu-2026', /Kerstmenu/], ['arrangementen/nieuw', 'Nieuw arrangement']]) {
       await page.goto(`/beheer/#/${pad}`);
       await expect(page.getByRole('heading', { level: 1, name: kop })).toBeVisible();
       if (pad === 'openingstijden') await page.getByRole('button', { name: '+ Andere dag' }).click();
+      if (pad.startsWith('arrangementen/')) await page.evaluate(() => { for (const d of document.querySelectorAll('.formulier details')) d.open = true; });
       await controleer();
       expect(await overflow(), pad).toBe(false);
       if (pad === 'openingstijden') await page.getByRole('button', { name: 'Deze dag weghalen' }).last().click();

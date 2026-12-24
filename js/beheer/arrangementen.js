@@ -116,19 +116,19 @@ function rijItem(r, isVoorbij, bezigNaarSite) {
 const dienstRegel = (d = {}) => `<div class="regel regel--dienst" data-dienst>
     <input type="text" class="invoer" aria-label="Tekst op de knop" placeholder="Reserveer voor de avond" maxlength="40" data-d="label" value="${esc(d.label || '')}">
     <input type="text" class="invoer invoer--code" aria-label="Guestplan-code" placeholder="Code" maxlength="12" data-d="service" spellcheck="false" autocomplete="off" value="${esc(d.service || '')}">
-    <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze reserveerknop weghalen">Weg</button>
+    <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze reserveerknop">Weg</button>
   </div>`;
 const feitRegel = ([k, v] = ['', '']) => `<div class="regel regel--feit" data-feit>
     <input type="text" class="invoer" aria-label="Onderwerp, bijvoorbeeld Aanvang" placeholder="Aanvang" maxlength="${LIMIET_ARR.label}" data-f="k" value="${esc(k)}">
     <textarea class="invoer invoer--kort" rows="${v.length > 90 ? 3 : 1}" aria-label="Uitleg, bijvoorbeeld tussen 18.00 en 19.00 uur" placeholder="Tussen 18.00 en 19.00 uur" data-f="v">${esc(v)}</textarea>
-    <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze regel weghalen">Weg</button>
+    <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze regel">Weg</button>
   </div>`;
 const gangRegel = ([soort, naam, oms] = ['', '', '']) => `<div class="regel regel--gang" data-gang>
     <input type="text" class="invoer" aria-label="Soort gang, bijvoorbeeld Voorgerecht" placeholder="Voorgerecht" maxlength="${LIMIET_ARR.label}" data-g="0" value="${esc(soort)}">
     <input type="text" class="invoer" aria-label="Naam van het gerecht" placeholder="Naam van het gerecht" maxlength="${LIMIET_ARR.gang}" data-g="1" value="${esc(naam)}">
     <input type="text" class="invoer regel__breed" aria-label="Wat erbij zit" placeholder="Wat erbij zit (mag leeg)" maxlength="${LIMIET_ARR.waarde}" data-g="2" value="${esc(oms)}">
     <span class="regel__knoppen"><button class="pijl" type="button" data-omhoog aria-label="Deze gang omhoog">↑</button><button class="pijl" type="button" data-omlaag aria-label="Deze gang omlaag">↓</button>
-    <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze gang weghalen">Weg</button></span>
+    <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze gang">Weg</button></span>
   </div>`;
 const reserveerHulp = hulp('Elk arrangement heeft in Guestplan een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>4MgTmJ4</code>.', 'Waar vind ik de Guestplan-code?');
 

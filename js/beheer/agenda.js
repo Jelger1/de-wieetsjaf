@@ -294,12 +294,12 @@ export async function agendaFormulier(vak, id, params) {
       <input type="text" class="invoer" aria-label="Tekst op de knop" placeholder="Reserveer zaterdag" maxlength="40" data-d="label" value="${esc(d.label || '')}">
       <input type="text" class="invoer invoer--code" aria-label="Guestplan-code" placeholder="Code" maxlength="12" data-d="service" spellcheck="false" value="${esc(d.service || '')}">
       <label class="schakel schakel--klein"><input type="checkbox" data-d="uitverkocht" ${d.uitverkocht ? 'checked' : ''}> Uitverkocht</label>
-      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze reserveerknop weghalen">Weg</button>
+      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze reserveerknop">Weg</button>
     </div>`;
   const feitRegel = ([k, v] = ['', '']) => `<div class="regel" data-feit>
       <input type="text" class="invoer" aria-label="Naam, bijvoorbeeld Wijnen" placeholder="Wijnen" maxlength="40" data-f="k" value="${esc(k)}">
       <input type="text" class="invoer" aria-label="Waarde, bijvoorbeeld 6 glazen" placeholder="6 glazen" maxlength="120" data-f="v" value="${esc(v)}">
-      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze regel weghalen">Weg</button>
+      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze regel">Weg</button>
     </div>`;
   dienstenBak.innerHTML = (f.reserveren?.diensten || []).map(dienstRegel).join('');
   feitenBak.innerHTML = (f.feiten || []).map(feitRegel).join('');

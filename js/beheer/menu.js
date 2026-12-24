@@ -183,7 +183,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
   const prijsRegel = (p = {}) => `<div class="regel regel--prijs" data-prijs>
       <input type="text" class="invoer" aria-label="Waarvoor, bijvoorbeeld klein" placeholder="klein" maxlength="${LIMIET_MENU.label}" data-p="label" value="${esc(p.label || '')}">
       <input type="text" class="invoer invoer--prijs" inputmode="decimal" aria-label="Prijs in euro" placeholder="16,50" data-p="prijs" value="${esc(prijsVeld(p.prijs))}">
-      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze prijs weghalen">Weg</button>
+      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze prijs">Weg</button>
     </div>`;
   if (bak) {
     bak.innerHTML = (g.prijzen?.length ? g.prijzen : [{ label: 'normaal', prijs: g.prijs }, { label: 'klein' }]).map(prijsRegel).join('');
