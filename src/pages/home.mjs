@@ -162,14 +162,14 @@ ${agenda.length ? html`
   <div class="container kluisblok__raster">
     <div class="kluisblok__tekst stapel">
       <h2 id="kluis-titel">Vergaderen in de <span class="streep">bankkluis</span></h2>
-      <p class="lead">Onder de zaak ligt nog de kluis van de Rabobank. Je zit er met je groep aan één lange tafel, beneden en apart van de rest.</p>
+      <p class="lead">Onder de zaak ligt nog de kluis van de Rabobank. Je zit er met je groep samen aan tafel, beneden en apart van de rest.</p>
       <div class="knoppen">
         <a class="knop" href="/de-kluis/#aanvragen" data-meet="kluis_interesse">Vraag De Kluis aan</a>
         <a class="knop knop--rand" href="/groepen/">Met een groep in de zaak</a>
       </div>
     </div>
     <dl class="kluisblok__feiten">
-      <div><dt>Tot ${s.kluis.maxPersonen}</dt><dd>personen aan één lange tafel</dd></div>
+      <div><dt>Tot ${s.kluis.maxPersonen}</dt><dd>personen samen aan tafel</dd></div>
       <div><dt>Geen zaalhuur</dt><dd>vanaf ${fmtBedrag(s.kluis.zaalhuurOnder)} aan eten en drinken</dd></div>
       <div><dt>Scherm & speakers</dt><dd>zelf te bedienen, met wifi en airco</dd></div>
     </dl>

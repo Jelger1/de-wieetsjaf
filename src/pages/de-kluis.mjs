@@ -35,9 +35,10 @@ ${paginakop(ctx, {
     <div class="kluis__typo" aria-hidden="true"><span>De</span><span>Kluis</span></div>
     <div class="stapel">
       <h2 id="kluis-titel">Een echte <span class="accent streep">bankkluis</span></h2>
-      <p class="lead">Dé Wieëtsjaf zit in het voormalige Rabobank-gebouw aan de Markt. De bank is vertrokken, de kluis in de kelder is gebleven. Daar zit je met je gezelschap aan één lange tafel, beneden en apart van de zaak.</p>
+      <p class="lead">Dé Wieëtsjaf zit in het voormalige Rabobank-gebouw aan de Markt. De bank is vertrokken, de kluis in de kelder is gebleven. Daar zit je met je gezelschap samen aan tafel, beneden en apart van de zaak.</p>
       <dl class="feiten">
-        <div><dt>Gezelschap</dt><dd>Tot ${k.maxPersonen} personen aan één lange tafel, flexibel in te delen</dd></div>
+        <div><dt>Gezelschap</dt><dd>Tot ${k.maxPersonen} personen</dd></div>
+        <div><dt>Opstelling</dt><dd>De tafels staan standaard in een U. Liever anders? Dan zetten we ze neer zoals jij wilt</dd></div>
         <div><dt>Zaalhuur</dt><dd>${fmtBedrag(k.zaalhuur)} als je samen minder dan ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken besteedt. Daarboven betaal je alleen wat je eet en drinkt</dd></div>
         <div><dt>Techniek</dt><dd>${esc(k.techniek)}</dd></div>
         <div><dt>Vergaderen</dt><dd>Koffie met vlaai ${fmtBedrag(k.vergaderen.koffieVlaai)} p.p., een lunchplank ${fmtBedrag(k.vergaderen.lunchplank)} p.p.</dd></div>
@@ -58,7 +59,7 @@ ${paginakop(ctx, {
         <h3 class="kop-4">Vergaderen</h3>
         <p>Een overleg, teamdag of bestuursvergadering. Met koffie en vlaai (${fmtBedrag(k.vergaderen.koffieVlaai)} p.p.), een lunchplank tussendoor (${fmtBedrag(k.vergaderen.lunchplank)} p.p.) en je presentatie op het grote scherm.</p>
         <h3 class="kop-4">Proeverij</h3>
-        <p>Bier of wijn proeven met je groep, beneden aan de lange tafel.</p>
+        <p>Bier of wijn proeven met je groep, beneden aan tafel.</p>
         <h3 class="kop-4">Groepsuitje</h3>
         <p>Eerst samen iets doen, daarna aan tafel. Bijvoorbeeld na een wandeling door Kerkrade.</p>
         <h3 class="kop-4">Besloten feest</h3>

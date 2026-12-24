@@ -19,7 +19,7 @@ ${paginakop(ctx, {
     titel: 'Met een groep',
     lead: 'Met collega’s, je vereniging of de hele familie? Je schuift bij ons met een groep aan in de zaak, of je zit samen apart in De Kluis, de oude bankkluis in de kelder.',
     kruimel,
-    extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#groepen">In de zaak</a></li><li><a href="#kluis">De Kluis</a></li><li><a href="#bedrijven">Bedrijven & kerst</a></li><li><a href="#verenigingen">Verenigingen</a></li><li><a href="#aanvragen">Aanvragen</a></li></ul></nav>',
+    extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#groepen">In de zaak</a></li><li><a href="#zaal">De zaal</a></li><li><a href="#kluis">De Kluis</a></li><li><a href="#bedrijven">Bedrijven & kerst</a></li><li><a href="#verenigingen">Verenigingen</a></li><li><a href="#aanvragen">Aanvragen</a></li></ul></nav>',
   })}
 
 <section class="sectie" id="groepen" aria-labelledby="groep-titel">
@@ -38,9 +38,10 @@ ${paginakop(ctx, {
   </div>
 </section>
 
-<section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
+<section class="sectie rondkijken-sectie" id="zaal" aria-labelledby="rondkijken-titel">
   <div class="container">
     <h2 id="rondkijken-titel">Kijk rond in de zaal</h2>
+    <p class="lead rondkijken-sectie__lead">De zaal is ook beschikbaar voor groepen. Laat weten met hoeveel mensen jullie komen, dan kijken we samen wat er kan. <a href="#aanvragen">Vraag&nbsp;de&nbsp;zaal&nbsp;aan</a></p>
     ${rondkijken('zaal')}
   </div>
 </section>
@@ -49,7 +50,7 @@ ${paginakop(ctx, {
   <div class="container kluis-verwijzing__binnen">
     <div class="stapel">
       <h2 id="kluis-titel" class="kop-3">Liever apart? <span class="accent">De Kluis</span></h2>
-      <p>In de oude bankkluis onder de zaak zit je met tot ${s.kluis.maxPersonen} personen aan één lange tafel, met scherm, speakers, wifi en airco. Vanaf ${fmtBedrag(s.kluis.zaalhuurOnder)} aan eten en drinken betaal je geen zaalhuur. De Kluis is alleen via een trap bereikbaar; de zaak zelf is rolstoelvriendelijk.</p>
+      <p>In de oude bankkluis onder de zaak zit je met tot ${s.kluis.maxPersonen} personen samen aan tafel, met scherm, speakers, wifi en airco. Vanaf ${fmtBedrag(s.kluis.zaalhuurOnder)} aan eten en drinken betaal je geen zaalhuur. De Kluis is alleen via een trap bereikbaar; de zaak zelf is rolstoelvriendelijk.</p>
     </div>
     <a class="knop" href="/de-kluis/">Bekijk De Kluis</a>
   </div>
