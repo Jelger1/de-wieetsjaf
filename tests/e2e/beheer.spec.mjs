@@ -330,7 +330,7 @@ test.describe('beheer', () => {
     await blok.getByLabel(/^Open vanaf/).fill('12:00');
     await blok.getByLabel(/^Open tot/).fill('');
     await blok.getByLabel(/^Toelichting/).fill('met live muziek');
-    await expect(blok.locator('[data-s-tijd]')).toHaveText('Vanaf 12.00 uur, met live muziek');
+    await expect(blok.locator('[data-s-tijd]')).toHaveText('Open vanaf 12.00 uur, met live muziek');
     await expect(page.locator('.formulier .vb--tijden')).toContainText('Koningsdag');
     // Een nieuwe dag zonder naam en datum mag niet
     await page.getByRole('button', { name: '+ Andere dag' }).click();

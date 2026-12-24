@@ -70,7 +70,7 @@ test('periode: losse dagen op de site, één regel in het blok; kop past zich aa
 
 test('opslaan: op datum, voorbije dagen weg, lege en onbekende velden weg', () => {
   const d = tijdenNaarOpslag({ afwijkend: [
-    { datum: '2027-04-27', eind: '2027-04-27', label: ' Koningsdag ', zaak: ['12:00', ''], keuken: ['', ''], toelichting: '', icoon: 'onzin', link: { href: '', tekst: '' } },
+    { datum: '2027-04-27', eind: '2027-04-27', label: ' Koningsdag ', zaak: ['12:00', ''], keuken: ['', ''], toelichting: '', icoon: 'maan', link: { href: '/x/', tekst: 'oud veld' } },
     { datum: '2026-12-20', label: 'Voorbij', zaak: null },
     { datum: '2026-12-23', eind: '2026-12-26', label: 'Loopt nog', zaak: null },
   ] }, { vandaag: '2026-12-24' });

@@ -3,14 +3,13 @@
 //
 // Eén rij in de database (site_items, soort 'openingstijden', id 'openingstijden'):
 //   { titel, zaak: {ma: ["12:00","23:00"] | null, …}, keuken: {…}, kaarten: { lunch: ["11:00","17:00"] | null, … },
-//     afwijkend: [{ datum, eind?, label, zaak, keuken?, toelichting?, icoon?, link? }] }
+//     afwijkend: [{ datum, eind?, label, zaak, keuken?, toelichting? }] }
 // Op de site heeft elke afwijkende dag een eigen regel: een periode (datum t/m eind) wordt hier uitgeschreven.
 import { WEEKVOLGORDE, DAGNAMEN, naarMinuten } from '../modules/tijden.js';
 import { isDatum, isTijd } from './agenda-regels.js';
 
 export const TIJDEN_ID = 'openingstijden';
 export const KAARTEN_MET_TIJD = [['lunch', 'Lunch'], ['diner', 'Diner'], ['borrel', 'Borrel'], ['kids', 'Kids'], ['desserts', 'Desserts']];
-export const ICONEN = [['', 'Geen'], ['kerstster', 'Kerstster'], ['maan', 'Maan'], ['muziek', 'Muziek'], ['cadeau', 'Cadeau'], ['glazen', 'Glazen']];
 export const LIMIET_TIJDEN = { label: 40, toelichting: 60, dagen: 62, aantal: 40 };
 
 const schoon = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -25,26 +24,26 @@ function pasen(jaar) { // eerste paasdag (Gregoriaanse kalender)
   const maand = Math.floor((h + l - 7 * m + 114) / 31); const dag = ((h + l - 7 * m + 114) % 31) + 1;
   return `${jaar}-${String(maand).padStart(2, '0')}-${String(dag).padStart(2, '0')}`;
 }
-/** Feestdagen in een jaar: [{ datum, label, icoon }] */
+/** Feestdagen in een jaar: [{ datum, label }] */
 export function feestdagenIn(jaar) {
   const p = pasen(jaar);
   const koningsdag = new Date(Date.UTC(jaar, 3, 27)).getUTCDay() === 0 ? `${jaar}-04-26` : `${jaar}-04-27`;
   return [
-    [`${jaar}-01-01`, 'Nieuwjaarsdag', 'glazen'],
-    [plusDagen(p, -49), 'Carnavalszondag', 'muziek'],
-    [plusDagen(p, -48), 'Carnavalsmaandag', 'muziek'],
-    [plusDagen(p, -47), 'Carnavalsdinsdag', 'muziek'],
-    [p, '1e paasdag', ''],
-    [plusDagen(p, 1), '2e paasdag', ''],
-    [koningsdag, 'Koningsdag', ''],
-    [plusDagen(p, 39), 'Hemelvaartsdag', ''],
-    [plusDagen(p, 49), '1e pinksterdag', ''],
-    [plusDagen(p, 50), '2e pinksterdag', ''],
-    [`${jaar}-12-24`, 'Kerstavond', 'kerstster'],
-    [`${jaar}-12-25`, '1e kerstdag', 'kerstster'],
-    [`${jaar}-12-26`, '2e kerstdag', 'kerstster'],
-    [`${jaar}-12-31`, 'Oudejaarsdag', 'maan'],
-  ].map(([datum, label, icoon]) => ({ datum, label, icoon })).sort((a, b) => a.datum.localeCompare(b.datum));
+    [`${jaar}-01-01`, 'Nieuwjaarsdag'],
+    [plusDagen(p, -49), 'Carnavalszondag'],
+    [plusDagen(p, -48), 'Carnavalsmaandag'],
+    [plusDagen(p, -47), 'Carnavalsdinsdag'],
+    [p, '1e paasdag'],
+    [plusDagen(p, 1), '2e paasdag'],
+    [koningsdag, 'Koningsdag'],
+    [plusDagen(p, 39), 'Hemelvaartsdag'],
+    [plusDagen(p, 49), '1e pinksterdag'],
+    [plusDagen(p, 50), '2e pinksterdag'],
+    [`${jaar}-12-24`, 'Kerstavond'],
+    [`${jaar}-12-25`, '1e kerstdag'],
+    [`${jaar}-12-26`, '2e kerstdag'],
+    [`${jaar}-12-31`, 'Oudejaarsdag'],
+  ].map(([datum, label]) => ({ datum, label })).sort((a, b) => a.datum.localeCompare(b.datum));
 }
 /** De eerstvolgende feestdagen die nog niet zijn ingevuld (om met één klik toe te voegen) */
 export function feestdagVoorstellen(vandaag, afwijkend = [], aantal = 6) {
@@ -71,8 +70,6 @@ export function tijdenNaarOpslag(f, { vandaag = '' } = {}) {
       zaak: bereik(a.zaak),
       ...(bereik(a.keuken)?.some(Boolean) ? { keuken: bereik(a.keuken) } : {}),
       ...(schoon(a.toelichting) ? { toelichting: schoon(a.toelichting) } : {}),
-      ...(a.icoon && ICONEN.some(([k]) => k === a.icoon) ? { icoon: a.icoon } : {}),
-      ...(a.link?.href && schoon(a.link.tekst) ? { link: { tekst: schoon(a.link.tekst), href: a.link.href } } : {}),
     })).filter((a) => !vandaag || (a.eind || a.datum) >= vandaag).sort((a, b) => a.datum.localeCompare(b.datum)),
   };
 }

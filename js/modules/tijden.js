@@ -72,9 +72,17 @@ export const fmtBereik = (t) => {
   return tot ? `Tot ${fmtTijd(tot)} uur` : 'Open';
 };
 
+/** Voluit, voor de lijst met feestdagen: elke regel begint met Open of Gesloten. ['Open tot 13.00 uur', ', alleen voor cadeaubonnen'] */
+export function fmtOpen(t, toelichting = '') {
+  if (!t) return ['Gesloten', toelichting ? `, ${toelichting}` : ''];
+  const [van, tot] = t;
+  const uur = van && tot ? ` van ${fmtTijd(van)} tot ${fmtTijd(tot)} uur` : van ? ` vanaf ${fmtTijd(van)} uur` : tot ? ` tot ${fmtTijd(tot)} uur` : '';
+  return [`Open${uur}`, toelichting ? `${uur ? ',' : ''} ${toelichting}` : ''];
+}
+
 /**
  * Afwijkende dagen die eraan komen (vandaag t/m 'dagen' vooruit), met opeenvolgende gelijke dagen samen
- * (1e & 2e kerstdag). Elk item: { start, eind, label, tijden, toelichting, icoon, link }.
+ * (1e & 2e kerstdag). Elk item: { start, eind, label, tijden, toelichting }.
  */
 export function komendeAfwijkingen(data, vandaagIso, dagen = 30) {
   const plus = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -88,7 +96,7 @@ export function komendeAfwijkingen(data, vandaagIso, dagen = 30) {
     if (v && plus(v.eind, 1) === a.datum && JSON.stringify([v.tijden, v.toelichting]) === JSON.stringify([tijden, a.toelichting || ''])) {
       v.eind = a.datum;
       v.labels.push(a.label);
-    } else uit.push({ start: a.datum, eind: a.datum, labels: [a.label], tijden, toelichting: a.toelichting || '', icoon: a.icoon || '', link: a.link || null });
+    } else uit.push({ start: a.datum, eind: a.datum, labels: [a.label], tijden, toelichting: a.toelichting || '' });
   }
   return uit.map(({ labels, ...r }) => ({ ...r, label: voegLabelsSamen(labels.filter(Boolean)) }));
 }
@@ -103,7 +111,7 @@ function voegLabelsSamen(labels) {
 
 /** Kop boven de afwijkende dagen: feestdagen, of een gewone kop als er ook iets anders tussen staat (vakantie, besloten feest) */
 const FEESTDAG = /nieuwjaar|carnaval|paas|pasen|koningsdag|hemelvaart|pinkster|kerst|oudejaar|oud en nieuw|sinterklaas|moederdag|vaderdag/i;
-export const kopAfwijkend = (dagen) => (dagen.every((d) => FEESTDAG.test(d.label || '')) ? 'Open met de feestdagen' : 'Andere openingstijden');
+export const kopAfwijkend = (dagen) => (dagen.every((d) => FEESTDAG.test(d.label || '')) ? 'Openingstijden met de feestdagen' : 'Andere openingstijden');
 
 const opsomming = (d) => (d.length < 2 ? d.join('') : `${d.slice(0, -1).join(', ')} en ${d.at(-1)}`);
 /** 'Keuken dagelijks tot 20.00 uur' · 'Keuken tot 20.00 uur, op maandag gesloten' */

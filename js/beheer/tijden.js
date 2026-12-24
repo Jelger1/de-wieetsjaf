@@ -1,9 +1,9 @@
 // Openingstijden in het beheer: feestdagen en andere afwijkende dagen, de vaste week (zaak en keuken) en de tijden die
 // op de menukaart bij Lunch, Diner … staan. Eén formulier, één rij in de database, met rechts het voorbeeld.
-import { item, itemOpslaan, agendaLijst, naarDeSite, foutTekst } from './api.js';
+import { item, itemOpslaan, naarDeSite, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster, zetTekst } from './ui.js';
-import { TIJDEN_ID, KAARTEN_MET_TIJD, ICONEN, LIMIET_TIJDEN, feestdagVoorstellen, tijdenNaarOpslag, controleerTijden, dagenLos, plusDagen } from '../lib/tijden-regels.js';
-import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../modules/tijden.js';
+import { TIJDEN_ID, KAARTEN_MET_TIJD, LIMIET_TIJDEN, feestdagVoorstellen, tijdenNaarOpslag, controleerTijden, dagenLos, plusDagen } from '../lib/tijden-regels.js';
+import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, komendeAfwijkingen, kopAfwijkend } from '../modules/tijden.js';
 import { isDatum } from '../lib/agenda-regels.js';
 import { staat } from './staat.js';
 
@@ -12,15 +12,13 @@ const VOORUIT = 30; // zoveel dagen vooraf staat een afwijkende dag op de site (
 const kort = (iso) => { const k = datumKort(iso); return `${k.weekdag} ${k.dag} ${k.maand}`; };
 
 export async function tijdenScherm(vak) {
-  const [rij, agenda] = await Promise.all([item('openingstijden', TIJDEN_ID), agendaLijst().catch(() => [])]);
+  const rij = await item('openingstijden', TIJDEN_ID);
   if (!rij) {
     vak.innerHTML = '<div class="paginatitel"><h1>Openingstijden</h1><p>De openingstijden staan nog niet in het beheer. Vraag de beheerder van de website om hulp.</p></div>';
     return;
   }
   const vandaag = vandaagIso();
   const d = rij.data;
-  const knoppen = [['', 'Geen'], ['/cadeaukaart/', 'Cadeaukaart', 'Over de cadeaukaart'],
-    ...agenda.filter((r) => r.op_site && String(r.data.eind || r.data.start).slice(0, 10) >= vandaag).map((r) => [`/agenda/${r.id}/`, `Evenement: ${r.data.titel}`, `Bekijk ${r.data.titel}`])];
 
   const tijd = (naam, waarde, label, extra = '') => `<input class="invoer invoer--tijd" type="time" name="${naam}" value="${esc(waarde || '')}" aria-label="${esc(label)}" ${extra}>`;
   const weekRij = (dag) => {
@@ -79,8 +77,7 @@ export async function tijdenScherm(vak) {
   let nummer = 0;
   const dagBlok = (a, open) => {
     const k = `dag${++nummer}`;
-    const opties = a.link && !knoppen.some(([h]) => h === a.link.href) ? [...knoppen, [a.link.href, a.link.tekst, a.link.tekst]] : knoppen;
-    return `<details class="afw" data-dag="${k}" data-link="${esc(JSON.stringify(a.link || null))}" ${open ? 'open' : ''}>
+    return `<details class="afw" data-dag="${k}" ${open ? 'open' : ''}>
       <summary><span class="afw__datum" data-s-datum></span><span class="afw__naam" data-s-naam></span><span class="afw__tijd" data-s-tijd></span></summary>
       <div class="stapel">
         <div class="veld"><label for="${k}-label">Naam</label><input type="text" class="invoer" id="${k}-label" name="${k}-label" maxlength="${LIMIET_TIJDEN.label + 10}" placeholder="Bijvoorbeeld: Koningsdag" value="${esc(a.label || '')}">${fout(`${k}-label`)}</div>
@@ -97,17 +94,13 @@ export async function tijdenScherm(vak) {
             <div class="veld"><label for="${k}-van">Open vanaf <span class="veld__optie">(mag leeg)</span></label><input class="invoer" type="time" id="${k}-van" name="${k}-van" value="${esc(a.zaak?.[0] || '')}"></div>
             <div class="veld"><label for="${k}-tot">Open tot <span class="veld__optie">(mag leeg)</span></label><input class="invoer" type="time" id="${k}-tot" name="${k}-tot" value="${esc(a.zaak?.[1] || '')}">${fout(`${k}-tot`)}</div>
           </div>
-          <p class="veld__uitleg">Weet je de eindtijd nog niet? Laat hem leeg. Op de site staat dan bijvoorbeeld ‘Vanaf 17.00 uur’.</p>
+          <p class="veld__uitleg">Weet je de eindtijd nog niet? Laat hem leeg. Op de site staat dan bijvoorbeeld ‘Open vanaf 17.00 uur’.</p>
         </div>
         <div class="veld"><label for="${k}-toelichting">Toelichting <span class="veld__optie">(mag leeg)</span></label><input type="text" class="invoer" id="${k}-toelichting" name="${k}-toelichting" maxlength="${LIMIET_TIJDEN.toelichting + 10}" placeholder="Bijvoorbeeld: met live muziek" value="${esc(a.toelichting || '')}">${fout(`${k}-toelichting`)}</div>
-        <details class="meer" ${a.keuken ? 'open' : ''}><summary>Keuken, plaatje en link</summary><div class="stapel">
+        <details class="meer" ${a.keuken ? 'open' : ''}><summary>Keukentijden</summary><div class="stapel">
           <div class="rij rij--2" data-als-open>
             <div class="veld"><label for="${k}-kvan">Keuken vanaf <span class="veld__optie">(mag leeg)</span></label><input class="invoer" type="time" id="${k}-kvan" name="${k}-kvan" value="${esc(a.keuken?.[0] || '')}"></div>
             <div class="veld"><label for="${k}-keuken">Keuken tot <span class="veld__optie">(mag leeg)</span></label><input class="invoer" type="time" id="${k}-keuken" name="${k}-keuken" value="${esc(a.keuken?.[1] || '')}">${fout(`${k}-keuken`)}</div>
-          </div>
-          <div class="rij rij--2">
-            <div class="veld"><label for="${k}-icoon">Plaatje</label><select class="invoer" id="${k}-icoon" name="${k}-icoon">${ICONEN.map(([w, t]) => `<option value="${w}" ${(a.icoon || '') === w ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-            <div class="veld"><label for="${k}-link">Link naar</label><select class="invoer" id="${k}-link" name="${k}-link">${opties.map(([h, t]) => `<option value="${esc(h)}" ${(a.link?.href || '') === h ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
           </div>
         </div></details>
         <p><button class="knop knop--tekst knop--klein" type="button" data-dag-weg>Deze dag weghalen</button></p>
@@ -120,13 +113,10 @@ export async function tijdenScherm(vak) {
     const k = el.dataset.dag;
     const v = (n) => form.elements[`${k}-${n}`]?.value ?? '';
     const open = form.querySelector(`[name="${k}-open"]:checked`)?.value === 'ja';
-    const oud = JSON.parse(el.dataset.link);
-    const href = v('link');
     return {
-      datum: v('datum'), eind: v('eind'), label: v('label'), toelichting: v('toelichting'), icoon: v('icoon'),
+      datum: v('datum'), eind: v('eind'), label: v('label'), toelichting: v('toelichting'),
       zaak: open ? [v('van'), v('tot')] : null,
       ...(open && (v('kvan') || v('keuken')) ? { keuken: [v('kvan'), v('keuken')] } : {}),
-      ...(href ? { link: oud?.href === href ? oud : { href, tekst: knoppen.find(([h]) => h === href)?.[2] || 'Meer informatie' } } : {}),
     };
   };
   // Dagen in de volgorde van het scherm (voor foutmeldingen bij het goede blok); pas bij het opslaan op datum
@@ -162,7 +152,7 @@ export async function tijdenScherm(vak) {
       const a = tijdenNaarOpslag({ afwijkend: [leesDag(el)] }).afwijkend[0];
       zetTekst($('[data-s-datum]', el), isDatum(a.datum) ? `${kort(a.datum)}${a.eind ? ` t/m ${kort(a.eind)}` : ''}` : 'Kies een datum');
       zetTekst($('[data-s-naam]', el), a.label || 'Nieuwe dag');
-      zetTekst($('[data-s-tijd]', el), `${fmtBereik(a.zaak)}${a.toelichting ? `, ${a.toelichting}` : ''}`);
+      zetTekst($('[data-s-tijd]', el), fmtOpen(a.zaak, a.toelichting).join(''));
       const open = form.querySelector(`[name="${el.dataset.dag}-open"]:checked`)?.value === 'ja';
       for (const x of $$('[data-als-open]', el)) x.hidden = !open;
     }
@@ -176,7 +166,7 @@ export async function tijdenScherm(vak) {
     const straks = komendeAfwijkingen({ afwijkend: los }, vandaag, VOORUIT);
     const later = geldig.filter((a) => a.datum > plusDagen(vandaag, VOORUIT));
     $('[data-voorbeeld]', vak).innerHTML = `<div class="vb vb--tijden">
-        ${straks.length ? `<p class="vb__titel">${esc(kopAfwijkend(straks))}</p><dl class="vbt">${straks.map((a) => `<div><dt>${esc(kort(a.start))}${a.eind !== a.start ? ` t/m ${esc(kort(a.eind))}` : ''}<span>${esc(a.label)}</span></dt><dd>${esc(fmtBereik(a.tijden))}${a.toelichting ? `<span>${esc(a.toelichting)}</span>` : ''}</dd></div>`).join('')}</dl>` : ''}
+        ${straks.length ? `<p class="vb__titel">${esc(kopAfwijkend(straks))}</p><dl class="vbt">${straks.map((a) => `<div><dt>${esc(kort(a.start))}${a.eind !== a.start ? ` t/m ${esc(kort(a.eind))}` : ''}<span>${esc(a.label)}</span></dt><dd>${esc(fmtOpen(a.tijden, a.toelichting).join(''))}</dd></div>`).join('')}</dl>` : ''}
         <p class="vb__titel">Openingstijden</p>
         <dl class="vbt vbt--week">${WEEKVOLGORDE.map((dag) => `<div><dt>${DAGNAMEN[dag]}</dt><dd>${esc(fmtBereik(o.zaak[dag]))}</dd></div>`).join('')}</dl>
       </div>${later.length ? `<p class="klein">Komt later op de site: ${later.map((a) => `${esc(a.label || 'dag zonder naam')} (vanaf ${esc(kort(plusDagen(a.datum, -VOORUIT)))})`).join(', ')}.</p>` : ''}`;

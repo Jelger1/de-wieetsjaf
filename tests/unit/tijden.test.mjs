@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { status, eersteMaandag, volgendeEersteMaandagen, nuInKerkrade, terugkerendeData, komendeAfwijkingen, schemaAfwijkend, fmtBereik } from '../../js/modules/tijden.js';
+import { status, eersteMaandag, volgendeEersteMaandagen, nuInKerkrade, terugkerendeData, komendeAfwijkingen, schemaAfwijkend, fmtBereik, fmtOpen } from '../../js/modules/tijden.js';
 
 const tijden = JSON.parse(fs.readFileSync('data/openingstijden.json', 'utf8'));
 
@@ -48,6 +48,8 @@ test('feestdagen: alleen zeggen wat zeker is', () => {
   assert.match(op('2026-12-27T13:00:00Z').tekst, /^Nu open tot 22\.00 uur$/); // gewone zondag
   assert.deepEqual([[null, '13:00'], ['17:00', null], [null, null], null, ['10:00', '18:00']].map(fmtBereik),
     ['Tot 13.00 uur', 'Vanaf 17.00 uur', 'Open', 'Gesloten', '10.00 – 18.00 uur']);
+  assert.deepEqual([[[null, '13:00'], 'alleen voor cadeaubonnen'], [['17:00', null], ''], [[null, null], 'voor reserveringen'], [null, ''], [null, 'vakantie'], [['10:00', '18:00'], '']].map(([t, u]) => fmtOpen(t, u).join('')),
+    ['Open tot 13.00 uur, alleen voor cadeaubonnen', 'Open vanaf 17.00 uur', 'Open voor reserveringen', 'Gesloten', 'Gesloten, vakantie', 'Open van 10.00 tot 18.00 uur']);
 });
 
 test('feestdagen: gelijke dagen samen, voorbije dagen weg, alleen volledige tijden naar Google', () => {

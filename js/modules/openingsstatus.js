@@ -28,7 +28,8 @@ export function initOpeningsstatus(config) {
     }
     el.textContent = soort === 'zaak' ? (tijden ? fmtBereik(tijden) : 'Vandaag gesloten') : (tijden ? `Keuken ${fmtBereik(tijden)}` : 'Keuken vandaag gesloten');
   });
+  // Op een feestdag geldt de gewone tijd niet: dan ook geen '(vandaag)' in de weektabel
   document.querySelectorAll('table[data-tijden] tr[data-dag]').forEach((tr) => {
-    if (tr.dataset.dag === nu.dag) tr.dataset.vandaag = 'true';
+    if (tr.dataset.dag === nu.dag && !tijdenVoor(data, 'zaak', nu.iso, nu.dag).afwijkend) tr.dataset.vandaag = 'true';
   });
 }

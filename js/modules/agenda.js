@@ -2,7 +2,7 @@
 // 1. verbergt evenementen waarvan de datum voorbij is (de bouw gebeurt niet elke dag);
 // 2. rekent de eerstvolgende Beermonday opnieuw uit in de tijdzone van Kerkrade, met de uitzonderingen
 //    en extra data uit data/agenda.json, en werkt datum, brouwerij en volgorde bij.
-import { nuInKerkrade, terugkerendeData } from './tijden.js';
+import { nuInKerkrade, terugkerendeData, naarMinuten } from './tijden.js';
 
 const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const MAANDEN_KORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -34,7 +34,7 @@ function vul(el, t, iso) {
 }
 
 export function initAgenda(config = {}) {
-  const vandaag = nuInKerkrade().iso;
+  const { iso: vandaag, minuten } = nuInKerkrade();
   const terugkerend = new Map((config.terugkerend || []).map((t) => [t.id, t]));
 
   // Eerstvolgende editie van terugkerende evenementen (rijen en losse blokken)
@@ -69,6 +69,8 @@ export function initAgenda(config = {}) {
   // Voorbije evenementen verbergen
   document.querySelectorAll('[data-eind]').forEach((el) => {
     if (el.dataset.eind < vandaag) el.hidden = true;
+    // Een feestdag die eerder sluit (kerstavond tot 13.00 uur) gaat na sluitingstijd meteen weg
+    else if (el.dataset.tot && el.dataset.eind === vandaag && el.dataset.tot > '06:00' && naarMinuten(el.dataset.tot) <= minuten) el.hidden = true;
   });
   // Volgorde herstellen (de bijgewerkte Beermonday kan nu later vallen dan een ander evenement)
   document.querySelectorAll('[data-agenda]').forEach((lijst) => {

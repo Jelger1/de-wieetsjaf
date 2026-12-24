@@ -6,7 +6,7 @@ import { restaurantJsonLd } from '../templates/seo.mjs';
 export default function contact(ctx) {
   const kruimel = [{ label: 'Contact', href: '/contact/' }];
   const s = ctx.site;
-  const feest = feestdagen(ctx, { id: 'feestdagen', zone: 'contact-feestdagen' });
+  const feest = feestdagen(ctx, { id: 'feestdagen', zone: 'contact-feestdagen', gewoon: '#openingstijden' });
   const eten = [['lunch', 'lunch'], ['diner', 'diner']].filter(([id]) => ctx.tijden.kaarten[id]).map(([id, naam]) => `${naam} ${kaartTijd(ctx.tijden, id)}`).join(', ').replace(/^./, (c) => c.toUpperCase());
   const inhoud = html`
 ${paginakop(ctx, { titel: 'Contact & openingstijden', lead: 'Je vindt ons midden in Kerkrade, aan de Markt. Bel, mail of kom gewoon langs.', kruimel })}
