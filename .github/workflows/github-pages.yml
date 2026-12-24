@@ -100,7 +100,7 @@ jobs:
       # Livegang (docs/15-livegang.md, stap 3): zet dit op 'ja' zodra www.wieetsjaf.nl aan het Pages-project
       # gekoppeld is. Dan wordt de site indexeerbaar gebouwd met www.wieetsjaf.nl als adres. De kopie op
       # wieetsjaf.pages.dev blijft noindex (regel in _headers).
-      LIVE: 'nee'
+      LIVE: 'ja'
     steps:
       - id: token
         name: Cloudflare-token ingesteld?
