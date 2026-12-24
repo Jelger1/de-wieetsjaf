@@ -57,6 +57,26 @@ test.describe('reserveren', () => {
     await expect.poll(() => naar).toContain('guestplan.io/?i=9f563a2008503edff53d98bbf3704571d1bc31d9');
   });
 
+  test('herkomst: de bron uit de link gaat mee naar Guestplan, ook na doorklikken op de site', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.route('https://cdn.guestplan.com/widget.js', (r) => r.fulfill({ contentType: 'text/javascript', body: GUESTPLAN_NEP }));
+    await page.goto('/arrangementen/alpine-gondel-dining/?utm_source=ig&utm_medium=paid&utm_campaign=gondel&fbclid=geheim123');
+    await expect(page.locator('main a[data-reserveer]').first()).toHaveAttribute('href', /referral=instagram-advertentie-gondel/);
+    await page.goto('/reserveren/'); // zonder campagnecode in het adres
+    await page.locator('main a[data-reserveer]').first().click();
+    await expect.poll(() => page.evaluate(() => window.__gpOpties?.referral)).toBe('instagram-advertentie-gondel');
+    expect(await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }, document.cookie]))).not.toContain('geheim123');
+  });
+
+  test('herkomst onbekend: niets onthouden en niets meegegeven', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.route('https://cdn.guestplan.com/widget.js', (r) => r.fulfill({ contentType: 'text/javascript', body: GUESTPLAN_NEP }));
+    await page.goto('/reserveren/');
+    await page.locator('main a[data-reserveer]').first().click();
+    await expect.poll(() => page.evaluate(() => Boolean(window.__gpOpties))).toBe(true);
+    expect(await page.evaluate(() => ['referral' in window.__gpOpties, sessionStorage.getItem('wieetsjaf-herkomst')])).toEqual([false, null]);
+  });
+
   test('zonder JavaScript is reserveren een gewone link', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });
     const page = await ctx.newPage();

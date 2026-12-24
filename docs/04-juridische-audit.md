@@ -55,3 +55,8 @@ Micha heeft de privacyverklaring op 24-12-2026 goedgekeurd. De notities tussen v
 - **Meta:** de afspraken over gezamenlijke verantwoordelijkheid (Business Tools-voorwaarden) en de doorgifte naar de VS.
 - **Verwerkersovereenkomsten:** Guestplan, Cloudflare, Supabase, Resend, Loyalty in a Box en Stripe (bij de laatste twee ook hun rol). De zin dat deze partijen ‘alleen in onze opdracht’ verwerken, is weggehaald omdat dat niet is nagegaan.
 - **Doorgifte buiten de EER:** de verklaring zegt nu dat Cloudflare en Resend in de VS zijn gevestigd en dat gegevens daar terecht kunnen komen; de grondslag daarvoor ontbreekt nog.
+
+## Aanvulling 24-12-2026: bezoekcijfers en herkomst
+- **Bezoekcijfers** via Cloudflare Web Analytics: geen cookies en geen opslag (script nagekeken en gemeten). Alleen totalen; zoekdelen van adressen worden weggelaten.
+- **Herkomst van reserveringen:** één naam zoals ‘instagram’ in de sessieopslag van het tabblad, zonder klik-ID of andere code. Uitgangspunt: dit valt onder de uitzondering in Tw art. 11.7a lid 3 voor het meten van de effectiviteit van een dienst met geen of geringe gevolgen voor de privacy. Dat is een eigen inschatting, geen juridisch advies.
+- Beide staan in de privacyverklaring en op de cookiepagina.

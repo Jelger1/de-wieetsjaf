@@ -258,11 +258,11 @@ schrijf('_redirects', `${geordend.join('\n')}\n`);
 // Beveiligingsheaders
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'sha256-${inlineHash}' https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com${metaPixel ? ' https://connect.facebook.net' : ''}`,
+  `script-src 'self' 'sha256-${inlineHash}' https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com${integraties.bezoekcijfers?.token ? ' https://static.cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net' : ''}`,
   "style-src 'self' 'unsafe-inline' https://assets.untappd.com",
   "img-src 'self' data: https:",
   "font-src 'self' data: https://assets.untappd.com",
-  `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io${metaPixel ? ' https://connect.facebook.net https://www.facebook.com' : ''}`,
+  `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io${integraties.bezoekcijfers?.token ? ' https://cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net https://www.facebook.com' : ''}`,
   "frame-src https://widget.guestplan.com https://guestplan.io https://challenges.cloudflare.com https://js.stripe.com https://m.stripe.network https://hooks.stripe.com https://business.untappd.com https://service2.loyaltyinabox.com",
   "form-action 'self' https:",
   "base-uri 'self'",

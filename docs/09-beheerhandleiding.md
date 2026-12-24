@@ -232,6 +232,23 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
 
 **Let op:** een klik op reserveren is géén reservering. Een afgeronde reservering komt alleen binnen als de gast in de widget op de site reserveert, niet via de losse Guestplan-pagina (bijvoorbeeld als het venster niet opende) of telefonisch.
 
+### Bezoekcijfers (Cloudflare Web Analytics)
+Sinds 24-12-2026 aan op www.wieetsjaf.nl: paginaweergaven, bezoeken, verwijzende sites, landen, apparaten en laadtijden. Zonder cookies en zonder opslag in de browser, dus ook van bezoekers die de cookies weigeren. Bekijken: https://dash.cloudflare.com/?to=/:account/web-analytics (account van JelgersDesign). Instellen: `data/integraties.json` → `bezoekcijfers`; code: `js/modules/bezoekcijfers.js`. Bezoekers met een adblocker tellen niet mee. De nieuwsbriefpagina’s achter een persoonlijke link en het beheer meten we niet.
+
+### Herkomst van reserveringen
+`js/modules/herkomst.js` onthoudt tijdens het bezoek (sessieopslag, weg bij het sluiten van het tabblad) via welke link iemand binnenkwam. Bij een reservering gaat die naam als `referral` mee naar Guestplan.
+
+| Link of verwijzing | Naam in Guestplan |
+|---|---|
+| `utm_source=ig&utm_medium=paid&utm_campaign=gondel` | `instagram-advertentie-gondel` |
+| `utm_source=nieuwsbrief&utm_medium=email&utm_campaign=2026-12-gondel-bites` | `nieuwsbrief-2026-12-gondel-bites` |
+| Link in de Instagram-bio (Instagram voegt zelf `utm_source=ig` toe) | `instagram` |
+| Alleen `fbclid` (gewone post of advertentie zonder codes) | `instagram`, `facebook` of `facebook-of-instagram` |
+| Google, Bing, Tripadvisor en andere sites | `google`, `bing`, `tripadvisor` of het domein |
+| Rechtstreeks, of herkomst onbekend | leeg |
+
+**Meta-advertenties:** laat ze naar een pagina op www.wieetsjaf.nl gaan (niet rechtstreeks naar Guestplan) en vul bij *URL-parameters* in: `utm_source={{site_source_name}}&utm_medium=paid&utm_campaign=gondel` (het laatste deel zelf kiezen). Zonder die codes is een advertentie niet van een gewone post te onderscheiden.
+
 ## Redirects en verlopen pagina’s
 
 Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wijst een redirect daarheen, dan stuurt de bouw hem automatisch door naar de bovenliggende pagina (bijv. `/arrangementen/`) en meldt dat als waarschuwing. Een redirect vanaf een pad dat weer een echte pagina is (zoals `/walk-in-fridge/`), vervalt vanzelf.

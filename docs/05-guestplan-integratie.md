@@ -29,6 +29,8 @@ Alles staat centraal in `data/integraties.json` → `reserveren.guestplan`.
 
 6. **Afgeronde reservering meten:** de widget geeft na een reservering het browser-event `guestplan:booking-created` op `window`, ook in iframemodus (de loader zet het door), en zet `event: 'booking'` in `window.dataLayer` (https://docs.guestplan.com/#/analytics). Inhoud volgens hun widgetcode (17-12-2026): `partySize`, `date`, `time`, `service` (naam van de dienst), `referral`, `accountId`, en alleen bij een dienst met betaling `amount` (in euro’s, al gedeeld door 100) en `currency`. Geen naam of contactgegevens. `js/modules/meten.js` maakt er `reservering_afgerond` van; de Meta Pixel stuurt dat als Schedule (zie 09, ‘Meta Pixel’). Een reservering via de losse Guestplan-pagina (terugval of directe link) komt niet op onze site binnen en telt dus niet mee.
 
+7. **Herkomst meegeven:** kwam de bezoeker via een herkenbare link binnen, dan zet de site `referral` in de widgetopties (en in de directe links), bijvoorbeeld `instagram-advertentie-gondel` of `nieuwsbrief-2026-12-gondel-bites`. De widget stuurt die naam mee met de reservering (nagekeken in hun code en in de echte widget op 24-12-2026, zonder te reserveren). Reserve with Google overschrijft hem met `Google`. Welke naam wanneer: `js/lib/herkomst-regels.js` en docs/09, ‘Herkomst van reserveringen’. Waar Guestplan de naam toont, is nog niet nagekeken (hun rapport ‘Reservations’ telt per ‘booking source’).
+
 Waarom pas bij een klik: de Guestplan-bundel is ±3 MB en laadt ook Stripe, dat cookies plaatst (zie `04-juridische-audit.md`). Op de oude site gebeurde dat bij elk bezoek.
 
 ## Plekken met een reserveerknop

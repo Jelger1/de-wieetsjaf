@@ -6,6 +6,8 @@
 // Documentatie Guestplan: https://docs.guestplan.com/#/websitedevelopers  (zie docs/05-guestplan-integratie.md)
 
 import { meet } from './meten.js';
+import { herkomst } from './herkomst.js';
+import { metHerkomst } from '../lib/herkomst-regels.js';
 
 let laadBelofte = null;
 let laatsteKnop = null;
@@ -21,6 +23,8 @@ function laadGuestplan(g) {
       open: false,
       locale: g.locale || 'nl',
       color: g.kleur,
+      // Guestplan bewaart deze naam bij de reservering (zie docs/05, 'Herkomst')
+      ...(herkomst() ? { referral: herkomst() } : {}),
     });
     const s = document.createElement('script');
     s.async = true;
@@ -47,12 +51,15 @@ function wachtOpMethode(naam, ms) {
 
 function terugval(link) {
   // Officiële, gehoste reserveringspagina van Guestplan.
-  window.location.assign(link.href);
+  window.location.assign(metHerkomst(link.href, herkomst()));
 }
 
 export function initReserveren(config) {
   const g = config?.reserveren?.guestplan;
   if (!g?.accessKey) return;
+
+  // Ook wie de link in een nieuw tabblad opent, houdt zo zijn herkomst
+  if (herkomst()) document.querySelectorAll('a[data-reserveer]').forEach((a) => { a.href = metHerkomst(a.href, herkomst()); });
 
   document.addEventListener('click', async (e) => {
     const link = e.target.closest('a[data-reserveer]');

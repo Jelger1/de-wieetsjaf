@@ -29,6 +29,12 @@ Doe je mee aan ons loyaltyprogramma of gebruik je een cadeaukaart, dan verwerken
 ### Solliciteren
 Stuur je ons een sollicitatie, dan gebruiken we je gegevens alleen voor de sollicitatieprocedure.
 
+### Bezoekcijfers
+We tellen hoe vaak onze pagina’s worden bekeken, via welke site bezoekers binnenkomen, uit welk land ze komen en wat voor apparaat en browser ze gebruiken. Dat doen we met Cloudflare Web Analytics. Dat plaatst geen cookies en slaat niets op je apparaat op. Wij zien alleen totalen, geen afzonderlijke bezoekers. Grondslag: ons gerechtvaardigd belang om onze website te verbeteren.
+
+### Via welke link je binnenkomt
+Kom je bij ons via een link, bijvoorbeeld uit een advertentie, onze nieuwsbrief, Instagram of Google, dan onthoudt je browser de naam van die bron (zoals ‘instagram’) tot je het tabblad sluit. Reserveer je online, dan gaat die naam mee naar Guestplan en staat hij bij je reservering. Zo zien we welke berichten en advertenties reserveringen opleveren. Er zit geen code in waarmee we je kunnen herkennen of op andere websites kunnen volgen. Grondslag: ons gerechtvaardigd belang om te weten of onze berichten en advertenties werken.
+
 ### Deze website
 <!-- zonder metaPixel -->
 Onze website gebruikt geen analytische of tracking-cookies en laadt geen advertentiepixels. Lettertypes en afbeeldingen staan op onze eigen server. Onze hostingpartij Cloudflare houdt voor de beveiliging technische gegevens bij, zoals je IP-adres en het tijdstip van je bezoek. Meer hierover op de pagina [cookies](/cookies/).
@@ -48,7 +54,7 @@ Voor het verzamelen en doorgeven van deze gegevens zijn wij en Meta samen verant
 We verkopen je gegevens nooit. We werken met deze partijen, die gegevens verwerken voor de diensten hieronder:
 
 - **Guestplan** (eTender B.V., Amsterdam): online reserveren.
-- **Cloudflare** (Cloudflare, Inc., Verenigde Staten): hosting en beveiliging van de website.
+- **Cloudflare** (Cloudflare, Inc., Verenigde Staten): hosting en beveiliging van de website, en de bezoekcijfers.
 - **Supabase**: database van de nieuwsbrieflijst en het aan- en afmelden, en het doorsturen van aanvragen via het formulier op de site (de aanvraag zelf wordt daar niet bewaard), op servers in Frankfurt (Duitsland).
 - **Resend** (Verenigde Staten): het versturen van de nieuwsbrief (met de bevestigingsmail als je je aanmeldt) en van aanvragen via het formulier op de site (met de bevestiging aan jou), via servers in Ierland.
 - **Loyalty in a Box**: het loyaltyprogramma en het saldo van cadeaukaarten.

@@ -49,7 +49,7 @@ export function paginas(ctx) {
         ? 'Welke cookies en externe diensten de website van Dé Wieëtsjaf gebruikt. Advertentiecookies alleen met je toestemming.'
         : 'Welke cookies en externe diensten de website van Dé Wieëtsjaf gebruikt. Standaard geen tracking.',
       lead: pixel
-        ? 'Kort gezegd: deze website plaatst zelf geen cookies. Alleen als jij het goedvindt, laden we de Meta Pixel voor onze advertenties op Facebook en Instagram.'
+        ? 'Kort gezegd: deze website plaatst zelf geen cookies en telt bezoeken zonder je te volgen. Alleen als jij het goedvindt, laden we de Meta Pixel voor onze advertenties op Facebook en Instagram.'
         : 'Kort gezegd: deze website plaatst zelf geen cookies en volgt je niet. Externe diensten laden pas als jij erom vraagt.',
       body: html`
         ${pixel

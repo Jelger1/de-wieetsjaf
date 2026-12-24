@@ -1,11 +1,13 @@
 {
   "_uitleg": "Overzicht voor de cookiepagina. Regels met alleenMetPixel/alleenZonderPixel verschijnen alleen als de Meta Pixel aan/uit staat (integraties.json → metaPixel). Gebaseerd op een meting met een schone browser (Playwright/Chromium); opnieuw meten na elke nieuwe koppeling: node tests/meet-cookies.mjs",
-  "gecontroleerd": "november 2026",
-  "methode": "Gemeten op 24 november 2026 met een schone browser (Chromium): welke cookies en lokale opslag er zijn na het bezoeken van de site, na het openen van het reserveringsvenster (zonder iets in te vullen) en na het laden van de Untappd-kaart.",
+  "gecontroleerd": "december 2026",
+  "methode": "Gemeten op 24 november 2026 en opnieuw op 24 december 2026 met een schone browser (Chromium): welke cookies en lokale opslag er zijn na het bezoeken van de site, na het openen van het reserveringsvenster (zonder iets in te vullen) en na het laden van de Untappd-kaart.",
   "items": [
     { "wanneer": "Altijd", "partij": "Dé Wieëtsjaf (deze website)", "wat": "Geen cookies, geen lokale opslag", "waarom": "Niet nodig", "alleenZonderPixel": true },
     { "wanneer": "Altijd", "partij": "Dé Wieëtsjaf (deze website)", "wat": "Geen cookies. Wel bewaren we je cookiekeuze in je browser (lokale opslag, wieetsjaf-toestemming)", "waarom": "Je keuze onthouden, zodat we het niet elke keer opnieuw vragen", "alleenMetPixel": true },
     { "wanneer": "Alleen na je toestemming voor ‘Marketing’", "partij": "Meta (Facebook en Instagram)", "wat": "De Meta Pixel, met de cookies _fbp en _fbc (90 dagen)", "waarom": "Meten of onze advertenties werken, en advertenties tonen aan mensen die onze site eerder bezochten", "alleenMetPixel": true },
+    { "wanneer": "Altijd", "partij": "Cloudflare Web Analytics", "wat": "Telt hoe vaak pagina’s worden bekeken. Geen cookies, geen lokale opslag", "waarom": "Zien welke pagina’s bezoekers bekijken en via welke site ze binnenkomen" },
+    { "wanneer": "Als je via een link binnenkomt, bijvoorbeeld uit een advertentie of van Google", "partij": "Dé Wieëtsjaf (deze website)", "wat": "De naam van de bron, zoals ‘instagram’ (sessieopslag, wieetsjaf-herkomst). Verdwijnt als je het tabblad sluit", "waarom": "Zien welke berichten en advertenties reserveringen opleveren" },
     { "wanneer": "Altijd", "partij": "Hostingpartij", "wat": "Serverlogboek met IP-adres (geen cookie)", "waarom": "Beveiliging en storingen oplossen" },
     { "wanneer": "Als je op Reserveren klikt", "partij": "Guestplan (reserveringssysteem)", "wat": "Het reserveringsvenster van Guestplan; geen cookies van Guestplan zelf gemeten", "waarom": "Nodig om je reservering te kunnen maken" },
     { "wanneer": "Als je op Reserveren klikt", "partij": "Stripe (geladen door Guestplan)", "wat": "Cookies __stripe_mid (1 jaar) en __stripe_sid (30 minuten) op wieetsjaf.nl en m (13 maanden) op m.stripe.com", "waarom": "Fraudepreventie bij online betalingen, bijvoorbeeld een aanbetaling" },

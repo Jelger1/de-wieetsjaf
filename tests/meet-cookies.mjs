@@ -19,17 +19,21 @@ const opslag = async (label) => {
 
 await p.goto(`${BASIS}/`, { waitUntil: 'networkidle' });
 await opslag('Homepage geladen, niets aangeklikt');
+const weiger = p.getByRole('button', { name: 'Alles weigeren' }); // de cookiemelding ligt anders over de knoppen
+await weiger.click({ timeout: 5000 }).catch(() => {});
+await p.goto(`${BASIS}/?utm_source=ig&utm_medium=paid&utm_campaign=meting`, { waitUntil: 'networkidle' });
+await opslag('Cookies geweigerd, binnengekomen via een advertentielink');
 
 await p.goto(`${BASIS}/reserveren/`, { waitUntil: 'networkidle' });
 await p.locator('main a[data-reserveer]').first().click();
 await p.waitForSelector('#gstpln-widget-host', { state: 'attached', timeout: 20000 }).catch(() => {});
-await p.waitForTimeout(6000);
+await p.waitForTimeout(4000);
 const widget = await p.evaluate(() => Boolean(document.querySelector('#gstpln-widget-host')));
 console.log(`\nGuestplan-widget aanwezig na klik: ${widget}; URL nog op de site: ${p.url().startsWith(BASIS)}`);
 await opslag('Na klik op Reserveren (widget geopend, niets ingevuld)');
 
 await p.goto(`${BASIS}/bierkaart/`, { waitUntil: 'networkidle' });
 const knop = p.locator('[data-bierembed-laad]');
-if (await knop.isVisible()) { await knop.click(); await p.waitForTimeout(6000); }
+if (await knop.isVisible()) { await knop.click(); await p.waitForTimeout(4000); }
 await opslag('Na laden van de Untappd-kaart');
 await b.close();

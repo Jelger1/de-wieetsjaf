@@ -166,6 +166,7 @@ export function pagina(ctx, p) {
   const config = {
     reserveren: ctx.integraties.reserveren,
     bierkaart: ctx.integraties.bierkaart,
+    bezoekcijfers: ctx.integraties.bezoekcijfers,
     consent: { ...ctx.integraties.consent, categorieen: ctx.integraties.consent.categorieen.filter((c) => c.inGebruik !== false) },
     tijden: { zaak: ctx.tijden.zaak, keuken: ctx.tijden.keuken, afwijkend: ctx.tijden.afwijkend },
     telefoon: ctx.site.telefoon,
