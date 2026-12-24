@@ -117,7 +117,7 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 
 **Lokaal.** `npm run dev` bouwt met de bestanden in `data/` (geen internet nodig). Met de echte inhoud: `node scripts/inhoud-ophalen.mjs --als-het-kan && node scripts/build.mjs --inhoud`. Het beheer werkt lokaal op http://localhost:4321/beheer/ tegen de echte database: let op wat je opslaat.
 
-**Account klaarzetten zonder uitnodiging.** De knop in een uitnodiging werkt een uur. Kiest iemand liever zelf het moment, gebruik dan `eigenaar-toevoegen.mjs --zonder-mail` en stuur de link `/beheer/#/vergeten?email=<adres>`: het adres staat al ingevuld en 'Stuur me de mail' stuurt de wachtwoordlink. Zo werkt de uitlegmail voor Micha (nieuwsbrief/scripts/mail-beheer-uitleg.mjs).
+**Account klaarzetten zonder uitnodiging.** De knop in een uitnodiging werkt een uur. Kiest iemand liever zelf het moment, gebruik dan `eigenaar-toevoegen.mjs --zonder-mail` en stuur de link `/beheer/#/vergeten?email=<adres>`: het adres staat al ingevuld en 'Stuur me de mail' stuurt de wachtwoordlink. Zo werkt de uitlegmail voor Micha (nieuwsbrief/scripts/mail-beheer-uitleg.mjs). De hele route op de echte site nalopen, met een tijdelijk account dat zichzelf opruimt: `node scripts/beheer/proef-inloggen.mjs` (24-12-2026: 9 van 9 goed).
 
 **Eerste eigenaren.** Uitnodigen via Team kan alleen als je al eigenaar bent. De eerste eigenaren maak je daarom met `node scripts/beheer/eigenaar-toevoegen.mjs --naam "Voornaam" adres@voorbeeld.nl` (eerst met `--droog` om te zien wat er gebeurt). Het script maakt het account, geeft de rol eigenaar en stuurt dezelfde uitnodigingsmail als het beheer. Ook handig als alle eigenaren hun toegang kwijt zijn.
 
