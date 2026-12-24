@@ -1,7 +1,7 @@
 // Arrangementen in het beheer: de lijst (op de site / concepten / voorbij) en het formulier. De gondels hebben een eigen
 // indeling (twee keuzes met prijs en reserveerknoppen, de Alpenplank); alle andere arrangementen hebben menu's met gangen.
 import { config, item as haalItem, itemsLijst, itemToevoegen, itemOpslaan, itemVerwijderen, agendaLijst, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
 import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restjes, periodeTekst } from '../lib/arrangement-regels.js';
 import { leesPrijs, prijsVeld } from '../lib/menu-regels.js';
 import { maakId } from '../lib/agenda-regels.js';
@@ -292,17 +292,17 @@ export async function arrangementFormulier(vak, id, params) {
       const k = el.dataset.menu;
       const p = leesPrijs(v(`${k}-prijs`));
       const n = $$('[data-gang]', el).filter((g) => $('[data-g="1"]', g).value.trim()).length;
-      $('[data-s-naam]', el).textContent = v(`${k}-titel`).trim() || 'Nieuw menu';
-      $('[data-s-prijs]', el).textContent = Number.isFinite(p) && p ? `€ ${prijsVeld(p)}` : 'Geen prijs';
-      $('[data-s-gangen]', el).textContent = `${n} ${n === 1 ? 'onderdeel' : 'onderdelen'}`;
+      zetTekst($('[data-s-naam]', el), v(`${k}-titel`).trim() || 'Nieuw menu');
+      zetTekst($('[data-s-prijs]', el), Number.isFinite(p) && p ? `€ ${prijsVeld(p)}` : 'Geen prijs');
+      zetTekst($('[data-s-gangen]', el), `${n} ${n === 1 ? 'onderdeel' : 'onderdelen'}`);
       const gangen = $$('[data-gang]', el);
       gangen.forEach((g, i) => { $('[data-omhoog]', g).disabled = !i; $('[data-omlaag]', g).disabled = i === gangen.length - 1; });
     });
     $$('[data-optie]', form).forEach((el, i) => {
       const o = nu.opties[i];
-      $('[data-s-naam]', el).textContent = o.titel || 'Zonder naam';
-      $('[data-s-prijs]', el).textContent = o.prijs;
-      $('[data-s-stand]', el).textContent = o.verborgen ? 'Staat uit' : o.uitverkocht ? 'Uitverkocht' : 'Te boeken';
+      zetTekst($('[data-s-naam]', el), o.titel || 'Zonder naam');
+      zetTekst($('[data-s-prijs]', el), o.prijs);
+      zetTekst($('[data-s-stand]', el), o.verborgen ? 'Staat uit' : o.uitverkocht ? 'Uitverkocht' : 'Te boeken');
     });
     const src = gondel ? fotoVan('gondel-proost')?.src || '' : fotoSrc(foto.afbeelding, foto.info);
     if (!gondel) {
@@ -310,8 +310,8 @@ export async function arrangementFormulier(vak, id, params) {
       $('[data-foto-tekst]', vak).innerHTML = !foto.afbeelding ? 'Nog geen foto. In het overzicht staat dan alleen de titel.' : foto.afbeelding.startsWith('upload:') ? `Eigen foto: ${esc(foto.info?.alt || '')}` : esc(fotoVan(foto.afbeelding)?.alt || foto.afbeelding);
       $('[data-foto-weg]', vak).hidden = !foto.afbeelding;
     }
-    $('[data-opsite-tekst]', vak).textContent = opSite ? 'Op de site' : 'Op de site (uit: concept)';
-    $('[data-opslaan]', vak).textContent = opSite ? (wasOpSite ? 'Opslaan' : 'Opslaan en op de site zetten') : 'Opslaan als concept';
+    zetTekst($('[data-opsite-tekst]', vak), opSite ? 'Op de site' : 'Op de site (uit: concept)');
+    zetTekst($('[data-opslaan]', vak), opSite ? (wasOpSite ? 'Opslaan' : 'Opslaan en op de site zetten') : 'Opslaan als concept');
     const keuzes = (nu.opties || []).filter((o) => !o.verborgen);
     $('[data-voorbeeld]', vak).innerHTML = `<div class="vb${opSite ? '' : ' vb--concept'}">
       <div class="vb__foto"${src ? ` style="background-image:url(&quot;${esc(src)}&quot;)"` : ''}>${src ? '' : '<span>Geen foto</span>'}</div>

@@ -1,6 +1,6 @@
 // Agenda in het beheer: de lijst (op de site / concepten / voorbij) en het formulier met voorbeeld, fotokeuze en uitleg.
 import { config, item as haalItem, agendaLijst, agendaToevoegen, agendaOpslaan, agendaVerwijderen, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
 import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, isDatum } from '../lib/agenda-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../lib/beermonday-regels.js';
@@ -357,8 +357,8 @@ export async function agendaFormulier(vak, id, params) {
     $('[data-foto-weg]', vak).hidden = !foto.afbeelding;
     // op de site / opslaan
     opSite = form.elements.opSite.checked;
-    $('[data-opsite-tekst]', vak).textContent = opSite ? 'Op de site' : 'Op de site (uit: concept)';
-    $('[data-opslaan]', vak).textContent = opSite ? (wasOpSite ? 'Opslaan' : 'Opslaan en op de site zetten') : 'Opslaan als concept';
+    zetTekst($('[data-opsite-tekst]', vak), opSite ? 'Op de site' : 'Op de site (uit: concept)');
+    zetTekst($('[data-opslaan]', vak), opSite ? (wasOpSite ? 'Opslaan' : 'Opslaan en op de site zetten') : 'Opslaan als concept');
     // voorbeeld
     const uitverkocht = o.uitverkocht || (o.reserveren.diensten?.length && o.reserveren.diensten.every((d) => d.uitverkocht));
     const knoppen = uitverkocht ? '<span class="label label--uit">Uitverkocht</span>'

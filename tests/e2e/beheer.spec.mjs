@@ -501,6 +501,27 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  // Safari liet de klik vallen als het formulier tijdens die klik de tekst op de knop verving
+  test('vanuit een tekstvak meteen op Opslaan klikken werkt bij elk formulier', async ({ page }) => {
+    await blokkeerExtern(page);
+    const klok = Date.parse('2026-12-10T10:00:00+01:00');
+    await page.clock.setFixedTime(klok);
+    const db = await nepSupabase(page, { klok: () => klok });
+    await inloggen(page);
+    for (const [pad, veld, waarde, soort, id] of [
+      ['agenda/wine-in-bloom-2027', '#titel', 'Wine in Bloom!', 'agenda', 'wine-in-bloom-2027'],
+      ['arrangementen/chefsmenu', '#titel', 'Wildmenu!', 'arrangement', 'chefsmenu'],
+      ['beermonday', '#kort', 'Een brouwerij komt langs.', 'beermonday', 'beermonday'],
+      ['menukaart/voorgerechten/0', '#naam', 'Proefgerecht', 'menukaart', 'voorgerechten'],
+      ['openingstijden', '[name="zaak-di-tot"]', '23:30', 'openingstijden', 'openingstijden'],
+    ]) {
+      await page.goto(`/beheer/#/${pad}`);
+      await page.locator(veld).fill(waarde);
+      await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+      await expect.poll(() => JSON.stringify(db.items.find((r) => r.soort === soort && r.id === id).data), pad).toContain(waarde);
+    }
+  });
+
   test('team: uitnodigen met controle, rol en toegang alleen voor eigenaren', async ({ page }) => {
     await blokkeerExtern(page);
     const db = await nepSupabase(page);
