@@ -46,3 +46,12 @@ Opnieuw meten: `node tests/meet-cookies.mjs` (met draaiende preview).
 - Externe scripts (Guestplan, Untappd) pas na een handeling van de bezoeker.
 - Werkend toestemmingsmechanisme klaar voor toekomstige tracking (uit), met gelijkwaardige knoppen ‘Alles weigeren’ en ‘Alles accepteren’, intrekken via de voet.
 - Conceptteksten (privacy, cookies, toegankelijkheid) zijn op de site **zichtbaar gemarkeerd als concept**.
+
+## Nog uit te zoeken bij de privacyverklaring (24-12-2026)
+
+Micha heeft de privacyverklaring op 24-12-2026 goedgekeurd. De notities tussen vierkante haken zijn daarom uit de tekst gehaald. Ze zijn hiermee **niet opgelost**; dit moet de eigenaar nog regelen of laten toetsen:
+
+- **Meten van de nieuwsbrief** (openen, klikken, reserveringen koppelen aan het e-mailadres): op welke grondslag, toestemming of gerechtvaardigd belang? De verklaring beschrijft wat we meten, maar noemt nog geen grondslag.
+- **Meta:** de afspraken over gezamenlijke verantwoordelijkheid (Business Tools-voorwaarden) en de doorgifte naar de VS.
+- **Verwerkersovereenkomsten:** Guestplan, Cloudflare, Supabase, Resend, Loyalty in a Box en Stripe (bij de laatste twee ook hun rol). De zin dat deze partijen ‘alleen in onze opdracht’ verwerken, is weggehaald omdat dat niet is nagegaan.
+- **Doorgifte buiten de EER:** de verklaring zegt nu dat Cloudflare en Resend in de VS zijn gevestigd en dat gegevens daar terecht kunnen komen; de grondslag daarvoor ontbreekt nog.

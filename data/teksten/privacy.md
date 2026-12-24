@@ -1,4 +1,4 @@
-<!-- CONCEPT. Opgesteld op basis van de technische inventarisatie (november 2026), niet als juridisch advies. Alles tussen [vierkante haken] moet de eigenaar invullen of bevestigen. Zie docs/04-juridische-audit.md. -->
+<!-- Goedgekeurd door Micha op 24-12-2026. Opgesteld op basis van de technische inventarisatie, niet als juridisch advies. Wat nog uitgezocht moet worden (grondslag voor het meten van de nieuwsbrief, verwerkersovereenkomsten, doorgifte buiten de EER), staat in docs/04-juridische-audit.md. -->
 # Privacyverklaring
 
 Dé Wieëtsjaf gaat zorgvuldig om met je persoonsgegevens. In deze verklaring lees je welke gegevens we verwerken, waarom, hoe lang we ze bewaren en welke rechten je hebt.
@@ -21,7 +21,7 @@ Alleen als je je daarvoor aanmeldt, sturen we je onze nieuwsbrief. We gebruiken 
 
 Meld je je aan via onze site, dan sturen we je eerst een mail met een bevestigingslink. Pas als je daarmee bevestigt, kom je op de lijst. Bevestig je niet, dan wissen we je aanmelding 30 dagen nadat de link is verlopen. Van een bevestigde aanmelding bewaren we je e-mailadres en wanneer je je aanmeldde en bevestigde, als bewijs van je toestemming. Om misbruik tegen te gaan, houdt onze server tien minuten lang bij hoe vaak er vanaf hetzelfde IP-adres een aanmelding komt; je IP-adres wordt niet opgeslagen.
 
-Om onze nieuwsbrief te verbeteren, houden we per nieuwsbrief bij of hij is afgeleverd en geopend, en op welke links is geklikt. Ook kijken we of er na een nieuwsbrief een reservering is gemaakt met hetzelfde e-mailadres. We bewaren daarbij geen IP-adres en geen gegevens over je apparaat. **[Grondslag voor dit meten: te bepalen door de eigenaar (toestemming of gerechtvaardigd belang). Het meten van openen en klikken via de nieuwsbrief valt onder de regels voor tracking; laat dit juridisch toetsen.]**
+Om onze nieuwsbrief te verbeteren, houden we per nieuwsbrief bij of hij is afgeleverd en geopend, en op welke links is geklikt. Ook kijken we of er na een nieuwsbrief een reservering is gemaakt met hetzelfde e-mailadres. We bewaren daarbij geen IP-adres en geen gegevens over je apparaat. Wil je dit niet, dan kun je je altijd afmelden.
 
 ### Loyaltyprogramma en cadeaukaarten
 Doe je mee aan ons loyaltyprogramma of gebruik je een cadeaukaart, dan verwerken we de gegevens die daarvoor nodig zijn, zoals je naam, e-mailadres, punten en saldo. Grondslag: de uitvoering van de overeenkomst. Zie ook de [voorwaarden van het loyaltyprogramma](/voorwaarden/loyaltyprogramma/).
@@ -41,20 +41,20 @@ Geef je toestemming voor ‘Marketing’, dan laden we de Meta Pixel van Meta Pl
 
 Meta krijgt daarvoor gegevens over je bezoek: welke pagina’s je bekijkt en wat je aanklikt (zoals Reserveren, bellen of een aanvraag versturen), en of je via de site een reservering hebt afgerond (welk arrangement, met hoeveel personen en het bedrag van de aanbetaling), je IP-adres, gegevens over je browser en apparaat, en de cookies _fbp en _fbc. Ben je ingelogd bij Facebook of Instagram, dan kan Meta dit aan je account koppelen. We sturen zelf geen naam, e-mailadres of telefoonnummer mee.
 
-Voor het verzamelen en doorgeven van deze gegevens zijn wij en Meta samen verantwoordelijk. Wat Meta daarna met de gegevens doet, valt onder het [privacybeleid van Meta](https://www.facebook.com/privacy/policy/). Meta kan gegevens ook in de Verenigde Staten verwerken. Grondslag: je toestemming. Intrekken kan altijd via ‘Cookievoorkeuren’ onderaan elke pagina; dan wissen we de cookies en stopt de pixel. **[Te bevestigen: de afspraken met Meta over de gezamenlijke verantwoordelijkheid (Business Tools-voorwaarden) en de doorgifte naar de VS.]**
+Voor het verzamelen en doorgeven van deze gegevens zijn wij en Meta samen verantwoordelijk. Wat Meta daarna met de gegevens doet, valt onder het [privacybeleid van Meta](https://www.facebook.com/privacy/policy/). Meta kan gegevens ook in de Verenigde Staten verwerken. Grondslag: je toestemming. Intrekken kan altijd via ‘Cookievoorkeuren’ onderaan elke pagina; dan wissen we de cookies en stopt de pixel.
 <!-- /als -->
 
 ## Met wie delen we gegevens?
-We verkopen je gegevens nooit. We werken met deze partijen, die gegevens alleen in onze opdracht verwerken:
+We verkopen je gegevens nooit. We werken met deze partijen, die gegevens verwerken voor de diensten hieronder:
 
-- **Guestplan** (eTender B.V., Amsterdam): online reserveren. **[Verwerkersovereenkomst: op te vragen/te bevestigen.]**
-- **Cloudflare** (Cloudflare, Inc., Verenigde Staten): hosting en beveiliging van de website. **[Verwerkersovereenkomst en doorgifte buiten de EER: te bevestigen.]**
-- **Supabase**: database van de nieuwsbrieflijst en het aan- en afmelden, en het doorsturen van aanvragen via het formulier op de site (de aanvraag zelf wordt daar niet bewaard), op servers in Frankfurt (Duitsland). **[Verwerkersovereenkomst: te bevestigen.]**
-- **Resend** (Verenigde Staten): het versturen van de nieuwsbrief (met de bevestigingsmail als je je aanmeldt) en van aanvragen via het formulier op de site (met de bevestiging aan jou), via servers in Ierland. **[Verwerkersovereenkomst en eventuele doorgifte buiten de EER: te bevestigen.]**
-- **Loyalty in a Box**: het loyaltyprogramma en het saldo van cadeaukaarten. **[Rol en verwerkersovereenkomst te bevestigen.]**
-- **Stripe** (via Guestplan): het betalen van een aanbetaling bij online reserveren. **[Rol en verwerkersovereenkomst te bevestigen.]**
+- **Guestplan** (eTender B.V., Amsterdam): online reserveren.
+- **Cloudflare** (Cloudflare, Inc., Verenigde Staten): hosting en beveiliging van de website.
+- **Supabase**: database van de nieuwsbrieflijst en het aan- en afmelden, en het doorsturen van aanvragen via het formulier op de site (de aanvraag zelf wordt daar niet bewaard), op servers in Frankfurt (Duitsland).
+- **Resend** (Verenigde Staten): het versturen van de nieuwsbrief (met de bevestigingsmail als je je aanmeldt) en van aanvragen via het formulier op de site (met de bevestiging aan jou), via servers in Ierland.
+- **Loyalty in a Box**: het loyaltyprogramma en het saldo van cadeaukaarten.
+- **Stripe** (via Guestplan): het betalen van een aanbetaling bij online reserveren.
 
-**[Te controleren: worden gegevens buiten de Europese Economische Ruimte verwerkt? Zo ja: door wie en op welke grondslag.]**
+Cloudflare en Resend zijn gevestigd in de Verenigde Staten. Daardoor kunnen gegevens ook buiten de Europese Economische Ruimte (EER) worden verwerkt.
 
 ## Hoe lang bewaren we je gegevens?
 We bewaren gegevens niet langer dan nodig:
@@ -77,4 +77,4 @@ Ben je het niet eens met hoe we met je gegevens omgaan? Laat het ons eerst weten
 ## Wijzigingen
 We kunnen deze verklaring aanpassen. De datum onderaan laat zien wanneer dat voor het laatst gebeurde.
 
-Versie: **[concept, december 2026]**
+Versie: 24 december 2026

@@ -158,7 +158,7 @@
 @media (min-width: 64rem) { .contact__raster { grid-template-columns: 1fr 1fr 1.1fr; gap: var(--s-7); } }
 .contact__adres { font-style: normal; font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.1; color: var(--c-olijf); }
 .contact__groot { font-family: var(--f-display); font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.6rem); line-height: 1.05; }
-.contact__groot a { text-decoration: none; color: var(--c-bosgroen); }
+.contact__groot a { text-decoration: none; font-weight: 400; color: var(--c-bosgroen); }
 .contact__groot a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .contact__groot--mail { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); overflow-wrap: anywhere; }
 .contact .tijden + .tijden { margin-top: var(--s-5); }

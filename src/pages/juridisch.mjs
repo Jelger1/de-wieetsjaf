@@ -11,9 +11,8 @@ const lees = (f) => fs.readFileSync(path.join(root, 'data/teksten', f), 'utf8');
 const voorwaardelijk = (tekst, vlaggen) => tekst.replace(/\r\n/g, '\n')
   .replace(/<!-- als (\w+) -->\n?([\s\S]*?)<!-- \/als -->\n?/g, (_, v, t) => (vlaggen[v] ? t : ''))
   .replace(/<!-- zonder (\w+) -->\n?([\s\S]*?)<!-- \/zonder -->\n?/g, (_, v, t) => (vlaggen[v] ? '' : t));
-const conceptBalk = '<p class="concept" role="note">Concept: deze tekst moet nog worden gecontroleerd door Dé Wieëtsjaf. Onderdelen tussen [vierkante haken] worden nog ingevuld.</p>';
 
-function prozaPagina(ctx, { pad, titel, omschrijving, lead, body, concept = false, noindex = false }) {
+function prozaPagina(ctx, { pad, titel, omschrijving, lead, body, noindex = false }) {
   const kruimel = [{ label: titel, href: pad }];
   return {
     pad,
@@ -21,7 +20,7 @@ function prozaPagina(ctx, { pad, titel, omschrijving, lead, body, concept = fals
       pad, titel, omschrijving, noindex,
       jsonld: [kruimelJsonLd(ctx, kruimel)],
       inhoud: html`${paginakop(ctx, { titel: esc(titel), lead, kruimel })}
-<section class="sectie--krap"><div class="container"><div class="proza stapel">${concept ? conceptBalk : ''}${body}</div></div></section>`,
+<section class="sectie--krap"><div class="container"><div class="proza stapel">${body}</div></div></section>`,
     }),
   };
 }
@@ -40,12 +39,12 @@ export function paginas(ctx) {
 
   return [
     prozaPagina(ctx, {
-      pad: '/privacy/', titel: 'Privacyverklaring', concept: true,
+      pad: '/privacy/', titel: 'Privacyverklaring',
       omschrijving: 'Hoe Dé Wieëtsjaf in Kerkrade omgaat met je persoonsgegevens bij reserveren, contact, de nieuwsbrief en het loyaltyprogramma.',
       body: privacyBody,
     }),
     prozaPagina(ctx, {
-      pad: '/cookies/', titel: 'Cookies', concept: true,
+      pad: '/cookies/', titel: 'Cookies',
       omschrijving: pixel
         ? 'Welke cookies en externe diensten de website van Dé Wieëtsjaf gebruikt. Advertentiecookies alleen met je toestemming.'
         : 'Welke cookies en externe diensten de website van Dé Wieëtsjaf gebruikt. Standaard geen tracking.',
@@ -67,7 +66,6 @@ export function paginas(ctx) {
       pad: '/toegankelijkheid/', titel: 'Toegankelijkheid',
       omschrijving: 'Hoe de website van Dé Wieëtsjaf toegankelijk is gemaakt voor iedereen, en waar je terechtkunt als iets niet werkt.',
       lead: 'We willen dat iedereen onze website kan gebruiken: met een muis, het toetsenbord, een schermlezer of een vergrootglas.',
-      concept: true,
       body: html`
         <h2>Wat we hebben gedaan</h2>
         <ul>
@@ -84,7 +82,7 @@ export function paginas(ctx) {
         </ul>
         <h2>Iets gevonden?</h2>
         <p>Werkt er iets niet, of is iets moeilijk te gebruiken? Mail naar <a href="mailto:${esc(ctx.site.email)}">${esc(ctx.site.email)}</a>. We reageren zo snel mogelijk.</p>
-        <p class="klein">Technisch getest in november 2026 met geautomatiseerde controles (axe-core) en handmatige toetsenbordtests. Zie het testverslag in de projectdocumentatie.</p>`,
+        <p class="klein">Technisch getest in november 2026 met geautomatiseerde controles (axe-core) en handmatige toetsenbordtests.</p>`,
     }),
     prozaPagina(ctx, {
       pad: '/voorwaarden/', titel: 'Voorwaarden',

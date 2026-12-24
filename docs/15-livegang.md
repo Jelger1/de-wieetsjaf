@@ -6,9 +6,25 @@
 - ✔ Toegang tot Versio is er (account overgedragen door Rai, met akkoord van Micha).
 - ✔ DNS-lijst uit Versio vergeleken met de tabel hieronder: compleet. DNSSEC staat uit.
 - ✔ **Stap 1 is klaar:** wieetsjaf.nl staat in het Cloudflare-account van JelgersDesign (Free, status ‘pending’) met alle 23 regels op DNS only. De nameservers van Cloudflare geven op alle 23 hetzelfde antwoord als die van Versio.
-- ⏳ Stap 0: back-up van de oude site en lijst met mailboxen en doorstuuradressen.
-- ⏳ Stap 2: nameservers omzetten naar **blair.ns.cloudflare.com** en **glen.ns.cloudflare.com** (voorstel: maandag 28 december).
-- ⏳ Stap 3: website omzetten (voorstel: dinsdagochtend 5 januari 2027, met akkoord van Micha).
+- ✔ **Akkoord van Micha (24-12-2026):** live mag vandaag, de privacyverklaring is goed, aanvragen voor De Kluis en groepen gaan naar info@ (staat al zo ingesteld).
+- ⏳ **Livegang op 24-12-2026 via de korte route hieronder** (alleen www). Stap 2 en 3 zijn daarmee niet meer nodig om live te gaan; de nameservers volgen later.
+- ⏳ Back-up van de oude site: nog niet compleet (184 van 27.570 bestanden, geen database).
+
+## Korte route: alleen www omzetten (gekozen op 24-12-2026)
+
+De nameservers, de mail en het kale domein wieetsjaf.nl blijven bij Versio. Alleen www gaat naar de nieuwe site. Het kale domein stuurt via de oude server door naar www.
+
+1. ✔ `www.wieetsjaf.nl` is als custom domain aan het Pages-project `wieetsjaf` gekoppeld (`cf pages projects domains create wieetsjaf --name www.wieetsjaf.nl`). Dit moet vóór de DNS-wijziging gebeuren, anders krijgen bezoekers fout 522.
+2. `LIVE: 'ja'` in `.github/workflows/github-pages.yml`, pushen en wachten tot GitHub Actions groen is.
+3. In Versio, DNS beheer van wieetsjaf.nl, direct achter elkaar: verwijder **AAAA www**, verwijder **A www** en voeg toe: **CNAME**, naam `www`, waarde `wieetsjaf.pages.dev`, TTL **600**. Niet treuzelen tussen verwijderen en toevoegen: wie dan net kijkt, kan ‘bestaat niet’ langer onthouden (negatieve bewaartijd van de zone is 24 uur).
+4. Cloudflare vraagt het certificaat aan zodra de CNAME zichtbaar is. Tot dan kan de site een foutmelding geven.
+5. Controleren met `node scripts/livegang-controle.mjs --alles` en daarna stap 3.5 en stap 4 hieronder.
+
+**Terugdraaien:** verwijder de CNAME www en zet terug: A www `185.182.56.184` en AAAA www `2a0b:7280:200:0:428:98ff:fe00:d9f`. Dat werkt binnen ongeveer 10 minuten (de TTL van de CNAME). De oude TTL van 4 uur speelt daarbij geen rol; die zorgt alleen dat sommige bezoekers na het omzetten nog maximaal 4 uur de oude site zien.
+
+**Later (vóór 24-01-2027): nameservers naar Cloudflare** (stap 2). Dan verloopt het certificaat van wieetsjaf.nl op de oude server, en dat kan zich waarschijnlijk niet verlengen nu www ergens anders heen wijst. **Zet eerst in de Cloudflare-zone www ook om naar CNAME `wieetsjaf.pages.dev`**: daar staan nu nog de oude A- en AAAA-regel in.
+
+---
 
 De overstap gaat in twee losse stappen:
 
@@ -131,7 +147,7 @@ Er verandert nog niets.
    - **Beheer:** zet in `.env` `BEHEER_URL=https://www.wieetsjaf.nl/beheer/` en draai `node scripts/beheer/installeer.mjs`. Dan kloppen de links in de uitnodigings- en wachtwoordmails.
    - **Nieuwsbrief:** zet in `nieuwsbrief/.env` `NIEUWSBRIEF_PAGINA_URL=https://www.wieetsjaf.nl/nieuwsbrief/` en draai in die map `node scripts/functies-plaatsen.mjs`.
      - **Laat de GitHub-preview online staan.** De afmeldlinks in nieuwsbrieven die al verstuurd zijn, wijzen daarnaartoe.
-   - **Aanvragen:** gaan nog naar Jelger. Zodra Micha akkoord is, haal je de regel `AANVRAAG_NAAR` uit `.env` en draai je `installeer.mjs` opnieuw. Dan gaan ze naar info@ (punt 5a).
+   - **Aanvragen:** gaan sinds 24-12-2026 naar info@wieetsjaf.nl.
 
 **Terugdraaien:**
 - Verwijder in Cloudflare de twee custom domains.

@@ -1,6 +1,6 @@
 // Paginaschil: <head>, kop met navigatie, voet, mobiele actiebalk.
 import { esc, html, icoon, woordmerk } from '../lib/html.mjs';
-import { WEEKVOLGORDE, DAGNAMEN, fmtBereik } from '../../js/modules/tijden.js';
+import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
 
 // Hoofdmenu: wat bezoekers het vaakst zoeken, plus de twee dingen die alleen Dé Wieëtsjaf heeft.
@@ -76,6 +76,7 @@ const MAKER_LOGO = '<svg class="site-voet__maker-logo" viewBox="0 0 512 512" ari
 
 function voet(ctx, pad = '', anker = null) {
   const s = ctx.site;
+  const afwijkingen = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
   const j = s.juridisch;
   const juridischeRegel = [j.statutaireNaam, j.kvkNummer && `KvK ${j.kvkNummer}`, j.btwId && `btw ${j.btwId}`].filter(Boolean).join(' · ');
   return html`
@@ -101,6 +102,7 @@ function voet(ctx, pad = '', anker = null) {
           ${WEEKVOLGORDE.map((d) => `<dt>${DAGNAMEN[d].slice(0, 2)}</dt><dd>${fmtBereik(ctx.tijden.zaak[d])}</dd>`)}
         </dl>
         <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}. <a href="/contact/#openingstijden">Alle tijden</a></p>
+        ${afwijkingen.length ? `<p class="klein" data-eind="${afwijkingen.at(-1).eind}"><a href="/contact/#feestdagen">${esc(ctx.tijden.afwijkendKop)}</a></p>` : ''}
       </div>
       <nav aria-label="Ontdek">
         <h2>Ontdek</h2>

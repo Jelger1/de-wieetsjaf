@@ -43,6 +43,7 @@
   color: var(--c-oker-tekst); white-space: nowrap;
 }
 .donker .uitverkocht { color: var(--c-goud); }
+.uitverkocht-melding .uitverkocht { font-weight: 400; }
 .uitverkocht-melding { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-weight: 600; }
 
 /* Kop in blokken, zoals 'WELKOM BIJ / DE WIEËTSJAF' op de voorkant van de kaart */
@@ -308,3 +309,36 @@ textarea.invoer { min-height: 7rem; resize: vertical; line-height: 1.5; }
 select.invoer { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--c-olijf) 50%), linear-gradient(135deg, var(--c-olijf) 50%, transparent 50%); background-position: calc(100% - 1.2rem) 55%, calc(100% - 0.85rem) 55%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; padding-right: 2.5rem; }
 .invoer[aria-invalid="true"] { border-color: var(--c-fout); border-width: 2px; }
 .aanvraag__fout { color: var(--c-fout); font-weight: 700; }
+
+/* --------------------------------------------- Feestdagen (afwijkende openingstijden) */
+.feestdagen { background: var(--c-paneel); padding-block: clamp(2.5rem, 1.8rem + 3vw, 4.5rem); }
+.feestdagen__kop { margin-bottom: var(--s-5); }
+.feestdagen__lijst { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--c-lijn); }
+.feestdag { position: relative; display: grid; grid-template-columns: 5.25rem 1fr auto; gap: var(--s-2) var(--s-4); align-items: center; padding-block: var(--s-4); border-bottom: 1px solid var(--c-lijn); }
+.feestdag .datumblok__dag, .feestdag .datumblok__dag--bereik { font-size: 2.75rem; letter-spacing: -0.01em; }
+.feestdag .datumblok { white-space: nowrap; }
+.feestdag__label { font-family: var(--f-tekst); font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; letter-spacing: 0; color: var(--c-oker-tekst); }
+.feestdag__tijd { font-family: var(--f-display); font-size: 1.9rem; line-height: 1; margin: 0.15rem 0 0; white-space: nowrap; color: var(--c-bosgroen); }
+.feestdag__tekst .feestdag__uitleg { font-size: var(--fs-sm); line-height: 1.4; margin-top: 0.2rem; }
+.feestdag--dicht .feestdag__tijd { color: var(--c-fout); }
+.feestdag__icoon { width: 2.25rem; height: 2.25rem; color: var(--c-goud); }
+@media (max-width: 22.5rem) {
+  .feestdag { grid-template-columns: 4.5rem 1fr; }
+  .feestdag .datumblok__dag, .feestdag .datumblok__dag--bereik { font-size: 2.25rem; }
+  .feestdag__icoon { display: none; }
+}
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+  .feestdagen__lijst { grid-template-columns: 1fr 1fr; column-gap: var(--s-7); }
+  .feestdag { align-items: start; }
+}
+@media (min-width: 60rem) {
+  .feestdagen__lijst { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 0; }
+  .feestdag { grid-template-columns: 1fr auto; align-items: start; align-content: start; gap: var(--s-4) var(--s-3); padding: 0 var(--s-5); border-bottom: 0; border-left: 1px solid var(--c-lijn); }
+  .feestdag:first-child { padding-left: 0; border-left: 0; }
+  .feestdag:last-child { padding-right: 0; }
+  .feestdag .datumblok { text-align: left; }
+  .feestdag .datumblok__dag, .feestdag .datumblok__dag--bereik { font-size: clamp(3.5rem, 5.4vw, 4.75rem); }
+  .feestdag__tekst { grid-column: 1 / -1; }
+  .feestdag__icoon { grid-column: 2; grid-row: 1; width: 2.75rem; height: 2.75rem; }
+  .feestdag__tijd { font-size: 2.1rem; }
+}

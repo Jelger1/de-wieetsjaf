@@ -27,7 +27,7 @@
 .vandaag__raster { display: grid; gap: var(--s-5) var(--s-7); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .vandaag__blok h2 { font-family: var(--f-tekst); font-size: var(--fs-xs); color: var(--c-goud); margin-bottom: var(--s-1); }
 .vandaag__groot { font-family: var(--f-display); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); line-height: 1.05; }
-.vandaag__groot a { text-decoration: none; }
+.vandaag__groot a { text-decoration: none; font-weight: 400; }
 .vandaag__groot a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .vandaag .klein { color: rgb(245 230 197 / 0.88); margin-top: var(--s-1); }
 @media (max-width: 40rem) {

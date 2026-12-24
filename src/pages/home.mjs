@@ -1,6 +1,6 @@
 import { esc, html, picture, icoon, fmtBedrag } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
@@ -58,6 +58,8 @@ export default function home(ctx) {
     </div>
   </div>
 </section>
+
+${feestdagen(ctx, { zone: 'home-feestdagen' })}
 
 ${seizoen ? html`
 <section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>

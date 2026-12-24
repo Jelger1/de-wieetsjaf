@@ -1,5 +1,5 @@
 // Structured data (schema.org). Alleen echte, geverifieerde gegevens; geen reviews of ratings.
-import { schemaOpeningHours } from '../../js/modules/tijden.js';
+import { schemaOpeningHours, schemaAfwijkend } from '../../js/modules/tijden.js';
 import { MAKER } from './layout.mjs';
 
 export function restaurantJsonLd(ctx) {
@@ -23,6 +23,7 @@ export function restaurantJsonLd(ctx) {
     },
     geo: { '@type': 'GeoCoordinates', latitude: s.geo.lat, longitude: s.geo.lng },
     openingHoursSpecification: schemaOpeningHours(ctx.tijden),
+    ...(schemaAfwijkend(ctx.tijden, ctx.vandaag).length ? { specialOpeningHoursSpecification: schemaAfwijkend(ctx.tijden, ctx.vandaag) } : {}),
     servesCuisine: ['Nederlands', 'Limburgs', 'Internationaal'],
     ...(s.prijsklasse ? { priceRange: s.prijsklasse } : {}),
     acceptsReservations: 'True',
