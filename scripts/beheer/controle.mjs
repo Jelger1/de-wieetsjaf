@@ -101,6 +101,19 @@ try {
   await als(t, groepPad, { method: 'DELETE' });
   const nogDaar = await sb.rest(`site_items?soort=eq.menukaart&id=eq.${itemId}&select=id`);
   check('redacteur kan een menugroep NIET weghalen', nogDaar.length === 1);
+  // Arrangementen mag je toevoegen en verwijderen. Beermonday niet (en de gondels ook niet, zie hieronder: alleen kijken).
+  const arrPad = `/rest/v1/site_items?soort=eq.arrangement&id=eq.${itemId}`;
+  const arr = await als(t, '/rest/v1/site_items', { method: 'POST', body: { soort: 'arrangement', id: itemId, data: { titel: 'Controle' }, op_site: false } });
+  check('redacteur mag een arrangement toevoegen', arr.status === 201, `HTTP ${arr.status}`);
+  await als(t, arrPad, { method: 'DELETE' });
+  check('redacteur mag een arrangement verwijderen', (await sb.rest(`site_items?soort=eq.arrangement&id=eq.${itemId}&select=id`)).length === 0);
+  const bm = await als(t, '/rest/v1/site_items', { method: 'POST', body: { soort: 'beermonday', id: itemId, data: { titel: 'Controle' }, op_site: false } });
+  check('beermonday is een bekende soort', bm.status === 201, `HTTP ${bm.status}`);
+  await als(t, `/rest/v1/site_items?soort=eq.beermonday&id=eq.${itemId}`, { method: 'DELETE' });
+  check('redacteur kan Beermonday NIET weghalen', (await sb.rest(`site_items?soort=eq.beermonday&id=eq.${itemId}&select=id`)).length === 1);
+  // Nooit echt proberen de gondelpagina te verwijderen: de regel zelf nalezen in de database
+  const [regel] = await sb.sql("select qual from pg_policies where schemaname = 'public' and tablename = 'site_items' and cmd = 'DELETE'");
+  check('de gondelpagina kan niet worden verwijderd', /alpine-gondel-dining/.test(regel?.qual || ''));
   const vreemd = await als(t, '/rest/v1/site_items', { method: 'POST', body: { soort: 'onbekend', id: itemId, data: {}, op_site: false } });
   check('andere soorten worden geweigerd', vreemd.status >= 400, `HTTP ${vreemd.status}`);
 

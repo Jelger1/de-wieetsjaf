@@ -2,7 +2,7 @@
 // groep (volgorde, titel en tekst). Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander
 // gerecht aanpassen, zitten elkaar niet in de weg (zie wijzigGroep).
 import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, bezig, toonFouten } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, bezig, toonFouten, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
 import { menuPlek, soortInfo } from './soorten.js';
 import { staat } from './staat.js';
@@ -183,7 +183,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
   const prijsRegel = (p = {}) => `<div class="regel regel--prijs" data-prijs>
       <input type="text" class="invoer" aria-label="Waarvoor, bijvoorbeeld klein" placeholder="klein" maxlength="${LIMIET_MENU.label}" data-p="label" value="${esc(p.label || '')}">
       <input type="text" class="invoer invoer--prijs" inputmode="decimal" aria-label="Prijs in euro" placeholder="16,50" data-p="prijs" value="${esc(prijsVeld(p.prijs))}">
-      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Deze prijs weghalen">Weg</button>
+      <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze prijs">Weg</button>
     </div>`;
   if (bak) {
     bak.innerHTML = (g.prijzen?.length ? g.prijzen : [{ label: 'normaal', prijs: g.prijs }, { label: 'klein' }]).map(prijsRegel).join('');
@@ -220,7 +220,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
       t.textContent = n ? `${n} / ${t.dataset.max}` : '';
       t.classList.toggle('is-te-lang', n > Number(t.dataset.max));
     }
-    $('[data-opkaart-tekst]', vak).textContent = o.verborgen ? 'Op de kaart (uit: tijdelijk weg)' : 'Op de kaart';
+    zetTekst($('[data-opkaart-tekst]', vak), o.verborgen ? 'Op de kaart (uit: tijdelijk weg)' : 'Op de kaart');
     $('[data-voorbeeld]', vak).innerHTML = kaartje(o);
   };
   form.addEventListener('input', bijwerken);

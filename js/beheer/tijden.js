@@ -1,7 +1,7 @@
 // Openingstijden in het beheer: feestdagen en andere afwijkende dagen, de vaste week (zaak en keuken) en de tijden die
 // op de menukaart bij Lunch, Diner … staan. Eén formulier, één rij in de database, met rechts het voorbeeld.
 import { item, itemOpslaan, agendaLijst, naarDeSite, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster, zetTekst } from './ui.js';
 import { TIJDEN_ID, KAARTEN_MET_TIJD, ICONEN, LIMIET_TIJDEN, feestdagVoorstellen, tijdenNaarOpslag, controleerTijden, dagenLos, plusDagen } from '../lib/tijden-regels.js';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../modules/tijden.js';
 import { isDatum } from '../lib/agenda-regels.js';
@@ -160,9 +160,9 @@ export async function tijdenScherm(vak) {
     }
     for (const el of $$('[data-dag]', dagen)) {
       const a = tijdenNaarOpslag({ afwijkend: [leesDag(el)] }).afwijkend[0];
-      $('[data-s-datum]', el).textContent = isDatum(a.datum) ? `${kort(a.datum)}${a.eind ? ` t/m ${kort(a.eind)}` : ''}` : 'Kies een datum';
-      $('[data-s-naam]', el).textContent = a.label || 'Nieuwe dag';
-      $('[data-s-tijd]', el).textContent = `${fmtBereik(a.zaak)}${a.toelichting ? `, ${a.toelichting}` : ''}`;
+      zetTekst($('[data-s-datum]', el), isDatum(a.datum) ? `${kort(a.datum)}${a.eind ? ` t/m ${kort(a.eind)}` : ''}` : 'Kies een datum');
+      zetTekst($('[data-s-naam]', el), a.label || 'Nieuwe dag');
+      zetTekst($('[data-s-tijd]', el), `${fmtBereik(a.zaak)}${a.toelichting ? `, ${a.toelichting}` : ''}`);
       const open = form.querySelector(`[name="${el.dataset.dag}-open"]:checked`)?.value === 'ja';
       for (const x of $$('[data-als-open]', el)) x.hidden = !open;
     }

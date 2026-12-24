@@ -1,10 +1,11 @@
 // Schermen: overzicht (met laatste wijzigingen en terugzetten), je account, hulp en de rondleiding voor nieuwe mensen.
 import { sb, config, itemsLijst, item, itemToevoegen, itemOpslaan, laatsteWijzigingen, werkMijBij, team, naarDeSite, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, vandaagIso, bezig, toonFouten } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, vandaagIso, bezig, toonFouten, datumKort } from './ui.js';
 import { staat, isEigenaar, voornaam } from './staat.js';
 import { soortInfo } from './soorten.js';
-import { status } from '../modules/tijden.js';
+import { status, terugkerendeData } from '../modules/tijden.js';
 import { dagenLos } from '../lib/tijden-regels.js';
+import { siteVorm } from '../lib/beermonday-regels.js';
 
 const groet = () => {
   const uur = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Amsterdam' }));
@@ -14,15 +15,19 @@ const eindVan = (rij) => String(rij.data?.eind || rij.data?.start || '').slice(0
 
 // ------------------------------------------------------------------------------------------------ overzicht
 export async function overzicht(vak) {
-  const [rijen, menu, tijden, log, mensen] = await Promise.all([itemsLijst('agenda'), itemsLijst('menukaart'), itemsLijst('openingstijden'), laatsteWijzigingen(12).catch(() => []), team().catch(() => [])]);
+  const [rijen, menu, tijden, bm, arr, log] = await Promise.all([...['agenda', 'menukaart', 'openingstijden', 'beermonday', 'arrangement'].map(itemsLijst), laatsteWijzigingen(12).catch(() => [])]);
   const vandaag = vandaagIso();
   const komend = rijen.filter((r) => eindVan(r) >= vandaag);
   const online = komend.filter((r) => r.op_site).length;
   const concepten = komend.length - online;
-  const bestaat = new Set([['agenda', rijen], ['menukaart', menu], ['openingstijden', tijden]].flatMap(([soort, lijst]) => lijst.map((r) => `${soort}/${r.id}`)));
+  const bestaat = new Set([['agenda', rijen], ['menukaart', menu], ['openingstijden', tijden], ['beermonday', bm], ['arrangement', arr]].flatMap(([soort, lijst]) => lijst.map((r) => `${soort}/${r.id}`)));
   const gerechten = menu.flatMap((r) => r.data.items || []);
   const even = gerechten.filter((g) => g.verborgen).length;
   const nu = tijden[0] ? status({ ...tijden[0].data, afwijkend: dagenLos(tijden[0].data.afwijkend || []) }, 'zaak').tekst : '';
+  const arrOnline = arr.filter((r) => r.op_site && (!r.data.tot || r.data.tot >= vandaag)).length;
+  const bmSite = bm[0] && siteVorm(bm[0].data);
+  const [bmEerste] = bmSite ? terugkerendeData(bmSite, vandaag, 1) : [];
+  const dagMaand = (iso) => { const k = datumKort(iso); return `${k.dag} ${k.maand}`; };
   const ik = staat.ik;
 
   vak.innerHTML = `<div class="paginatitel">
@@ -42,6 +47,18 @@ export async function overzicht(vak) {
         <p>${concepten ? `En ${concepten} ${concepten === 1 ? 'concept' : 'concepten'} die alleen het team ziet.` : 'Komende evenementen die bezoekers nu zien.'}</p>
         <span class="tegel__actie">Bekijken en aanpassen</span>
       </a>
+      ${bmSite ? `<a class="tegel" href="#/beermonday">
+        <span class="tegel__getal">${bmEerste ? esc(dagMaand(bmEerste)) : 'Uit'}</span>
+        <h2>${bmEerste ? 'Volgende Beermonday' : 'Beermonday'}</h2>
+        <p>${bmEerste ? (bmSite.brouwerijPerDatum[bmEerste] ? `Met ${esc(bmSite.brouwerijPerDatum[bmEerste])}.` : 'Vul in welke brouwerij er komt.') : 'Staat nu niet op de site.'}</p>
+        <span class="tegel__actie">Naar Beermonday</span>
+      </a>` : ''}
+      <a class="tegel" href="#/arrangementen">
+        <span class="tegel__getal">${arrOnline}</span>
+        <h2>${arrOnline === 1 ? 'Arrangement' : 'Arrangementen'} op de site</h2>
+        <p>De gondels, het kerstmenu en andere speciale menu’s.</p>
+        <span class="tegel__actie">Naar de arrangementen</span>
+      </a>
       <a class="tegel" href="#/menukaart">
         <span class="tegel__getal">${gerechten.length}</span>
         <h2>Gerechten op de menukaart</h2>
@@ -53,12 +70,6 @@ export async function overzicht(vak) {
         <h2>Openingstijden</h2>
         <p>${nu ? `${esc(nu)}.` : ''} Pas de tijden aan of voeg een feestdag toe.</p>
         <span class="tegel__actie">Naar de openingstijden</span>
-      </a>
-      <a class="tegel" href="#/team">
-        <span class="tegel__getal">${mensen.length || 1}</span>
-        <h2>${mensen.length === 1 ? 'Persoon' : 'Mensen'} in het team</h2>
-        <p>${isEigenaar() ? 'Nodig collega’s uit of haal iemand eraf.' : 'Wie er nog meer aan de website werkt.'}</p>
-        <span class="tegel__actie">Naar het team</span>
       </a>
     </div>
     <section class="kaart" aria-labelledby="log-titel">
@@ -75,7 +86,7 @@ export async function overzicht(vak) {
     const ok = await bevestig({
       titel: l.actie === 'verwijderd' ? 'Terugzetten?' : 'Vorige versie terugzetten?',
       tekst: l.actie === 'verwijderd'
-        ? `‘${esc(titel)}’ komt terug in de agenda, precies zoals het was${l.oud?.op_site ? ', ook op de site' : ' (als concept)'}.`
+        ? `‘${esc(titel)}’ komt terug, precies zoals het was${l.oud?.op_site ? ', ook op de site' : ' (als concept)'}.`
         : `‘${esc(titel)}’ krijgt weer de inhoud van vóór deze wijziging.`,
       ja: 'Terugzetten',
     });
@@ -135,7 +146,7 @@ export async function account(vak) {
         <div class="veld"><span class="veld__label">E-mailadres</span><p>${esc(ik.email)}</p>
           <p class="veld__uitleg">Een ander e-mailadres gebruiken? Vraag een eigenaar om je met het nieuwe adres uit te nodigen.</p></div>
         <div class="veld"><span class="veld__label">Wat je mag</span>
-          <p>${ik.rol === 'eigenaar' ? '<strong>Eigenaar</strong>: je beheert de agenda, de menukaart, de openingstijden én het team (mensen uitnodigen en eraf halen).' : '<strong>Redacteur</strong>: je beheert de agenda, de menukaart en de openingstijden.'}</p></div>
+          <p>${ik.rol === 'eigenaar' ? '<strong>Eigenaar</strong>: je beheert alles op de site én het team (mensen uitnodigen en eraf halen).' : '<strong>Redacteur</strong>: je beheert de agenda, Beermonday, de arrangementen, de menukaart en de openingstijden.'}</p></div>
         <div class="knoppen"><button class="knop" type="submit">Naam opslaan</button></div>
       </form>
     </section>
@@ -221,7 +232,10 @@ const VRAGEN = [
   ['Hetzelfde evenement nog een keer?', 'Klik in de agenda bij het oude evenement op <strong>Kopiëren</strong>. Alles staat er dan al in; je kiest alleen een nieuwe datum.'],
   ['Waar vind ik de Guestplan-code?', 'In Guestplan heeft elk evenement een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>EqvgKbP</code>. Weet je hem niet? Laat het veld leeg: de knop opent dan het gewone reserveerscherm.'],
   ['Welke foto kan ik gebruiken?', 'Kies er een uit onze eigen foto’s, of upload er zelf een: liefst liggend, scherp en minstens 1600 pixels breed, zonder tekst of logo’s erin. Gebruik alleen foto’s die je zelf hebt gemaakt of mag gebruiken.'],
-  ['Beermonday staat niet in mijn lijst', 'Klopt: Beermonday (elke eerste maandag van de maand) staat er vanzelf in. Moet een editie vervallen of verschuiven? Vraag het de beheerder van de website.'],
+  ['Hoe vul ik in welke brouwerij er op Beermonday komt?', 'Klik in de <a href="#/agenda">Agenda</a> op <a href="#/beermonday">Beermonday</a> en vul de naam in bij de juiste maand. De datums gaan vanzelf: elke eerste maandag van de maand. Valt een editie uit, of is hij op een andere dag? Dat kies je daar ook.'],
+  ['Hoe pas ik de prijs van de gondels aan?', 'Ga naar <a href="#/arrangementen">Arrangementen</a> en open de gondels. Bites & Drinks en het Alpine Shared Menu hebben elk een eigen blok met prijs, tekst en reserveerknoppen. Staat de oude prijs nog ergens anders in de tekst, dan waarschuwt het beheer bij het opslaan.'],
+  ['Een arrangement is uitverkocht of stopt', 'Open het bij <a href="#/arrangementen">Arrangementen</a> en zet <strong>Uitverkocht</strong> aan. Stopt het eerder of later? Verander de laatste dag. Bij de gondels kun je ook één van de twee keuzes uitzetten. Zet het ook dicht in Guestplan: dat verandert niet vanzelf mee.'],
+  ['Volgend jaar weer een kerstmenu?', 'Klik bij <a href="#/arrangementen">Arrangementen</a> bij het oude menu op <strong>Kopiëren</strong> (voorbije arrangementen staan onderaan). Pas de titel, de gangen, de prijzen, de laatste dag en de Guestplan-code aan.'],
   ['Wachtwoord vergeten?', 'Klik bij het inloggen op <strong>Wachtwoord vergeten of nog geen wachtwoord?</strong>. Je krijgt dan een mail met een knop om een nieuw wachtwoord te kiezen. De knop werkt een uur.'],
   ['Kan ik iets kapotmaken?', 'Nauwelijks. Het formulier waarschuwt als er iets ontbreekt, en alles wat je verandert kun je terugzetten. Twijfel je? Sla het eerst op als concept.'],
 ];
@@ -252,9 +266,9 @@ export async function hulpScherm(vak) {
 
 // ---------------------------------------------------------------------------------------------- rondleiding
 const STAPPEN = [
-  { beeld: 'Hoi!', kop: 'Welkom bij het beheer', tekst: 'Hier pas je zelf de website van Dé Wieëtsjaf aan: de agenda, de menukaart en de openingstijden. In vier korte stappen zie je hoe het werkt.' },
+  { beeld: 'Hoi!', kop: 'Welkom bij het beheer', tekst: 'Hier pas je zelf de website van Dé Wieëtsjaf aan: de agenda, de arrangementen, de menukaart en de openingstijden. In vier korte stappen zie je hoe het werkt.' },
   { beeld: '+', kop: 'Iets in de agenda zetten', tekst: 'Klik op <strong>Nieuw evenement</strong>. Vul een titel, de datum en een korte tekst in. Ernaast (op je telefoon: eronder) zie je meteen hoe het er op de site uitziet. Nog niet klaar? Zet <strong>Op de site</strong> uit: dan ziet alleen het team het.' },
-  { beeld: '€ 16,50', kop: 'Menukaart en openingstijden', tekst: 'Een prijs aanpassen? Klik bij <strong>Menukaart</strong> op het gerecht. Dicht op een feestdag? Voeg de dag toe bij <strong>Openingstijden</strong>. Alles wat je opslaat, staat meestal binnen 10 minuten op de site.' },
+  { beeld: '€ 16,50', kop: 'Prijzen, menu’s en openingstijden', tekst: 'Een prijs aanpassen? Klik bij <strong>Menukaart</strong> op het gerecht, of bij <strong>Arrangementen</strong> op de gondels of een speciaal menu. Dicht op een feestdag? Voeg de dag toe bij <strong>Openingstijden</strong>. Alles wat je opslaat, staat meestal binnen 10 minuten op de site.' },
   { beeld: '?', kop: 'Je kunt niets kapotmaken', tekst: 'Zie je een rondje met een vraagteken? Klik erop voor uitleg. Iets per ongeluk verwijderd? Op het <strong>Overzicht</strong> zet je het met één klik terug. Meer vragen staan bij <strong>Hulp</strong>.' },
 ];
 

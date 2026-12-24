@@ -1,6 +1,6 @@
-# 14 · Beheer: zelf agenda, menukaart en openingstijden bijhouden
+# 14 · Beheer: zelf agenda, arrangementen, menukaart en openingstijden bijhouden
 
-Op **/beheer/** past het team van Dé Wieëtsjaf zelf de agenda, de menukaart en de openingstijden op de website aan. Er is geen technische kennis nodig. Deel 1 is voor het team, deel 2 is voor wie de website onderhoudt.
+Op **/beheer/** past het team van Dé Wieëtsjaf zelf de agenda, Beermonday, de arrangementen (ook de gondels), de menukaart en de openingstijden op de website aan. Er is geen technische kennis nodig. Deel 1 is voor het team, deel 2 is voor wie de website onderhoudt.
 
 - Preview: https://jelger1.github.io/de-wieetsjaf/beheer/
 - Na de livegang: https://www.wieetsjaf.nl/beheer/
@@ -24,6 +24,27 @@ Op **/beheer/** past het team van Dé Wieëtsjaf zelf de agenda, de menukaart en
 5. Klik op **Opslaan en op de site zetten**. Binnen ongeveer 10 minuten staat het op de site. Bovenin zie je zolang *onderweg naar de site*.
 
 Nog niet klaar? Zet onderaan **Op de site** uit. Dan is het een **concept**: alleen het team ziet het.
+
+### Beermonday
+Beermonday komt elke eerste maandag vanzelf in de agenda. Ga naar **Agenda** en klik bij Beermonday op **Brouwerij en datums**.
+- **Brouwerij bekend?** Vul de naam in bij de juiste maand.
+- **Valt een editie uit?** Kies *Vervalt*. **Andere dag?** Kies *Andere datum* en vul de nieuwe dag in.
+- **Begintijd en tekst** staan daaronder.
+- **Stoppen jullie er een tijd mee?** Zet onderaan **Op de site** uit. Beermonday verdwijnt dan overal van de site; alles blijft in het beheer bewaard.
+
+### Arrangementen (gondels, kerstmenu, wildmenu …)
+Ga naar **Arrangementen** en klik op **Bewerken**.
+- **Prijs, tekst of laatste dag:** pas ze aan en sla op. Staat de oude prijs of datum nog ergens anders in de tekst, dan zegt het beheer waar.
+- **Menu:** open het menu en pas de gangen aan. Met de pijltjes verander je de volgorde. Een vegetarisch menu is een tweede menu.
+- **Uitverkocht?** Zet *Uitverkocht* aan. De reserveerknop verdwijnt dan. Staat het ook in de agenda (zoals het kerstdiner)? Zet het daar ook aan.
+- **De gondels:** Bites & Drinks en het Alpine Shared Menu pas je los van elkaar aan. Bieden jullie er één even niet aan, zet dan *Te kiezen op de site* uit. De foto’s en de video past de beheerder van de website aan.
+- **Nieuw arrangement:** klik op **+ Nieuw arrangement**, of op **Kopiëren** bij een arrangement dat erop lijkt.
+- **Guestplan-code:** elk arrangement heeft in Guestplan een eigen service. De code staat in de reserveerlink achter `service=`. Leeg laten mag: dan opent het gewone reserveerscherm.
+- **Groot op de homepage:** bij *Meer opties*. Er staat er altijd één groot; het vorige arrangement maakt vanzelf plaats.
+
+Na de laatste dag verdwijnt een arrangement vanzelf van de site. In het beheer blijft het bij *Voorbij* staan, zodat je het volgend jaar kunt kopiëren.
+
+**Let op:** een nieuwe prijs of datum op de site verandert **Guestplan** niet. Pas de aanbetaling en de dagen daar ook aan.
 
 ### Een prijs of gerecht aanpassen
 1. Ga naar **Menukaart** en klik op het gerecht. Met het zoekveld vind je het snel.
@@ -52,11 +73,10 @@ Een feestdag staat vanaf 30 dagen vooraf op de homepage en bij Contact, en verdw
 - **Uitverkocht?** Open het evenement, zet *Uitverkocht* aan en sla op. De reserveerknop verdwijnt dan.
 - **Per ongeluk iets verwijderd of veranderd?** Op het **Overzicht** staan de laatste wijzigingen. Klik op *Terugzetten*.
 - **Werkt iemand anders tegelijk aan hetzelfde evenement?** Dan krijg je bij het opslaan een vraag. Er raakt niets ongemerkt kwijt.
-- **Beermonday** staat er vanzelf in en zie je niet in de lijst. Moet een editie vervallen of verschuiven? Vraag het de beheerder van de website.
 
 ### Collega’s toevoegen (alleen eigenaren)
 Ga naar **Team**, vul naam en e-mailadres in en kies:
-- **Redacteur**: beheert de agenda, menukaart en openingstijden.
+- **Redacteur**: beheert de agenda, arrangementen, menukaart en openingstijden.
 - **Eigenaar**: kan dat ook, en beheert daarnaast het team.
 
 Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aangepast, blijft staan.
@@ -69,13 +89,13 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 | Onderdeel | Waar |
 |---|---|
 | Beheerpagina (losse app, geen framework) | `src/pages/beheer.mjs`, `js/beheer/*.js`, `css/beheer.css` |
-| Gedeelde regels (controle, opslagvorm, wat er op de site komt) | `js/lib/agenda-regels.js`, `menu-regels.js` en `tijden-regels.js` (ook gebruikt door de bouw en de tests) |
-| Database, rechten (RLS), logboek, fotomap | `supabase/beheer/001-beheer.sql` en `002-tijden-menukaart.sql` (Supabase-project van de nieuwsbrief) |
-| Menukaart en openingstijden eenmalig in het beheer zetten | `node scripts/beheer/tijden-menu-overzetten.mjs` (`--droog` = alleen controleren; overschrijft nooit iets) |
+| Gedeelde regels (controle, opslagvorm, wat er op de site komt) | `js/lib/agenda-regels.js`, `beermonday-regels.js`, `arrangement-regels.js`, `menu-regels.js` en `tijden-regels.js` (ook gebruikt door de bouw en de tests) |
+| Database, rechten (RLS), logboek, fotomap | `supabase/beheer/001-beheer.sql` en `002-soorten.sql` (Supabase-project van de nieuwsbrief) |
+| Inhoud uit `data/` eenmalig in het beheer zetten | `node scripts/beheer/inhoud-overzetten.mjs openingstijden menukaart beermonday arrangement` (`--droog` = alleen controleren; overschrijft nooit iets, maar zet een verwijderd arrangement wel terug: noem dus alleen wat je nodig hebt) |
 | Mails en teambeheer (uitnodigen, wachtwoord vergeten, rol, toegang, publiceren) | Edge Function `beheer`: `supabase/functions/beheer/index.ts` |
 | Installeren of bijwerken | `node scripts/beheer/installeer.mjs` (`--controle` = alleen status) |
 | Rookproef van de rechten tegen de echte database | `node scripts/beheer/controle.mjs` (tijdelijke testaccounts, ruimt alles op) |
-| Agenda, menukaart en tijden ophalen voor de bouw | `node scripts/inhoud-ophalen.mjs`, daarna `node scripts/build.mjs --inhoud` |
+| Alle inhoud uit het beheer ophalen voor de bouw | `node scripts/inhoud-ophalen.mjs`, daarna `node scripts/build.mjs --inhoud` |
 
 **Veiligheid.** In de pagina staat alleen de publieke sleutel (`sb_publishable_…`). Wat iemand mag, bepaalt de database: bezoekers lezen alleen wat op de site staat (zonder teamnotities en namen); alleen mensen in `beheerders` mogen schrijven; alleen eigenaren kunnen via de functie mensen uitnodigen of verwijderen; er is altijd minstens één eigenaar. Registreren kan niet (alleen op uitnodiging). Links in mails worden pas ingewisseld na een klik op de pagina, zodat virusscanners ze niet verbruiken. ‘Wachtwoord vergeten’ geeft altijd hetzelfde antwoord en is begrensd (3 per uur per adres, 40 per uur in totaal). Iemand verwijderen = rij weg én account geblokkeerd.
 
@@ -85,10 +105,15 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 - GitHub zet geplande workflows uit na 60 dagen zonder activiteit in de repository. Dan onder *Actions* één keer op *Enable workflow* klikken.
 
 **Menukaart en openingstijden: het beheer is leidend.** Op de live site komen gerechten, prijzen, groepsteksten en tijden uit de database. `data/openingstijden.json` en `data/menukaart.json` zijn de terugval en worden gebruikt voor lokale bouw en tests. Een prijs in die bestanden wijzigen verandert de live site dus niet.
-- In `data/menukaart.json` blijft wél leidend: welke groepen er zijn, op welke kaart ze staan en hoe ze eruitzien, ‘Aan de bar’ (`uitgelicht`), de allergenenmelding en de pdf. Een nieuwe groep: voeg hem daar toe en draai `tijden-menu-overzetten.mjs` opnieuw.
+- In `data/menukaart.json` blijft wél leidend: welke groepen er zijn, op welke kaart ze staan en hoe ze eruitzien, ‘Aan de bar’ (`uitgelicht`), de allergenenmelding en de pdf. Een nieuwe groep: voeg hem daar toe en draai `inhoud-overzetten.mjs menukaart` opnieuw.
 - Elke groep is één rij (`soort` = `menukaart`). Passen twee mensen in dezelfde groep een ander gerecht aan, dan blijven beide wijzigingen staan. Groepen en de openingstijden kunnen niet worden verwijderd.
 - Kloppen de gegevens niet (bijvoorbeeld een onleesbare prijs), dan stopt de bouw en blijft de vorige versie van de site staan.
 - De link naar de pdf verdwijnt zodra de kaart in het beheer afwijkt van `data/menukaart.json`. Nieuwe pdf? Vervang het bestand, pas `pdf` aan en zet dezelfde prijzen in `data/menukaart.json`; dan staat de link er weer.
+
+**Arrangementen en Beermonday: het beheer is leidend.** Alleen arrangementen die in het beheer op de site staan, komen op de live site; `data/arrangementen.json` en `data/agenda.json` zijn er voor lokale bouw en tests.
+- Uit `data/arrangementen.json` blijft gelden hoe de gondelpagina eruitziet: `kop`, `held` (video), `afbeeldingen` en `archiveren`. Verandert de titel in het beheer, dan maakt de site zelf een kop van twee delen. De gondels (`alpine-gondel-dining`) kun je uitzetten, niet verwijderen (regel in de database).
+- Uit `data/agenda.json` blijven de video’s en de regel (elke eerste maandag) van Beermonday gelden.
+- Staat een arrangement uit of is het verwijderd, dan stuurt zijn webadres door naar `/arrangementen/` (302). Knoppen en links ernaartoe verdwijnen vanzelf.
 
 **Lokaal.** `npm run dev` bouwt met de bestanden in `data/` (geen internet nodig). Met de echte inhoud: `node scripts/inhoud-ophalen.mjs --als-het-kan && node scripts/build.mjs --inhoud`. Het beheer werkt lokaal op http://localhost:4321/beheer/ tegen de echte database: let op wat je opslaat.
 
@@ -96,6 +121,6 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 
 **Livegang op www.wieetsjaf.nl.** Zet `BEHEER_URL=https://www.wieetsjaf.nl/beheer/` in `.env` en draai `node scripts/beheer/installeer.mjs`. Dat zet de link in de mails en de toegestane adressen goed.
 
-**Tests.** `tests/e2e/beheer.spec.mjs` test inloggen, de link uit de mail, de rondleiding, evenementen, menukaart, openingstijden, conflicten, verwijderen met ongedaan maken, terugzetten, team en toegankelijkheid. Supabase wordt daar nagebootst (`tests/e2e/beheer-nep.mjs`). De regels zelf: `tests/unit/agenda-regels`, `menu-regels` en `tijden-regels.test.mjs`.
+**Tests.** `tests/e2e/beheer.spec.mjs` test inloggen, de link uit de mail, de rondleiding, evenementen, Beermonday, arrangementen, menukaart, openingstijden, conflicten, verwijderen met ongedaan maken, terugzetten, team en toegankelijkheid. Supabase wordt daar nagebootst (`tests/e2e/beheer-nep.mjs`). De regels zelf: `tests/unit/agenda-regels`, `beermonday-regels`, `arrangement-regels`, `menu-regels` en `tijden-regels.test.mjs`.
 
-**Later uit te breiden** (zelfde opzet, nieuwe `soort` in `site_items`): arrangementen en Bites & Drinks, Beermonday (uitzonderingen, brouwerij per datum), ‘Aan de bar’, een drankenkaart en vacatures.
+**Later uit te breiden** (zelfde opzet, nieuwe `soort` in `site_items`; zet die ook in `002-soorten.sql`): ‘Aan de bar’, een drankenkaart en vacatures.

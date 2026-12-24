@@ -23,6 +23,9 @@ export const NAVIGATIE_EXTRA = [
   { href: '/cadeaukaart/', label: 'Cadeaukaart' },
 ];
 
+/** Beermonday kan in het beheer worden uitgezet: dan ook geen link in het menu en de voet */
+const extraLinks = (ctx) => NAVIGATIE_EXTRA.filter((n) => ctx.beermonday || n.href !== '/agenda/beermonday/');
+
 function navLink(item, actief, klasse = '') {
   const huidig = actief === item.href ? ' aria-current="page"' : (actief?.startsWith(item.href) && item.href !== '/' ? ' aria-current="true"' : '');
   return `<li><a href="${item.href}"${huidig}${klasse ? ` class="${klasse}"` : ''}>${esc(item.label)}</a></li>`;
@@ -58,7 +61,7 @@ function kop(ctx, actief, anker = null) {
 <div class="navpaneel donker" id="navpaneel" hidden>
   <nav aria-label="Hoofdmenu (mobiel)">
     <ul class="navpaneel__lijst">${[{ href: '/', label: 'Home' }, ...NAVIGATIE, { href: '/reserveren/', label: 'Reserveren' }].map((n, i) => navLink(n, actief).replace('<li>', `<li style="--i:${i}">`))}</ul>
-    <ul class="navpaneel__extra">${NAVIGATIE_EXTRA.map((n) => navLink(n, actief))}</ul>
+    <ul class="navpaneel__extra">${extraLinks(ctx).map((n) => navLink(n, actief))}</ul>
   </nav>
   <div class="navpaneel__voet">
     <span>${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</span>
@@ -111,7 +114,7 @@ function voet(ctx, pad = '', anker = null) {
           <li><a href="/menukaart/">Menukaart</a></li>
           <li><a href="/bierkaart/">Bierkaart</a></li>
           <li><a href="/walk-in-fridge/">Walk-in fridge</a></li>
-          <li><a href="/agenda/beermonday/">Beermonday</a></li>
+          ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
           <li><a href="/high-wine/">High Wine</a></li>
           <li><a href="/de-kluis/">De Kluis</a></li>
           <li><a href="/groepen/">Met een groep</a></li>

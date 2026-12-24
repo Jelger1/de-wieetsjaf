@@ -67,9 +67,9 @@ export function feestdagen(ctx, { id = '', zone = '' } = {}) {
   const dagen = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
   if (!dagen.length) return '';
   const hoofdletter = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  // Een link naar een evenement alleen als dat (nog) in de agenda staat
+  // Een link naar een evenement of arrangement alleen als die pagina (nog) bestaat
   const kop = kopAfwijkend(dagen);
-  const linkOk = (l) => l && (!l.href.startsWith('/agenda/') || ctx.agenda.evenementen.some((e) => l.href === `/agenda/${e.id}/`));
+  const linkOk = (l) => l && ctx.linkBestaat(l.href);
   const periode = (d, a, b) => `${a.dag}${a.maand === b.maand ? '' : ` ${a.maand}`} ${Date.parse(d.eind) - Date.parse(d.start) > 864e5 ? 'tot en met' : 'en'} ${b.dag} ${b.maand}`;
   return html`<section class="feestdagen"${id ? ` id="${id}"` : ''} aria-label="${esc(kop)}" data-eind="${dagen.at(-1).eind}"${zone ? ` data-meetzone="${zone}"` : ''}>
   <div class="container">

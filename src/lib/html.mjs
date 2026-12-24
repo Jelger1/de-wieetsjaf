@@ -78,6 +78,9 @@ export const beeldRatio = (key) => beeld(key).gen.ratio;
  * <picture> met AVIF + WebP en width/height tegen layoutverschuiving.
  * opts: sizes, klasse, laden ('lazy'|'eager'), prioriteit (fetchpriority=high), alt (overschrijft), decoratief
  */
+/** ['a', 'b', 'c'] → 'a, b en c' */
+export const opsomming = (x) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} en ${x.at(-1)}` : x.join(''));
+
 export function picture(key, opts = {}) {
   const { item, gen, bestand } = beeld(key);
   const v = gen.varianten;

@@ -9,6 +9,13 @@ let teller = 0;
 export const uid = (p = 'id') => `${p}-${++teller}`;
 
 /** Uitleg-knopje (?): klapt een korte uitleg open onder het label. Werkt met muis, toets en vinger. */
+/**
+ * Tekst zetten in iets waar je op kunt klikken (knop, schakelaar, uitklapregel): alleen als er echt iets verandert.
+ * Klik je vanuit een tekstvak op Opslaan, dan komt eerst 'change'. Vervangen we op dat moment de tekst op de knop, dan
+ * laat Safari de klik vallen.
+ */
+export const zetTekst = (el, tekst) => { if (el && el.textContent !== tekst) el.textContent = tekst; };
+
 export function hulp(tekst, label = 'Uitleg') {
   const id = uid('hulp');
   return `<button type="button" class="hulp" aria-expanded="false" aria-controls="${id}" data-hulp><span aria-hidden="true">?</span><span class="sr-only">${esc(label)}</span></button><span class="hulp__tekst" id="${id}" hidden>${tekst}</span>`;

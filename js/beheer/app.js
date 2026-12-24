@@ -5,6 +5,8 @@ import { esc, $, $$, melding, bevestig, venster } from './ui.js';
 import { staat, voorletters } from './staat.js';
 import { overzicht, account, hulpScherm, rondleiding } from './schermen.js';
 import { agendaLijstScherm, agendaFormulier } from './agenda.js';
+import { beermondayScherm } from './beermonday.js';
+import { arrangementenScherm, arrangementFormulier } from './arrangementen.js';
 import { menuScherm, gerechtFormulier, groepFormulier } from './menu.js';
 import { tijdenScherm } from './tijden.js';
 import { teamScherm } from './team.js';
@@ -91,7 +93,7 @@ function geenToegang(email) {
 }
 
 // ------------------------------------------------------------------------------------- balk en navigatie
-const NAV = [['overzicht', '#/', 'Overzicht'], ['agenda', '#/agenda', 'Agenda'], ['menukaart', '#/menukaart', 'Menukaart'], ['openingstijden', '#/openingstijden', 'Openingstijden'], ['team', '#/team', 'Team'], ['hulp', '#/hulp', 'Hulp']];
+const NAV = [['overzicht', '#/', 'Overzicht'], ['agenda', '#/agenda', 'Agenda'], ['arrangementen', '#/arrangementen', 'Arrangementen'], ['menukaart', '#/menukaart', 'Menukaart'], ['openingstijden', '#/openingstijden', 'Openingstijden'], ['team', '#/team', 'Team'], ['hulp', '#/hulp', 'Hulp']];
 
 function schil() {
   const ik = staat.ik;
@@ -131,8 +133,9 @@ async function scherm({ focus = false } = {}) {
   if (!hoofd) return;
   const r = route();
   const [deel, sub, sub2] = r.delen;
+  const hier = deel === 'beermonday' ? 'agenda' : deel || 'overzicht'; // Beermonday hoort bij de agenda
   for (const a of $$('[data-nav]', app)) {
-    if (a.dataset.nav === (deel || 'overzicht')) a.setAttribute('aria-current', 'page');
+    if (a.dataset.nav === hier) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   // Elk scherm tekent in een eigen vak: klikt iemand snel door, dan tekent een traag oud scherm in een vak dat al weg is.
@@ -145,6 +148,9 @@ async function scherm({ focus = false } = {}) {
     if (!deel) await overzicht(vak);
     else if (deel === 'agenda' && !sub) await agendaLijstScherm(vak);
     else if (deel === 'agenda') await agendaFormulier(vak, sub === 'nieuw' ? null : decodeURIComponent(sub), r.params);
+    else if (deel === 'beermonday') await beermondayScherm(vak);
+    else if (deel === 'arrangementen' && !sub) await arrangementenScherm(vak);
+    else if (deel === 'arrangementen') await arrangementFormulier(vak, sub === 'nieuw' ? null : decodeURIComponent(sub), r.params);
     else if (deel === 'menukaart' && !sub) await menuScherm(vak);
     else if (deel === 'menukaart' && !sub2) await groepFormulier(vak, decodeURIComponent(sub));
     else if (deel === 'menukaart') await gerechtFormulier(vak, decodeURIComponent(sub), sub2);

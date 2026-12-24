@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Seizoensconcepten en arrangementen. Elk arrangement krijgt een eigen pagina op /arrangementen/<id>/. Zet 'actief' op false of laat 'tot' verlopen om het van de site te halen; de pagina blijft dan als archief bestaan zolang 'archiveren' true is (anders wordt hij niet meer gebouwd). 'uitgelicht' bepaalt of het op de homepage staat (maximaal 1 tegelijk wordt groot getoond).",
+  "_uitleg": "Seizoensconcepten en arrangementen. LET OP: op de online site tellen de teksten, prijzen en datums uit het beheer (/beheer/, docs/14); hier blijven alleen kop, held, afbeeldingen en archiveren van de gondels gelden. Elk arrangement krijgt een eigen pagina op /arrangementen/<id>/. Zet 'actief' op false of laat 'tot' verlopen om het van de site te halen; de pagina blijft dan als archief bestaan zolang 'archiveren' true is (anders wordt hij niet meer gebouwd). 'uitgelicht' bepaalt of het op de homepage staat (maximaal 1 tegelijk wordt groot getoond).",
   "items": [
     {
       "id": "alpine-gondel-dining",

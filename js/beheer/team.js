@@ -6,7 +6,7 @@ import { staat, isEigenaar, voorletters } from './staat.js';
 
 const ROL = {
   eigenaar: { naam: 'Eigenaar', uitleg: 'beheert de agenda, menukaart, openingstijden én het team' },
-  redacteur: { naam: 'Redacteur', uitleg: 'beheert de agenda, menukaart en openingstijden' },
+  redacteur: { naam: 'Redacteur', uitleg: 'beheert alles op de site, zonder het team' },
 };
 
 export async function teamScherm(vak) {
@@ -24,9 +24,9 @@ export async function teamScherm(vak) {
             <p class="veld__fout" data-fout-voor="email" hidden></p></div>
         </div>
         <div class="veld">
-          <span class="veld__label" id="rol-label">Wat mag diegene? ${hulp('Een <strong>redacteur</strong> kan evenementen toevoegen, aanpassen en verwijderen. Een <strong>eigenaar</strong> kan dat ook, en kan daarnaast mensen uitnodigen en van de lijst halen. Twijfel je? Kies redacteur; je kunt het later veranderen.', 'Verschil tussen redacteur en eigenaar')}</span>
+          <span class="veld__label" id="rol-label">Wat mag diegene? ${hulp('Een <strong>redacteur</strong> kan de agenda, Beermonday, de arrangementen, de menukaart en de openingstijden aanpassen. Een <strong>eigenaar</strong> kan dat ook, en kan daarnaast mensen uitnodigen en van de lijst halen. Twijfel je? Kies redacteur; je kunt het later veranderen.', 'Verschil tussen redacteur en eigenaar')}</span>
           <div class="keuzes" role="radiogroup" aria-labelledby="rol-label">
-            <label class="keuze"><input type="radio" name="rol" value="redacteur" checked><span><strong>Redacteur</strong>Beheert de agenda, menukaart en openingstijden.</span></label>
+            <label class="keuze"><input type="radio" name="rol" value="redacteur" checked><span><strong>Redacteur</strong>Beheert de agenda, arrangementen, menukaart en openingstijden.</span></label>
             <label class="keuze"><input type="radio" name="rol" value="eigenaar"><span><strong>Eigenaar</strong>Beheert dat allemaal én het team.</span></label>
           </div>
         </div>

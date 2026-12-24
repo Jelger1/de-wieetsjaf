@@ -42,7 +42,7 @@
   width: 100%; min-height: 2.875rem; padding: 0.6rem 0.75rem; border: 1px solid var(--c-lijn); border-radius: 8px;
   background: #fff; color: var(--c-inkt); font: 400 1rem/1.4 var(--f-tekst);
 }
-textarea.invoer { min-height: 6rem; resize: vertical; }
+textarea.invoer { min-height: 6rem; resize: vertical; field-sizing: content; }
 .invoer:focus-visible { outline: 3px solid var(--c-goud); outline-offset: 0; border-color: var(--c-bosgroen); }
 .invoer[aria-invalid="true"] { border-color: var(--c-fout); border-width: 2px; }
 .rij { display: grid; gap: var(--s-4); }
@@ -326,7 +326,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .hoofd:has(.opslaanbalk) { padding-bottom: 0; }
 
 /* ------------------------------------------------------------------ overzicht: vijf tegels (de eerste over twee kolommen) */
-@media (min-width: 48rem) { .raster--overzicht .tegel--hoofd { grid-column: span 2; } }
 .tegel__getal--tekst { font-size: 2.2rem; line-height: 3rem; }
 .log__precies { display: block; color: #5b5c55; margin-top: 0.15rem; }
 .log li > span { min-width: 0; flex: 1 1 14rem; }
@@ -412,3 +411,22 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .vbt--week dt { font-weight: 400; }
 .opslaanbalk__rechts { margin-left: auto; }
 select.invoer { appearance: auto; }
+
+/* ---------- Beermonday en arrangementen */
+.item--vast { background: #fbf7ec; border-color: var(--c-goud); }
+.edities { display: grid; }
+.editie { display: grid; gap: var(--s-2) var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--c-lijn); }
+.editie:first-child { padding-top: 0; }
+.editie:last-child { border-bottom: 0; padding-bottom: 0; }
+.editie__datum { font-weight: 700; color: var(--c-bosgroen); }
+.editie__let-op { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--c-oker-tekst); }
+.editie--vervalt .editie__datum { text-decoration: line-through; }
+@media (min-width: 40rem) { .editie { grid-template-columns: 1fr 11rem; } .editie__datum { grid-column: 1 / -1; } .editie__naar { grid-column: 2; } }
+.rij--menu { grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .rij--menu { grid-template-columns: 1fr 9rem; } }
+.regel--dienst, .regel--feit, .regel--gang { grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .regel--dienst { grid-template-columns: 2fr 1fr auto; } [data-feit].regel--feit { grid-template-columns: 11rem 1fr auto; align-items: start; } .regel--gang { grid-template-columns: 11rem 1fr; } .regel--gang .regel__breed { grid-column: 1 / -1; } }
+.regel__knoppen { display: flex; gap: var(--s-2); align-items: center; grid-column: 1 / -1; justify-content: flex-end; }
+.vb__los { padding: var(--s-4); display: grid; gap: var(--s-2); }
+.vb__punten { margin: 0; padding-left: 1.1rem; font-size: var(--fs-sm); display: grid; gap: 0.2rem; }
+.voorbeeld .vb + .vb { margin-top: var(--s-3); }

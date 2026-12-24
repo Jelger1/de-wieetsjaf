@@ -2,6 +2,8 @@
 import fs from 'node:fs';
 import { groepNaarOpslag } from '../../js/lib/menu-regels.js';
 import { tijdenNaarOpslag } from '../../js/lib/tijden-regels.js';
+import { beermondayUitBestand } from '../../js/lib/beermonday-regels.js';
+import { uitBestand } from '../../js/lib/arrangement-regels.js';
 
 const SUPABASE = JSON.parse(fs.readFileSync('data/supabase.json', 'utf8')).url;
 export const WACHTWOORD = 'goed-wachtwoord-123';
@@ -25,6 +27,8 @@ export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon
       soort: 'agenda', id: 'wine-in-bloom-2027', op_site: true, notitie: null, aangemaakt_op: '2026-12-01T10:00:00Z', bijgewerkt_op: '2026-12-01T10:00:00.000001+00:00', bijgewerkt_naam: 'Collega',
       data: { titel: 'Wine in Bloom', start: '2027-03-06T20:00', tijd: '20:00', datumTekst: 'Zaterdag 6 maart 2027, aanvang 20.00 uur', kort: 'Zes wijnen met zes gerechtjes.', omschrijving: 'Zes wijnen met zes gerechtjes.', prijs: '€ 49,50 p.p.', prijsWaarde: 49.5, reserveren: { verplicht: true, via: 'guestplan' }, afbeelding: 'wijn-gerechtjes', reeks: 'high-wine', bevestigd: true },
     }, ...lees('data/menukaart.json').kaarten.flatMap((k) => k.groepen).filter((g) => !g.ref).map((g) => rijVan('menukaart', g.id, groepNaarOpslag(g))),
+    rijVan('beermonday', 'beermonday', beermondayUitBestand(lees('data/agenda.json').terugkerend.find((t) => t.id === 'beermonday'))),
+    ...lees('data/arrangementen.json').items.map(uitBestand).map(({ id, ...data }) => rijVan('arrangement', id, data)),
     rijVan('openingstijden', 'openingstijden', { ...tijdenNaarOpslag(lees('data/openingstijden.json')), ...(afwijkend ? { afwijkend } : {}) })],
     log: [],
     verzoeken: [],

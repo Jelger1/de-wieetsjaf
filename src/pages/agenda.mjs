@@ -38,12 +38,12 @@ ${bm ? html`
     </div>
   </div>
 </section>` : ''}
-${nieuwsbriefBlok(ctx, { id: 'nb-agenda', lead: 'Hoor als eerste over nieuwe evenementen, proeverijen en Beermonday.' })}`;
+${nieuwsbriefBlok(ctx, { id: 'nb-agenda', lead: `Hoor als eerste over nieuwe evenementen${ctx.beermonday ? ', proeverijen en Beermonday' : ' en proeverijen'}.` })}`;
 
   return pagina(ctx, {
     pad: '/agenda/',
     titel: 'Agenda & evenementen in Kerkrade',
-    omschrijving: 'Evenementen bij Dé Wieëtsjaf in Kerkrade: Beermonday elke eerste maandag van de maand, proeverijen, kerstdiner en carnavalsontbijt. Bekijk de agenda.',
+    omschrijving: `Evenementen bij Dé Wieëtsjaf in Kerkrade: ${bm ? 'Beermonday elke eerste maandag van de maand, ' : ''}proeverijen, kerstdiner en carnavalsontbijt. Bekijk de agenda.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...lijst.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],
     bodyKlasse: 'pagina-agenda',
@@ -201,7 +201,7 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(e.datumTekst || fmtDatum(e.sta
       ${uitverkocht ? `<p class="uitverkocht-melding">${uitverkochtLabel()} Alle plaatsen zijn vergeven.</p>` : ''}
       <div class="knoppen">
         ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : (e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }]).map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
-        ${e.link ? `<a class="knop knop--rand" href="${esc(e.link)}">Bekijk het menu</a>` : ''}
+        ${ctx.linkBestaat(e.link) ? `<a class="knop knop--rand" href="${esc(e.link)}">Bekijk het menu</a>` : ''}
         ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>
     </div>

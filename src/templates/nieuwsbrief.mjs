@@ -17,7 +17,7 @@ export const nieuwsbriefAan = (ctx) => Boolean(ctx.site.nieuwsbrief?.aanmelden);
  * @param {object} ctx
  * @param {{ id: string, donker?: boolean, lead?: string }} o  id: uniek voorvoegsel voor de velden op de pagina
  */
-export function nieuwsbriefBlok(ctx, { id, donker = false, lead = 'Hoor als eerste over Beermonday, nieuwe menu’s en evenementen.' }) {
+export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eerste over ${ctx.beermonday ? 'Beermonday, ' : ''}nieuwe menu’s en evenementen.` }) {
   const s = ctx.site;
   const v = (naam) => `${id}-${naam}`;
   const social = `<a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a> of <a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a>`;
@@ -27,7 +27,7 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = 'Hoor als eers
 <section class="sectie${donker ? ' donker' : ''} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
   <div class="container container--smal stapel">
     <h2 id="${v('titel')}">Als eerste weten wat er speelt?</h2>
-    <p class="lead">Nieuws over Beermonday, nieuwe menu’s en evenementen delen we op Instagram en Facebook.</p>
+    <p class="lead">Nieuws over ${ctx.beermonday ? 'Beermonday, ' : ''}nieuwe menu’s en evenementen delen we op Instagram en Facebook.</p>
     <div class="knoppen"><a class="knop" href="${esc(s.social.instagram)}" rel="noopener">Volg ons op Instagram</a><a class="knop knop--rand" href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></div>
   </div>
 </section>`;
