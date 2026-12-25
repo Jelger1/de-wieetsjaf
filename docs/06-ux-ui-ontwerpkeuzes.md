@@ -50,10 +50,10 @@ Zeven hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er t
 
 ## Compositie per pagina (geen template)
 
-- **Home:** kop in blokken + fotocollage (bar, barman met gescheurde rand, rond logo op de naad) → groene ‘Vandaag’-band → ‘LUNCH / DINER’ zoals op de kaart → bosgroen bierblok met Sanctus-lenzen → agendalijst met datumblokken → schermvullende gondelfoto met groene band en logo op de naad → De Kluis → bezoek (tijden, gevel ’s avonds).
+- **Home:** kop in blokken + fotocollage (bar, barman met gescheurde rand, rond logo op de naad) → groene ‘Vandaag’-band → ‘LUNCH / DINER’ zoals op de kaart → bosgroen bierblok met Sanctus-lenzen → agendalijst met datumblokken → schermvullende gondelfoto met groene band en logo op de naad → met een groep (zaal en Kluis).
 - **Menukaart:** de kaart zelf, met labelblokken, panelen en kaders, in twee doorlopende kolommen op desktop.
 - **Alpine Gondel Dining:** de opbouw van de Instagram-campagne V3 (foto, groen vlak, gecentreerde kop met gouden streep, ‘Goed om te weten’ met de eigen lijnillustraties).
-- **Groepen:** De Kluis als donker blok met een typografische ‘kluisdeur’ (er zijn nog geen foto’s van De Kluis).
+- **Groepen:** drie kaarten naast elkaar (in de zaak, de zaal, De Kluis) met personen, prijs en rolstoel, daaronder ‘In de zaak’ en het aanvraagformulier.
 
 ## Gecontroleerd tegen de 50 valkuilen
 
@@ -65,6 +65,38 @@ Bewuste uitzonderingen, met reden:
 - **Brede kapitalen** (`.ondertitel`) alleen voor korte regels zoals ‘Nieuw in hartje Kerkrade’, zoals in de posts.
 - **Cijfers** ‘200+ bieren / 50 wijnen / 3 Sanctus’: komen letterlijk van de eigen menukaart, niet verzonnen.
 - **Één foto twee keer:** `team-tap` op home en op Beermonday/werken-bij (andere context, beperkt fotoaanbod).
+
+## Bewegen en reageren (UX-ronde 25-12-2026)
+
+De regel: beweging laat zien waar iets vandaan komt of heen gaat, duurt korter dan een halve seconde en houdt je nooit op. Met ‘minder beweging’ op telefoon of computer staat alles stil.
+
+| Wat je doet | Wat je ziet | Waar |
+|---|---|---|
+| Naar een andere pagina | De kop blijft staan, de rest maakt in een kwart seconde plaats. Klik je op een kaart met een foto, dan groeit die uit tot de grote foto van de volgende pagina; terug krimpt hij weer naar zijn kaart. | `css/layout.css` (`@view-transition`), `js/modules/overgang.js`. Kaarten: `data-overgang`; de grote foto: klasse `vt-beeld` (hooguit één per pagina) |
+| Een link aanwijzen of aantikken | De volgende pagina wordt alvast opgehaald | regels in `scripts/build.mjs` (`vooruit`) |
+| Klikken als het laden even duurt | Na 0,12 s loopt er een lijntje onder in de knop waar je op klikte | `aria-busy`, `css/components.css` |
+| Menu op de telefoon | Groeit als een cirkel uit de menuknop en gaat daar weer in terug. Kies je iets, dan kleurt dat goud en blijft het menu staan tot de nieuwe pagina er is. | `js/modules/navigatie.js` |
+| Op een foto tikken | De foto groeit vanaf zijn plek; vegen, knoppen of pijltjestoetsen bladeren | `src/templates/fotos.mjs`, `js/modules/fotos.js` |
+| ‘Kijk rond’ (360°) | Idem, en de 360°-foto neemt het naadloos over | `js/modules/rondkijken.js` |
+
+Een browser die een overgang niet kent (Firefox), opent de pagina gewoon.
+
+**Hover:** een streep onder een titel van meer regels raakte de regel eronder. Titels kleuren nu (`.titellink`); strepen staan alleen nog onder losse links in een zin. Een kaart met een foto is in zijn geheel aan te klikken (`.kaart`).
+
+## Formulieren
+
+- **Alleen vragen wat nodig is.** Verplicht: datum, aantal, waarvoor, naam en e-mail. Bij de rest staat ‘(optioneel)’.
+- **Twee groepen met een titel:** ‘Je plannen’ (makkelijk, dus eerst) en ‘Je gegevens’. Wat bij elkaar hoort, staat bij elkaar: datum naast tijd. De ruimte binnen een groep is kleiner dan ertussen.
+- **Eén signaal per fout:** één zin, bij het veld zelf, die zegt wat je moet doen. Geen lijst onderaan en geen schudbeweging meer.
+- **Op het goede moment:** een ingevuld veld dat niet klopt hoor je zodra je verdergaat; een leeg veld pas bij het versturen. De melding verdwijnt zodra het klopt.
+- **Label altijd boven het veld**, nooit alleen als voorbeeldtekst erin. Voorbeelden herhalen niet wat je hierboven al invulde.
+- **Kiezen in plaats van typen** waar het kan (‘Waarvoor?’ met knoppen), en het juiste toetsenbord op de telefoon.
+- **De knop zegt wat er gebeurt** (‘Vraag De Kluis aan’) en is de enige hoofdknop in beeld: de zwevende reserveerknop gaat bij een formulier weg.
+- Techniek: `src/templates/velden.mjs` + `js/lib/velden.js`, gedeeld door de aanvragen en de nieuwsbrief.
+
+## Eén keer zeggen
+
+Bij elk onderdeel één plek die het vertelt; de rest verwijst. Datum en titel van een evenement staan niet meer dubbel, tijden staan op Contact in één tabel met één zin over de keuken, en de vergelijking van de drie groepsplekken staat alleen op `/groepen/`.
 
 ## Toegankelijkheid in het ontwerp
 
