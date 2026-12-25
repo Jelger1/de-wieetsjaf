@@ -150,16 +150,26 @@ test('de volgende pagina wordt alvast opgehaald, maar reserveren, foto’s en he
   expect(antwoord.headers()['content-security-policy']).toContain(`'sha256-${hash}'`);
 });
 
-test('bij het aanvraagformulier staat er geen tweede hoofdknop in beeld', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'de zwevende knop is er alleen op een breed scherm');
+test('gondel: na een klik op de foto staat hij eerst even stil, daarna begint de video', async ({ page }, info) => {
+  test.skip(!info.project.name.includes('chromium'), 'alleen Chromium meldt wanneer een video wordt opgehaald');
   await blokkeerExtern(page);
-  await page.goto('/de-kluis/');
-  const zwevend = page.locator('[data-zwevend-reserveer]');
-  await page.mouse.move(600, 500);
-  await page.mouse.wheel(0, 900);
-  await expect(zwevend).toHaveClass(/is-zichtbaar/);
-  await page.locator('#aanvragen form').scrollIntoViewIfNeeded();
-  await expect(zwevend).not.toHaveClass(/is-zichtbaar/);
+  // Hoeveel tijd zit er tussen 'de pagina is geladen' en het ophalen van de video?
+  const wacht = () => page.evaluate(() => {
+    const video = performance.getEntriesByType('resource').find((r) => r.name.includes('/assets/video/'));
+    return video ? Math.round(video.startTime - performance.getEntriesByType('navigation')[0].loadEventEnd) : null;
+  });
+  const klaar = () => expect.poll(async () => await wacht() !== null, { timeout: 10_000 }).toBe(true);
+  await page.goto('/');
+  // Op de foto, niet op de knop 'Kies en reserveer': die gaat meteen naar de keuze, voorbij de video
+  await page.locator('a.fotodoel[href="/arrangementen/alpine-gondel-dining/"]').first().click();
+  await expect(page).toHaveURL(/\/alpine-gondel-dining\/$/);
+  await klaar();
+  expect(await wacht()).toBeGreaterThan(1700);
+  // Kom je er rechtstreeks binnen, dan hoeft dat wachten niet
+  await page.goto('about:blank');
+  await page.goto('/arrangementen/alpine-gondel-dining/');
+  await klaar();
+  expect(await wacht()).toBeLessThan(1500);
 });
 
 // Safari liep vast als het menu dichtging terwijl de overgang naar de volgende pagina al bezig was. Dat gebeurde alleen

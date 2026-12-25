@@ -39,7 +39,7 @@ ${paginakop(ctx, {
         <div><dt>Rolstoel</dt><dd>De zaal is bereikbaar met een rolstoel</dd></div>
       </dl>
     </div>
-    ${fotoLink('zaal-bar', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 28rem, 92vw' })}
+    ${fotoLink('zaal-tafel', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 28rem, 92vw' })}
   </div>
 </section>
 

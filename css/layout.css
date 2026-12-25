@@ -2,14 +2,14 @@
 
 .container { width: 100%; max-width: calc(var(--max) + 2 * var(--goot)); margin-inline: auto; padding-inline: var(--goot); }
 .container--smal { max-width: calc(52rem + 2 * var(--goot)); }
-.sectie { padding-block: var(--sectie); }
+.sectie { padding-block: var(--sectie); scroll-margin-top: calc(-1 * var(--sprong)); }
 .sectie--krap { padding-block: calc(var(--sectie) * 0.6); }
 .sectie--compact { padding-block: calc(var(--sectie) * 0.75); }
 /* Direct na een paginakop (met lijn eronder) is minder lucht nodig */
 .paginakop + .sectie:not(.donker) { padding-top: clamp(2rem, 1.3rem + 2.6vw, 3.75rem); }
 /* Twee stukken op dezelfde ondergrond na elkaar: één keer lucht ertussen in plaats van twee keer.
    .vlak = een stuk met een eigen kleur (beige paneel); dat houdt net als .donker zijn eigen lucht. */
-:is(.sectie, .sectie--krap):not(.donker, .vlak) + :is(.sectie, .sectie--krap):not(.donker, .vlak) { padding-top: 0; }
+:is(.sectie, .sectie--krap):not(.donker, .vlak) + :is(.sectie, .sectie--krap):not(.donker, .vlak) { padding-top: 0; scroll-margin-top: 0; }
 .stapel > * + * { margin-top: var(--s-4); }
 .stapel-l > * + * { margin-top: var(--s-6); }
 
@@ -18,14 +18,15 @@
    omhoog gaat en donkerder wordt. Ga je terug (.is-terug, gezet door het kleine script in de <head>), dan schuift het
    vel er weer af en ligt de vorige pagina eronder. De kop en de actiebalk blijven staan.
    Klik je op een kaart met een foto, dan reist die foto mee naar zijn plek op het nieuwe vel (.vt-beeld, zie
-   js/modules/overgang.js). Browsers die dit niet kennen (Firefox), openen de pagina gewoon. */
+   js/modules/overgang.js). Het ronde logo op de rand van zo'n foto (zegel) gaat mee, anders ligt het eronder. Browsers die dit niet kennen (Firefox), openen de pagina gewoon. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .site-kop { view-transition-name: kop; }
   .actiebalk { view-transition-name: balk; }
   .navpaneel { view-transition-name: menu; }
   .vt-beeld { view-transition-name: beeld; }
-  .is-terug .vt-beeld { view-transition-name: none; }
+  .naadblok:has(> .vt-beeld) .naadblok__logo { view-transition-name: zegel; }
+  .is-terug .vt-beeld, .is-terug .naadblok .naadblok__logo { view-transition-name: none; }
 }
 ::view-transition { background: var(--c-bosgroen); pointer-events: none; }
 ::view-transition-group(*) { animation-duration: var(--duur-vel); animation-timing-function: var(--ease-vel); }
@@ -39,16 +40,16 @@
 ::view-transition-old(root) { animation: vel-onder var(--duur-vel) var(--ease-vel) both; }
 /* De gescheurde rand is een lijn in de stylesheet zelf (scripts/build.mjs): een plaatje kan te laat binnenkomen */
 ::view-transition-new(root), .is-terug::view-transition-old(root) { clip-path: var(--vel-rand); }
-::view-transition-new(root), ::view-transition-new(beeld):only-child { animation: vel-op var(--duur-vel) var(--ease-vel) both; }
-.is-terug::view-transition-old(root), .is-terug::view-transition-old(beeld):only-child { z-index: 1; animation: vel-af var(--duur-vel) var(--ease-vel) both; }
+::view-transition-new(root), ::view-transition-new(beeld):only-child, ::view-transition-new(zegel):only-child { animation: vel-op var(--duur-vel) var(--ease-vel) both; }
+.is-terug::view-transition-old(root), .is-terug::view-transition-old(beeld):only-child, .is-terug::view-transition-old(zegel):only-child { z-index: 1; animation: vel-af var(--duur-vel) var(--ease-vel) both; }
 .is-terug::view-transition-new(root) { clip-path: none; animation: vel-vrij var(--duur-vel) var(--ease-vel) both; }
 /* Koos je iets in het mobiele menu, dan ligt het nieuwe vel er al onder als het menu zich terugtrekt in zijn knop */
 ::view-transition-old(menu):only-child { animation: menu-weg 400ms var(--ease-weg) both; }
 @keyframes menu-weg { from { clip-path: circle(150vmax at var(--menuknop)); } 25% { clip-path: circle(100vmax at var(--menuknop)); } to { clip-path: circle(0 at var(--menuknop)); } }
 /* De foto: de oude blijft staan tot de nieuwe eroverheen is gekomen, zodat er geen leeg vlak tussen zit */
-::view-transition-old(beeld), ::view-transition-new(beeld) { width: 100%; height: 100%; object-fit: cover; overflow: clip; mix-blend-mode: normal; }
-::view-transition-old(beeld) { animation: none; }
-::view-transition-new(beeld) { animation: komt-over 200ms ease 160ms both; }
+::view-transition-old(beeld), ::view-transition-new(beeld), ::view-transition-old(zegel), ::view-transition-new(zegel) { width: 100%; height: 100%; object-fit: cover; overflow: clip; mix-blend-mode: normal; }
+::view-transition-old(beeld), ::view-transition-old(zegel) { animation: none; }
+::view-transition-new(beeld), ::view-transition-new(zegel) { animation: komt-over 200ms ease 160ms both; }
 @keyframes vel-op { from { transform: translateY(100vh); } }
 @keyframes vel-af { to { transform: translateY(100vh); } }
 @keyframes vel-onder { to { opacity: 0.45; transform: translateY(-7vh); } }
@@ -56,8 +57,8 @@
 @keyframes komt-over { from { opacity: 0; } }
 
 /* ------------------------------------------------------------ Kop ------- */
-/* De kop plakt bovenaan. js/modules/kop.js schuift hem weg bij naar beneden scrollen (ease-in, kort)
-   en laat hem terugkomen bij bewust omhoog scrollen (ease-out). */
+/* De kop plakt bovenaan. Op telefoon en tablet schuift js/modules/kop.js hem weg bij naar beneden scrollen (ease-in,
+   kort) en laat hem terugkomen bij bewust omhoog scrollen (ease-out). Op de computer blijft hij staan. */
 .site-kop {
   position: sticky; top: 0;
   z-index: 20;
@@ -207,29 +208,11 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
   .actiebalk a.actiebalk__reserveer:active { background: #c09440; }
   .actiebalk a:focus-visible { outline-color: var(--c-creme); outline-offset: -4px; }
   .actiebalk__reserveer:focus-visible { outline-color: var(--c-bosgroen) !important; }
-  /* Bij een aanvraagformulier schuift de balk weg (js/modules/zwevend.js) */
+  /* Bij een aanvraagformulier en de keuze voor een gondel schuift de balk weg (js/modules/actiebalk.js) */
   .actiebalk { transition: transform var(--duur-scherm) var(--ease-uit), visibility 0s; }
   .actiebalk.is-weg { transform: translateY(100%); visibility: hidden; transition: transform var(--duur-weg) var(--ease-in), visibility 0s linear var(--duur-weg); }
   body { padding-bottom: calc(var(--balk-hoogte) + env(safe-area-inset-bottom)); }
 }
-
-/* Desktop: Reserveer-knop rechtsonder zodra je voorbij de bovenkant bent gescrold (js/modules/zwevend.js).
-   Hij schuift vanaf de onderrand binnen (ease-out) en gaat sneller weer weg (ease-in). */
-.zwevend-reserveer { display: none; }
-@media (min-width: 68.76rem) {
-  .zwevend-reserveer {
-    display: block; position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem); z-index: 25;
-    opacity: 0; visibility: hidden; transform: translateY(0.75rem); pointer-events: none;
-    transition: opacity var(--duur-weg) var(--ease-in), transform var(--duur-weg) var(--ease-in), visibility 0s linear var(--duur-weg);
-  }
-  .zwevend-reserveer.is-zichtbaar {
-    opacity: 1; visibility: visible; transform: none; pointer-events: auto;
-    transition: opacity var(--duur-scherm) var(--ease-uit), transform var(--duur-scherm) var(--ease-uit), visibility 0s;
-  }
-  .zwevend-reserveer__knop { box-shadow: 0 6px 20px rgb(17 39 27 / 0.28), 0 1px 3px rgb(17 39 27 / 0.2); }
-  .zwevend-reserveer__knop:focus-visible { outline-color: var(--c-bosgroen); }
-}
-.nav-open .zwevend-reserveer { display: none; }
 
 /* ------------------------------------------------------------ Voet ------ */
 .site-voet { background: var(--c-bosgroen); color: var(--c-creme); padding-block: var(--s-8) var(--s-6); }

@@ -115,6 +115,8 @@
 .gondel-optie--uitgelicht .gondel-optie__punten li::before { background: var(--c-goud); }
 .gondel-optie__punten li:first-child { font-weight: 700; }
 .gondel-optie__actie { margin-top: auto; padding-top: var(--s-4); display: grid; gap: var(--s-3); }
+/* Onder elkaar (telefoon) staan de knoppen vóór de lijst: tik je op 'Reserveer', dan zie je ze meteen */
+@media (max-width: 51.99rem) { .gondel-optie__actie { order: 1; margin-top: 0; padding-top: var(--s-2); } .gondel-optie__punten { order: 2; margin-top: var(--s-4); } }
 .gondel-wisselen { max-width: 46rem; margin: var(--s-7) auto 0; display: grid; gap: var(--s-2); }
 
 /* Wat ligt er op de Alpenplank? (donker) · Goed om te weten · Zo ziet het eruit */
@@ -148,7 +150,7 @@
   .impressie__raster .foto { aspect-ratio: var(--v); height: auto; }
 }
 /* Nieuwsbrief: aanmeldblok (onder de agenda) */
-.nieuwsbrief { scroll-margin-top: 1rem; background: var(--c-paneel); }
+.nieuwsbrief { background: var(--c-paneel); }
 .nieuwsbrief .knoppen { margin-top: var(--s-2); }
 .nieuwsbrief__raster { display: grid; gap: var(--s-5) var(--s-8); align-items: start; }
 @media (min-width: 62rem) { .nieuwsbrief__raster { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
@@ -336,7 +338,7 @@
 .fridge-cta__binnen > * { margin: 0; }
 
 /* De Kluis */
-.kluis-aanvraag { background: var(--c-paneel); scroll-margin-top: 1rem; }
+.kluis-aanvraag { background: var(--c-paneel); }
 /* Twee groepen met een titel. Binnen een groep staan de velden dichter bij elkaar dan de groepen onderling. */
 .aanvraag { display: grid; gap: var(--s-6); margin-top: var(--s-5); container-type: inline-size; }
 .aanvraag__groep { display: grid; gap: var(--s-4); }

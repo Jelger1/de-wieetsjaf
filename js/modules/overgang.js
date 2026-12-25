@@ -30,8 +30,11 @@ export function initOvergang() {
   const pad = (url) => { try { return new URL(url).pathname; } catch { return null; } };
   const hoortBij = (url) => kaart && url && pad(kaart.url) === pad(url) && inBeeld(kaart.foto);
   const grote = () => [...document.querySelectorAll('.vt-beeld')];
-  const geef = (el) => { for (const x of [...grote(), kaart?.foto]) if (x) x.style.viewTransitionName = x === el ? 'beeld' : 'none'; };
-  const herstel = () => { for (const x of [...grote(), kaart?.foto]) if (x) x.style.viewTransitionName = ''; };
+  // Het ronde logo op de rand van een foto reist mee: anders schuift de foto eroverheen en is het half weg
+  const zegel = (foto) => foto.closest('.naadblok')?.querySelector('.naadblok__logo');
+  const noem = (foto, beeld, logo) => { foto.style.viewTransitionName = beeld; const z = zegel(foto); if (z) z.style.viewTransitionName = logo; };
+  const geef = (el) => { for (const x of [...grote(), kaart?.foto]) if (x) noem(x, ...(x === el ? ['beeld', 'zegel'] : ['none', 'none'])); };
+  const herstel = () => { for (const x of [...grote(), kaart?.foto]) if (x) noem(x, '', ''); };
 
   addEventListener('pageswap', (e) => {
     if (!e.viewTransition) return;

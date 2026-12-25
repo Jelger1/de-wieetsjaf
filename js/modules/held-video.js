@@ -1,9 +1,12 @@
 // Stille, rondlopende video bovenaan een pagina (gondelpagina), over een foto heen. Geen bediening: alleen een loop.
 // - Start pas als de pagina helemaal geladen is, zodat de foto, teksten en knoppen eerst komen.
+// - Klikte je op de site op de foto van de gondel, dan reist die foto mee naar deze pagina (js/modules/overgang.js).
+//   Dan staat hij hier eerst even stil. Begint de video meteen, dan springt het beeld dat je net aanklikte weg.
 // - Niet bij 'minder beweging' (systeeminstelling) of databesparing: dan blijft de foto staan.
 // - De video komt pas in beeld als hij echt speelt (zacht invagen), dus nooit een zwart vlak.
 // - Buiten beeld pauzeert hij (scheelt batterij en data); terug in beeld speelt hij verder.
 
+const EVEN_STIL = document.referrer.startsWith(`${location.origin}/`) ? 1800 : 0; // milliseconden
 const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
 
 for (const blok of rustig ? [] : document.querySelectorAll('[data-held-video]')) {
@@ -42,7 +45,7 @@ for (const blok of rustig ? [] : document.querySelectorAll('[data-held-video]'))
     }, { threshold: 0.1 }).observe(blok);
   }
 
-  const start = () => { geladen = true; speel(); };
+  const start = () => setTimeout(() => { geladen = true; speel(); }, EVEN_STIL);
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start, { once: true });
 }

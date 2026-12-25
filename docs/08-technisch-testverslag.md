@@ -155,6 +155,24 @@ Snelheid (Lighthouse, telefoon, homepage): 86 tot 88. De versie van die ochtend 
 
 De lokale voorbeeldsite is sindsdien alleen op de eigen computer te openen. Met `npm run dev -- --netwerk` ook op een telefoon in hetzelfde netwerk; Windows kan dan om toestemming vragen (firewall).
 
+### Nakijkronde en nieuwe overgang (25-12-2026, avond)
+
+De hele site is nog twee keer met een frisse blik nagelopen (telefoon, computer, teksten), en elke vondst is daarna tegengesproken. De belangrijkste:
+
+| Gevonden | Wat er nu gebeurt |
+|---|---|
+| De overgang tussen pagina's was zo zacht dat je hem niet zag | De nieuwe pagina schuift als een vel met een gescheurde rand over de vorige; een aangeklikte foto reist mee |
+| Zoeken op ‘pinda’ of ‘noten’ gaf ‘Geen gerechten gevonden’, alsof er niets in zit | Er staat dat je dat aan ons moet vragen, met het telefoonnummer |
+| Op Groepen, De zaal en De Kluis opende de vaste knop een gewone tafel | De knop heet daar ‘Aanvragen’ en gaat naar het formulier |
+| Op de telefoon bracht ‘Reserveer’ op de gondelpagina je bij een kaart zonder knop in beeld; nog eens tikken deed niets | De knoppen staan daar vóór de lijst en de balk schuift weg |
+| Bij de lunchtijden stond niet dat de zaak op maandag pas om 12.00 uur opent | Staat er nu bij op de homepage, de menukaart en Contact |
+| Het vinkje ‘Vegetarisch’ verborg alle desserts zonder uitleg | Er staat bij dat de kaart daar geen V heeft en dat je het kunt vragen |
+| Het formulier op Groepen zei niet voor welke plek het is | De titel zegt ‘in de zaak’, met links naar de zaal en De Kluis |
+| Na een sprong stond er nog een strook van het vorige stuk boven | Je landt precies op het stuk |
+| ‘Walk-in’ en ‘e-mailadres’ braken soms af na het streepje | Ze blijven heel |
+
+Ook weg: de zwevende reserveerknop op de computer. De kop met het menu en ‘Reserveer’ blijft daar nu staan.
+
 ## 9. Zelf opnieuw testen
 
 ```bash

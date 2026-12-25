@@ -60,15 +60,15 @@ export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'kn
   return `<a class="${klasse}" href="${esc(href)}" data-reserveer${service ? ` data-service="${esc(service)}"` : ''}${bron ? ` data-bron="${esc(bron)}"` : ''}${aria ? ` aria-label="${esc(aria)}"` : ''} rel="noopener">${esc(tekst)}</a>`;
 }
 
-// Vaste Reserveer-knoppen (kop, actiebalk, zwevend). Een pagina met een eigen reservering (gondel, kerstmenu, High Wine)
+// Vaste Reserveer-knoppen (kop, actiebalk). Een pagina met een eigen reservering (gondel, kerstmenu, High Wine)
 // geeft reserveerAnker mee, zodat niemand daar per ongeluk een gewone tafel boekt:
 //  - { service }: er is één dienst, dus de knoppen openen meteen die dienst;
 //  - { href }: er valt iets te kiezen (dag of optie), dus ze springen naar de knoppen op de pagina.
-// 'tekst' vervangt de tekst van de zwevende knop. De korte knoppen (kop, actiebalk) blijven 'Reserveer', of worden 'kort'
-// als er op die pagina niets te reserveren valt ('Aanvragen' bij De Kluis). Ze krijgen de volle tekst als naam voor schermlezers.
+// Ze blijven 'Reserveer' heten, of 'kort' als er op die pagina niets te reserveren valt ('Aanvragen' bij De Kluis).
+// 'tekst' is de volle naam, voor schermlezers.
 function vasteReserveerKnop(ctx, anker, opts) {
   if (!anker) return reserveerKnop(ctx, opts);
-  const tekst = opts.bron === 'zwevend' ? anker.tekst : anker.kort || opts.tekst;
+  const tekst = anker.kort || opts.tekst;
   const aria = tekst === anker.tekst ? '' : anker.tekst;
   if (anker.service) return reserveerKnop(ctx, { ...opts, tekst, aria, service: anker.service });
   return `<a class="${opts.klasse}" href="${esc(anker.href)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(tekst)}</a>`;
@@ -126,7 +126,7 @@ const dagenSamen = (tijden) => WEEKVOLGORDE.reduce((rijen, d) => {
 const dagKort = (d) => DAGNAMEN[d].slice(0, 2);
 
 // Op de telefoon toont de voet alleen wat niet in het menu staat (.in-menu gaat daar uit): het menu is er altijd één tik weg.
-function voet(ctx, pad = '', anker = null, zwevend = true) {
+function voet(ctx, pad = '', anker = null) {
   const s = ctx.site;
   const afwijkingen = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
   const j = s.juridisch;
@@ -214,8 +214,7 @@ function voet(ctx, pad = '', anker = null, zwevend = true) {
   <a href="tel:${s.telefoon.e164}">${icoon('telefoon')}<span>Bel</span></a>
   <a href="${esc(s.routeUrl)}" rel="noopener">${icoon('route')}<span>Route</span></a>
   ${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer', klasse: 'actiebalk__reserveer', bron: 'actiebalk' })}
-</nav>
-${pad === '/reserveren/' || !zwevend ? '' : `<div class="zwevend-reserveer" data-zwevend-reserveer>${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer een tafel', klasse: 'knop knop--goud zwevend-reserveer__knop', bron: 'zwevend' })}</div>`}`;
+</nav>`;
 }
 
 /**
@@ -280,7 +279,7 @@ ${kop(ctx, p.actief || p.pad, p.reserveerAnker)}
 <main id="inhoud" tabindex="-1"${metFotos ? ' data-fotos' : ''}>
 ${p.inhoud}
 ${metFotos ? fotosKijker() : ''}</main>
-${voet(ctx, p.pad, p.reserveerAnker, p.zwevend !== false)}
+${voet(ctx, p.pad, p.reserveerAnker)}
 ${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="/js/meta-pixel.js?v=${ctx.versie}" data-pixel="${esc(ctx.metaPixel.id)}" data-domeinen="${esc((ctx.metaPixel.domeinen || []).join(','))}"></script>
 ` : ''}${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
 </body>

@@ -1,6 +1,6 @@
 import { esc, html, picture, icoon, fmtEuro, slug } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
-import { gerechtenLijst, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
+import { gerechtenLijst, vegVan, kaartkopTijd, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
 import { menuJsonLd } from '../templates/seo.mjs';
 
 const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails', kids: null, desserts: 'gerecht-dessert' };
@@ -44,6 +44,9 @@ export default function menukaart(ctx) {
   // Een kaart zonder gerechten (alles tijdelijk weg) verdwijnt ook uit de navigatie
   const kaarten = m.kaarten.filter((k) => k.groepen.some((g) => itemsVan(m, g).length));
   const later = keukenLatereDag(ctx.tijden);
+  // Bij deze groepen verwacht een vegetariër iets, maar op de kaart staat (nog) bij geen enkel gerecht een V.
+  // Zet de keuken er een V bij (beheer), dan verdwijnt de zin vanzelf.
+  const zonderV = ['desserts-items', 'extras'].map((id) => kaarten.flatMap((k) => k.groepen).find((g) => g.id === id)).filter((g) => g && itemsVan(m, g).length && !itemsVan(m, g).some((i) => vegVan(i))).map((g) => esc(g.titel.toLowerCase()));
   const kruimel = [{ label: 'Menukaart', href: '/menukaart/' }];
   const tel = `<a href="tel:${ctx.site.telefoon.e164}">${esc(ctx.site.telefoon.weergave)}</a>`;
 
@@ -72,6 +75,7 @@ ${paginakop(ctx, {
       <p class="klein" data-menuteller></p>
       <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
       <p data-menumelding="vegkan" hidden>Bij V* maken we het gerecht vegetarisch als je erom vraagt.</p>
+      ${zonderV.length ? `<p data-menumelding="zonderv" hidden>Bij de ${zonderV.join(' en ')} staat op onze kaart geen V. Vraag ons gerust wat vegetarisch is.</p>` : ''}
       <p data-menumelding="drank" hidden>Drankjes staan niet op deze kaart. De bieren zie je op de <a href="/bierkaart/">bierkaart</a>. Wil je weten welke wijnen of cocktails we hebben? Vraag het in de zaak of bel ${tel}.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Bel ons op ${tel} of zet het bij je reservering, dan houden we er rekening mee.</p>
     </div>
@@ -93,7 +97,7 @@ ${paginakop(ctx, {
   ${kaarten.map((k) => html`
   <section class="menudeel" id="${k.id}" aria-labelledby="k-${k.id}">
     <header class="menudeel__kop">
-      <h2 class="kaartkop" id="k-${k.id}"><span class="kaartkop__woord">${esc(k.titel)}</span>${k.tijden ? `<span class="kaartkop__tijd">${esc(k.tijden)}</span>` : ''}</h2>
+      <h2 class="kaartkop" id="k-${k.id}"><span class="kaartkop__woord">${esc(k.titel)}</span>${kaartkopTijd(ctx.tijden, k.id)}</h2>
       ${BEELD[k.id] ? picture(BEELD[k.id], { klasse: 'foto foto--43 menudeel__foto geen-print', sizes: '(min-width: 64rem) 14rem, 40vw' }) : ''}
     </header>
     ${sprongen(m, k)}
@@ -131,6 +135,5 @@ ${paginakop(ctx, {
     modules: ['menukaart'],
     ogBeeld: '/assets/og/og-menukaart.jpg',
     bodyKlasse: 'pagina-menukaart',
-    zwevend: false, // die knop zou over de prijzen liggen; hier staat hij in de balk met Lunch, Diner en Borrel
   });
 }

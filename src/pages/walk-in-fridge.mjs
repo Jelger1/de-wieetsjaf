@@ -21,7 +21,7 @@ ${paginakop(ctx, {
 <section class="sectie rondkijken-sectie" id="rondkijken" aria-labelledby="rondkijken-titel">
   <div class="container">
     <h2 id="rondkijken-titel">Kijk rond in de fridge</h2>
-    ${rondkijken('fridge', { laden: 'eager', prioriteit: true, overgang: true })}
+    ${rondkijken('fridge', { laden: 'eager', prioriteit: true })}
   </div>
 </section>
 

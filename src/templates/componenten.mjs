@@ -67,6 +67,17 @@ export function kaartTijd(tijden, id) {
   const t = tijden.kaarten?.[id];
   return t ? `van ${fmtTijd(t[0])} tot ${fmtTijd(t[1])} uur` : '';
 }
+/** 'op maandag vanaf 12.00 uur' als de keuken op één dag pas opengaat na het begin van deze kaart; anders leeg */
+export function kaartLatereDag(tijden, id) {
+  const start = tijden.kaarten?.[id]?.[0];
+  const later = start ? WEEKVOLGORDE.filter((d) => tijden.keuken[d]?.[0] > start) : [];
+  return later.length === 1 ? `op ${DAGNAMEN[later[0]].toLowerCase()} vanaf ${fmtTijd(tijden.keuken[later[0]][0])} uur` : '';
+}
+/** De tijd naast het grote woord (LUNCH, DINER) op de homepage en de menukaart. Bij de lunch staat de uitzondering eronder. */
+export function kaartkopTijd(tijden, id) {
+  const t = tijden.kaarten?.[id], later = id === 'lunch' && kaartLatereDag(tijden, id);
+  return t ? `<span class="kaartkop__tijd">${fmtBereik(t)}${later ? ` <small>${later}</small>` : ''}</span>` : '';
+}
 
 /**
  * Feestdagen en andere afwijkende dagen als rustige lijst: dag, datum, open of gesloten. Bewust zonder iconen, losse
@@ -138,6 +149,9 @@ function agendaMeta(e) {
   return `<p class="agenda__meta${zichtbaar ? ' puntregel' : ' sr-only'}">${datum ? `<span class="sr-only" data-bm="datumtekst">${esc(datum)}, </span>` : ''}${zichtbaar}</p>`;
 }
 
+/** De korte tekst zonder de prijs aan het eind, want die staat in de lijst al op de regel erboven. */
+const zonderPrijs = (e) => (e.prijs && e.kort?.endsWith(` ${e.prijs}.`) ? e.kort.slice(0, -(e.prijs.length + 2)) : e.kort);
+
 export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
   const d = datumDelen(e.start);
   const eindDelen = e.eind && !e.eindOnbekend && e.eind.slice(0, 10) !== e.start.slice(0, 10) ? datumDelen(e.eind) : null;
@@ -153,7 +167,7 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
     <div class="agenda__tekst">
       <${kop}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
       ${agendaMeta(e)}
-      ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p>${isUitverkocht(e) ? '' : `<p><a class="tekstlink" href="${evenementLink(e)}">Alles over ${esc(e.titel)}</a></p>`}</details>` : ''}
+      ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(zonderPrijs(e))}</p>${isUitverkocht(e) ? '' : `<p><a class="tekstlink" href="${evenementLink(e)}">Alles over ${esc(e.titel)}</a></p>`}</details>` : ''}
     </div>
     ${knop && (e.reserveren?.verplicht || isUitverkocht(e)) ? `<div class="agenda__actie">${isUitverkocht(e) ? uitverkochtLabel() : reserveerLink(ctx, e)}</div>` : ''}
   </li>`;

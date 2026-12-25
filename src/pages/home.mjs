@@ -1,8 +1,7 @@
 import { esc, html, picture, icoon, hoofdletter } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, isUitverkocht, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, kaartLatereDag, kaartkopTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, isUitverkocht, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
-import { fmtBereik } from '../../js/modules/tijden.js';
 import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
@@ -25,8 +24,8 @@ export default function home(ctx) {
   const lunch = kies(['zuurvlees', 'Wieëtsjaf burger'], ['classics']);
   const diner = kies(['eend', 'zeewolf', 'gnocchi'], ['specials', 'vis', 'vegetarisch', 'vlees']);
   const plankje = m.kaarten.flatMap((k) => k.groepen).find((g) => g.id === 'lunchplankje');
-  const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${ctx.tijden.kaarten[id] ? `<span class="kaartkop__tijd">${fmtBereik(ctx.tijden.kaarten[id])}</span>` : ''}</p>
-        <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}</h3>`;
+  const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${kaartkopTijd(ctx.tijden, id)}</p>
+        <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}${kaartLatereDag(ctx.tijden, id) ? `, ${kaartLatereDag(ctx.tijden, id)}` : ''}</h3>`;
   const bieren = bierLijstStatisch(ctx, { max: 6, compact: true }); // leeg zolang Untappd niet is gekoppeld
   const agenda = komendeEvenementen(ctx).filter((e) => !isUitverkocht(e)).slice(0, 4);
   const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && x.afbeeldingen?.[0] && (!x.tot || x.tot >= ctx.vandaag));
@@ -123,7 +122,7 @@ ${seizoen ? html`
 </section>
 
 <section class="sectie fridgeblok donker" aria-labelledby="fridge-titel" data-meetzone="home-fridge">
-  <div class="container fridgeblok__raster" data-overgang>
+  <div class="container fridgeblok__raster">
     <div class="fridgeblok__beelden">
       ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, (min-width: 48rem) 38vw, 80vw' })}
       ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, (min-width: 48rem) 20vw, 40vw' })}

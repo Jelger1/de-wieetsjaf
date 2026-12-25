@@ -49,6 +49,7 @@ function pasToe() {
   meldingen.allergie.hidden = over !== 'allergie';
   meldingen.drank.hidden = over !== 'drank' || alleenUitgelicht;
   meldingen.vegkan.hidden = !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*') || !(alleenVeg || woorden.some((w) => /^veg/.test(w)));
+  if (meldingen.zonderv) meldingen.zonderv.hidden = !(alleenVeg || woorden.some((w) => /^veg/.test(w)));
   teller.textContent = filtert && !alleenUitgelicht && !over ? `${n} van ${gerechten.length} gerechten` : '';
   leeg.textContent = `Geen gerechten gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
   leeg.hidden = n > 0 || alleenUitgelicht || Boolean(over);

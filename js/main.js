@@ -2,7 +2,7 @@
 // zonder JavaScript werken links, navigatie en reserveren (via de directe Guestplan-link) gewoon.
 import { leesConfig } from './config.js';
 import { initNavigatie, initSubmenus } from './modules/navigatie.js';
-import { initZwevendReserveer } from './modules/zwevend.js';
+import { initActiebalk } from './modules/actiebalk.js';
 import { initKop } from './modules/kop.js';
 import { initOvergang } from './modules/overgang.js';
 import { initReserveren } from './modules/reserveren.js';
@@ -23,7 +23,7 @@ herkomst(); // op elke pagina: de eerste pagina van een bezoek weet waar iemand 
 initNavigatie();
 initSubmenus();
 initKop();
-initZwevendReserveer();
+initActiebalk();
 initOvergang();
 initReserveren(config);
 initOpeningsstatus(config);

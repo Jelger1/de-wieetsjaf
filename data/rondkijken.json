@@ -2,7 +2,7 @@
   "_uitleg": "360°-foto's (rondkijken) op /de-kluis/, /walk-in-fridge/ en /de-zaal/. 'extraFotos' = losse gewone foto's uit een 360°-beeld. 'bron' = het origineel van Filmerij in de map '360-foto's Filmerij' naast dit project (niet in de repository). Na een wijziging: python scripts/rondkijken.py. 'draai' en 'hoogte' zijn de kijkrichting bij het openen, in graden (draai 0 = midden van de panoramafoto). Het eerste standpunt is ook de gewone foto op de pagina.",
   "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" },
   "extraFotos": [
-    { "id": "zaal-bar", "bron": "DE_ZAAL1_360_FILMERIJ.jpg", "draai": 90, "hoogte": -4, "hoek": 43, "maat": [1200, 1500] },
+    { "id": "zaal-tafel", "bron": "DE_ZAAL1_360_FILMERIJ.jpg", "draai": -54, "hoogte": -10, "hoek": 62, "maat": [1200, 1500] },
     { "id": "kluis-tafel", "bron": "DE_KLUIS1_360_FILMERIJ.jpg", "draai": 177, "hoogte": -10, "hoek": 50, "maat": [1200, 1500] },
     { "id": "kluis-hek", "bron": "DE_KLUIS1_360_FILMERIJ.jpg", "draai": 26, "hoogte": -14, "hoek": 60, "maat": [1200, 1500] }
   ],

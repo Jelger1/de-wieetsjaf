@@ -105,3 +105,6 @@ Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
 | 60 | **High Wine:** tot wanneer mag je gratis annuleren, en hoe hoog is de aanbetaling? Staat nu nergens | Micha |
 | 61 | **Untappd** (in hun eigen beheer): zet ‘Tap bieren’ vooraan, geef de twee tabbladen ‘Beerfridge’ een eigen naam en haal de oude mededeling over WhatsApp weg | Micha |
 | 62 | **Evenement van twee dagen** (Wine in Bloom) staat voor Google als één evenement met een begin en een eind. Later eventueel als twee losse dagen | JelgersDesign |
+| 63 | **Loyaltyprogramma:** loopt het nog? Zo ja: hoe word je lid en waar zie je je punten? De voorwaarden staan online, maar nergens staat hoe je meedoet, en er staat ‘Holding De Wieetsjaf bv’ in. Loopt het niet meer, dan kan de pagina weg | Micha |
+| 64 | **Vegetarisch:** welke desserts, extra’s en het desembolletje mogen een V krijgen? En de Mini Pinsa Margherita? Zodra er een V bij staat, verdwijnt de melding op de menukaart vanzelf | Keuken |
+| 65 | **Foto van de zaal in gebruik:** nu staan er twee uitsneden uit de 360°-foto’s van een lege zaal. Een foto met mensen (een koor, een feest) zegt veel meer | JelgersDesign |

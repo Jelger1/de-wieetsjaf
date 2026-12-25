@@ -45,6 +45,7 @@
 .kaartkop { display: flex; align-items: flex-end; gap: var(--s-3); color: var(--c-olijf); }
 .kaartkop__woord { font-family: var(--f-display); font-size: var(--fs-display); line-height: 0.78; }
 .kaartkop__tijd { font-family: var(--f-display); font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.5rem); line-height: 1; padding-bottom: 0.15em; white-space: nowrap; }
+.kaartkop__tijd small { display: block; margin-top: 0.3em; font: 400 var(--fs-sm)/1.25 var(--f-tekst); color: var(--c-inkt); white-space: normal; text-wrap: balance; }
 
 .menudeel__groepen { display: grid; gap: var(--s-7); }
 @media (min-width: 64rem) {

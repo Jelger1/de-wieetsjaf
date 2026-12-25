@@ -1,6 +1,6 @@
 import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
-import { tijdenTabel, feestdagen, kaartTijd, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
+import { tijdenTabel, feestdagen, kaartTijd, kaartLatereDag, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
 import { restaurantJsonLd } from '../templates/seo.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
 
@@ -8,7 +8,8 @@ export default function contact(ctx) {
   const kruimel = [{ label: 'Contact', href: '/contact/' }];
   const s = ctx.site;
   const feest = feestdagen(ctx, { id: 'feestdagen', zone: 'contact-feestdagen', gewoon: '#openingstijden' });
-  const eten = [['lunch', 'lunch'], ['diner', 'diner']].filter(([id]) => ctx.tijden.kaarten[id]).map(([id, naam]) => `${naam} ${kaartTijd(ctx.tijden, id)}`).join(', ').replace(/^./, (c) => c.toUpperCase());
+  const later = kaartLatereDag(ctx.tijden, 'lunch');
+  const eten = [['lunch', 'Lunch', later], ['diner', 'Diner']].filter(([id]) => ctx.tijden.kaarten[id]).map(([id, naam, extra]) => ` ${naam} ${kaartTijd(ctx.tijden, id)}${extra ? `, ${extra}` : ''}.`).join('');
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Contact & openingstijden',
@@ -28,7 +29,7 @@ ${feest}
       <h2 class="kop-3">Openingstijden</h2>
       <p class="status" data-status="zaak" hidden></p>
       ${tijdenTabel(ctx.tijden, 'zaak')}
-      <p><strong>${keukenSamenvatting(ctx.tijden)}</strong>${keukenLatereDag(ctx.tijden) ? `, ${keukenLatereDag(ctx.tijden)}` : ''}.${eten ? ` ${eten}.` : ''}</p>
+      <p><strong>${keukenSamenvatting(ctx.tijden)}</strong>${!later && keukenLatereDag(ctx.tijden) ? `, ${keukenLatereDag(ctx.tijden)}` : ''}.${eten}</p>
     </div>
     <div class="contact__blok stapel" id="parkeren">
       <h2 class="kop-3">Parkeren en bereikbaarheid</h2>

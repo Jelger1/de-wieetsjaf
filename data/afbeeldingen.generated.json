@@ -119,7 +119,7 @@
   "fallback": "interieur-tap-400.jpg",
   "ratio": 1.5009
  },
- "zaal-bar": {
+ "zaal-tafel": {
   "varianten": [
    {
     "w": 480,
@@ -134,7 +134,7 @@
     "h": 1500
    }
   ],
-  "fallback": "zaal-bar-480.jpg",
+  "fallback": "zaal-tafel-480.jpg",
   "ratio": 0.8
  },
  "kluis-tafel": {

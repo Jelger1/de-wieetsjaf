@@ -109,7 +109,7 @@
      weggaan met ease-in en korter. Knoppen ~110 ms, panelen ~280 ms; niets boven de 500 ms. */
   --duur: 160ms;          /* hover, kleur */
   --duur-druk: 110ms;     /* knop indrukken */
-  --duur-scherm: 280ms;   /* menu, meldingen, zwevende knop: binnenkomen */
+  --duur-scherm: 280ms;   /* menu, meldingen, de balk onderin: binnenkomen */
   --duur-weg: 180ms;      /* hetzelfde: weggaan */
   --ease-uit: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);

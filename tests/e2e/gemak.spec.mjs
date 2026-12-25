@@ -170,3 +170,89 @@ test('een tijd, een datum en ’s avonds breken nooit af over twee regels', asyn
   }
   expect(los).toEqual([]);
 });
+
+test('een sprong op de pagina eindigt precies bij dat stuk, zonder reepje van het vorige erboven', async ({ page, isMobile }) => {
+  test.slow();
+  // Op de telefoon schuift de kop weg en begint het stuk bovenaan; op de computer blijft de kop staan en begint het eronder
+  const maten = [{ width: 390, height: 664 }, ...(isMobile ? [] : [{ width: 1440, height: 900 }])];
+  for (const maat of maten) {
+    await page.setViewportSize(maat);
+    for (const [pad, doel] of [['/groepen/', '#aanvragen'], ['/de-zaal/', '#aanvragen'], ['/de-kluis/', '#aanvragen'], ['/arrangementen/alpine-gondel-dining/', '#kiezen']]) {
+      await page.goto(pad);
+      await page.locator(`main a.knop[href="${doel}"]`).first().click();
+      await expect.poll(() => page.evaluate((d) => {
+        const kop = document.querySelector('.site-kop').getBoundingClientRect().bottom;
+        return Math.abs(Math.round(document.querySelector(d).getBoundingClientRect().top - Math.max(0, kop)));
+      }, doel), `${pad}${doel} op ${maat.width} px`).toBeLessThanOrEqual(1);
+      const kopWeg = await page.locator('.site-kop').evaluate((e) => e.getBoundingClientRect().bottom <= 0);
+      expect(kopWeg, `${pad} op ${maat.width} px`).toBe(maat.width < 1100);
+    }
+  }
+});
+
+test('telefoon: ‘Reserveer’ op de gondelpagina brengt je bij de knoppen, en de balk onderin gaat zolang weg', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 }); // een iPhone met de balken van Safari in beeld
+  await page.goto('/arrangementen/alpine-gondel-dining/');
+  const balk = page.locator('.actiebalk');
+  await expect(balk).toBeInViewport();
+  await balk.locator('.actiebalk__reserveer').click();
+  await expect(page.locator('.gondel-opties [data-reserveer]').first()).toBeInViewport({ ratio: 1 });
+  await expect(balk).not.toBeInViewport();
+  await page.evaluate(() => document.querySelector('.site-voet').scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(balk).toBeInViewport();
+});
+
+test('lunch begint op maandag later, en dat staat overal waar de lunchtijd staat', async ({ page }) => {
+  for (const [pad, plek] of [['/', '.eten__kaart'], ['/menukaart/', '#lunch'], ['/contact/', '#openingstijden']]) {
+    await page.goto(pad);
+    await expect(page.locator(plek).first(), pad).toContainText(/op maandag vanaf\s12\.00\suur/);
+  }
+});
+
+test('vegetarisch zoeken: er staat eerlijk bij dat de desserts en extra’s geen V hebben', async ({ page }) => {
+  await page.goto('/menukaart/');
+  const melding = page.locator('[data-menumelding="zonderv"]');
+  await expect(melding).toBeHidden();
+  await page.locator('label.filter').filter({ hasText: 'Vegetarisch' }).click();
+  await expect(melding).toBeVisible();
+  await expect(melding).toContainText('Vraag ons gerust wat vegetarisch is');
+  await page.locator('label.filter').filter({ hasText: 'Vegetarisch' }).click();
+  await expect(melding).toBeHidden();
+  await page.fill('[data-menuzoek]', 'vegetarisch');
+  await expect(melding).toBeVisible();
+  await page.fill('[data-menuzoek]', 'eend');
+  await expect(melding).toBeHidden();
+});
+
+test('groepen: het formulier zegt voor welke plek het is en wijst naar de andere twee', async ({ page }) => {
+  await page.goto('/groepen/');
+  const blok = page.locator('#aanvragen');
+  await expect(blok.locator('h2')).toHaveText('Vraag een plek in de zaak aan');
+  await expect(blok.getByRole('link', { name: 'Vraag de zaal aan' })).toHaveAttribute('href', '/de-zaal/#aanvragen');
+  await expect(blok.getByRole('link', { name: 'vraag De Kluis aan' })).toHaveAttribute('href', '/de-kluis/#aanvragen');
+});
+
+test('agenda: ‘Meer info’ herhaalt de prijs niet die er al boven staat', async ({ page }) => {
+  await page.goto('/agenda/');
+  const dubbel = await page.locator('.agenda__item').evaluateAll((items) => items.filter((li) => {
+    const prijs = [...li.querySelectorAll('.agenda__meta span')].map((s) => s.textContent.trim()).findLast((t) => t.includes('€'));
+    return prijs && li.querySelector('.agenda__meer p')?.textContent.trim().endsWith(`${prijs}.`);
+  }).map((li) => li.textContent.replace(/\s+/g, ' ').trim().slice(0, 80)));
+  expect(dubbel).toEqual([]);
+});
+
+test('‘walk-in’ en ‘e-mailadres’ breken nooit af, en de spatie ernaast blijft staan', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'kijkt naar de opmaak, dus één keer is genoeg');
+  test.slow();
+  const met = paginas().filter((pad) => bron(pad).includes('class="heel"'));
+  expect(met.length).toBeGreaterThan(5);
+  for (const pad of met) {
+    await page.goto(pad);
+    for (const breedte of [320, 390, 1280]) {
+      await page.setViewportSize({ width: breedte, height: 800 });
+      const fout = await page.locator('.heel').evaluateAll((els) => els.filter((e) => e.checkVisibility() && (e.getClientRects().length !== 1 || /flex|grid/.test(getComputedStyle(e.parentElement).display)))
+        .map((e) => e.parentElement.textContent.trim().slice(0, 80)));
+      expect(fout, `${pad} op ${breedte} px`).toEqual([]);
+    }
+  }
+});

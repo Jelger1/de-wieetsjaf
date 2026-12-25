@@ -2,7 +2,14 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
+/* Tikken op een telefoon: een zachte goudtint in plaats van het felle blauw van de browser */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(208 165 80 / 0.28); }
+/* Een sprong naar een stuk van de pagina: dat stuk begint precies onder de kop, zonder reepje van het vorige erboven.
+   --sprong is de lucht boven iets kleins, zoals een kopje. Een .sectie heeft zelf al lucht (css/layout.css).
+   Op telefoon en tablet, en op de menukaart, schuift de kop dan weg (js/modules/kop.js). */
+html { --sprong: 1.5rem; scroll-padding-top: calc(4.75rem + 1px + var(--sprong)); }
+@media (max-width: 68.75rem) { html.js { scroll-padding-top: var(--sprong); } }
+html:has(.menunav) { scroll-padding-top: 5rem; }
 /* Een sprong op de pagina zelf gaat vloeiend, maar pas als de pagina er staat (js/main.js). Kom je binnen op
    /menukaart/#borrel, dan sta je er meteen en raast niet eerst de hele kaart voorbij. */
 @media (prefers-reduced-motion: no-preference) { html.is-geladen { scroll-behavior: smooth; } }
@@ -72,6 +79,8 @@ a:hover { text-decoration-thickness: 2px; }
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+/* Een woord met een koppelteken blijft heel (scripts/build.mjs) */
+.heel { white-space: nowrap; }
 
 /* Skiplink */
 .skiplink {

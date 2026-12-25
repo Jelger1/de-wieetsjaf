@@ -48,14 +48,14 @@ ${paginakop(ctx, {
 <section class="sectie vlak kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="groep-aanvraag">
   <div class="container raster-7-5">
     <div class="stapel">
-      <h2 id="aanvraag-titel">Vraag een plek aan</h2>
+      <h2 id="aanvraag-titel">Vraag een plek in de zaak aan</h2>
       <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
+      <p>Liever een eigen ruimte? <a href="/de-zaal/#aanvragen">Vraag de zaal aan</a> of <a href="/de-kluis/#aanvragen">vraag De Kluis aan</a>.</p>
       ${aanvraagFormulier(ctx, { soort: 'groep', id: 'gr', wensenVoorbeeld: 'Bijvoorbeeld: twee kinderstoelen, één glutenvrij' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>
       <p>Tijdens openingstijden denken we graag mee: <a href="tel:${s.telefoon.e164}"><strong>${esc(s.telefoon.weergave)}</strong></a>.</p>
-      <p style="margin-top:var(--s-3)"><a href="/de-zaal/#aanvragen">De zaal</a> of <a href="/de-kluis/#aanvragen">De Kluis</a> aanvragen? Dat doe je op de pagina van die ruimte.</p>
     </aside>
   </div>
 </section>

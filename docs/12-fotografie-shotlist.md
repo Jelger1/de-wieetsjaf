@@ -15,7 +15,7 @@
 | Gondels / terras winter | gondel-01 t/m 11 | 1600 px | Home (seizoen), gondelpagina |
 | Exterieur | gondel-04 (gevel ’s avonds, met gondels) | 1600 px | Contact |
 | De Kluis (leeg) | 360-kluis en drie 360°-foto's van Filmerij (juni 2025); kluis-tafel en kluis-hek (het open hek) zijn uitsnedes daaruit (`extraFotos` in `data/rondkijken.json`) | 2400 px | /de-kluis/, /groepen/, home |
-| De zaal (leeg) | 360-zaal en twee 360°-foto's van Filmerij; zaal-bar is een uitsnede daaruit | 2400 px | /de-zaal/, /groepen/, home |
+| De zaal (leeg) | 360-zaal en twee 360°-foto's van Filmerij; zaal-tafel is een uitsnede daaruit | 2400 px | /de-zaal/, /groepen/, home |
 | Walk-in fridge | 360-fridge en een 360°-foto van Filmerij | 2400 px | /walk-in-fridge/ |
 | Beermonday / evenementen | **geen** | – | – |
 

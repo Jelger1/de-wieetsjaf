@@ -196,12 +196,15 @@ const bijElkaar = (t) => t
   .replace(/ · /g, '&nbsp;<span class="punt" aria-hidden="true"></span> ')
   .split(site.telefoon.weergave).join(telefoonHeel)
   .replace(/(\d) (?=(?:uur|minuten|p\.p\.|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)(?![a-z]))/g, '$1&nbsp;')
-  .replace(/(^|[\s(])’s (?=[a-z])/g, '$1’s&nbsp;');
+  .replace(/(^|[\s(])’s (?=[a-z])/gi, '$1’s&nbsp;');
+// Een woord met een koppelteken blijft heel, anders staat er 'een walk-' en op de volgende regel 'in fridge'. Niet in een
+// knop: dat is een flexbak, en daar valt de spatie naast zo'n woord weg.
+const heel = (t, tag = '') => (/\bclass="[^"]*\bknop\b/.test(tag) ? t : t.replace(/(?<![\w-])(walk-in|e-mail[a-z]*|QR-code)(?![\w-])/gi, '<span class="heel">$1</span>'));
 function punten(html) {
   const i = html.indexOf('<body');
   if (i < 0) return html;
   const delen = html.slice(i).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]+>)/);
-  return html.slice(0, i) + delen.map((d, n) => (n % 2 ? d : bijElkaar(d))).join('');
+  return html.slice(0, i) + delen.map((d, n) => (n % 2 ? d : heel(bijElkaar(d), delen[n - 1]))).join('');
 }
 const paginas = [];
 // Pagina's buiten de sitemap die wel een geldig doel voor een redirect zijn (zoals /werken-bij/ zonder vacature).
