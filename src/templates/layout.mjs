@@ -241,6 +241,7 @@ export function pagina(ctx, p) {
 ${p.preload || ''}
 <link rel="stylesheet" href="/css/site.css?v=${ctx.versie}">
 <script>${ctx.inlineScript}</script>
+<script type="speculationrules">${ctx.vooruit}</script>
 ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 <script type="application/json" id="site-config">${JSON.stringify(config, (k, v) => (k.startsWith('_') ? undefined : v)).replace(/</g, '\\u003c')}</script>
 </head>

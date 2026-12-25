@@ -95,7 +95,17 @@ if (!menu.allergenen.geverifieerd) waarschuwingen.push('menukaart.json: allergen
 
 // Kleine inline-script: zet .js op <html> vóór het tekenen (voorkomt verspringen van de navigatie)
 const inlineScript = "document.documentElement.classList.add('js')";
-const inlineHash = crypto.createHash('sha256').update(inlineScript).digest('base64');
+// Volgende pagina alvast ophalen zodra je een link aanwijst of aantikt. Alleen de pagina zelf: er wordt niets uitgevoerd of
+// meegeteld in de bezoekcijfers. Browsers die dit niet kennen, slaan het over.
+const vooruit = JSON.stringify({ prefetch: [{
+  where: { and: [
+    { href_matches: '/*' },
+    { not: { href_matches: ['/beheer/*', '/assets/*', '/nieuwsbrief/*'] } },
+    { not: { selector_matches: '[data-reserveer], [data-foto], [target=_blank], [download]' } },
+  ] },
+  eagerness: 'moderate',
+}] });
+const inlineHashes = [inlineScript, vooruit].map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`).join(' ');
 
 // ---------------------------------------------------------------- CSS
 const CSS_VOLGORDE = ['css/tokens.css', 'css/base.css', 'css/layout.css', 'css/components.css', ...fs.readdirSync(path.join(root, 'css/pages')).sort().map((f) => `css/pages/${f}`)];
@@ -114,7 +124,7 @@ const css = cssBron
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
-const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, testmodus, versie, inlineScript, metaPixel };
+const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, testmodus, versie, inlineScript, vooruit, metaPixel };
 
 // ------------------------------------------------------------- Uitvoer
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -259,7 +269,7 @@ schrijf('_redirects', `${geordend.join('\n')}\n`);
 // Beveiligingsheaders
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'sha256-${inlineHash}' https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com${integraties.bezoekcijfers?.token ? ' https://static.cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net' : ''}`,
+  `script-src 'self' ${inlineHashes} https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com${integraties.bezoekcijfers?.token ? ' https://static.cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net' : ''}`,
   "style-src 'self' 'unsafe-inline' https://assets.untappd.com",
   "img-src 'self' data: https:",
   "font-src 'self' data: https://assets.untappd.com",
