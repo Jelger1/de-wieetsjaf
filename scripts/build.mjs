@@ -157,7 +157,15 @@ schrijf('inhoud-status.json', JSON.stringify(inhoud
   : { bron: 'bestand', vingerafdruk: null, gebouwd: new Date().toISOString(), items: {} }));
 kopieerMap('assets/brand', 'assets/brand');
 if (fs.existsSync(path.join(root, 'assets/og'))) kopieerMap('assets/og', 'assets/og');
-if (fs.existsSync(path.join(root, 'assets/downloads'))) kopieerMap('assets/downloads', 'assets/downloads');
+// Downloads. Een papieren kaart die niet (meer) op /menukaart/ staat, is ook via zijn oude adres niet te openen: daar
+// kunnen prijzen of allergenen op staan die niet kloppen. Dat adres gaat naar de menukaart (zie de redirects hieronder).
+const oudePdfs = [];
+for (const f of fs.existsSync(path.join(root, 'assets/downloads')) ? fs.readdirSync(path.join(root, 'assets/downloads')) : []) {
+  const pad = `/assets/downloads/${f}`;
+  if (/^menukaart.*\.pdf$/i.test(f) && pad !== menu.pdf?.pad) { oudePdfs.push(pad); continue; }
+  fs.mkdirSync(path.join(DIST, 'assets/downloads'), { recursive: true });
+  fs.copyFileSync(path.join(root, pad), path.join(DIST, pad));
+}
 if (fs.existsSync(path.join(root, 'assets/video'))) kopieerMap('assets/video', 'assets/video');
 for (const f of ['favicon.ico', 'site.webmanifest']) if (fs.existsSync(path.join(root, 'assets/brand', f))) fs.copyFileSync(path.join(root, 'assets/brand', f), path.join(DIST, f));
 if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart));
@@ -249,6 +257,7 @@ for (const id of new Set([...arrBestand, ...alleArrangementen].map((a) => a.id))
   if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} /arrangementen/ 302`);
 }
 if (!beermonday) redirectRegels.push('/agenda/beermonday/ /agenda/ 302');
+for (const pad of oudePdfs) redirectRegels.push(`${pad} /menukaart/ 302`); // tijdelijk: hij kan onder dezelfde naam terugkomen
 // Cloudflare vergelijkt het pad letterlijk: '/lunch/' vangt '/lunch' niet. WordPress stuurde adressen zonder slash
 // zelf door, en op QR-codes en drukwerk staat vaak de korte vorm. Dus ook elke regel zonder de slash aan het eind
 // (ruim onder de grens van 2.000 vaste regels van Cloudflare Pages).

@@ -721,11 +721,16 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
 
   // De pdf van de papieren kaart staat uit (data/menukaart.json → pdf.pad): bij een paar gerechten spreken de
   // allergenentekens elkaar tegen. Hij mag pas terug als de keuken hem heeft nagekeken.
-  test('menukaart: geen pdf met onzekere allergenen, wel een duidelijke weg naar wat je met een allergie doet', async ({ page }) => {
+  test('menukaart: geen pdf met onzekere allergenen, wel een duidelijke weg naar wat je met een allergie doet', async ({ page, request }) => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const { pdf } = JSON.parse(fs.readFileSync('data/menukaart.json', 'utf8'));
     await expect(page.locator('a[data-meet="menukaart_pdf"]')).toHaveCount(pdf.pad ? 1 : 0);
+    // Ook wie het adres nog heeft (Google, een bladwijzer) krijgt niet de oude pdf, maar de kaart op de site
+    for (const f of fs.readdirSync('assets/downloads').filter((x) => /^menukaart.*\.pdf$/.test(x) && !pdf.pad?.endsWith(x))) {
+      const r = await request.get(`/assets/downloads/${f}`, { maxRedirects: 0 });
+      expect([r.status(), r.headers().location]).toEqual([302, '/menukaart/']);
+    }
     await page.getByRole('link', { name: 'Heb je een allergie?' }).click();
     await expect(page).toHaveURL(/#allergenen$/);
     await expect(page.locator('#allergenen')).toBeInViewport();
