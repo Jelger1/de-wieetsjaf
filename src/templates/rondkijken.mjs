@@ -25,19 +25,20 @@ export function rondkijken(plek, { overgang = false, ...opties } = {}) {
     <figcaption class="bijschrift">360°-foto: ${makerLink(maker)}</figcaption>
   </figure>
   <template id="rondkijker-sjabloon">
-    <dialog class="rondkijker donker" aria-labelledby="rondkijker-naam">
+    <dialog class="rondkijker donker" data-staat="laden" aria-labelledby="rondkijker-naam">
+      <img class="rondkijker__foto" data-deel="foto" alt="">
       <div class="rondkijker__beeld" data-deel="beeld" tabindex="0" role="application"></div>
       <span class="rondkijker__laden" aria-hidden="true"></span>
       <h2 class="rondkijker__naam" id="rondkijker-naam">${esc(p.naam)}</h2>
-      <button type="button" class="rondkijker__knop rondkijker__sluit" data-actie="sluiten" aria-label="Sluiten">${icoon('sluiten')}</button>
+      <button type="button" class="schermknop rondkijker__sluit" data-actie="sluiten" aria-label="Sluiten">${icoon('sluiten')}</button>
       <p class="rondkijker__hint" aria-hidden="true">Sleep om rond te kijken</p>
       <div class="rondkijker__melding" data-deel="melding" role="alert" hidden>
         <p>De foto laadt niet. Controleer je internetverbinding.</p>
         <button type="button" class="knop" data-actie="opnieuw">Probeer opnieuw</button>
       </div>
       <div class="rondkijker__zoom">
-        <button type="button" class="rondkijker__knop" data-actie="in" aria-label="Inzoomen">${icoon('plus')}</button>
-        <button type="button" class="rondkijker__knop" data-actie="uit" aria-label="Uitzoomen">${icoon('min')}</button>
+        <button type="button" class="schermknop" data-actie="in" aria-label="Inzoomen">${icoon('plus')}</button>
+        <button type="button" class="schermknop" data-actie="uit" aria-label="Uitzoomen">${icoon('min')}</button>
       </div>
       ${p.standen.length > 1 ? html`<div class="rondkijker__standen" data-deel="standen" role="group" aria-label="Kies een plek">
         ${p.standen.map((s, i) => `<button type="button" data-stand="${i}" aria-pressed="${i === 0}">${esc(s.naam)}</button>`)}

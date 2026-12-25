@@ -5,9 +5,13 @@
 // bestand met alle kanten, dan de scherpe kanten die in beeld zijn, en daarna pas de rest (niet bij databesparing).
 // Er wordt alleen getekend als er iets verandert.
 //
+// Openen: de foto op de pagina groeit tot het hele scherm en gaat daar ongemerkt over in het 360°-beeld (zelfde
+// richting en zelfde beeldhoek). Bij het sluiten krimpt hij terug naar zijn plek.
+//
 // Bediening: slepen, tikken op een plek (draait ernaartoe), knijpen, scrollen of de knoppen om te zoomen,
 // pijltjestoetsen en +/-. Escape of het kruisje sluit de kijker.
 import { meet } from './meten.js';
+import { groei } from '../lib/groei.js';
 
 const KANTEN = ['rechts', 'links', 'boven', 'onder', 'voor', 'achter']; // volgorde van WebGL: +X -X +Y -Y +Z -Z
 const RAD = Math.PI / 180;
@@ -31,7 +35,7 @@ for (const link of document.querySelectorAll('a[data-rondkijken]')) {
     // link.href is al een volledig adres, ook als de site in een submap staat
     const map = new URL('../360', link.href).href;
     link.focus({ preventScroll: true }); // Safari doet dit niet bij een klik; zo komt de focus na het sluiten weer hier terug
-    if (openKijker({ ...JSON.parse(link.dataset.rondkijken), map })) e.preventDefault();
+    if (openKijker({ ...JSON.parse(link.dataset.rondkijken), map, foto: link.querySelector('img') })) e.preventDefault();
   });
 }
 
@@ -124,9 +128,11 @@ function maakDoek(canvas, maat, kleineMaat) {
 }
 
 /** Opent de kijker. Geeft false terug als het niet kan; dan opent de link gewoon de foto. */
-function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen }) {
+function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }) {
   const kijker = sjabloon.content.firstElementChild.cloneNode(true);
   const vak = kijker.querySelector('[data-deel="beeld"]');
+  const groot = kijker.querySelector('[data-deel="foto"]'); // dezelfde foto over het hele scherm
+  let gegroeid = null;
   const melding = kijker.querySelector('[data-deel="melding"]');
   const keuzes = [...kijker.querySelectorAll('[data-deel="standen"] button')];
   const klok = new AbortController(); // ruimt bij sluiten alle luisteraars en downloads op
@@ -210,7 +216,18 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen }) {
     }
   }
 
-  async function toonStand(i, zelfdeHoek = false) {
+  /** Bij het openen: begin precies waar de foto stond, zoom uit tot de gewone beeldhoek en kijk even opzij en terug.
+      Zo zie je meteen dat je rond kunt kijken. */
+  const beginBeeld = () => {
+    const doel = draai, ver = klem((Math.max(breed, hoog * 16 / 9) / 2 / Math.tan(47.5 * RAD)) / brandpunt(), ZOOM_MIN, ZOOM_MAX);
+    zoom = ver;
+    reis = { naar: [doel, hoogte, 1], duur: 2200, stap: (t) => {
+      const u = klem((t - 0.12) / 0.88, 0, 1);
+      return [doel + 9 * RAD * Math.sin(Math.PI * u) ** 2, standen[stand].hoogte * RAD, ver + (1 - ver) * zacht(Math.min(1, u * 1.6))];
+    } };
+  };
+
+  async function toonStand(i, zelfdeHoek = false, eerste = false) {
     ronde?.abort();
     ronde = new AbortController();
     const mijn = ronde;
@@ -233,8 +250,11 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen }) {
       if (!zelfdeHoek) {
         [draai, hoogte, zoom] = [standen[i].draai * RAD, standen[i].hoogte * RAD, 1];
         begrens();
-        // Bij het openen draait het beeld een stukje naar zijn plek: zo zie je meteen dat je rond kunt kijken
-        if (!rustig.matches) { const doel = draai; draai -= 26 * RAD; gaNaar(doel, hoogte, zoom, 1500); }
+        if (eerste) {
+          if (await gegroeid && !mijn.signal.aborted) beginBeeld(); // eerst is de foto op zijn plek, dan komt het 360°-beeld eroverheen
+          if (mijn.signal.aborted) return;
+          vraagBeeld();
+        } else if (!rustig.matches) { const doel = draai; draai -= 26 * RAD; gaNaar(doel, hoogte, zoom, 1500); } // het beeld draait naar zijn plek
       }
       delete kijker.dataset.staat;
       laadScherp();
@@ -255,8 +275,8 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen }) {
     const dt = Math.min(nu - (vorige || nu), 50);
     let door = false;
     if (reis) {
-      const t = klem((nu - (reis.begin ??= nu)) / reis.duur, 0, 1), z = zacht(t);
-      [draai, hoogte, zoom] = reis.van.map((v, i) => v + (reis.naar[i] - v) * z);
+      const t = klem((nu - (reis.begin ??= nu)) / reis.duur, 0, 1);
+      [draai, hoogte, zoom] = reis.stap(t);
       if (t < 1) door = true; else reis = null;
     } else if (!vingers.size && Math.hypot(vaartX, vaartY) > 0.00002) {
       draai += vaartX * dt; hoogte += vaartY * dt;
@@ -278,7 +298,8 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen }) {
   }
   const gaNaar = (d, h, z, duur = 450) => {
     vaartX = 0; vaartY = 0;
-    reis = { van: [draai, hoogte, zoom], naar: [d, h, klem(z, ZOOM_MIN, ZOOM_MAX)], duur: rustig.matches ? 1 : duur };
+    const van = [draai, hoogte, zoom], naar = [d, h, klem(z, ZOOM_MIN, ZOOM_MAX)];
+    reis = { naar, duur: rustig.matches ? 1 : duur, stap: (t) => van.map((v, i) => v + (naar[i] - v) * zacht(t)) };
     vraagBeeld();
   };
   const meetScherm = () => {
@@ -372,7 +393,7 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen }) {
     const knop = e.target.closest('button');
     if (!knop) return;
     const { actie } = knop.dataset;
-    if (actie === 'sluiten') kijker.close();
+    if (actie === 'sluiten') sluit();
     else if (actie === 'in' || actie === 'uit') { gebruikt(); gaNaar(draai, hoogte, (reis?.naar[2] ?? zoom) * (actie === 'in' ? 1.4 : 1 / 1.4)); }
     else if (actie === 'opnieuw') toonStand(stand);
     else if (knop.dataset.stand && Number(knop.dataset.stand) !== stand) {
@@ -382,23 +403,37 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen }) {
   });
 
   // --- Openen en sluiten ------------------------------------------------------------------------
+  const { classList } = document.documentElement;
+  async function sluit() {
+    if (kijker.classList.contains('is-sluiten')) return;
+    kijker.classList.add('is-sluiten'); // het 360°-beeld lost op in de foto, en die krimpt terug naar zijn plek
+    classList.remove('rondkijken-open');
+    groot.hidden = false;
+    await groei(groot, foto, { terug: true });
+    kijker.close();
+  }
+  bij(kijker, 'cancel', (e) => { e.preventDefault(); sluit(); });
   bij(kijker, 'close', () => {
     klok.abort();
     ronde?.abort();
     cancelAnimationFrame(gevraagd);
     doek.weg();
-    document.documentElement.classList.remove('rondkijken-open');
+    classList.remove('rondkijken-open');
     kijker.remove();
   });
   document.body.append(kijker);
-  document.documentElement.classList.add('rondkijken-open');
+  groot.src = foto.currentSrc || foto.src;
+  const van = foto.closest('.foto').getBoundingClientRect(); // vóórdat de schuifbalk verdwijnt
+  classList.add('rondkijken-open');
   kijker.showModal();
+  gegroeid = groei(groot, foto, { van });
   vak.focus({ preventScroll: true });
   meetScherm();
   const kijkt = new ResizeObserver(meetScherm);
   kijkt.observe(vak);
   klok.signal.addEventListener('abort', () => kijkt.disconnect());
-  toonStand(0);
+  // De foto is alleen voor het openen en sluiten; daarna kijk je naar het 360°-beeld
+  toonStand(0, false, true).then(() => setTimeout(() => { if (!kijker.classList.contains('is-sluiten')) groot.hidden = true; }, 400));
   meet('rondkijken_start', { plek });
   return true;
 }

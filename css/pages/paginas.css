@@ -393,10 +393,13 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 .rondkijken-open { overflow: hidden; }
 .rondkijker {
   width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; overflow: hidden;
-  background: var(--c-bosgroen); color: var(--c-creme);
+  background: transparent; color: var(--c-creme); /* het groen zit in de ::backdrop, zodat je de foto ziet groeien */
   --rand: max(var(--s-4), env(safe-area-inset-bottom));
 }
 .rondkijker::backdrop { background: var(--c-bosgroen); }
+/* Dezelfde foto als op de pagina, schermvullend. Alleen te zien bij het openen en het sluiten. */
+.rondkijker__foto { --b: max(100vw, 177.78dvh); position: absolute; left: calc(50% - var(--b) / 2); top: calc(50% - var(--b) * 0.28125); width: var(--b); height: calc(var(--b) * 0.5625); max-width: none; }
+.rondkijker[data-staat="fout"] .rondkijker__foto { display: none; }
 .rondkijker__beeld { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .rondkijker__beeld:focus { outline: none; }
 .rondkijker__beeld:focus-visible::after { content: ""; position: absolute; inset: 4px; border: 2px solid var(--c-goud); pointer-events: none; }
@@ -404,10 +407,13 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 .rondkijker__beeld canvas { display: block; width: 100%; height: 100%; transition: opacity var(--duur-scherm) var(--ease-uit); }
 .rondkijker[data-staat] canvas { opacity: 0; }
 
-.rondkijker__naam, .rondkijker__hint, .rondkijker__knop, .rondkijker__standen { background: rgb(17 39 27 / 0.88); border-radius: var(--r-label); }
+/* Vlakjes en knoppen op een schermvullende foto (ook bij .fotos) */
+.rondkijker__naam, .rondkijker__hint, .schermknop, .rondkijker__standen { background: rgb(17 39 27 / 0.88); border-radius: var(--r-label); }
 .rondkijker__naam { position: absolute; left: max(var(--s-4), env(safe-area-inset-left)); top: max(var(--s-4), env(safe-area-inset-top)); padding: 0.5rem 0.8rem 0.35rem; font-size: 1.625rem; line-height: 1.15; pointer-events: none; }
-.rondkijker__knop { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; color: var(--c-creme); cursor: pointer; }
-.rondkijker__knop .icoon { width: 1.375rem; height: 1.375rem; }
+.schermknop { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; color: var(--c-creme); cursor: pointer; transition: background-color var(--duur), color var(--duur), opacity var(--duur), transform var(--duur-druk) var(--ease-uit); }
+.schermknop:active { transform: scale(0.92); }
+.schermknop[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.schermknop .icoon { width: 1.375rem; height: 1.375rem; }
 .rondkijker__sluit { position: absolute; right: max(var(--s-4), env(safe-area-inset-right)); top: max(var(--s-4), env(safe-area-inset-top)); }
 .rondkijker__zoom { position: absolute; right: max(var(--s-4), env(safe-area-inset-right)); bottom: var(--rand); display: grid; gap: 2px; }
 .rondkijker__hint {
@@ -424,7 +430,7 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 }
 .rondkijker__standen button[aria-pressed="true"] { background: var(--c-goud); color: var(--c-bosgroen); }
 @media (max-width: 48rem) { .rondkijker:has(.rondkijker__standen) .rondkijker__zoom { bottom: calc(var(--rand) + 4rem); } }
-.rondkijker button:focus-visible { outline: 3px solid var(--c-creme); outline-offset: 2px; }
+.rondkijker button:focus-visible, .fotos button:focus-visible { outline: 3px solid var(--c-creme); outline-offset: 2px; }
 
 .rondkijker__laden { position: absolute; inset: 0; margin: auto; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid rgb(245 230 197 / 0.25); border-top-color: var(--c-creme); opacity: 0; pointer-events: none; }
 .rondkijker[data-staat="laden"] .rondkijker__laden { opacity: 1; transition: opacity var(--duur) ease 400ms; animation: rondkijker-laden 900ms linear infinite; }
@@ -434,10 +440,42 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 
 @media (hover: hover) {
   .rondkijken__start:hover .rondkijken__knop { background: var(--c-creme); border-color: var(--c-creme); }
-  .rondkijker__knop:hover, .rondkijker__standen button:not([aria-pressed="true"]):hover { background: var(--c-creme); color: var(--c-bosgroen); }
+  .schermknop:not([aria-disabled="true"]):hover, .rondkijker__standen button:not([aria-pressed="true"]):hover { background: var(--c-creme); color: var(--c-bosgroen); }
 }
-@media (prefers-reduced-motion: no-preference) { .rondkijker[open] { animation: rondkijker-in var(--duur-scherm) var(--ease-uit); } }
-@keyframes rondkijker-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rondkijker[open]::backdrop { animation: vaag-in var(--duur-scherm) var(--ease-uit); }
+  .rondkijker[open] > :not(.rondkijker__foto, .rondkijker__beeld, .rondkijker__laden) { animation: vaag-in var(--duur-scherm) var(--ease-uit) 200ms both; }
+  .rondkijker.is-sluiten::backdrop { opacity: 0; transition: opacity 240ms var(--ease-in); }
+  .rondkijker.is-sluiten > :not(.rondkijker__foto) { opacity: 0; transition: opacity 120ms ease; animation: none; }
+}
+@keyframes vaag-in { from { opacity: 0; } }
+
+/* ---------------------------------------------- Foto's groter bekijken (js/modules/fotos.js)
+   De bladen staan naast elkaar in een strook die per foto vastklikt; vegen gaat dus vanzelf. */
+.fotolink { display: block; height: 100%; cursor: zoom-in; }
+.fotolink .foto img { transition: transform 420ms var(--ease-uit); }
+.fotolink:active .foto img { transform: scale(1.015); }
+.fotos-open { overflow: hidden; }
+.fotos { width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; overflow: hidden; background: transparent; }
+.fotos::backdrop { background: var(--c-bosgroen); }
+.fotos__strook { display: flex; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.fotos__strook::-webkit-scrollbar { display: none; }
+.fotos__strook:focus-visible { outline-offset: -4px; }
+.fotos__blad { flex: none; width: 100%; height: 100%; display: grid; place-items: center; scroll-snap-align: center; scroll-snap-stop: always; padding: var(--s-4) var(--s-4) calc(5rem + env(safe-area-inset-bottom)); cursor: zoom-out; }
+/* Zo groot mogelijk, maar nooit groter dan de foto echt is (--b = breedte in pixels, --v = verhouding) */
+.fotos__foto { width: min(100%, var(--b) * 1px, (100dvh - 6rem - env(safe-area-inset-bottom)) * var(--v)); aspect-ratio: var(--v); }
+.fotos__foto img { width: 100%; height: 100%; background: center / cover no-repeat; }
+.fotos__sluit { position: absolute; right: max(var(--s-4), env(safe-area-inset-right)); top: max(var(--s-4), env(safe-area-inset-top)); }
+.fotos__balk { position: absolute; left: 50%; bottom: max(var(--s-4), env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: var(--s-2); }
+.fotos__teller { min-width: 5.5rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .fotolink:hover .foto img { transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .fotolink .foto img, .fotolink:is(:hover, :active) .foto img { transition: none; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fotos[open]::backdrop { animation: vaag-in var(--duur-scherm) var(--ease-uit); }
+  .fotos[open] > :not(.fotos__strook) { animation: vaag-in var(--duur-scherm) var(--ease-uit) 200ms both; }
+  .fotos.is-sluiten::backdrop { opacity: 0; transition: opacity 260ms var(--ease-in); }
+  .fotos.is-sluiten > :not(.fotos__strook) { opacity: 0; transition: opacity 120ms ease; animation: none; }
+}
 @media print { .rondkijken__knop { display: none; } }
 /* Telefoon: twintig verenigingen als doorlopende tekst in plaats van twintig regels */
 @media (max-width: 40rem) {

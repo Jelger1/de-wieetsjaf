@@ -187,7 +187,7 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
       <dl class="feiten">
         ${e.feiten ? e.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') : html`
         ${e.prijs ? `<div><dt>Prijs</dt><dd>${esc(e.prijs)}</dd></div>` : ''}
-        <div><dt>Reserveren</dt><dd>${uitverkocht ? 'Uitverkocht' : e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}
+        ${uitverkocht ? '' : `<div><dt>Reserveren</dt><dd>${e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}`}
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
       ${e.reeks === 'high-wine' ? '<p class="klein">Meer over de opzet: <a href="/high-wine/">High Wine bij Dé Wieëtsjaf</a>.</p>' : ''}

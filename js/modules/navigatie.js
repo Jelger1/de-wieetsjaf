@@ -1,6 +1,8 @@
 // Mobiel menu: één knop (Menu ↔ Sluiten) die opent en sluit; de streepjes vormen een kruis (css/layout.css).
 // Toegankelijk: focusval (kop + paneel), Escape om te sluiten, de rest van de pagina is 'inert', focus terug naar de knop.
 // De kop blijft boven het paneel liggen en kleurt mee, zodat logo en knop op hun plek blijven.
+import { naarAnderePagina } from '../lib/klik.js';
+
 const FOCUSBAAR = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export function initNavigatie() {
@@ -12,6 +14,11 @@ export function initNavigatie() {
   const achtergrond = [document.querySelector('main'), document.querySelector('.site-voet'), document.querySelector('.actiebalk')].filter(Boolean);
   const isOpen = () => knop.getAttribute('aria-expanded') === 'true';
 
+  // Het menu groeit als een cirkel uit de knop (--menuknop in css/tokens.css), tot de verste hoek van het scherm
+  const zetStraal = () => {
+    const k = knop.getBoundingClientRect(), x = k.left + k.width / 2, y = k.top + k.height / 2;
+    paneel.style.setProperty('--straal', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
+  };
   // Sluiten met een korte animatie (ease-in); bij 'minder beweging' meteen dicht.
   const verberg = () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paneel.hidden = true; return; }
@@ -31,6 +38,7 @@ export function initNavigatie() {
   const open = () => {
     paneel.style.setProperty('--kop-h', `${kop.getBoundingClientRect().bottom}px`);
     paneel.classList.remove('is-sluiten');
+    zetStraal();
     paneel.hidden = false;
     zetStaat(true);
     document.addEventListener('keydown', toets);
@@ -53,9 +61,20 @@ export function initNavigatie() {
     items[volgende].focus();
   }
   knop.addEventListener('click', () => (isOpen() ? sluit() : open()));
-  // Een link in het menu (of het logo): meteen dicht, zonder animatie, want de pagina wisselt
-  paneel.addEventListener('click', (e) => { if (e.target.closest('a')) sluit({ focus: false, animatie: false }); });
-  kop.addEventListener('click', (e) => { if (isOpen() && e.target.closest('a')) sluit({ focus: false, animatie: false }); });
+  // Naar een andere pagina: het menu blijft staan (met je keuze in goud) tot de nieuwe pagina er is, anders flitst de
+  // oude er nog even tussendoor. Een sprong op deze pagina, bellen of mailen: het menu gaat dicht.
+  let gekozen = null;
+  const klik = (e) => {
+    const link = e.target.closest('a');
+    if (!link || !isOpen() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    gekozen?.classList.remove('is-gekozen');
+    gekozen = naarAnderePagina(e);
+    if (gekozen) gekozen.classList.add('is-gekozen');
+    else sluit({ focus: false });
+  };
+  paneel.addEventListener('click', klik);
+  kop.addEventListener('click', klik);
+  addEventListener('pagehide', () => { gekozen?.classList.remove('is-gekozen'); if (isOpen()) sluit({ focus: false, animatie: false }); });
   matchMedia('(min-width: 64.0625rem)').addEventListener('change', (e) => { if (e.matches && isOpen()) sluit({ focus: false }); });
 }
 

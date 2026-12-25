@@ -1,6 +1,7 @@
 import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel } from '../templates/layout.mjs';
 import { naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
+import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
 import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
 
 const actueel = (ctx, a) => !a.tot || a.tot >= ctx.vandaag;
@@ -166,7 +167,8 @@ ${a.plank ? html`
   <div class="container">
     <h2 id="gs-titel">Zo ziet het eruit</h2>
     ${(a.verhaal || []).map((p) => `<p class="lead gondel-sfeer__lead">${esc(p)}</p>`)}
-    <div class="gondel-galerij">${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[5]].filter(Boolean).map((k) => picture(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
+    <div class="gondel-galerij" data-fotos>${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[5]].filter(Boolean).map((k) => fotoLink(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
+    ${fotosKijker()}
     <div class="knoppen" style="margin-top:var(--s-7)">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Vragen? Bel ${esc(ctx.site.telefoon.weergave)}</a></div>
   </div>
 </section>` : html`
@@ -195,7 +197,7 @@ ${a.plank ? html`
         ogBeeld: isGondel ? '/assets/og/og-gondel.jpg' : undefined,
         noindex: verlopen,
         bodyKlasse: isGondel ? 'pagina-gondel' : 'pagina-arrangement',
-        modules: isGondel && a.held?.video ? ['held-video'] : [],
+        modules: isGondel ? [...(a.held?.video ? ['held-video'] : []), 'fotos'] : [],
         reserveerAnker: isGondel && !verlopen && a.opties?.length ? { href: '#kiezen', tekst: { zwevend: 'Reserveer een gondel' } } : null,
       }),
       geenSitemap: verlopen,

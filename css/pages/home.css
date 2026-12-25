@@ -80,7 +80,7 @@
   .eten__beeld .foto { aspect-ratio: 3 / 2; }
   .eten__beeld img { object-position: 50% 60%; }
 }
-.eten__kaart .paneel { margin-bottom: var(--s-6); }
+.eten__kaart .paneel { margin-block: calc(var(--s-5) + 0.8rem) var(--s-6); } /* de titel van het paneel steekt boven de rand uit */
 .paneel__prijs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s-4); text-align: center; margin-bottom: var(--s-2); }
 .paneel__prijs span { white-space: nowrap; }
 .eten__kaart .paneel .klein { text-align: center; }

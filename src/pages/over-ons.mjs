@@ -1,6 +1,7 @@
 import { esc, html, picture } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
+import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
 
 export default function overOns(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }];
@@ -30,14 +31,15 @@ ${paginakop(ctx, {
 <section class="sectie--krap impressie" aria-labelledby="imp-titel">
   <div class="container">
     <h2 id="imp-titel" class="kop-3">Een kijkje binnen</h2>
-    <ul class="impressie__raster">
-      <li>${picture('interieur-zaal', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
-      <li>${picture('team-wijnwand', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
-      <li>${picture('interieur-muur', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
-      <li>${picture('lunchplank', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
-      <li>${picture('interieur-tap', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
-      <li>${picture('cocktails', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
+    <ul class="impressie__raster" data-fotos>
+      <li>${fotoLink('interieur-zaal', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
+      <li>${fotoLink('team-wijnwand', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
+      <li>${fotoLink('interieur-muur', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
+      <li>${fotoLink('lunchplank', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
+      <li>${fotoLink('interieur-tap', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
+      <li>${fotoLink('cocktails', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
     </ul>
+    ${fotosKijker()}
     <p style="margin-top:var(--s-4)">Zelf rondkijken? Dat kan in <a href="/walk-in-fridge/#rondkijken">de walk-in fridge</a>, <a href="/de-zaal/">de zaal</a> en <a href="/de-kluis/">De Kluis</a>.</p>
   </div>
 </section>
@@ -74,6 +76,6 @@ ${s.vacature?.open ? `<section class="sectie">
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-over',
-    modules: nieuwsbriefAan(ctx) ? ['nieuwsbrief-aanmelden'] : [],
+    modules: ['fotos', ...(nieuwsbriefAan(ctx) ? ['nieuwsbrief-aanmelden'] : [])],
   });
 }

@@ -61,7 +61,7 @@ Elk gerecht:
 
 **Uitgelicht van de bar** (`"uitgelicht"` → `"items"`, nu: ube latte): specialiteiten die niet op de papieren kaart staan. Ze verschijnen op de menukaart onder de desserts, met foto, en zijn direct te linken via `/menukaart/#<id>` (bijv. `/menukaart/#ube-latte`).
 ```json
-{ "id": "ube-latte", "label": "Aan de bar", "titel": "Ube latte", "vraag": "Al eens een ube latte geprobeerd?", "tekst": "…", "prijs": null, "afbeelding": "ube-latte" }
+{ "id": "ube-latte", "titel": "Ube latte", "tekst": "…", "prijs": null, "afbeelding": "ube-latte" }
 ```
 - `"prijs"` mag `null` blijven zolang die niet bevestigd is; met een getal (bijv. `4.5`) verschijnt “€ 4,50” naast de titel.
 - `"afbeelding"` is een sleutel uit `data/afbeeldingen.json` (zie Foto’s).

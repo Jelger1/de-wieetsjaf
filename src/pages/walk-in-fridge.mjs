@@ -1,6 +1,7 @@
 import { esc, html, picture } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { rondkijken } from '../templates/rondkijken.mjs';
+import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
 
 // Landingspagina voor het onderdeel dat alleen Dé Wieëtsjaf heeft. Bronnen: menukaart 2026 (pagina 1 en 2:
 // 'Stap de fridge gerust binnen', 'meer dan 200 bieren en 50 wijnen', 'groot aanbod trappistenbieren',
@@ -60,11 +61,12 @@ ${paginakop(ctx, {
         <p>De actuele tap- en flessenlijst houden we bij in Untappd. Op de <a href="/bierkaart/">bierkaart</a> zie je wat er nu is.</p>
       </div>
     </div>
-    <ul class="fridge-galerij">
-      <li>${picture('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
-      <li>${picture('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
-      <li>${picture('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
+    <ul class="fridge-galerij" data-fotos>
+      <li>${fotoLink('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
+      <li>${fotoLink('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
+      <li>${fotoLink('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
     </ul>
+    ${fotosKijker()}
   </div>
 </section>
 
@@ -96,7 +98,7 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-fridge',
-    modules: ['rondkijken'],
+    modules: ['rondkijken', 'fotos'],
     ogBeeld: '/assets/og/og-bierkaart.jpg',
   });
 }

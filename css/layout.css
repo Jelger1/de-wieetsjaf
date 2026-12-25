@@ -13,6 +13,36 @@
 .stapel > * + * { margin-top: var(--s-4); }
 .stapel-l > * + * { margin-top: var(--s-6); }
 
+/* ------------------------------------------ Overgang naar een andere pagina
+   De kop en de actiebalk blijven staan; de rest maakt in een kwart seconde plaats voor de nieuwe pagina, die een klein
+   stukje omhoog schuift. Klik je op een kaart met een foto, dan groeit die uit tot de grote foto van de volgende pagina
+   (.vt-beeld, zie js/modules/overgang.js). Browsers die dit niet kennen (Firefox), openen de pagina gewoon. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-kop { view-transition-name: kop; }
+  .actiebalk { view-transition-name: balk; }
+  .navpaneel { view-transition-name: menu; }
+  .vt-beeld { view-transition-name: beeld; }
+}
+::view-transition { background: var(--c-papier); pointer-events: none; }
+::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease-uit); }
+::view-transition-group(kop) { z-index: 3; animation-duration: 200ms; }
+::view-transition-group(menu) { z-index: 2; }
+::view-transition-group(balk) { z-index: 1; }
+::view-transition-old(root) { animation: blad-uit 90ms linear both; }
+::view-transition-new(root), ::view-transition-new(beeld):only-child { animation: blad-in 260ms var(--ease-uit) 40ms both; }
+/* Koos je iets in het mobiele menu, dan trekt dat zich terug in de menuknop; de nieuwe pagina ligt er al onder */
+::view-transition-old(menu):only-child { animation: menu-weg 380ms var(--ease-weg) both; }
+@keyframes menu-weg { from { clip-path: circle(150vmax at var(--menuknop)); } 25% { clip-path: circle(100vmax at var(--menuknop)); } to { clip-path: circle(0 at var(--menuknop)); } }
+/* De foto: de oude blijft staan tot de nieuwe eroverheen is gekomen, zodat er geen leeg vlak tussen zit */
+::view-transition-old(beeld), ::view-transition-new(beeld) { width: 100%; height: 100%; object-fit: cover; overflow: clip; mix-blend-mode: normal; }
+::view-transition-old(beeld) { animation: none; }
+::view-transition-old(beeld):only-child { animation: blad-uit 90ms linear both; }
+::view-transition-new(beeld) { animation: foto-over 180ms ease 110ms both; }
+@keyframes blad-uit { to { opacity: 0; } }
+@keyframes blad-in { from { opacity: 0; transform: translateY(0.75rem); } }
+@keyframes foto-over { from { opacity: 0; } }
+
 /* ------------------------------------------------------------ Kop ------- */
 /* De kop plakt bovenaan. js/modules/kop.js schuift hem weg bij naar beneden scrollen (ease-in, kort)
    en laat hem terugkomen bij bewust omhoog scrollen (ease-out). */
@@ -53,10 +83,11 @@
   position: absolute; top: calc(50% + 2.375rem); left: calc(-1 * var(--s-4)); z-index: 1; width: max-content; max-width: 21rem; min-width: 15rem;
   padding: var(--s-2); list-style: none; background: var(--c-papier); border: 1px solid var(--c-lijn); border-top: 0;
   border-radius: 0 0 var(--r-kader) var(--r-kader); box-shadow: 0 14px 28px rgb(17 39 27 / 0.14);
-  visibility: hidden; opacity: 0; transition: opacity var(--duur) var(--ease-uit), visibility 0s linear var(--duur);
+  visibility: hidden; opacity: 0; translate: 0 -0.5rem;
+  transition: opacity var(--duur) var(--ease-uit), translate var(--duur-scherm) var(--ease-uit), visibility 0s linear var(--duur);
 }
 .submenu::before { content: ""; position: absolute; inset: -1.25rem 0 auto; height: 1.25rem; } /* geen gat tussen naam en lijstje voor de muis */
-html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:focus-within .submenu, .hoofdnav__groep.is-open .submenu { visibility: visible; opacity: 1; transition-delay: 0s; }
+html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:focus-within .submenu, .hoofdnav__groep.is-open .submenu { visibility: visible; opacity: 1; translate: 0; transition-delay: 0s; }
 .hoofdnav__lijst .submenu a { display: grid; gap: 0.1rem; padding: 0.625rem 0.75rem; border: 0; border-radius: var(--r-label); }
 .hoofdnav__lijst .submenu a:hover { background: var(--c-paneel); }
 .submenu__uitleg { font-weight: 400; color: var(--c-inkt); }
@@ -95,7 +126,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .navknop[aria-expanded="true"] .navknop__lijn--1 { transform: translateY(5.5px) rotate(45deg); }
 .navknop[aria-expanded="true"] .navknop__lijn--2 { opacity: 0; transform: scaleX(0.2); }
 .navknop[aria-expanded="true"] .navknop__lijn--3 { transform: translateY(-5.5px) rotate(-45deg); }
-.nav-open .site-kop { z-index: 70; background: var(--c-bosgroen); border-bottom-color: var(--c-bosgroen); box-shadow: none; transform: none; }
+.nav-open .site-kop { z-index: 70; background: var(--c-bosgroen); border-bottom-color: var(--c-bosgroen); box-shadow: none; transform: none; transition-duration: 120ms; }
 .nav-open .site-kop__logo { color: var(--c-creme); }
 .nav-open .navknop { color: var(--c-creme) !important; border-color: var(--c-creme) !important; }
 .site-kop__logo { transition: color var(--duur-scherm) var(--ease-uit); }
@@ -109,15 +140,16 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
   overflow-y: auto;
 }
 .navpaneel[hidden] { display: none; }
-/* Het paneel vervaagt in (de kop erboven kleurt tegelijk mee); de menu-items volgen elkaar met 30 ms ertussen */
+/* Het menu groeit als een cirkel uit de menuknop en trekt zich daar ook weer in terug (js/modules/navigatie.js meet de
+   straal). De kop erboven kleurt mee; de menu-items volgen elkaar met 20 ms ertussen. */
 @media (prefers-reduced-motion: no-preference) {
-  .navpaneel:not([hidden]) { animation: paneel-in var(--duur-scherm) var(--ease-uit); }
-  .navpaneel:not([hidden]) .navpaneel__lijst > li { animation: menu-item-in var(--duur-scherm) var(--ease-uit) both; animation-delay: calc(60ms + var(--i, 0) * 30ms); }
-  .navpaneel.is-sluiten { animation: paneel-uit var(--duur-weg) var(--ease-in) forwards; }
+  .navpaneel:not([hidden]) { animation: paneel-in 420ms var(--ease-uit); }
+  .navpaneel:not([hidden]) .navpaneel__lijst > li { animation: menu-item-in var(--duur-scherm) var(--ease-uit) both; animation-delay: calc(50ms + var(--i, 0) * 20ms); }
+  .navpaneel.is-sluiten { animation: paneel-uit 280ms var(--ease-weg) forwards; }
   .navpaneel.is-sluiten .navpaneel__lijst > li { animation: none; }
 }
-@keyframes paneel-in { from { opacity: 0; } }
-@keyframes paneel-uit { to { opacity: 0; } }
+@keyframes paneel-in { from { clip-path: circle(0 at var(--menuknop)); } to { clip-path: circle(var(--straal, 150vmax) at var(--menuknop)); } }
+@keyframes paneel-uit { from { clip-path: circle(var(--straal, 150vmax) at var(--menuknop)); } to { clip-path: circle(0 at var(--menuknop)); } }
 @keyframes menu-item-in { from { opacity: 0; transform: translateX(0.75rem); } }
 .navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-4); }
 .navpaneel__lijst > li > a {
@@ -125,6 +157,9 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
   font-family: var(--f-display); font-size: clamp(2rem, 8vw, 2.75rem); line-height: 1.1; color: var(--c-creme);
 }
 .navpaneel__lijst a[aria-current="page"] { color: var(--c-goud); }
+/* Wat je aantikt kleurt goud en blijft zo tot de nieuwe pagina er is */
+.navpaneel a { transition: color var(--duur); }
+.navpaneel a:active, .navpaneel a.is-gekozen { color: var(--c-goud); }
 /* Wat eronder valt staat meteen open: geen extra tik nodig om te zien wat er is */
 .navpaneel__sub { list-style: none; display: flex; flex-wrap: wrap; column-gap: var(--s-5); padding: 0 0 var(--s-2) var(--s-4); border-left: 2px solid var(--c-goud); margin-bottom: var(--s-2); }
 .navpaneel__sub a { display: inline-flex; align-items: center; min-height: 2.5rem; font-weight: 600; color: var(--c-creme); text-decoration-color: rgb(245 230 197 / 0.5); }
@@ -240,3 +275,5 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .kruimel ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); }
 .kruimel li + li::before { content: "/"; margin-right: var(--s-2); color: var(--c-lijn); }
 .kruimel a { color: var(--c-olijf); }
+/* Telefoon: bij drie niveaus zou het pad over twee regels lopen; de huidige pagina staat al groot in de titel eronder */
+@media (max-width: 39.99rem) { .kruimel li:nth-child(n+3)[aria-current] { display: none; } }

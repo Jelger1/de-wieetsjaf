@@ -21,7 +21,15 @@
 .donker .knop--rand { background: transparent; border-color: var(--c-creme); color: var(--c-creme); }
 .donker .knop--rand:hover { background: var(--c-creme); color: var(--c-bosgroen); }
 .knop .icoon { width: 1.15rem; height: 1.15rem; }
-.knop[aria-busy="true"] { cursor: progress; opacity: 0.85; }
+/* Bezig: het laden van een pagina, het reserveervenster of het versturen duurt even. Onderin de knop waar je op klikte
+   loopt dan een lijntje. Alleen dan is de knop 'relative': in een .kaart zou hij anders boven de klikbare kaart liggen. */
+:is(.knop[aria-busy="true"], .actiebalk a[aria-busy="true"], .kaart:has([aria-busy="true"]) .knop) { position: relative; overflow: hidden; cursor: progress; }
+:is(.knop[aria-busy="true"], .actiebalk a[aria-busy="true"], .kaart:has([aria-busy="true"]) .knop)::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 40%; height: 3px; background: currentColor;
+  animation: knop-bezig 900ms ease-in-out infinite;
+}
+@keyframes knop-bezig { from { translate: -100% 0; } to { translate: 250% 0; } }
+@media (prefers-reduced-motion: reduce) { :is(.knop, .actiebalk a, .kaart .knop)::after { animation: none !important; width: 100% !important; } }
 .knoppen { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .tekstlink { font-weight: 700; color: var(--c-bosgroen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--c-goud); }
 .donker .tekstlink { color: var(--c-creme); }
@@ -116,6 +124,7 @@
 .kaart:has(.titellink:focus-visible) { outline: 3px solid var(--c-focus-licht); outline-offset: 4px; }
 .kaart .foto img { transition: transform 420ms var(--ease-uit); }
 .kaart:active .foto img { transform: scale(1.015); }
+.kaart:has([aria-busy="true"]) .titellink { color: var(--c-oker-tekst); }
 .kaart .knop { transition: background-color var(--duur), color var(--duur), border-color var(--duur), transform var(--duur-druk) var(--ease-uit); }
 .kaart:active .knop { transform: scale(0.97); }
 @media (hover: hover) {
@@ -278,6 +287,9 @@
   display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.85rem;
   border: 1.5px solid var(--c-olijf); border-radius: var(--r-label); font-weight: 600; font-size: var(--fs-sm); background: transparent;
 }
+.filter span { transition: background-color var(--duur), color var(--duur), border-color var(--duur), transform var(--duur-druk) var(--ease-uit); }
+.filter input:active + span { transform: scale(0.96); }
+@media (hover: hover) { .filter:hover input:not(:checked) + span { background: rgb(62 67 54 / 0.1); } }
 .filter input:checked + span { background: var(--c-olijf); color: var(--c-papier); }
 .filter input:focus-visible + span { outline: 3px solid var(--c-focus-licht); outline-offset: 2px; }
 
