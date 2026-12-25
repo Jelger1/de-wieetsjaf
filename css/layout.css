@@ -59,7 +59,7 @@
   display: flex; align-items: center; gap: var(--s-5);
   min-height: 4.75rem;
 }
-.site-kop__logo { display: block; color: var(--c-bosgroen); flex: none; padding-block: var(--s-2); }
+.site-kop__logo { display: block; color: var(--c-bosgroen); flex: none; padding-block: var(--s-2); transition: color var(--duur-scherm) var(--ease-uit); }
 .site-kop__logo .woordmerk { height: 2.9rem; width: auto; }
 .site-kop__logo:focus-visible { outline-offset: 4px; }
 
@@ -128,8 +128,10 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .navknop[aria-expanded="true"] .navknop__lijn--3 { transform: translateY(-5.5px) rotate(-45deg); }
 .nav-open .site-kop { z-index: 70; background: var(--c-bosgroen); border-bottom-color: var(--c-bosgroen); box-shadow: none; transform: none; transition-duration: 120ms; }
 .nav-open .site-kop__logo { color: var(--c-creme); }
+/* Tijdens het sluiten blijft de kop boven het paneel, zodat logo en knop niet even wegvallen */
+.nav-sluit .site-kop { z-index: 70; }
+.nav-sluit :is(.site-kop, .site-kop__logo, .navknop) { transition-duration: 120ms; }
 .nav-open .navknop { color: var(--c-creme) !important; border-color: var(--c-creme) !important; }
-.site-kop__logo { transition: color var(--duur-scherm) var(--ease-uit); }
 
 /* Mobiel menu (paneel) */
 .navpaneel {

@@ -29,6 +29,8 @@
 .arr-detail { display: grid; gap: var(--s-6) var(--s-8); align-items: start; }
 .arr-menus { display: grid; gap: var(--s-6); }
 .arr-detail__foto { aspect-ratio: 3 / 2; }
+/* Op de telefoon staat deze foto onder de tekst: de foto van de kaart zou anders het beeld uit vliegen */
+@media (max-width: 55.99rem) { .arr-detail__foto.vt-beeld { view-transition-name: none; } }
 @media (min-width: 56rem) {
   .arr-detail { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; }
   .arr-detail:not(.arr-detail--breed) > .arr-menus { grid-row: 1 / -1; }

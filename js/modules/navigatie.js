@@ -19,14 +19,17 @@ export function initNavigatie() {
     const k = knop.getBoundingClientRect(), x = k.left + k.width / 2, y = k.top + k.height / 2;
     paneel.style.setProperty('--straal', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
   };
-  // Sluiten met een korte animatie (ease-in); bij 'minder beweging' meteen dicht.
+  // Sluiten: het paneel trekt zich terug in de knop, achter de kop die alweer licht kleurt (.nav-sluit). Bij 'minder
+  // beweging' meteen dicht. Tik je tijdens het sluiten weer op de knop, dan vervalt het sluiten (stopSluiten in open).
+  let sluitTijd;
+  const stopSluiten = () => { clearTimeout(sluitTijd); paneel.classList.remove('is-sluiten'); document.documentElement.classList.remove('nav-sluit'); };
+  const klaar = () => { stopSluiten(); paneel.hidden = true; };
+  paneel.addEventListener('animationend', (e) => { if (e.target === paneel && paneel.classList.contains('is-sluiten')) klaar(); });
   const verberg = () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paneel.hidden = true; return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { klaar(); return; }
     paneel.classList.add('is-sluiten');
-    const klaar = () => { paneel.classList.remove('is-sluiten'); paneel.hidden = true; };
-    const opEinde = (e) => { if (e.target === paneel) { paneel.removeEventListener('animationend', opEinde); klaar(); } };
-    paneel.addEventListener('animationend', opEinde);
-    setTimeout(() => { if (paneel.classList.contains('is-sluiten')) { paneel.removeEventListener('animationend', opEinde); klaar(); } }, 400);
+    document.documentElement.classList.add('nav-sluit');
+    sluitTijd = setTimeout(klaar, 400);
   };
   const zetStaat = (open) => {
     knop.setAttribute('aria-expanded', String(open));
@@ -37,14 +40,14 @@ export function initNavigatie() {
 
   const open = () => {
     paneel.style.setProperty('--kop-h', `${kop.getBoundingClientRect().bottom}px`);
-    paneel.classList.remove('is-sluiten');
+    stopSluiten();
     zetStraal();
     paneel.hidden = false;
     zetStaat(true);
     document.addEventListener('keydown', toets);
   };
   const sluit = ({ focus = true, animatie = true } = {}) => {
-    if (animatie) verberg(); else paneel.hidden = true;
+    if (animatie) verberg(); else klaar();
     zetStaat(false);
     document.removeEventListener('keydown', toets);
     if (focus) knop.focus();
