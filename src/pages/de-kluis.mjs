@@ -95,5 +95,6 @@ ${paginakop(ctx, {
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-kluis',
     modules: ['aanvraag', 'rondkijken'],
+    reserveerAnker: { href: '#aanvragen', tekst: 'De Kluis aanvragen', kort: 'Aanvragen' },
   });
 }

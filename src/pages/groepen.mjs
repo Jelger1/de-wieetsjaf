@@ -78,5 +78,6 @@ ${paginakop(ctx, {
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-groepen',
     modules: ['aanvraag'],
+    reserveerAnker: { href: '#aanvragen', tekst: 'Een plek aanvragen', kort: 'Aanvragen' },
   });
 }

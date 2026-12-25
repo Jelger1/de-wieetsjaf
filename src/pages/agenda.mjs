@@ -179,7 +179,8 @@ ${beermondayVideos(bm.videos)}
         omschrijving: passendeOmschrijving(`${e.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, e.kort),
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(e.bevestigd ? [evenementJsonLd(ctx, e)] : [])],
         ogType: 'article',
-        reserveerAnker: uitverkocht ? null : eigenReservering(diensten, 'Reserveer dit evenement'),
+        // Uitverkocht: niet ongemerkt een gewone tafel laten boeken, maar terug naar wat er nog wel is
+        reserveerAnker: uitverkocht ? { href: '/agenda/', tekst: 'Bekijk de agenda', kort: 'Agenda' } : eigenReservering(diensten, 'Reserveer dit evenement'),
         inhoud: html`
 ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fmtDatum(e.start))), kruimel })}
 <section class="sectie">

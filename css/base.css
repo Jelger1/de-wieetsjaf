@@ -93,8 +93,10 @@ hr { border: 0; border-top: 1px solid var(--c-lijn); }
 .js .alleen-js.menukaart__gereedschap, .js .alleen-js.aanvraag { display: grid !important; }
 .js .alleen-js.aanvraag[hidden] { display: none !important; }
 
+/* Overgangen echt uit. Met een heel korte duur (0.01ms) gaat élke wijziging via een overgang, en bleef een andere
+   lettergrootte in Chrome soms op de oude maat hangen. Animaties houden een duur: het menu wacht op 'animationend'. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; }
 }
 
 @media print {

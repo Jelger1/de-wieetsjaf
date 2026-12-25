@@ -65,5 +65,6 @@ ${paginakop(ctx, {
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-zaal',
     modules: ['aanvraag', 'rondkijken'],
+    reserveerAnker: { href: '#aanvragen', tekst: 'De zaal aanvragen', kort: 'Aanvragen' },
   });
 }

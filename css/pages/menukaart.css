@@ -1,23 +1,33 @@
 /* Menukaart: de papieren kaart, maar dan leesbaar op elk scherm */
 .menunav { position: sticky; top: var(--kop-offset, 0px); transition: top var(--duur-scherm) var(--ease-uit); z-index: 15; background: var(--c-papier); border-bottom: 1px solid var(--c-lijn); }
-.menunav__lijst { display: flex; gap: var(--s-5); list-style: none; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.menunav__rij { display: flex; align-items: center; gap: var(--s-6); }
+.menunav__lijst { flex: 1; min-width: 0; display: flex; gap: var(--s-5); list-style: none; padding: 0; overflow-x: auto; scrollbar-width: none; }
 .menunav__lijst::-webkit-scrollbar { display: none; }
 .menunav__lijst a { display: block; white-space: nowrap; padding: var(--s-3) 0; font-weight: 700; text-decoration: none; color: var(--c-olijf); border-bottom: var(--lijn-dik) solid transparent; }
 .menunav__lijst a:hover, .menunav__lijst a[aria-current="true"] { border-bottom-color: var(--c-goud); }
 /* Telefoon: de rij loopt door tot de schermrand, zodat je ziet dat er nog meer tabs zijn */
 @media (max-width: 39.99rem) { .menunav__lijst { gap: var(--s-4); margin-right: calc(-1 * var(--goot)); padding-right: var(--goot); } }
 
+/* Schuift de kop weg, dan komt zijn reserveerknop in deze balk terug: steeds één knop in beeld, nooit over de prijzen.
+   Op telefoon en tablet staat hij in de balk onderin. */
+.menunav__reserveer { flex: none; min-height: 40px; padding: 0.4rem 1.1rem; font-size: var(--fs-sm); visibility: hidden; opacity: 0; transition: opacity var(--duur) var(--ease-uit), visibility 0s linear var(--duur), background-color var(--duur), border-color var(--duur), transform var(--duur-druk) var(--ease-uit); }
+.site-kop.is-weg ~ main .menunav__reserveer { visibility: visible; opacity: 1; transition-delay: 0s; }
+@media (max-width: 68.75rem) { .menunav__reserveer { display: none; } }
+
 .menukaart { padding-block: var(--s-7) var(--sectie); }
-.menukaart__gereedschap { display: grid; gap: var(--s-4); align-items: end; padding: var(--s-5); background: var(--c-paneel); border-radius: var(--r-paneel); margin-bottom: var(--s-6); scroll-margin-top: var(--s-4); }
-.menukaart__gereedschap [data-menuteller]:empty { position: absolute; } /* nog geen aantal: dan ook geen lege regel */
+.menukaart__gereedschap { display: grid; gap: var(--s-3) var(--s-4); align-items: end; padding: var(--s-5); background: var(--c-paneel); border-radius: var(--r-paneel); margin-bottom: var(--s-6); scroll-margin-top: var(--s-4); }
+/* Aantal, 'niets gevonden' of uitleg, direct onder het zoekveld. Staat er niets, dan ook geen lege regel. */
+.menukaart__uitkomst { max-width: var(--max-tekst); }
+.menukaart__uitkomst:not(:has(> :not([hidden], :empty))) { position: absolute; }
+.menukaart__uitkomst p + p { margin-top: var(--s-2); }
 /* Zoek of filter je, dan komen de gerechten direct onder het zoekvak */
-.menukaart.is-gefilterd :is(.menukaart__extra, .menudeel__foto), .menukaart.is-gezocht .legenda { display: none; }
+.menukaart.is-gefilterd :is(.menukaart__extra, .menudeel__foto, .menudeel__sprongen), .menukaart.is-gezocht .legenda { display: none; }
 .menukaart.is-gefilterd .legenda { margin-bottom: var(--s-3); }
 .menukaart.is-gefilterd .menudeel { padding-block: var(--s-5) 0; border-top: 0; }
 .menukaart.is-gefilterd .menudeel__kop { margin-bottom: var(--s-4); }
 .menukaart.is-gefilterd .menudeel .kaartkop__woord { font-size: 2.5rem; }
-.menukaart__leeg { margin-bottom: var(--s-6); font-weight: 600; }
-@media (min-width: 48rem) { .menukaart__gereedschap { grid-template-columns: minmax(16rem, 1.3fr) auto auto; } .menukaart__gereedschap [data-menuteller] { grid-column: 1 / -1; } }
+.menukaart__leeg { font-weight: 600; }
+@media (min-width: 40rem) { .menukaart__gereedschap { grid-template-columns: 1fr auto; } .menukaart__gereedschap .filter span { min-height: 48px; } .menukaart__uitkomst { grid-column: 1 / -1; } }
 
 .legenda { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); font-size: var(--fs-sm); margin-bottom: var(--s-7); }
 .legenda div { display: flex; align-items: center; gap: var(--s-2); }
@@ -27,6 +37,9 @@
 .menudeel:first-of-type { border-top: 0; padding-top: 0; }
 .menudeel__kop { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-5); margin-bottom: var(--s-7); }
 .menudeel__kop .kaartkop { margin: 0; flex-wrap: wrap; row-gap: 0; }
+/* Rechtstreeks naar een kopje: alleen waar de kaart onder elkaar loopt */
+.menudeel__sprongen { margin: calc(var(--s-4) * -1) 0 var(--s-6); }
+@media (min-width: 64rem) { .menudeel__sprongen { display: none; } }
 .menudeel__foto { width: clamp(7rem, 22vw, 14rem); flex: none; margin-bottom: calc(var(--s-2) * -1); }
 .menudeel__foto img { object-position: 50% 75%; } /* de borden staan onderin de foto */
 .kaartkop { display: flex; align-items: flex-end; gap: var(--s-3); color: var(--c-olijf); }
@@ -58,7 +71,7 @@
 .menu-uitgelicht__prijs { font-family: var(--f-tekst); font-size: 0.75em; }
 
 .menu-onder { display: grid; gap: var(--s-5); margin-top: var(--s-8); }
-@media (min-width: 48rem) { .menu-onder { grid-template-columns: 1.4fr 1fr 1fr; } }
+.menu-onder p { max-width: 46rem; }
 .menukaart__cta { margin-top: var(--s-8); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); padding-top: var(--s-6); border-top: 1px solid var(--c-lijn); }
 
 /* Printen: alleen de kaart zelf, compact in twee kolommen, met de uitleg over allergenen eronder */
@@ -112,6 +125,7 @@
 .menukaart__extra { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-5); margin: calc(var(--s-4) * -1) 0 var(--s-5); }
 .menukaart__extra a { font-weight: 700; }
 .menukaart__extra .linkknop { font-weight: 700; min-height: 24px; }
+@media (max-width: 47.99rem) { .js .menukaart__print { display: none !important; } } /* vanaf een telefoon print bijna niemand */
 
 /* Smalle schermen: gerechten met twee prijzen (normaal/klein, hele/halve) krijgen de prijzen op een eigen regel,
    zodat de naam niet tussen de prijzen in gedrukt wordt. */

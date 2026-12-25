@@ -198,7 +198,8 @@ ${a.plank ? html`
         noindex: verlopen,
         bodyKlasse: isGondel ? 'pagina-gondel' : 'pagina-arrangement',
         modules: isGondel ? [...(a.held?.video ? ['held-video'] : []), 'fotos'] : [],
-        reserveerAnker: verlopen || a.uitverkocht ? null
+        reserveerAnker: verlopen ? null
+          : a.uitverkocht ? { href: '/arrangementen/', tekst: 'Bekijk de arrangementen', kort: 'Arrangementen' }
           : isGondel && a.opties?.length ? { href: '#kiezen', tekst: 'Reserveer een gondel' }
           : eigenReservering(diensten || [{ service: a.reserveren?.guestplanService }], 'Reserveer dit arrangement'),
       }),

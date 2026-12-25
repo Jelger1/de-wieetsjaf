@@ -164,11 +164,14 @@ export function isUitverkocht(e) {
 }
 export const uitverkochtLabel = (tekst = 'Uitverkocht') => `<span class="uitverkocht">${esc(tekst)}</span>`;
 
+/** 'Za 6 maart' op een knop zegt niet wat er gebeurt: 'Reserveer za 6 maart' */
+const dagKnop = (d) => (/^(ma|di|wo|do|vr|za|zo)\b/i.test(d.kort || '') ? `Reserveer ${d.kort.charAt(0).toLowerCase()}${d.kort.slice(1)}` : d.kort || d.label);
+
 function reserveerLink(ctx, e) {
   const g = ctx.integraties.reserveren.guestplan;
   const diensten = e.reserveren?.diensten;
   if (diensten?.length > 1) {
-    return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(`${d.kort || d.label}: uitverkocht`) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(d.kort || d.label)}<span class="sr-only">: reserveer ${esc(e.titel)}</span></a>`).join('');
+    return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(`${d.kort || d.label}: uitverkocht`) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(dagKnop(d))}<span class="sr-only">: ${esc(e.titel)}</span></a>`).join('');
   }
   const service = e.reserveren?.guestplanService;
   const href = service ? g.serviceLink.replace('{service}', service).replace('{accessKey}', g.accessKey) : g.directeLink;

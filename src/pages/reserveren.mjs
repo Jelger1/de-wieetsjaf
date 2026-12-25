@@ -26,7 +26,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
     <div class="stapel">
       <div class="reserveren__actie">
         ${reserveerKnop(ctx, { tekst: 'Kies een dag en tijd', klasse: 'knop knop--groot', bron: 'reserveerpagina' })}
-        <p>Voor 1 tot en met ${max} personen. Zijn jullie met meer, of bel je liever? Bel <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>
+        <p>Voor 1 tot en met ${max} personen. Zijn jullie met meer? <a href="/groepen/#aanvragen">Vraag een plek aan voor je groep</a> of bel <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>
       </div>
       <h2 class="kop-3 reserveren__kop">Goed om te weten</h2>
       <ul class="puntenlijst">
@@ -35,7 +35,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
         <li>Allergieën of dieetwensen? Zet ze bij je reservering, dan houden we er rekening mee.</li>
         <li>Verhinderd of iets wijzigen? Bel of mail ons. Een gewone tafel annuleren kan gewoon.${speciaal.length ? ' Betaalde je vooraf, dan staat bij het arrangement tot wanneer je je geld terugkrijgt.' : ''}</li>
         ${speciaal.length ? `<li>Een arrangement reserveer je op zijn eigen pagina: ${opsomming(speciaal.map((x) => `<a href="${x.link}">${esc(x.titel)}</a>`))}.</li>` : ''}
-        <li>Met een groep, of een eigen ruimte? <a href="/groepen/">Bekijk de mogelijkheden</a>.</li>
+        <li>Liever een eigen ruimte? Bekijk <a href="/de-zaal/">de zaal</a> en <a href="/de-kluis/">De Kluis</a>.</li>
       </ul>
       <p class="klein">Reserveren loopt via Guestplan. Opent het venster niet? Ga dan naar <a href="${esc(g.directeLink)}" rel="noopener">de reserveringspagina van Guestplan</a>. In onze <a href="/privacy/">privacyverklaring</a> lees je wat er met je gegevens gebeurt.</p>
     </div>

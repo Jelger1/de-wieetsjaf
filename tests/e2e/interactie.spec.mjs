@@ -375,6 +375,85 @@ test.describe('menukaart', () => {
     await expect(uitgelicht).toBeHidden();
   });
 
+  test('zoeken op een allergie zegt eerlijk dat het zoekvak dat niet kan', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    const melding = (soort) => page.locator(`[data-menumelding="${soort}"]`);
+    for (const woord of ['pinda', 'noten', 'glutenvrij', 'lactose', 'allergie', 'vegan']) {
+      await page.fill('[data-menuzoek]', woord);
+      await expect(melding('allergie'), woord).toBeVisible();
+      await expect(melding('allergie'), woord).toContainText('niet naar allergenen');
+      // Nooit 'Geen gerechten gevonden' of '1 van 92': dat leest als 'hier zit het niet in'
+      await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
+      await expect(page.locator('[data-menuteller]'), woord).toBeEmpty();
+    }
+    await page.fill('[data-menuzoek]', 'zuurvlees');
+    await expect(melding('allergie')).toBeHidden();
+  });
+
+  test('zoeken op een drankje wijst naar de bierkaart, en gewone woorden vinden hun gerecht', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    const drank = page.locator('[data-menumelding="drank"]');
+    for (const woord of ['bier', 'wijn']) {
+      await page.fill('[data-menuzoek]', woord);
+      await expect(drank, woord).toBeVisible();
+      await expect(drank.getByRole('link', { name: 'bierkaart' }), woord).toHaveAttribute('href', '/bierkaart/');
+      await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
+    }
+    for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis']) {
+      await page.fill('[data-menuzoek]', woord);
+      await expect.poll(() => page.locator('.menudeel .gerecht:visible').count(), woord).toBeGreaterThan(0);
+      await expect(drank, woord).toBeHidden();
+    }
+  });
+
+  test('de reserveerknop staat in de vaste balk zodra de kop weg is, en zweeft niet over de prijzen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'op telefoons is er de actiebalk onderin');
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/menukaart/');
+    await expect(page.locator('[data-zwevend-reserveer]')).toHaveCount(0);
+    const knop = page.locator('.menunav__reserveer');
+    await expect(knop).toBeHidden(); // bovenaan staat hij al in de kop
+    await page.mouse.move(600, 500);
+    await page.mouse.wheel(0, 1400);
+    await expect(knop).toBeInViewport();
+    await expect(knop).toHaveAttribute('data-reserveer', '');
+  });
+
+  test('telefoon: onder een lange kaart staan links naar de kopjes, en die springen naar de goede plek', async ({ page }) => {
+    test.skip(!test.info().project.name.startsWith('mobiel'), 'op een breed scherm zie je de kopjes al naast elkaar');
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    const links = page.locator('#diner .menudeel__sprongen a');
+    expect(await links.count()).toBeGreaterThan(3);
+    const laatste = links.last();
+    const doel = (await laatste.getAttribute('href')).slice(1);
+    await laatste.click();
+    const kop = page.locator(`[id="${doel}"]`);
+    await expect(kop).toBeInViewport();
+    // Niet onder de vaste balk verstopt
+    await expect.poll(() => kop.evaluate((e) => {
+      const balk = document.querySelector('.menunav').getBoundingClientRect();
+      return e.getBoundingClientRect().top >= balk.bottom - 1;
+    })).toBe(true);
+  });
+
+  test('gefilterd wordt de kop kleiner, ook met ‘minder beweging’', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'het verschil in maat is er op een breed scherm');
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const beweging of ['no-preference', 'reduce']) {
+      await page.emulateMedia({ reducedMotion: beweging });
+      await page.goto('/menukaart/');
+      const maat = () => page.locator('#diner .kaartkop__woord').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+      const eerst = await maat();
+      await page.fill('[data-menuzoek]', 'zuurvlees');
+      await expect.poll(maat, beweging).toBeLessThan(eerst / 2);
+    }
+  });
+
   test('printen: alleen de kaart, in twee kolommen, en elke prijs bij zijn eigen gerecht', async ({ page, isMobile }) => {
     test.skip(isMobile, 'printen rekent met de maat van het papier, niet met die van het scherm');
     await blokkeerExtern(page);
@@ -715,7 +794,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     test.skip(test.info().project.name.startsWith('mobiel'), 'op telefoons is er de actiebalk');
     await blokkeerExtern(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/menukaart/');
+    await page.goto('/over-ons/');
     const zwevend = page.locator('[data-zwevend-reserveer] a');
     await expect(zwevend).toBeHidden();
     await page.evaluate(() => scrollTo(0, 1500));
@@ -730,10 +809,6 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect(zwevend).toBeHidden();
     await page.evaluate(() => scrollTo(0, 1500));
     await expect(zwevend).toBeVisible();
-    // Onderaan de menukaart staat dezelfde knop, op dezelfde plek: dan niet er nog een overheen
-    await page.evaluate(() => { const r = document.querySelector('.menukaart__cta').getBoundingClientRect(); scrollTo(0, scrollY + r.bottom - innerHeight + 20); });
-    await expect(page.locator('.menukaart__cta')).toBeInViewport();
-    await expect(zwevend).toBeHidden();
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await expect(zwevend).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });
@@ -938,6 +1013,11 @@ test('Op een pagina met een eigen reservering openen de vaste knoppen die, en ge
   let eigen = 0;
   for (const pad of paden) {
     await page.goto(pad);
+    // Uitverkocht: dan geen gewone tafel, maar terug naar wat er nog wel is
+    if (await page.locator('main .uitverkocht').count() && !await page.locator('#reserveren [data-reserveer]').count()) {
+      for (const sel of vast) await expect(page.locator(sel), `${pad} ${sel}`).toHaveAttribute('href', /^\/(agenda|arrangementen)\/$/);
+      continue;
+    }
     const diensten = await page.locator('#reserveren [data-reserveer]').evaluateAll((a) => a.map((x) => x.dataset.service).filter(Boolean));
     if (diensten.length) eigen++;
     for (const sel of vast) {
@@ -952,9 +1032,37 @@ test('Op een pagina met een eigen reservering openen de vaste knoppen die, en ge
 
 test('Op andere pagina’s openen de vaste Reserveer-knoppen gewoon het tafelreserveren', async ({ page }) => {
   await blokkeerExtern(page);
-  await page.goto('/menukaart/');
+  await page.goto('/over-ons/');
   for (const sel of ['.site-kop .knop--reserveer', '.actiebalk__reserveer', '.zwevend-reserveer__knop']) {
     await expect(page.locator(sel)).toHaveAttribute('data-reserveer', '');
+  }
+});
+
+test('De Kluis, de zaal en groepen: de vaste knoppen gaan naar het aanvraagformulier, niet naar een tafel', async ({ page }) => {
+  await blokkeerExtern(page);
+  for (const [pad, tekst] of [['/de-kluis/', 'De Kluis aanvragen'], ['/de-zaal/', 'De zaal aanvragen'], ['/groepen/', 'Een plek aanvragen']]) {
+    await page.goto(pad);
+    for (const sel of ['.site-kop .knop--reserveer', '.actiebalk__reserveer']) {
+      const knop = page.locator(sel);
+      await expect(knop, `${pad} ${sel}`).toHaveText('Aanvragen');
+      await expect(knop, `${pad} ${sel}`).toHaveAttribute('aria-label', tekst);
+      await expect(knop, `${pad} ${sel}`).toHaveAttribute('href', '#aanvragen');
+      await expect(knop, `${pad} ${sel}`).not.toHaveAttribute('data-reserveer', /.*/);
+    }
+    await expect(page.locator('.zwevend-reserveer__knop'), pad).toHaveText(tekst);
+    await expect(page.locator('#aanvragen')).toHaveCount(1);
+  }
+});
+
+test('de zwevende knop ligt niet over de reserveerknoppen van de pagina zelf heen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'op telefoons is er de actiebalk');
+  await blokkeerExtern(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [pad, blok] of [['/agenda/', '[data-agenda]'], ['/arrangementen/alpine-gondel-dining/', '.gondel-opties']]) {
+    await page.goto(pad);
+    await page.locator(blok).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 200, behavior: 'instant' }));
+    await expect(page.locator(blok)).toBeInViewport();
+    await expect(page.locator('[data-zwevend-reserveer]'), pad).not.toHaveClass(/is-zichtbaar/);
   }
 });
 
