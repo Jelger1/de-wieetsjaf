@@ -246,6 +246,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 @media (max-width: 22.99rem) { .site-voet__raster { grid-template-columns: 1fr; } }
 .site-voet__tijden { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--s-4); font-size: var(--fs-sm); }
 .site-voet__tijden dt { font-weight: 600; }
+@media (min-width: 64rem) and (max-width: 80rem) { .site-voet__tijden { column-gap: var(--s-2); } } /* smalle kolom: elke dag op één regel */
 .site-voet__onder {
   margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid rgb(245 230 197 / 0.2);
   display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); justify-content: space-between;
@@ -262,11 +263,11 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 
 /* ---------------------------------------------------------- Rasters ---- */
 .raster-2 { display: grid; gap: var(--s-7) var(--s-8); }
-@media (min-width: 56rem) { .raster-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (min-width: 48rem) { .raster-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
 .raster-7-5 { display: grid; gap: var(--s-7); }
-@media (min-width: 56rem) { .raster-7-5 { grid-template-columns: 7fr 5fr; align-items: center; } }
+@media (min-width: 48rem) { .raster-7-5 { grid-template-columns: 7fr 5fr; align-items: center; } }
 .raster-5-7 { display: grid; gap: var(--s-7); }
-@media (min-width: 56rem) { .raster-5-7 { grid-template-columns: 5fr 7fr; align-items: center; } }
+@media (min-width: 48rem) { .raster-5-7 { grid-template-columns: 5fr 7fr; align-items: center; } }
 
 .raster--boven { align-items: start !important; }
 

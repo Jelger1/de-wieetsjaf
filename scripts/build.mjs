@@ -38,6 +38,7 @@ if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus
 const tijden = leesJson('data/openingstijden.json');
 const menu = leesJson('data/menukaart.json');
 const agenda = leesJson('data/agenda.json');
+const evBestand = agenda.evenementen;
 // Inhoud uit het beheer (/beheer/), opgehaald door scripts/inhoud-ophalen.mjs. Staat iets daar (nog) niet in, dan geldt het databestand.
 const metInhoud = args.has('--inhoud') || process.env.INHOUD === 'beheer';
 const INHOUD = path.join(root, '.cache/inhoud');
@@ -255,6 +256,11 @@ const alVan = new Set(redirectRegels.map((r) => r.split(' ')[0]));
 for (const id of new Set([...arrBestand, ...alleArrangementen].map((a) => a.id))) {
   const pad = `/arrangementen/${id}/`;
   if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} /arrangementen/ 302`);
+}
+// Hetzelfde voor een evenement dat voorbij is of van de site is gehaald.
+for (const id of new Set([...evBestand, ...agenda.evenementen].map((e) => e.id))) {
+  const pad = `/agenda/${id}/`;
+  if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} /agenda/ 302`);
 }
 if (!beermonday) redirectRegels.push('/agenda/beermonday/ /agenda/ 302');
 for (const pad of oudePdfs) redirectRegels.push(`${pad} /menukaart/ 302`); // tijdelijk: hij kan onder dezelfde naam terugkomen

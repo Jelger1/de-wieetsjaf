@@ -15,11 +15,11 @@ const VACATURE = {
 function geenVacatures(ctx, kruimel) {
   const inhoud = html`
 ${paginakop(ctx, { titel: 'Werken bij Dé Wieëtsjaf', lead: 'Op dit moment hebben we geen vacatures.', kruimel })}
-<section class="sectie">
-  <div class="container container--smal stapel">
+<section class="sectie--krap">
+  <div class="container"><div class="proza stapel">
     <p>Komt er een plek vrij, dan zie je de vacature hier.</p>
     <p><a class="tekstlink" href="/over-ons/">Lees meer over Dé Wieëtsjaf</a></p>
-  </div>
+  </div></div>
 </section>`;
   return {
     pad: '/werken-bij/',
@@ -45,7 +45,7 @@ ${paginakop(ctx, { titel: 'Werken bij Dé Wieëtsjaf', lead: 'We zoeken een mede
       <p>Interesse? Stuur een korte mail met wie je bent en waar je eerder hebt gewerkt. Vragen over de functie mag ook.</p>
       <p><a class="knop" href="mailto:${esc(ctx.site.email)}?subject=${encodeURIComponent(`Sollicitatie: ${v.titel}`)}">Mail naar ${esc(ctx.site.email)}</a></p>
     </article>
-    ${picture('team-tap', { klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+    ${picture('team-tap', { klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>`;
   return pagina(ctx, {

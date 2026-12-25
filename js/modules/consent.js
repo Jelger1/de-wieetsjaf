@@ -94,7 +94,7 @@ export function initConsent(cfg) {
   const open = () => { if (!document.querySelector('dialog.toestemming')) maakDialoog(cfg, huidig, toepassen).showModal(); };
   // Op de pagina's met de uitleg zelf komt de vraag niet vanzelf: wie op 'Meer uitleg' tikt, wil eerst lezen. Tot er een
   // keuze is, laadt er niets, en op de volgende pagina komt de vraag gewoon terug.
-  const uitlegpagina = /\/(cookies|privacy)\/$/.test(location.pathname);
-  if (huidig) activeer(huidig.keuzes); else if (!uitlegpagina) open();
+  const zonderVraag = /\/(cookies|privacy|nieuwsbrief\/[a-z]+)\/$/.test(location.pathname);
+  if (huidig) activeer(huidig.keuzes); else if (!zonderVraag) open();
   return open;
 }

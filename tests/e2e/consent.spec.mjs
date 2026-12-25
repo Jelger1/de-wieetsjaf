@@ -78,6 +78,22 @@ test('op de site: één vraag met twee knoppen, en de uitleg is eerst te lezen',
   await expect(vraag).toContainText('Je keuze is nu: weigeren');
 });
 
+test('afmelden voor de nieuwsbrief: de cookievraag staat niet voor de knop', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/nieuwsbrief/afmelden/?t=0b5e0c1a-1111-4222-8333-944445555666&c=proef');
+  await page.waitForLoadState('load');
+  await expect(page.getByRole('button', { name: 'Ja, meld me af' })).toBeInViewport();
+  await expect(page.locator('dialog.toestemming')).toHaveCount(0);
+  // Oude link zonder code: geen knop, wel hoe het wel kan
+  await page.goto('/nieuwsbrief-afmelden/');
+  await expect(page).toHaveURL(/\/nieuwsbrief\/afmelden\/$/);
+  await expect(page.locator('[data-nieuwsbrief-fout]')).toContainText('dan halen we je van de lijst');
+  await expect(page.getByRole('button', { name: 'Ja, meld me af' })).toBeHidden();
+  // Op een gewone pagina komt de vraag gewoon
+  await page.goto('/contact/');
+  await expect(page.locator('dialog.toestemming')).toBeVisible();
+});
+
 test.describe('wie al gekozen heeft', () => {
   test.use({ storageState: keuzeGemaakt() });
 

@@ -1,13 +1,13 @@
 /* Bierlijst (bierkaartpagina en voorproefje op de homepage) */
 .bierkaart__kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-5); }
 .bierkaart__gereedschap { display: grid; gap: var(--s-4); margin-bottom: var(--s-6); padding: var(--s-5); background: var(--c-paneel); border-radius: var(--r-paneel); }
-@media (min-width: 56rem) { .bierkaart__gereedschap { grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: end; } .bierkaart__gereedschap [data-bierteller] { grid-column: 1 / -1; } }
+@media (min-width: 48rem) { .bierkaart__gereedschap { grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: end; } .bierkaart__gereedschap [data-bierteller] { grid-column: 1 / -1; } }
 
 .biersectie + .biersectie { margin-top: var(--s-7); }
 .biersectie__kop { display: inline-block; font-family: var(--f-tekst); font-size: 1.125rem; font-weight: 700; line-height: 1.25; padding: 0.3rem 0.8rem 0.25rem; border-radius: var(--r-label); background: var(--c-olijf); color: var(--c-papier) !important; margin-bottom: var(--s-3); }
 .donker .biersectie__kop { background: var(--c-creme); color: var(--c-bosgroen) !important; }
 .bieren { list-style: none; padding: 0; display: grid; }
-@media (min-width: 56rem) { .bierkaart .bieren { grid-template-columns: 1fr 1fr; column-gap: var(--s-7); } }
+@media (min-width: 48rem) { .bierkaart .bieren { grid-template-columns: 1fr 1fr; column-gap: var(--s-7); } }
 .bier { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0 var(--s-3); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); align-items: start; }
 .donker .bier { border-color: rgb(245 230 197 / 0.18); }
 .bier__tap { font-family: var(--f-display); font-size: 1.6rem; line-height: 1; text-align: center; padding-top: 0.15rem; color: var(--c-goud); }

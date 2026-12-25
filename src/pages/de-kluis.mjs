@@ -65,8 +65,8 @@ ${paginakop(ctx, {
         <p>Een verjaardag, jubileum of afscheid, in een ruimte waar vroeger het geld van de bank lag.</p>
       </div>
       <div class="kluis-gebruik__beelden">
-        <figure>${picture('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 16rem, 45vw' })}<figcaption class="bijschrift">Koffie en gebak</figcaption></figure>
-        <figure>${picture('lunchplank', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 16rem, 45vw' })}<figcaption class="bijschrift">Lunchplank</figcaption></figure>
+        <figure>${picture('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 16rem, 45vw' })}<figcaption class="bijschrift">Koffie en gebak</figcaption></figure>
+        <figure>${picture('lunchplank', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 16rem, 45vw' })}<figcaption class="bijschrift">Lunchplank</figcaption></figure>
       </div>
     </div>
   </div>

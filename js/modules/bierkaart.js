@@ -162,7 +162,11 @@ function toonEmbedKeuze() {
     bezig.setAttribute('role', 'status');
     iframe.addEventListener('load', () => { bezig.remove(); iframe.classList.add('is-geladen'); }, { once: true });
     houder.replaceChildren(bezig, iframe);
-    knop.closest('.kader').hidden = true;
+    const kader = knop.closest('.kader');
+    kader.hidden = true;
+    // Houdt een blokker of storing Untappd tegen, dan blijft het vlak leeg. De link naar de lijst blijft daarom staan.
+    const link = kader.querySelector('a');
+    if (link) { const p = el('p', 'klein', 'Laadt de kaart niet? '); p.append(link.cloneNode(true), '.'); houder.before(p); }
     iframe.focus();
   }, { once: true });
 }

@@ -62,9 +62,9 @@ ${paginakop(ctx, {
       </div>
     </div>
     <ul class="fridge-galerij" data-fotos>
-      <li>${fotoLink('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
-      <li>${fotoLink('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
-      <li>${fotoLink('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
+      <li>${fotoLink('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 18rem, 45vw' })}</li>
+      <li>${fotoLink('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 18rem, 45vw' })}</li>
+      <li>${fotoLink('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 18rem, 45vw' })}</li>
     </ul>
     ${fotosKijker()}
   </div>
@@ -78,7 +78,7 @@ ${paginakop(ctx, {
       <p><a class="tekstlink" href="/bierkaart/#sanctus">Bekijk de drie Sanctus-bieren</a></p>
       ${ctx.beermonday ? '<p>Elke eerste maandag van de maand is het <a href="/agenda/beermonday/">Beermonday</a>: dan komt er een brouwerij langs en proef je mee.</p>' : ''}
     </div>
-    ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+    ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>
 

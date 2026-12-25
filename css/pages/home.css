@@ -73,8 +73,9 @@
 }
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .eten__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .eten__beeld { grid-column: 1 / -1; max-width: 26rem; }
-  .eten__beeld .foto { aspect-ratio: 4 / 3; }
+  .eten__beeld { grid-column: 1 / -1; }
+  .eten__beeld .foto { aspect-ratio: 21 / 9; }
+  .eten__beeld img { object-position: 50% 60%; }
 }
 @media (max-width: 47.99rem) {
   .eten__raster { gap: var(--s-7); }
@@ -90,7 +91,8 @@
 
 /* --- Walk-in fridge en tap (donker) --- */
 .fridgeblok__raster { display: grid; gap: var(--s-7); align-items: center; }
-@media (min-width: 64rem) { .fridgeblok__raster { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); gap: var(--s-9); } }
+@media (min-width: 48rem) { .fridgeblok__raster { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); } }
+@media (min-width: 64rem) { .fridgeblok__raster { gap: var(--s-9); } }
 .fridgeblok__beelden { position: relative; padding: 0 clamp(4rem, 18%, 8rem) clamp(3rem, 10vw, 5rem) 0; max-width: 34rem; }
 .fridgeblok__groot { width: 100%; }
 .fridgeblok__klein { position: absolute; right: 0; bottom: 0; width: clamp(8rem, 42%, 13rem); border: 0.4rem solid var(--c-bosgroen); }

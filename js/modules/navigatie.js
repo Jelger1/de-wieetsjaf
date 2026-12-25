@@ -50,7 +50,7 @@ export function initNavigatie() {
     if (animatie) verberg(); else klaar();
     zetStaat(false);
     document.removeEventListener('keydown', toets);
-    if (focus) knop.focus();
+    if (focus) knop.focus({ preventScroll: true }); // de knop staat al in beeld; Safari schoof de pagina anders 64 px op
   };
   function toets(e) {
     if (e.key === 'Escape') { e.preventDefault(); sluit(); return; }

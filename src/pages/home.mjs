@@ -114,7 +114,7 @@ ${seizoen ? html`
         <p class="eten__meer"><a class="knop" href="/menukaart/">Naar de complete menukaart</a></p>
       </div>
       <figure class="eten__beeld">
-        ${picture('gerechten-tafel', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 20rem, (min-width: 48rem) 40vw, 90vw' })}
+        ${picture('gerechten-tafel', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 20rem, 92vw' })}
       </figure>
     </div>
   </div>
@@ -123,8 +123,8 @@ ${seizoen ? html`
 <section class="sectie fridgeblok donker" aria-labelledby="fridge-titel" data-meetzone="home-fridge">
   <div class="container fridgeblok__raster" data-overgang>
     <div class="fridgeblok__beelden">
-      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, 80vw' })}
-      ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, 40vw' })}
+      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, (min-width: 48rem) 38vw, 80vw' })}
+      ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, (min-width: 48rem) 20vw, 40vw' })}
     </div>
     <div class="fridgeblok__tekst stapel">
       <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>

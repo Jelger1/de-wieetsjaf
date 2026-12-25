@@ -157,7 +157,7 @@ ${beermondayVideos(bm.videos)}
       <p>Ook zonder Beermonday proef je bij ons elke dag speciaalbier. Aan de bar zitten ${ctx.site.aanbod.tappunten} tappunten en in de <a href="/walk-in-fridge/">walk-in fridge</a> liggen ${esc(ctx.site.aanbod.bieren)} bieren.</p>
       <p><a class="tekstlink" href="/bierkaart/">Bekijk de bierkaart</a></p>
     </div>
-    ${picture('team-tap', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+    ${picture('team-tap', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>`,
       }),
@@ -200,7 +200,7 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
         ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>
     </div>
-    ${e.afbeelding ? picture(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' }) : ''}
+    ${e.afbeelding ? picture(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' }) : ''}
   </div>
 </section>`,
       }),

@@ -43,7 +43,7 @@ Onze website gebruikt geen analytische of tracking-cookies en laadt geen adverte
 Onze website gebruikt geen analytische cookies. Alleen als je daar toestemming voor geeft, laden we de Meta Pixel (zie hieronder). Lettertypes en afbeeldingen staan op onze eigen server. Onze hostingpartij Cloudflare houdt voor de beveiliging technische gegevens bij, zoals je IP-adres en het tijdstip van je bezoek. Meer hierover op de pagina [cookies](/cookies/).
 
 ### Advertenties op Facebook en Instagram (Meta Pixel)
-Geef je toestemming voor ‘Marketing’, dan laden we de Meta Pixel van Meta Platforms Ireland Ltd. (Dublin). Daarmee zien we of mensen die onze advertenties op Facebook of Instagram zagen, daarna onze site bekijken of bijvoorbeeld op Reserveren klikken. Ook kunnen we zo advertenties laten zien aan mensen die onze site eerder bezochten.
+Klik je bij de cookievraag op ‘Accepteren’, dan laden we de Meta Pixel van Meta Platforms Ireland Ltd. (Dublin). Daarmee zien we of mensen die onze advertenties op Facebook of Instagram zagen, daarna onze site bekijken of bijvoorbeeld op Reserveren klikken. Ook kunnen we zo advertenties laten zien aan mensen die onze site eerder bezochten.
 
 Meta krijgt daarvoor gegevens over je bezoek: welke pagina’s je bekijkt en wat je aanklikt (zoals Reserveren, bellen of een aanvraag versturen), en of je via de site een reservering hebt afgerond (welk arrangement, met hoeveel personen en het bedrag van de aanbetaling), je IP-adres, gegevens over je browser en apparaat, en de cookies _fbp en _fbc. Ben je ingelogd bij Facebook of Instagram, dan kan Meta dit aan je account koppelen. We sturen zelf geen naam, e-mailadres of telefoonnummer mee.
 

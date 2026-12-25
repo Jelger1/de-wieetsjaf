@@ -40,7 +40,7 @@ ${paginakop(ctx, {
       <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een kerstborrel met het team kan ook. <a href="#aanvragen" data-kies-doel="Bedrijfsfeest of kerstborrel">Vraag de mogelijkheden aan</a>.</p>
       <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a></div>
     </div>
-    ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+    ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>
 

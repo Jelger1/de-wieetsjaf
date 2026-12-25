@@ -215,29 +215,29 @@
   "varianten": [
    {
     "w": 300,
-    "h": 462
+    "h": 448
    },
    {
     "w": 600,
-    "h": 924
+    "h": 896
    }
   ],
   "fallback": "team-wijnwand-300.jpg",
-  "ratio": 0.6494
+  "ratio": 0.6696
  },
  "team-fridge": {
   "varianten": [
    {
     "w": 300,
-    "h": 468
+    "h": 446
    },
    {
     "w": 600,
-    "h": 935
+    "h": 892
    }
   ],
   "fallback": "team-fridge-300.jpg",
-  "ratio": 0.6417
+  "ratio": 0.6726
  },
  "team-dienblad": {
   "varianten": [
@@ -853,15 +853,15 @@
   "varianten": [
    {
     "w": 300,
-    "h": 460
+    "h": 446
    },
    {
     "w": 600,
-    "h": 919
+    "h": 891
    }
   ],
   "fallback": "fridge-wijnkist-300.jpg",
-  "ratio": 0.6529
+  "ratio": 0.6734
  },
  "fridge-wijnwand": {
   "varianten": [

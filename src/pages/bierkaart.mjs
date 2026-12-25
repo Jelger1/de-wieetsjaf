@@ -91,14 +91,14 @@ ${paginakop(ctx, {
         <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap.</p>
         <div class="sanctus__bieren">${lenzen()}</div>
       </div>
-      ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 26rem, 90vw' })}
+      ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
     </div>
   </div>
 </section>
 
 <section class="sectie wijn" id="wijn" aria-labelledby="wijn-titel">
   <div class="container raster-5-7">
-    ${picture('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 28rem, 90vw' })}
+    ${picture('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 28rem, 90vw' })}
     <div class="stapel">
       <h2 id="wijn-titel">Wijn</h2>
       <p class="lead">In de walk-in fridge liggen ook ${esc(a.wijnen)} wijnen. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf in rood (Pinot Noir en Cabernet Sauvignon) en in wit (Chardonnay).</p>

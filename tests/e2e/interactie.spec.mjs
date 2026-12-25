@@ -258,6 +258,41 @@ test.describe('navigatie', () => {
     await expect(page.locator('#hoofdnav').getByRole('link', { name: 'Over ons' })).toHaveAttribute('aria-current', 'page');
   });
 
+  test('menu open en weer dicht: de pagina blijft staan waar je was', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await blokkeerExtern(page);
+    await page.goto('/groepen/');
+    await page.evaluate(() => scrollTo(0, 1000));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => scrollTo(0, 900)); // bewust omhoog: de kop met de menuknop komt terug
+    const knop = page.locator('.navknop');
+    await expect(knop).toBeInViewport();
+    const stand = await page.evaluate(() => scrollY);
+    for (let i = 0; i < 2; i += 1) { // Safari schoof bij elke keer sluiten 64 px op
+      await page.evaluate(() => document.querySelector('.navknop').click());
+      await expect(page.locator('#navpaneel')).toBeVisible();
+      await page.evaluate(() => document.querySelector('.navknop').click());
+      await expect(page.locator('#navpaneel')).toBeHidden();
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(stand);
+    await expect(knop).toBeFocused();
+  });
+
+  test('tablet: foto en tekst naast elkaar, geen foto die het hele scherm vult', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'we zetten hier zelf de maat van een tablet');
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 820, height: 1180 });
+    for (const pad of ['/', '/groepen/', '/de-kluis/', '/de-zaal/', '/over-ons/', '/walk-in-fridge/', '/bierkaart/', '/arrangementen/', '/cadeaukaart/']) {
+      await page.goto(pad, { waitUntil: 'domcontentloaded' });
+      const stand = await page.evaluate(() => ({
+        hoog: Math.max(0, ...[...document.querySelectorAll('main img')].map((i) => Math.round(i.getBoundingClientRect().height))),
+        zijwaarts: document.documentElement.scrollWidth - innerWidth,
+      }));
+      expect(stand.hoog, `hoogste foto op ${pad}`).toBeLessThan(620);
+      expect(stand.zijwaarts, `zijwaarts schuiven op ${pad}`).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('zonder JavaScript is de navigatie zichtbaar', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
@@ -313,6 +348,53 @@ test.describe('menukaart', () => {
     await zoek('');
     expect(await page.locator('.menunav__lijst li:visible').count()).toBeGreaterThan(4);
     await expect(page.locator('.legenda')).toBeVisible();
+  });
+
+  test('zoeken op ‘vegetarisch’ geeft hetzelfde als het vinkje; een uitgelicht drankje spreekt de lijst niet tegen', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    const teller = page.locator('[data-menuteller]');
+    const uitgelicht = page.locator('.menu-uitgelicht');
+    await expect(uitgelicht).toBeVisible();
+    await page.check('[data-menuveg]');
+    const metVinkje = await teller.textContent();
+    expect(metVinkje).toMatch(/^\d\d van/);
+    await page.uncheck('[data-menuveg]');
+    for (const woord of ['vegetarisch', 'vega']) {
+      await page.fill('[data-menuzoek]', woord);
+      await expect(teller, woord).toHaveText(metVinkje);
+    }
+    // De ube latte is geen gerecht: zoek je erop, dan zie je hem zonder ‘Geen gerechten gevonden’ erboven
+    await page.fill('[data-menuzoek]', 'ube latte');
+    await expect(uitgelicht).toBeVisible();
+    await expect(page.locator('[data-menuleeg]')).toBeHidden();
+    await expect(teller).toBeEmpty();
+    await page.fill('[data-menuzoek]', 'burger');
+    await expect(uitgelicht).toBeHidden();
+  });
+
+  test('printen: alleen de kaart, in twee kolommen, en elke prijs bij zijn eigen gerecht', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'printen rekent met de maat van het papier, niet met die van het scherm');
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 703, height: 1000 }); // A4 min de marges
+    await page.goto('/menukaart/');
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('[data-menugereedschap]')).toBeHidden();
+    await expect(page.locator('.menu-onder > :visible')).toHaveCount(1);
+    await expect(page.locator('#allergenen')).toBeVisible();
+    const stand = await page.evaluate(() => ({
+      kolommen: [...document.querySelectorAll('.menudeel__groepen')].map((e) => `${getComputedStyle(e).display} ${getComputedStyle(e).columnCount}`),
+      buiten: [...document.querySelectorAll('.menudeel .gerecht')].filter((g) => {
+        const r = g.getBoundingClientRect(), p = g.querySelector('.gerecht__prijs').getBoundingClientRect();
+        return p.height && (p.top < r.top - 1 || p.bottom > r.bottom + 1);
+      }).length,
+    }));
+    expect(new Set(stand.kolommen)).toEqual(new Set(['block 2']));
+    expect(stand.buiten).toBe(0);
+    if (test.info().project.name === 'chromium') { // alleen Chromium kan hier een pdf maken
+      const pdf = (await page.pdf({ format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' } })).toString('latin1');
+      expect(pdf.match(/\/Type\s*\/Page\b/g).length).toBeLessThanOrEqual(4);
+    }
   });
 
   test('kom je terug en staat je zoekwoord er nog, dan past de lijst daarbij', async ({ page }) => {
@@ -404,7 +486,12 @@ test.describe('bierkaart', () => {
     await page.route('**/api/bierkaart', (r) => r.abort());
     await page.goto('/bierkaart/');
     await expect(page.locator('[data-bierembed]')).toBeVisible();
-    await expect(page.locator('a[href="https://untappd.com/v/de-wieetsjaf/685582"]:visible').first()).toBeVisible();
+    const link = page.locator('[data-bierembed] a[href="https://untappd.com/v/de-wieetsjaf/685582"]:visible');
+    await expect(link).toHaveCount(1);
+    // Houdt een blokker Untappd tegen, dan blijft het vlak leeg: de link staat er dan nog steeds
+    await page.click('[data-bierembed-laad]');
+    await expect(link).toHaveCount(1);
+    await expect(page.getByText('Laadt de kaart niet?')).toBeVisible();
   });
 });
 
@@ -641,6 +728,10 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect(zwevend).toBeHidden();
     await page.evaluate(() => scrollTo(0, 1500));
     await expect(zwevend).toBeVisible();
+    // Onderaan de menukaart staat dezelfde knop, op dezelfde plek: dan niet er nog een overheen
+    await page.evaluate(() => { const r = document.querySelector('.menukaart__cta').getBoundingClientRect(); scrollTo(0, scrollY + r.bottom - innerHeight + 20); });
+    await expect(page.locator('.menukaart__cta')).toBeInViewport();
+    await expect(zwevend).toBeHidden();
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await expect(zwevend).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });

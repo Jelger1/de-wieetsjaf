@@ -406,7 +406,7 @@ select.invoer { appearance: none; background-image: linear-gradient(45deg, trans
 .plek__feiten div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
 .plek__feiten dt { font-weight: 700; }
 .plek__knop { align-self: start; margin-top: auto; }
-@media (min-width: 56rem) { .plekken { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 48rem) { .plekken { grid-template-columns: repeat(3, 1fr); } }
 /* Homepage: op de telefoon drie rijen met een kleine foto, op een breed scherm drie kaarten */
 @media (max-width: 47.99rem) {
   .plekken--compact { gap: 0; border-top: 1px solid var(--c-lijn); }

@@ -56,7 +56,7 @@ ${paginakop(ctx, {
         <p style="margin-top:var(--s-3)"><a class="knop knop--rand" href="https://www.smart-market.nl/search?q=wieetsjaf&amp;options%5Bprefix%5D=last" rel="noopener">Bekijk de aanbiedingen</a></p>
       </div>
     </div>
-    ${picture('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 22rem, 90vw' })}
+    ${picture('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 22rem, 90vw' })}
   </div>
 </section>
 

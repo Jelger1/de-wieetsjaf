@@ -253,7 +253,7 @@ export function groepsplekken(ctx, { compact = false } = {}) {
   ];
   return html`<ul class="plekken${compact ? ' plekken--compact' : ''}">
     ${plekken.map((p) => html`<li class="plek kaart" data-overgang${compact ? '' : ` id="${p.id}"`}>
-      ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: compact ? '(min-width: 48rem) 24rem, 8rem' : '(min-width: 56rem) 24rem, 92vw', ...(compact ? {} : { laden: 'eager' }) })}
+      ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: compact ? '(min-width: 48rem) 24rem, 8rem' : '(min-width: 48rem) 24rem, 92vw', ...(compact ? {} : { laden: 'eager' }) })}
       <div class="plek__tekst">
         <h3 class="plek__naam"><a class="titellink" href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
         <p>${esc(p.tekst)}</p>
