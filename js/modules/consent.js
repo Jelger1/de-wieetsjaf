@@ -33,18 +33,23 @@ function maakDialoog(cfg, huidig, klaar) {
   const d = document.createElement('dialog');
   d.className = 'toestemming donker';
   d.setAttribute('aria-labelledby', 'toestemming-titel');
-  const vinkjes = cfg.categorieen.map((c) => `
+  // Eén soort cookies: dan is het één vraag met twee knoppen, en staat in de tekst zelf waarvoor ze zijn.
+  // Bij meer soorten kun je ook per soort kiezen.
+  const [een, ...meer] = cfg.categorieen;
+  const vinkjes = !meer.length ? '' : cfg.categorieen.map((c) => `
     <label class="toestemming__keuze"><input type="checkbox" name="${c.id}" ${huidig?.keuzes?.[c.id] ? 'checked' : ''}>
       <span><strong>${c.naam}</strong><br><span class="klein">${c.uitleg}</span></span></label>`).join('');
+  const waarvoor = meer.length ? 'We gebruiken alleen extra cookies als jij dat goedvindt.' : een.vraag || `We gebruiken alleen extra cookies als jij dat goedvindt. ${een.uitleg}`;
+  const nu = huidig && !meer.length ? `<p>Je keuze is nu: <strong>${huidig.keuzes[een.id] ? 'accepteren' : 'weigeren'}</strong>.</p>` : '';
   d.innerHTML = `
     <form method="dialog" class="toestemming__form">
       <h2 id="toestemming-titel" class="kop-3" tabindex="-1" autofocus>Cookies en metingen</h2>
-      <p>We gebruiken alleen extra cookies als jij dat goedvindt. Je kunt je keuze altijd wijzigen via ‘Cookievoorkeuren’ onderaan de pagina. <a href="/cookies/">Meer uitleg</a>.</p>
-      <details class="toestemming__details"><summary>Zelf kiezen</summary>${vinkjes}</details>
+      <p>${waarvoor} Je kunt je keuze altijd wijzigen via ‘Cookievoorkeuren’ onderaan de pagina. <a href="/cookies/">Meer uitleg</a>.</p>
+      ${nu}${vinkjes && `<details class="toestemming__details"><summary>Zelf kiezen</summary>${vinkjes}</details>`}
       <div class="knoppen">
-        <button class="knop" value="weigeren">Alles weigeren</button>
-        <button class="knop" value="accepteren">Alles accepteren</button>
-        <button class="knop knop--rand" value="opslaan">Keuze opslaan</button>
+        <button class="knop" value="weigeren">${meer.length ? 'Alles weigeren' : 'Weigeren'}</button>
+        <button class="knop" value="accepteren">${meer.length ? 'Alles accepteren' : 'Accepteren'}</button>
+        ${vinkjes && '<button class="knop knop--rand" value="opslaan">Keuze opslaan</button>'}
       </div>
     </form>`;
   d.addEventListener('close', () => {
@@ -87,7 +92,10 @@ export function initConsent(cfg) {
     activeer(keuzes);
   };
   const open = () => { const d = maakDialoog(cfg, huidig, toepassen); d.showModal(); };
-  if (huidig) activeer(huidig.keuzes); else open();
+  // Op de pagina's met de uitleg zelf komt de vraag niet vanzelf: wie op 'Meer uitleg' tikt, wil eerst lezen. Tot er een
+  // keuze is, laadt er niets, en op de volgende pagina komt de vraag gewoon terug.
+  const uitlegpagina = /\/(cookies|privacy)\/$/.test(location.pathname);
+  if (huidig) activeer(huidig.keuzes); else if (!uitlegpagina) open();
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-consent-open]')) return;
     open();

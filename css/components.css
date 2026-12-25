@@ -31,6 +31,12 @@
 @keyframes knop-bezig { from { translate: -100% 0; } to { translate: 250% 0; } }
 @media (prefers-reduced-motion: reduce) { :is(.knop, .actiebalk a, .kaart .knop)::after { animation: none !important; width: 100% !important; } }
 .knoppen { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+/* De vaste Reserveer-knop springt hierheen als er een dag of optie te kiezen valt. De knoppen komen dan midden in beeld,
+   met de datum en de prijs er nog boven, en lichten even op: hier moet je zijn. */
+.reserveerplek { scroll-margin-block: 45vh 6rem; }
+.reserveerplek:target [data-reserveer] { animation: wijs-aan 480ms var(--ease-uit) 260ms; }
+@keyframes wijs-aan { 40% { box-shadow: 0 0 0 0.4rem rgb(208 165 80 / 0.55); } }
+@media (prefers-reduced-motion: reduce) { .reserveerplek:target [data-reserveer] { animation: none; } }
 .tekstlink { font-weight: 700; color: var(--c-bosgroen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--c-goud); }
 .donker .tekstlink { color: var(--c-creme); }
 

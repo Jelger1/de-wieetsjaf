@@ -1,5 +1,5 @@
 import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, eigenReservering } from '../templates/layout.mjs';
 import { naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
 import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
 import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
@@ -179,7 +179,7 @@ ${a.plank ? html`
     <div class="arr-detail__info stapel">
       ${a.tekst ? a.tekst.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('') : ''}
       ${feiten}
-      <div class="knoppen">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
+      <div class="knoppen reserveerplek" id="reserveren">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
       ${verlopen ? '' : '<p class="klein">Allergieën of dieetwensen? Geef ze door bij je reservering.</p>'}
     </div>
   </div>
@@ -198,7 +198,9 @@ ${a.plank ? html`
         noindex: verlopen,
         bodyKlasse: isGondel ? 'pagina-gondel' : 'pagina-arrangement',
         modules: isGondel ? [...(a.held?.video ? ['held-video'] : []), 'fotos'] : [],
-        reserveerAnker: isGondel && !verlopen && a.opties?.length ? { href: '#kiezen', tekst: { zwevend: 'Reserveer een gondel' } } : null,
+        reserveerAnker: verlopen || a.uitverkocht ? null
+          : isGondel && a.opties?.length ? { href: '#kiezen', tekst: 'Reserveer een gondel' }
+          : eigenReservering(diensten || [{ service: a.reserveren?.guestplanService }], 'Reserveer dit arrangement'),
       }),
       geenSitemap: verlopen,
     };

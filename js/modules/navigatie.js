@@ -77,7 +77,14 @@ export function initNavigatie() {
   };
   paneel.addEventListener('click', klik);
   kop.addEventListener('click', klik);
-  addEventListener('pagehide', () => { gekozen?.classList.remove('is-gekozen'); if (isOpen()) sluit({ focus: false, animatie: false }); });
+  // Kom je terug op een pagina die de browser had onthouden, dan is het menu weer dicht. Dat gebeurt bewust pas bij het
+  // terugkomen en niet al bij het weggaan ('pagehide'): Safari legt dan net de overgang naar de volgende pagina vast, en
+  // liep vast als het menu op dat moment dichtging.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    gekozen?.classList.remove('is-gekozen');
+    if (isOpen()) sluit({ focus: false, animatie: false });
+  });
   matchMedia('(min-width: 68.76rem)').addEventListener('change', (e) => { if (e.matches && isOpen()) sluit({ focus: false }); });
 }
 

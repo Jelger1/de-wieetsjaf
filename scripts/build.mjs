@@ -110,16 +110,21 @@ const inlineHashes = [inlineScript, vooruit].map((s) => `'sha256-${crypto.create
 // ---------------------------------------------------------------- CSS
 const CSS_VOLGORDE = ['css/tokens.css', 'css/base.css', 'css/layout.css', 'css/components.css', ...fs.readdirSync(path.join(root, 'css/pages')).sort().map((f) => `css/pages/${f}`)];
 const cssBron = CSS_VOLGORDE.map((f) => `/* ${f} */\n${fs.readFileSync(path.join(root, f), 'utf8')}`).join('\n');
-const css = cssBron
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/\s+/g, ' ')
-  .replace(/\s*([{};,>])\s*/g, '$1')
-  // Bij ':' alleen de spatie erná weghalen: '.donker :focus-visible' (elk element bínnen .donker) is iets
-  // anders dan '.donker:focus-visible' (.donker zelf)
-  .replace(/:\s+/g, ':')
-  .replace(/;}/g, '}')
-  .trim();
 // De minify is bewust eenvoudig; schrijf declaraties als 'kleur: waarde' (geen spatie vóór de dubbele punt).
+// Tekst tussen aanhalingstekens blijft precies zoals hij is: in content: ": " hoort die spatie erbij.
+const minify = (s) => s
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .split(/("[^"]*"|'[^']*')/)
+  .map((deel, i) => (i % 2 ? deel : deel
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,>])\s*/g, '$1')
+    // Bij ':' alleen de spatie erná weghalen: '.donker :focus-visible' (elk element bínnen .donker) is iets
+    // anders dan '.donker:focus-visible' (.donker zelf)
+    .replace(/:\s+/g, ':')
+    .replace(/;}/g, '}')))
+  .join('')
+  .trim();
+const css = minify(cssBron);
 
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
@@ -135,7 +140,6 @@ const kopieerMap = (van, naar) => fs.cpSync(path.join(root, van), path.join(DIST
 
 schrijf('css/site.css', css);
 // Beheer (/beheer/): eigen stylesheet, zodat de site zelf er niets van hoeft te laden
-const minify = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
 schrijf('css/beheer.css', minify(['css/tokens.css', 'css/base.css', 'css/beheer.css'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n')));
 kopieerMap('js', 'js');
 // Versie aan relatieve imports hangen, zodat browsers na een update geen oude modules gebruiken

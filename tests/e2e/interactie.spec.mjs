@@ -599,6 +599,23 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect.poll(kopTop).toBeLessThan(-50);
   });
 
+  test('openingsstatus: voor elf uur is de keuken nog niet open, na acht uur gesloten', async ({ page }) => {
+    await blokkeerExtern(page);
+    for (const [tijd, tekst] of [['10:30', 'keuken vanaf 11.00 uur'], ['12:30', 'keuken tot 20.00 uur'], ['20:30', 'keuken gesloten']]) {
+      await page.clock.setFixedTime(new Date(`2027-01-10T${tijd}:00+01:00`)); // een gewone zondag
+      await page.goto('/contact/');
+      await expect(page.locator('main [data-status="zaak"]')).toContainText(tekst);
+    }
+  });
+
+  test('reserveren wijst op de feestdagen zolang die eraan komen', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/contact/');
+    const dagen = await page.locator('#feestdagen').count();
+    await page.goto('/reserveren/');
+    await expect(page.locator('.puntenlijst a[href="/contact/#feestdagen"]')).toHaveCount(dagen);
+  });
+
   test('Beermonday: de browser rekent de eerstvolgende editie uit, ook als de bouw verouderd is', async ({ page }) => {
     await blokkeerExtern(page);
     // Stel: de site is begin december gebouwd en een bezoeker kijkt op 10 januari 2027
@@ -707,6 +724,30 @@ test('Gondelpagina: twee opties (Bites & Drinks en het menu), elk met eigen prij
     await expect(page.locator(sel)).not.toHaveAttribute('data-reserveer', /.*/);
   }
   await expect(page.locator('.zwevend-reserveer__knop')).toHaveText('Reserveer een gondel');
+});
+
+test('Op een pagina met een eigen reservering openen de vaste knoppen die, en geen gewone tafel', async ({ page }) => {
+  await blokkeerExtern(page);
+  const vast = ['.site-kop .knop--reserveer', '.actiebalk__reserveer', '.zwevend-reserveer__knop'];
+  // De eigen reserveerknoppen op de pagina bepalen wat de vaste knoppen moeten doen; zo blijft dit kloppen als er een
+  // evenement bijkomt of voorbij is
+  await page.goto('/agenda/');
+  const paden = await page.locator('.agenda .titellink').evaluateAll((a) => a.map((x) => x.getAttribute('href')).filter((h) => !h.includes('beermonday')));
+  await page.goto('/arrangementen/');
+  paden.push(...await page.locator('.arr .titellink').evaluateAll((a) => a.map((x) => x.getAttribute('href')).filter((h) => !h.includes('gondel'))), '/high-wine/');
+  let eigen = 0;
+  for (const pad of paden) {
+    await page.goto(pad);
+    const diensten = await page.locator('#reserveren [data-reserveer]').evaluateAll((a) => a.map((x) => x.dataset.service).filter(Boolean));
+    if (diensten.length) eigen++;
+    for (const sel of vast) {
+      if (diensten.length === 1) await expect(page.locator(sel), `${pad} ${sel}`).toHaveAttribute('data-service', diensten[0]);
+      else if (diensten.length) await expect(page.locator(sel), `${pad} ${sel}`).toHaveAttribute('href', '#reserveren');
+      else await expect(page.locator(sel), `${pad} ${sel}`).toHaveAttribute('data-reserveer', '');
+    }
+    if (diensten.length) await expect(page.locator('.zwevend-reserveer__knop'), pad).not.toHaveText('Reserveer een tafel');
+  }
+  expect(eigen, 'geen enkele pagina met een eigen reservering gevonden').toBeGreaterThan(0);
 });
 
 test('Op andere pagina’s openen de vaste Reserveer-knoppen gewoon het tafelreserveren', async ({ page }) => {

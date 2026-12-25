@@ -101,3 +101,24 @@ test('bij het aanvraagformulier staat er geen tweede hoofdknop in beeld', async 
   await page.locator('#aanvragen form').scrollIntoViewIfNeeded();
   await expect(zwevend).not.toHaveClass(/is-zichtbaar/);
 });
+
+// Safari liep vast als het menu dichtging terwijl de overgang naar de volgende pagina al bezig was. Dat gebeurde alleen
+// vanaf pagina's met een formulier, dus daar beginnen we.
+for (const [van, naar] of [['/groepen/', '/contact/'], ['/agenda/', '/menukaart/']]) {
+  test(`met het menu van ${van} naar ${naar}`, async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(van);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('#navpaneel').getByRole('link', { name: naar === '/contact/' ? 'Contact' : 'Menukaart', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${naar}$`));
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('#navpaneel')).toBeHidden();
+    // Terug: het menu is dicht en de pagina is te bedienen
+    await page.waitForLoadState('load');
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${van}$`));
+    await expect(page.locator('#navpaneel')).toBeHidden();
+    await expect(page.locator('main')).not.toHaveAttribute('inert', /.*/);
+  });
+}

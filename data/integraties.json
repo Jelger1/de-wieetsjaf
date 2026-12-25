@@ -33,7 +33,7 @@
     "actief": true,
     "categorieen": [
       { "id": "statistiek", "naam": "Statistieken", "uitleg": "Helpt ons te zien welke pagina’s worden bezocht.", "cookies": ["_ga"], "inGebruik": false },
-      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram.", "cookies": ["_fbp", "_fbc"] }
+      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram.", "vraag": "Met cookies van Meta kunnen we zien of onze advertenties op Facebook en Instagram werken. Dat doen we alleen als jij het goedvindt.", "cookies": ["_fbp", "_fbc"] }
     ],
     "versie": 1
   },

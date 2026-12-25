@@ -1,5 +1,6 @@
 import { esc, html, picture, opsomming } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 
 export default function reserveren(ctx) {
   const kruimel = [{ label: 'Reserveren', href: '/reserveren/' }];
@@ -7,6 +8,12 @@ export default function reserveren(ctx) {
   const g = ctx.integraties.reserveren.guestplan;
   const max = s.reserveren.onlineMaxPersonen;
   const speciaal = ctx.arrangementen.filter((x) => !x.tot || x.tot >= ctx.vandaag);
+  // Zolang er feestdagen of andere afwijkende dagen aankomen: die tijden gaan voor, dus ze staan bovenaan de lijst
+  const afwijkend = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
+  const naarTijden = (tekst) => `<a href="/contact/#feestdagen">${tekst}</a>`;
+  const letOp = !afwijkend.length ? '' : `<li data-eind="${afwijkend.at(-1).eind}">${/feestdagen/.test(kopAfwijkend(afwijkend))
+    ? `Kom je met de feestdagen? Kijk dan eerst bij de ${naarTijden('openingstijden met de feestdagen')}.`
+    : `Binnenkort hebben we een paar dagen ${naarTijden('andere openingstijden')}.`}</li>`;
   const inhoud = html`
 ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aantal personen in ons reserveringssysteem. Voor lunch, diner of een borrel.', kruimel })}
 
@@ -19,6 +26,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
       </div>
       <h2 class="kop-3 reserveren__kop">Goed om te weten</h2>
       <ul class="puntenlijst">
+        ${letOp}
         <li>Zonder reservering ben je ook welkom. Wil je zeker zijn van een tafel? Reserveer dan.</li>
         <li>Allergieën of dieetwensen? Zet ze bij je reservering, dan houden we er rekening mee.</li>
         <li>Verhinderd of iets wijzigen? Bel of mail ons, annuleren kan gewoon.</li>

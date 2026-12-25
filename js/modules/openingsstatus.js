@@ -1,5 +1,5 @@
 // Toont 'Nu open tot …' en markeert vandaag in tijdtabellen. Zonder JavaScript staat de volledige tabel er gewoon.
-import { status, nuInKerkrade, tijdenVoor, fmtBereik } from './tijden.js';
+import { status, nuInKerkrade, tijdenVoor, fmtBereik, fmtTijd, naarMinuten } from './tijden.js';
 import { vulMetPunten } from '../lib/punt.js';
 
 export function initOpeningsstatus(config) {
@@ -9,11 +9,20 @@ export function initOpeningsstatus(config) {
   const keuken = status(data, 'keuken');
   const nu = nuInKerkrade();
 
+  // De keuken gaat later open en eerder dicht dan de zaak: 'vanaf 11.00 uur', 'tot 20.00 uur' of 'gesloten'
+  const keukenTekst = () => {
+    const [van, tot] = keuken.vandaag;
+    if (keuken.open) return `keuken tot ${fmtTijd(tot)} uur`;
+    if (keuken.open === null) return ''; // afwijkende dag zonder vaste tijden: niets zeggen wat we niet weten
+    return nu.minuten < naarMinuten(van) ? `keuken vanaf ${fmtTijd(van)} uur` : 'keuken gesloten';
+  };
   document.querySelectorAll('[data-status]').forEach((el) => {
     const s = el.dataset.status === 'keuken' ? keuken : zaak;
-    if (el.dataset.status === 'zaak' && zaak.open && keuken.vandaag) {
-      vulMetPunten(el, [zaak.tekst, keuken.open ? `keuken tot ${keuken.vandaag[1].replace(':', '.')} uur` : 'keuken gesloten']);
-    } else el.textContent = s.tekst;
+    // In een eigen span: dan loopt de regel als gewone tekst door, en breekt hij hooguit bij het puntje
+    const regel = document.createElement('span');
+    const erbij = el.dataset.status === 'zaak' && zaak.open && keuken.vandaag ? keukenTekst() : '';
+    vulMetPunten(regel, [s.tekst, erbij.replaceAll(' ', '\u00a0')].filter(Boolean));
+    el.replaceChildren(regel);
     el.dataset.open = String(s.open);
     el.hidden = false;
   });

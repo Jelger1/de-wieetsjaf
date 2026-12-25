@@ -1,6 +1,7 @@
-// Het toestemmingsmechanisme staat uit, maar moet werken zodra het wordt aangezet.
-// Deze test gebruikt een testpagina met een geblokkeerd script en controleert dat het pas na toestemming draait.
+// Toestemming voor cookies. De meeste tests gebruiken een testpagina met een geblokkeerd script en twee soorten cookies,
+// en controleren dat het pas na toestemming draait. Onderaan: de vraag zoals bezoekers hem op de site zien.
 import { test, expect } from '@playwright/test';
+import { blokkeerExtern } from './helpers.mjs';
 
 const PAGINA = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Toestemmingstest</title><link rel="stylesheet" href="/css/site.css"></head><body>
 <main><h1>Test</h1></main>
@@ -51,4 +52,28 @@ test('intrekken wist de cookies en stopt het script (herladen)', async ({ page }
   const cookies = await page.evaluate(() => document.cookie);
   expect(cookies).not.toContain('_fbp');
   expect(cookies).toContain('eigen=blijft');
+});
+
+test('op de site: één vraag met twee knoppen, en de uitleg is eerst te lezen', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/');
+  const vraag = page.locator('dialog.toestemming');
+  await expect(vraag).toBeVisible();
+  // Er is één soort cookies: dan valt er niets 'zelf te kiezen', en staat meteen in beeld waar ze voor zijn
+  expect((await vraag.locator('button').allTextContents()).map((t) => t.trim())).toEqual(['Weigeren', 'Accepteren']);
+  await expect(vraag).toContainText('Facebook en Instagram');
+  // 'Meer uitleg': die pagina is vrij te lezen, zonder dezelfde vraag eroverheen
+  await vraag.getByRole('link', { name: 'Meer uitleg' }).click();
+  await expect(page).toHaveURL(/\/cookies\/$/);
+  await expect(page.locator('h1')).toBeVisible();
+  await page.waitForLoadState('load');
+  await expect(vraag).toHaveCount(0);
+  // Kiezen kan daar met de knop; daarna onthoudt de site de keuze
+  await page.getByRole('button', { name: 'Cookievoorkeuren wijzigen' }).click();
+  await vraag.getByRole('button', { name: 'Weigeren' }).click();
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  await expect(vraag).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cookievoorkeuren' }).click();
+  await expect(vraag).toContainText('Je keuze is nu: weigeren');
 });
