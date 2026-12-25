@@ -1,13 +1,13 @@
 // Toestemming voor cookies. De meeste tests gebruiken een testpagina met een geblokkeerd script en twee soorten cookies,
 // en controleren dat het pas na toestemming draait. Onderaan: de vraag zoals bezoekers hem op de site zien.
 import { test, expect } from '@playwright/test';
-import { blokkeerExtern } from './helpers.mjs';
+import { blokkeerExtern, keuzeGemaakt } from './helpers.mjs';
 
 const PAGINA = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Toestemmingstest</title><link rel="stylesheet" href="/css/site.css"></head><body>
 <main><h1>Test</h1></main>
 <footer><button type="button" data-consent-open>Cookievoorkeuren</button></footer>
 <script type="text/plain" data-consent="marketing">window.__marketingGeladen = (window.__marketingGeladen || 0) + 1;</script>
-<script type="module">import { initConsent } from '/js/modules/consent.js'; initConsent({ actief: true, versie: 1, categorieen: [{ id: 'statistiek', naam: 'Statistieken', uitleg: 'x' }, { id: 'marketing', naam: 'Marketing', uitleg: 'y', cookies: ['_fbp'] }] });</script>
+<script type="module">import { initConsent } from '/js/modules/consent.js'; const open = initConsent({ actief: true, versie: 1, categorieen: [{ id: 'statistiek', naam: 'Statistieken', uitleg: 'x' }, { id: 'marketing', naam: 'Marketing', uitleg: 'y', cookies: ['_fbp'] }] }); document.querySelector('[data-consent-open]').addEventListener('click', open);</script>
 </body></html>`;
 
 test.beforeEach(async ({ page }) => {
@@ -76,4 +76,24 @@ test('op de site: één vraag met twee knoppen, en de uitleg is eerst te lezen',
   await expect(vraag).toHaveCount(0);
   await page.getByRole('button', { name: 'Cookievoorkeuren' }).click();
   await expect(vraag).toContainText('Je keuze is nu: weigeren');
+});
+
+test.describe('wie al gekozen heeft', () => {
+  test.use({ storageState: keuzeGemaakt() });
+
+  test('‘Cookievoorkeuren’ doet het meteen, ook als het script nog onderweg is', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.route('**/js/modules/consent.js*', async (r) => { await new Promise((ok) => setTimeout(ok, 900)); await r.continue(); });
+    await page.goto('/');
+    const knop = page.getByRole('button', { name: 'Cookievoorkeuren' });
+    await knop.click(); // het script is er nog niet: de tik telt toch
+    const vraag = page.locator('dialog.toestemming');
+    await expect(vraag).toBeVisible();
+    await expect(vraag).toHaveCount(1);
+    // Met Escape dicht, en gewoon weer te openen
+    await page.keyboard.press('Escape');
+    await expect(vraag).toHaveCount(0);
+    await knop.click();
+    await expect(vraag).toBeVisible();
+  });
 });

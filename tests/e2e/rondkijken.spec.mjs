@@ -99,6 +99,15 @@ test.describe('Rondkijken (360°)', () => {
     await expect(page.locator('.rondkijker')).toHaveCount(0);
   });
 
+  test('de terugknop sluit de kijker en houdt je op de pagina', async ({ page }) => {
+    await open(page, '/de-kluis/');
+    await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker))).toBe(true);
+    await page.goBack();
+    await expect(page.locator('.rondkijker')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/de-kluis\/$/);
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+  });
+
   test('alle knoppen passen op een klein scherm en de kijker is toegankelijk', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await open(page, '/de-kluis/');

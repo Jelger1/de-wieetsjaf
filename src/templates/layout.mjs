@@ -96,7 +96,7 @@ function kop(ctx, actief, anker = null) {
 </header>
 <div class="navpaneel donker" id="navpaneel" hidden>
   <nav aria-label="Hoofdmenu (mobiel)">
-    <ul class="navpaneel__lijst">${[...navigatie(ctx), { href: '/reserveren/', label: 'Reserveren' }].map((n, i) => mobielItem(n, actief, i))}</ul>
+    <ul class="navpaneel__lijst">${[{ href: '/reserveren/', label: 'Reserveren' }, ...navigatie(ctx)].map((n, i) => mobielItem(n, actief, i))}</ul>
     <ul class="navpaneel__extra">${extraLinks(ctx).map((n) => `<li>${navLink(n, actief)}</li>`)}</ul>
   </nav>
   <div class="navpaneel__voet">

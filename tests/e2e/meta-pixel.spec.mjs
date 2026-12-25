@@ -12,7 +12,8 @@ const pagina = (domeinen) => `<!doctype html><html lang="nl"><head><meta charset
   import { initMeten } from '/js/modules/meten.js';
   document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }); // geen echte tel:-link openen
   initMeten();
-  initConsent({ actief: true, versie: 1, categorieen: [{ id: 'marketing', naam: 'Marketing', uitleg: 'y', cookies: ['_fbp', '_fbc'] }] });
+  const open = initConsent({ actief: true, versie: 1, categorieen: [{ id: 'marketing', naam: 'Marketing', uitleg: 'y', cookies: ['_fbp', '_fbc'] }] });
+  document.querySelector('[data-consent-open]').addEventListener('click', open);
 </script>
 </body></html>`;
 

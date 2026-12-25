@@ -302,6 +302,10 @@
 .filter input:focus-visible + span { outline: 3px solid var(--c-focus-licht); outline-offset: 2px; }
 
 /* ----------------------------------------------- Inhoudsopgave (sprongen) */
+@media (hover: hover) {
+  .tekstlink:hover, .springlijst a:hover, .arr-vast__lijst a:hover, .linkknop:hover { color: var(--c-oker-tekst); }
+  .donker :is(.tekstlink, .linkknop):hover { color: var(--c-goud); }
+}
 .springlijst { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); list-style: none; padding: 0; }
 .springlijst a { font-weight: 700; text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
 

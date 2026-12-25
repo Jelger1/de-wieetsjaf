@@ -35,7 +35,7 @@ ${paginakop(ctx, {
       <ul>
         <li>Iedere tafel krijgt één rekening. Splitsen? Dan stuurt één persoon een Tikkie.</li>
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
-        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch of via het <a href="#aanvragen">aanvraagformulier</a>, dan kijken we samen wat er kan.</li>
+        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch of via het formulier hieronder, dan kijken we samen wat er kan.</li>
       </ul>
       <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een kerstborrel met het team kan ook. <a href="#aanvragen" data-kies-doel="Bedrijfsfeest of kerstborrel">Vraag de mogelijkheden aan</a>.</p>
       <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a></div>
@@ -47,7 +47,7 @@ ${paginakop(ctx, {
 <section class="sectie vlak kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="groep-aanvraag">
   <div class="container raster-7-5">
     <div class="stapel">
-      <h2 id="aanvraag-titel">Groep aanvragen</h2>
+      <h2 id="aanvraag-titel">Vraag een plek aan</h2>
       <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
       ${aanvraagFormulier(ctx, { soort: 'groep', id: 'gr', wensenVoorbeeld: 'Bijvoorbeeld: twee kinderstoelen, één glutenvrij' })}
     </div>

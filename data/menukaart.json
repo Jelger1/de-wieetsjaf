@@ -5,8 +5,8 @@
   "bijgewerkt": "2026-10-05",
   "prijsnotitie": "Prijzen in euro, inclusief btw.",
   "pdf": {
-    "_uitleg": "De papieren kaart als pdf (de 9 kaartpagina's uit de zaak). Nieuwe kaart? Vervang het bestand in assets/downloads/ en pas pad en versie hier aan. Zet pad op null om de downloadlink weg te halen.",
-    "pad": "/assets/downloads/menukaart-oktober-2026.pdf",
+    "_uitleg": "De papieren kaart als pdf (de 9 kaartpagina's uit de zaak). Staat uit (pad: null) sinds 25-12-2026: de allergenentekens op deze kaart spreken elkaar tegen (varkenshaassaté: lunch zonder pinda, diner met pinda). Eerst de keuken laten controleren, dan het nieuwe bestand in assets/downloads/ zetten en pad, versie en grootte hier aanpassen.",
+    "pad": null,
     "versie": "oktober 2026",
     "grootte": "1,4 MB"
   },

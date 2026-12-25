@@ -185,7 +185,14 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (!args.has("--geen-bouw")) await bouw();
-server.listen(PORT, () => console.log(`\nDé Wieëtsjaf lokaal: http://localhost:${PORT}${testdata ? '  (TESTDATA bierkaart)' : ''}\n`));
+// Alleen op deze computer te openen, niet voor anderen op hetzelfde wifi-netwerk. Wil je de site op je telefoon bekijken?
+// Start dan met --netwerk (Windows vraagt daarna of de firewall dat mag toestaan).
+const gestart = () => console.log(`\nDé Wieëtsjaf lokaal: http://localhost:${PORT}${testdata ? '  (TESTDATA bierkaart)' : ''}\n`);
+if (args.has('--netwerk')) server.listen(PORT, gestart);
+else {
+  server.listen(PORT, '127.0.0.1', gestart);
+  http.createServer(server.listeners('request')[0]).on('error', () => {}).listen(PORT, '::1'); // 'localhost' is soms IPv6
+}
 
 if (args.has('--watch')) {
   let timer = null;

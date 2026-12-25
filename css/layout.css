@@ -154,9 +154,9 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 @keyframes paneel-in { from { clip-path: circle(0 at var(--menuknop)); } to { clip-path: circle(var(--straal, 150vmax) at var(--menuknop)); } }
 @keyframes paneel-uit { from { clip-path: circle(var(--straal, 150vmax) at var(--menuknop)); } to { clip-path: circle(0 at var(--menuknop)); } }
 @keyframes menu-item-in { from { opacity: 0; transform: translateX(0.75rem); } }
-.navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-4); }
+.navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-2); }
 .navpaneel__lijst > li > a {
-  display: block; padding: 0.4rem 0; text-decoration: none;
+  display: block; padding: 0.3rem 0; text-decoration: none;
   font-family: var(--f-display); font-size: clamp(2rem, 8vw, 2.75rem); line-height: 1.1; color: var(--c-creme);
 }
 .navpaneel__lijst a[aria-current="page"] { color: var(--c-goud); }
@@ -195,6 +195,9 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
   .actiebalk a.actiebalk__reserveer:active { background: #c09440; }
   .actiebalk a:focus-visible { outline-color: var(--c-creme); outline-offset: -4px; }
   .actiebalk__reserveer:focus-visible { outline-color: var(--c-bosgroen) !important; }
+  /* Bij een aanvraagformulier schuift de balk weg (js/modules/zwevend.js) */
+  .actiebalk { transition: transform var(--duur-scherm) var(--ease-uit), visibility 0s; }
+  .actiebalk.is-weg { transform: translateY(100%); visibility: hidden; transition: transform var(--duur-weg) var(--ease-in), visibility 0s linear var(--duur-weg); }
   body { padding-bottom: calc(var(--balk-hoogte) + env(safe-area-inset-bottom)); }
 }
 

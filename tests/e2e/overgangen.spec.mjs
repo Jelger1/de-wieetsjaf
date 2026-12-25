@@ -68,6 +68,31 @@ for (const rustig of [false, true]) {
   });
 }
 
+test('de terugknop sluit een grote foto en houdt je op de pagina; daarna ga je gewoon een pagina terug', async ({ page }) => {
+  await blokkeerExtern(page);
+  const pad = () => new URL(page.url()).pathname;
+  await page.goto('/');
+  await page.goto('/over-ons/');
+  const foto = page.locator('[data-fotos] [data-foto]').first();
+  const kijker = page.getByRole('dialog', { name: 'Foto’s' });
+  await foto.click();
+  await expect(kijker).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker))).toBe(true);
+  await page.goBack();
+  await expect(page.locator('dialog.fotos')).toHaveCount(0);
+  expect(pad()).toBe('/over-ons/');
+  // Met het kruisje dicht: de extra stap gaat er ook weer uit
+  await foto.click();
+  await expect(kijker).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker))).toBe(true);
+  await kijker.getByRole('button', { name: 'Sluiten' }).click();
+  await expect(page.locator('dialog.fotos')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker))).toBe(false);
+  expect(pad()).toBe('/over-ons/');
+  await page.goBack();
+  await expect.poll(pad).toBe('/');
+});
+
 test('foto’s zijn zonder JavaScript gewone links naar de foto', async ({ browser }) => {
   // Leeg beginnen: Firefox kan zonder JavaScript geen bewaarde cookiekeuze klaarzetten
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });

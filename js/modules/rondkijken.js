@@ -11,7 +11,7 @@
 // Bediening: slepen, tikken op een plek (draait ernaartoe), knijpen, scrollen of de knoppen om te zoomen,
 // pijltjestoetsen en +/-. Escape of het kruisje sluit de kijker.
 import { meet } from './meten.js';
-import { groei } from '../lib/groei.js';
+import { groei, terugSluit } from '../lib/groei.js';
 
 const KANTEN = ['rechts', 'links', 'boven', 'onder', 'voor', 'achter']; // volgorde van WebGL: +X -X +Y -Y +Z -Z
 const RAD = Math.PI / 180;
@@ -426,6 +426,7 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
   const van = foto.closest('.foto').getBoundingClientRect(); // vóórdat de schuifbalk verdwijnt
   classList.add('rondkijken-open');
   kijker.showModal();
+  terugSluit(kijker, sluit);
   gegroeid = groei(groot, foto, { van });
   vak.focus({ preventScroll: true });
   meetScherm();

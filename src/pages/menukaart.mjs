@@ -62,8 +62,10 @@ ${paginakop(ctx, {
     <label class="filter"><input type="checkbox" data-menuveg><span>Alleen vegetarisch (mogelijk)</span></label>
     <p class="klein" aria-live="polite" data-menuteller></p>
   </div>
+  <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
   <p class="menukaart__extra klein geen-print">
-    ${m.pdf?.pad ? `<a href="${esc(m.pdf.pad)}" data-meet="menukaart_pdf" download>De papieren kaart als pdf</a> <span>(${esc(m.pdf.versie)}, ${esc(m.pdf.grootte)})</span>` : ''}
+    <a href="#allergenen">Heb je een allergie?</a>
+    ${m.pdf?.pad ? `<span><a href="${esc(m.pdf.pad)}" data-meet="menukaart_pdf" download>De papieren kaart als pdf</a> (${esc(m.pdf.versie)}, ${esc(m.pdf.grootte)})</span>` : ''}
     <button class="linkknop alleen-js" type="button" data-print>Deze kaart printen</button>
   </p>
 
@@ -79,12 +81,10 @@ ${paginakop(ctx, {
   <section class="menudeel" id="${k.id}" aria-labelledby="k-${k.id}">
     <header class="menudeel__kop">
       <h2 class="kaartkop" id="k-${k.id}"><span class="kaartkop__woord">${esc(k.titel)}</span>${k.tijden ? `<span class="kaartkop__tijd">${esc(k.tijden)}</span>` : ''}</h2>
-      ${BEELD[k.id] ? picture(BEELD[k.id], { klasse: 'foto foto--45 menudeel__foto geen-print', sizes: '(min-width: 64rem) 14rem, 40vw' }) : ''}
+      ${BEELD[k.id] ? picture(BEELD[k.id], { klasse: 'foto foto--43 menudeel__foto geen-print', sizes: '(min-width: 64rem) 14rem, 40vw' }) : ''}
     </header>
     <div class="menudeel__groepen">${k.groepen.map((g) => groep(m, g, k))}</div>
   </section>`)}
-
-  <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
 
   ${(m.uitgelicht?.items || []).map((u) => html`
   <section class="paneel menu-uitgelicht geen-print" id="${esc(u.id)}" aria-labelledby="u-${esc(u.id)}">

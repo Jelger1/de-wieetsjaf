@@ -38,8 +38,8 @@
   .held .reeks { order: 1; }
   .held .lead { order: 2; }
   .held .knoppen { order: 3; }
-  .held__status { order: 4; margin-top: 0; }
-  .held__foto { order: 5; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
+  .js .held__status, .js .held__status[hidden] { display: none !important; } /* 'Vandaag' staat er hier meteen onder */
+  .held__foto { order: 4; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
   .held__logo { left: auto; right: var(--goot); bottom: 0; translate: 0 50%; }
 }
 /* Grote telefoon of kleine tablet: iets lager in de foto, zodat de tap met de lenzen in beeld blijft */

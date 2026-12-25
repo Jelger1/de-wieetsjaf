@@ -3,8 +3,10 @@
 // terugkomt: anders bewegen kop en knop tegelijk en gebeurt er te veel op het scherm.
 // Weg gaat hij alleen bovenaan de pagina, bij de voet (daar staat Reserveren ook) en bij een aanvraagformulier: daar is
 // de knop van het formulier de hoofdknop.
-// Op telefoons is er de actiebalk; daar blijft dit verborgen (CSS).
+// Op telefoons is er de actiebalk; daar blijft dit verborgen (CSS). Bij een aanvraagformulier gaat ook die balk weg: hij
+// neemt plek in van het formulier en 'Reserveer' hoort daar niet naast de knop van het formulier.
 export function initZwevendReserveer() {
+  balkWegBijFormulier();
   const el = document.querySelector('[data-zwevend-reserveer]');
   const kop = document.querySelector('.site-kop');
   const voet = document.querySelector('.site-voet');
@@ -23,4 +25,12 @@ export function initZwevendReserveer() {
     zet();
   });
   for (const x of [voet, document.querySelector('[data-aanvraag-blok]')]) if (x) kijk.observe(x);
+}
+
+function balkWegBijFormulier() {
+  const balk = document.querySelector('.actiebalk');
+  const blok = document.querySelector('[data-aanvraag-blok]');
+  if (!balk || !blok || !('IntersectionObserver' in window)) return;
+  // Pas als het formulier echt in beeld komt (een derde van het scherm), niet al bij de eerste rand
+  new IntersectionObserver(([e]) => balk.classList.toggle('is-weg', e.isIntersecting), { rootMargin: '0px 0px -33% 0px' }).observe(blok);
 }

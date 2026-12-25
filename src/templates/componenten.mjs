@@ -5,6 +5,9 @@ import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, 
 /* ---------------------------------------------------------- Menukaart */
 const VEG_LABEL = { V: 'Vegetarisch', 'V*': 'Vegetarisch mogelijk' };
 
+/** Vegetarisch-teken van een gerecht. Zegt de naam het al (Vega club sandwich), dan hoeft het in het beheer niet nog eens aan te staan. */
+export const vegVan = (item) => item.veg || (/\bveg[ae]/i.test(item.naam) ? 'V' : '');
+
 export function vegTeken(veg) {
   if (!veg) return '';
   return `<abbr class="veg" title="${VEG_LABEL[veg]}"><span aria-hidden="true">${veg}</span><span class="sr-only">${VEG_LABEL[veg]}</span></abbr>`;
@@ -25,8 +28,8 @@ export function gerecht(item, { allergenen = false } = {}) {
     item.streek ? `<span class="gerecht__merk" title="Lokaal recept">${icoon('pin', 'merk-pin')}<span class="sr-only">Lokaal recept</span></span>` : '',
   ].join('');
   const zoek = [item.naam, item.omschrijving].filter(Boolean).join(' ').toLowerCase();
-  return html`<li class="gerecht${item.prijzen ? ' gerecht--varianten' : ''}" data-zoek="${esc(zoek)}" data-veg="${item.veg || ''}">
-    <span class="gerecht__naam">${merken}${esc(item.naam)} ${vegTeken(item.veg)}</span>
+  return html`<li class="gerecht${item.prijzen ? ' gerecht--varianten' : ''}" data-zoek="${esc(zoek)}" data-veg="${vegVan(item)}">
+    <span class="gerecht__naam">${merken}${esc(item.naam)} ${vegTeken(vegVan(item))}</span>
     <span class="gerecht__prijs">${prijsHtml(item)}</span>
     ${item.omschrijving ? `<span class="gerecht__oms">${esc(item.omschrijving)}</span>` : ''}
     ${item.tip ? `<span class="gerecht__tip">${esc(item.tip)}</span>` : ''}
@@ -147,7 +150,7 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
     <div class="agenda__tekst">
       <${kop}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
       ${agendaMeta(e)}
-      ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p></details>` : ''}
+      ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p>${isUitverkocht(e) ? '' : `<p><a class="tekstlink" href="${evenementLink(e)}">Alles over ${esc(e.titel)}</a></p>`}</details>` : ''}
     </div>
     ${knop && (e.reserveren?.verplicht || isUitverkocht(e)) ? `<div class="agenda__actie">${isUitverkocht(e) ? uitverkochtLabel() : reserveerLink(ctx, e)}</div>` : ''}
   </li>`;

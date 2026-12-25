@@ -372,7 +372,10 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 
 /* High Wine */
 .highwine__raster { display: grid; gap: var(--s-7); align-items: start; }
-@media (min-width: 64rem) { .highwine__raster { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--s-9); } }
+@media (min-width: 64rem) {
+  .highwine__raster { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); grid-template-rows: auto 1fr; gap: var(--s-8) var(--s-9); }
+  .highwine__beelden { grid-area: 1 / 2 / span 2; }
+}
 .highwine__beelden { position: relative; padding: 0 clamp(3.5rem, 22%, 7rem) clamp(3rem, 10vw, 5rem) 0; max-width: 30rem; }
 .highwine__groot { width: 100%; }
 .highwine__klein { position: absolute; right: 0; bottom: 0; width: clamp(7.5rem, 42%, 12rem); border: 0.4rem solid var(--c-papier); }

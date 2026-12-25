@@ -162,6 +162,8 @@ test.describe('navigatie', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.locator('.navknop').click();
+    // Reserveren staat bovenaan: dat zoeken de meeste mensen, en onderaan viel het op een kleine telefoon buiten beeld
+    await expect(page.locator('#navpaneel .navpaneel__lijst > li').first()).toHaveText('Reserveren');
     const sub = page.locator('#navpaneel .navpaneel__sub');
     await expect(sub.getByRole('link', { name: 'De zaal' })).toBeVisible();
     await expect(sub.getByRole('link', { name: 'De Kluis' })).toBeVisible();
@@ -281,8 +283,48 @@ test.describe('menukaart', () => {
     await page.check('[data-menuveg]');
     await expect.poll(zichtbaar).toBeLessThan(totaal);
     for (const naam of await page.locator('.menudeel .gerecht:visible .gerecht__naam').allTextContents()) expect(naam).toMatch(/V|Gnocchi|Wafel/);
+    // Zegt de naam al 'vega', dan hoort het gerecht er altijd bij
+    await expect(page.locator('.gerecht', { hasText: 'Vega club sandwich' })).toBeVisible();
     await page.fill('[data-menuzoek]', 'xyzonbekend');
-    await expect(page.locator('[data-menuleeg]')).toBeVisible();
+    const leeg = page.locator('[data-menuleeg]');
+    await expect(leeg).toBeInViewport();
+    await expect(leeg).toContainText('zet het filter uit');
+    await page.uncheck('[data-menuveg]');
+    await expect(leeg).not.toContainText('filter');
+  });
+
+  test('zoeken begrijpt ook apostrofs, de kopjes en meer woorden, en het resultaat staat meteen in beeld', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    const gerechten = page.locator('.menudeel .gerecht:visible');
+    const zoek = async (woord) => { await page.fill('[data-menuzoek]', woord); return gerechten.locator('.gerecht__naam').allTextContents(); };
+    const tostis = await zoek('tosti');
+    expect(tostis.length).toBeGreaterThan(1); // het woord staat alleen in het kopje erboven
+    expect(await zoek("tosti's")).toEqual(tostis);
+    expect(await zoek('Tostis')).toEqual(tostis);
+    expect((await zoek('kaas ham')).join()).toContain('Ham & kaas');
+    // Een heel onderdeel: alleen die tab blijft over, en het eerste gerecht staat in beeld zonder te scrollen
+    await zoek('dessert');
+    await expect(page.locator('.menunav__lijst li:visible')).toHaveText(['Desserts', 'Allergenen']);
+    await expect(gerechten.first()).toBeInViewport();
+    await expect(page.locator('.legenda')).toBeHidden();
+    await expect(page.locator('.menudeel__foto:visible')).toHaveCount(0);
+    // Zoekveld leeg: alles is weer terug
+    await zoek('');
+    expect(await page.locator('.menunav__lijst li:visible').count()).toBeGreaterThan(4);
+    await expect(page.locator('.legenda')).toBeVisible();
+  });
+
+  test('kom je terug en staat je zoekwoord er nog, dan past de lijst daarbij', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    await page.waitForLoadState('load');
+    // Zo zet de browser het veld terug: het woord staat er, zonder dat er getypt is
+    await page.evaluate(() => {
+      document.querySelector('[data-menuzoek]').value = 'zuurvlees';
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    await expect(page.locator('.menudeel .gerecht:visible')).toHaveCount(2);
   });
 
   test('prijzen en gerechten komen overeen met de bron', async ({ page }) => {
@@ -304,6 +346,7 @@ test.describe('bierkaart', () => {
     await page.route('**/api/bierkaart', MOCK({ ...TEST, opgehaald: new Date().toISOString() }));
     await page.goto('/bierkaart/');
     await expect(page.locator('.bierkaart .bier')).toHaveCount(8);
+    await expect(page.locator('[data-bierembed]')).toHaveCount(0); // er is een lijst: de knop voor Untappd is dan niet nodig
     await expect(page.locator('[data-bierstatus-tekst]')).toHaveText(/Actueel/);
     await expect(page.locator('.melding--testdata')).toBeVisible();
     await page.fill('[data-bierzoek]', 'rolduc');
@@ -322,17 +365,38 @@ test.describe('bierkaart', () => {
     await expect(page.locator('[data-bierstatus-tekst]')).toHaveText(/Mogelijk niet actueel/);
   });
 
+  test('de knop voor de kaart staat er meteen, en de sprong naar Sanctus komt goed uit terwijl de kaart nog wordt opgehaald', async ({ page }) => {
+    await blokkeerExtern(page);
+    let klaar = false;
+    await page.route('**/api/bierkaart', async (r) => {
+      await new Promise((ok) => setTimeout(ok, 1200));
+      klaar = true;
+      await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'niet-geconfigureerd' }) });
+    });
+    await page.goto('/bierkaart/#sanctus');
+    await expect(page.locator('[data-bierembed-laad]')).toBeVisible();
+    expect(klaar).toBe(false);
+    await expect.poll(() => klaar).toBe(true);
+    await page.waitForTimeout(400);
+    const boven = await page.locator('#sanctus').evaluate((e) => e.getBoundingClientRect().top);
+    expect(boven).toBeGreaterThan(-5);
+    expect(boven).toBeLessThan(140);
+  });
+
   test('zonder API: officiële Untappd-embed pas na klik', async ({ page }) => {
     let embedGeladen = false;
     await blokkeerExtern(page);
-    await page.route('https://business.untappd.com/**', (r) => { embedGeladen = true; r.fulfill({ contentType: 'text/html', body: '<p>embed (test)</p>' }); });
+    await page.route('https://business.untappd.com/**', async (r) => { embedGeladen = true; await new Promise((ok) => setTimeout(ok, 700)); await r.fulfill({ contentType: 'text/html', body: '<p>embed (test)</p>' }); });
     await page.route('**/api/bierkaart', MOCK({ status: 'niet-geconfigureerd' }));
     await page.goto('/bierkaart/');
     await expect(page.locator('[data-bierembed]')).toBeVisible();
     expect(embedGeladen).toBe(false);
     await page.click('[data-bierembed-laad]');
     await expect(page.locator('iframe.bierembed__iframe')).toHaveAttribute('src', 'https://business.untappd.com/embeds/iframes/22030/83945');
+    // Untappd laat even op zich wachten: tot dan staat er dat de kaart geladen wordt
+    await expect(page.getByText('De bierkaart wordt geladen…')).toBeVisible();
     await expect.poll(() => embedGeladen).toBe(true);
+    await expect(page.getByText('De bierkaart wordt geladen…')).toHaveCount(0);
   });
 
   test('bij een storing toont de pagina een melding en een link naar Untappd', async ({ page }) => {
@@ -543,6 +607,21 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     expect((await request.get('/api/aanvraag')).status()).toBe(405);
   });
 
+  test('telefoon: de vaste balk onderin maakt plaats voor het aanvraagformulier', async ({ page }) => {
+    test.skip(!test.info().project.name.startsWith('mobiel'), 'de balk is er alleen op telefoons');
+    await blokkeerExtern(page);
+    for (const pad of ['/groepen/', '/de-zaal/', '/de-kluis/']) {
+      await page.goto(pad);
+      const balk = page.locator('.actiebalk');
+      await expect(balk).toBeInViewport();
+      await page.locator('[data-aanvraag-blok] input:visible').first().scrollIntoViewIfNeeded();
+      await page.locator('[data-aanvraag-blok] input:visible').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      await expect(balk).not.toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(balk).toBeInViewport();
+    }
+  });
+
   test('desktop: Reserveer-knop komt rechtsonder in beeld en blijft staan tot bovenaan of de voet', async ({ page }) => {
     test.skip(test.info().project.name.startsWith('mobiel'), 'op telefoons is er de actiebalk');
     await blokkeerExtern(page);
@@ -630,19 +709,39 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect(rij.locator('[data-bm="datumtekst"]')).toContainText('1 februari 2027');
   });
 
-  test('homepage toont hooguit drie agenda-items en geen statistiekblok', async ({ page }) => {
+  test('homepage toont hooguit drie agenda-items, niets wat al uitverkocht is, en geen statistiekblok', async ({ page }) => {
     await blokkeerExtern(page);
     await page.goto('/');
-    await expect(page.locator('.agenda-blok .agenda > li:visible')).toHaveCount(3);
+    const items = page.locator('.agenda-blok .agenda > li:visible');
+    await expect(items.first()).toBeVisible();
+    expect(await items.count()).toBeLessThanOrEqual(3);
+    await expect(items.filter({ hasText: 'Uitverkocht' })).toHaveCount(0);
     await expect(page.locator('.biercijfers')).toHaveCount(0);
   });
 
-  test('menukaart: papieren kaart als pdf is te downloaden', async ({ page, request }) => {
+  // De pdf van de papieren kaart staat uit (data/menukaart.json → pdf.pad): bij een paar gerechten spreken de
+  // allergenentekens elkaar tegen. Hij mag pas terug als de keuken hem heeft nagekeken.
+  test('menukaart: geen pdf met onzekere allergenen, wel een duidelijke weg naar wat je met een allergie doet', async ({ page }) => {
+    await blokkeerExtern(page);
     await page.goto('/menukaart/');
-    const href = await page.locator('a[data-meet="menukaart_pdf"]').getAttribute('href');
-    const r = await request.get(href);
-    expect(r.status()).toBe(200);
-    expect(r.headers()['content-type']).toContain('pdf');
+    const { pdf } = JSON.parse(fs.readFileSync('data/menukaart.json', 'utf8'));
+    await expect(page.locator('a[data-meet="menukaart_pdf"]')).toHaveCount(pdf.pad ? 1 : 0);
+    await page.getByRole('link', { name: 'Heb je een allergie?' }).click();
+    await expect(page).toHaveURL(/#allergenen$/);
+    await expect(page.locator('#allergenen')).toBeInViewport();
+  });
+
+  test('agenda: ‘Meer info’ eindigt met een link naar de pagina van dat evenement', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/agenda/');
+    const rij = page.locator('.agenda__item').filter({ has: page.locator('.agenda__meer .tekstlink') }).first();
+    await rij.locator('.agenda__meer summary').click();
+    const link = rij.locator('.agenda__meer .tekstlink');
+    await expect(link).toBeVisible();
+    const pad = await link.getAttribute('href');
+    expect(pad).toBe(await rij.locator('.titellink').getAttribute('href'));
+    await link.click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(pad);
   });
 });
 

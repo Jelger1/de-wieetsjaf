@@ -50,11 +50,11 @@ ${paginakop(ctx, {
     <div class="fridge-aanbod__raster">
       <div class="fridge-aanbod__kolom">
         <h3>Bier</h3>
-        <p>Een groot deel zijn trappisten, maar je vindt er ook frisse witbieren, volle donkere bieren en bittere IPA’s. Nieuwe en seizoensbieren komen er regelmatig bij.</p>
+        <p>Je vindt er veel trappisten, maar ook frisse witbieren, volle donkere bieren en bittere IPA’s. Nieuwe en seizoensbieren komen er regelmatig bij.</p>
       </div>
       <div class="fridge-aanbod__kolom">
         <h3>Wijn</h3>
-        <p>Ook voor een fles wijn loop je de fridge in. Er liggen er twee met onze eigen naam: de Cuvée Dé Wieëtsjaf, als Pinot Noir en als Chardonnay.</p>
+        <p>Ook voor een fles wijn loop je de fridge in. Er liggen er twee met onze eigen naam: de Cuvée Dé Wieëtsjaf in rood (Pinot Noir en Cabernet Sauvignon) en in wit (Chardonnay).</p>
       </div>
       <div class="fridge-aanbod__kolom">
         <h3>Wat ligt er nu?</h3>

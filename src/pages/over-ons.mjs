@@ -16,7 +16,7 @@ ${paginakop(ctx, {
 <section class="sectie verhaal">
   <div class="container verhaal__raster">
     <div class="proza stapel">
-      <p class="lead">Je komt bij ons lunchen, dineren of een biertje drinken, en veel Kerkraadse verenigingen hebben hier hun vaste plek. Tegenwoordig zitten we in het voormalige Rabobank-gebouw. De kluis van de bank ligt nog in de kelder: daar vergaderen en eten nu <a href="/de-kluis/">groepen</a>.</p>
+      <p class="lead">Veel Kerkraadse verenigingen hebben hier hun vaste plek. De kluis van de bank ligt nog in de kelder: daar vergaderen en eten nu <a href="/de-kluis/">groepen</a>.</p>
       <p>Midden in de zaak staat de <a href="/walk-in-fridge/">walk-in fridge</a>, een koelcel met ${esc(s.aanbod.bieren)} bieren en ${esc(s.aanbod.wijnen)} wijnen. Je loopt er zelf naar binnen om je fles uit te kiezen. Aan de bar zitten ${s.aanbod.tappunten} tappunten.</p>
       <p>Op de kaart staan klassiekers als het Limburgs zuurvlees naar lokaal recept en de Wieëtsjaf burger van Heuvel Angus, naast gerechten die met het seizoen meegaan. Ons brood komt van huisbakkerij Curfs.</p>
       <p>We zijn echte bier- en wijnfanaten. Daarom hebben we met Brouwerij Rolduc onze eigen Sanctus-bieren laten brouwen, en schenken we twee eigen wijnen: de Cuvée Dé Wieëtsjaf.</p>
@@ -49,7 +49,7 @@ ${paginakop(ctx, {
     <div class="proza stapel">
       <h2 id="wandel-titel">Wandelaars en fietsers</h2>
       <p class="lead">Veel wandelroutes door Zuid-Limburg komen langs Kerkrade. Begin je tocht met koffie en vlaai, of sluit hem af met een koud speciaalbier of een warme maaltijd op ons terras.</p>
-      <p>Op <a href="https://wandelgidszuidlimburg.com/?s=wieetsjaf&amp;submit=Go" rel="noopener">Wandelgids Zuid-Limburg</a> vind je honderden routes door het Zuid-Limburgse landschap.</p>
+      <p>Op <a href="https://www.wandelgidseuregio.nl/" rel="noopener">Wandelgids Euregio</a> vind je gratis wandelroutes in de buurt.</p>
       <div class="kader">
         <p class="kader__kop">Voordeel voor wandelaars</p>
         <p>Via Smart Market vind je aanbiedingen voor wandelaars bij Dé Wieëtsjaf.</p>

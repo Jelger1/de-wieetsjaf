@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fmtPrijs, prijsVeld, leesPrijs, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, groepNaarSite, zelfdeGerecht, zelfdePrijs, prijsTekst, verschilMenu } from '../../js/lib/menu-regels.js';
+import { vegVan } from '../../src/templates/componenten.mjs';
 
 test('prijs lezen: alles wat iemand redelijkerwijs intikt', () => {
   for (const [in_, uit] of [['16,50', 16.5], ['16.5', 16.5], ['€ 16,50', 16.5], ['15,-', 15], ['15,--', 15], ['15', 15], [' 7,5 ', 7.5]]) assert.equal(leesPrijs(in_), uit, in_);
@@ -84,4 +85,11 @@ test('wat is er veranderd', () => {
   assert.equal(met((k) => { k.items.reverse(); }), 'volgorde');
   assert.equal(met((k) => { k.titel = 'Soep'; }), 'tekst bij de groep');
   assert.equal(met(() => {}), '');
+});
+
+test('vegetarisch teken: uit het beheer, of vanzelf als de naam het al zegt', () => {
+  assert.equal(vegVan({ naam: 'Brieloempia', veg: 'V' }), 'V');
+  assert.equal(vegVan({ naam: 'Eggs Benedict', veg: 'V*' }), 'V*');
+  for (const naam of ['Vega club sandwich', 'Vegetarische bitterballen', 'Burger (vegan)']) assert.equal(vegVan({ naam }), 'V', naam);
+  for (const naam of ['Club sandwich', 'Gestoomde zeewolf']) assert.equal(vegVan({ naam }), '', naam);
 });

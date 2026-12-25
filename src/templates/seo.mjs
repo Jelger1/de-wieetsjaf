@@ -1,5 +1,6 @@
 // Structured data (schema.org). Alleen echte, geverifieerde gegevens; geen reviews of ratings.
 import { schemaOpeningHours, schemaAfwijkend } from '../../js/modules/tijden.js';
+import { vegVan } from './componenten.mjs';
 import { MAKER } from './layout.mjs';
 
 export function restaurantJsonLd(ctx) {
@@ -72,7 +73,7 @@ export function menuJsonLd(ctx) {
       return {
         '@type': 'MenuItem', name: i.naam, ...(i.omschrijving ? { description: i.omschrijving } : {}),
         ...(prijs != null ? { offers: { '@type': 'Offer', price: prijs.toFixed(2), priceCurrency: 'EUR' } } : {}),
-        ...(i.veg === 'V' ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}),
+        ...(vegVan(i) === 'V' ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}),
       };
     })),
   });
