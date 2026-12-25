@@ -33,9 +33,9 @@
     "actief": true,
     "categorieen": [
       { "id": "statistiek", "naam": "Statistieken", "uitleg": "Helpt ons te zien welke pagina’s worden bezocht.", "cookies": ["_ga"], "inGebruik": false },
-      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram.", "vraag": "Met cookies van Meta kunnen we zien of onze advertenties op Facebook en Instagram werken. Dat doen we alleen als jij het goedvindt.", "cookies": ["_fbp", "_fbc"] }
+      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram, en laat daar advertenties zien aan mensen die onze site bezochten.", "vraag": "Met cookies van Meta zien we of onze advertenties op Facebook en Instagram werken, en laten we ze zien aan mensen die hier eerder waren. Vind je dat goed?", "cookies": ["_fbp", "_fbc"] }
     ],
-    "versie": 1
+    "versie": 2
   },
   "bezoekcijfers": {
     "_uitleg": "Cloudflare Web Analytics: telt paginaweergaven zonder cookies, dus zonder toestemmingsvraag. Het token is openbaar (staat in elke pagina). Alleen op 'host'; op de testadressen en lokaal gebeurt er niets. Cijfers bekijken: https://dash.cloudflare.com/?to=/:account/web-analytics (account van JelgersDesign). Uitzetten: token leegmaken. Zie docs/09-beheerhandleiding.md, 'Meten'.",
@@ -53,7 +53,7 @@
     "endpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/aanvraag"
   },
   "nieuwsbrief": {
-    "_uitleg": "Afmelden loopt via de Supabase-functie nieuwsbrief-afmelden (zie de map nieuwsbrief/ naast de website). De afmeldpagina's staan op /nieuwsbrief/afmelden/ e.d. en posten daarheen. Aanmelden (formulier op Over ons en de agenda) post naar nieuwsbrief-aanmelden (supabase/functions/nieuwsbrief-aanmelden, plaatsen met node scripts/beheer/installeer.mjs); de bevestigingsknop op /nieuwsbrief/bevestigen/ ook. Lokaal en in de tests post het aanmeldformulier naar /api/nieuwsbrief-aanmelden van de dev-server, die niets verstuurt.",
+    "_uitleg": "Afmelden loopt via de Supabase-functie nieuwsbrief-afmelden (zie de map nieuwsbrief/ naast de website). De afmeldpagina's staan op /nieuwsbrief/afmelden/ e.d. en posten daarheen. Aanmelden (formulier onder de agenda) post naar nieuwsbrief-aanmelden (supabase/functions/nieuwsbrief-aanmelden, plaatsen met node scripts/beheer/installeer.mjs); de bevestigingsknop op /nieuwsbrief/bevestigen/ ook. Lokaal en in de tests post het aanmeldformulier naar /api/nieuwsbrief-aanmelden van de dev-server, die niets verstuurt.",
     "afmeldEndpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/nieuwsbrief-afmelden",
     "aanmeldEndpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/nieuwsbrief-aanmelden"
   },

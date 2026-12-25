@@ -42,6 +42,7 @@
     "facebook": "https://www.facebook.com/Wieetsjaf/",
     "untappd": "https://untappd.com/v/de-wieetsjaf/685582"
   },
+  "parkeren": { "_bron": "Parkeerinformatie van de gemeente Kerkrade, nagekeken op 25-12-2026: /parkeerlocaties-en-tarieven en /bereikbaarheid-centrum. Looptijden: OpenStreetMap. Bij een wijziging: src/pages/contact.mjs.", "url": "https://www.kerkrade.nl/parkeerlocaties-en-tarieven" },
   "routeUrl": "https://www.google.com/maps/dir/?api=1&destination=Markt+47%2C+6461+ED+Kerkrade",
   "kaartUrl": "https://maps.app.goo.gl/WiMbP4GzYacAb5ZV6",
   "juridisch": {

@@ -3,6 +3,7 @@
 // Veiligheid: externe tekst gaat uitsluitend via textContent naar de pagina, nooit via innerHTML.
 import { leesConfig } from '../config.js';
 import { vulMetPunten } from '../lib/punt.js';
+import { terugSluit } from '../lib/groei.js';
 
 const cfg = leesConfig().bierkaart || {};
 const lijstEl = document.querySelector('[data-bierkaart]');
@@ -149,26 +150,50 @@ function toonEmbedKeuze() {
   embed.hidden = false;
   const knop = embed.querySelector('[data-bierembed-laad]');
   const houder = embed.querySelector('[data-bierembed-houder]');
-  knop?.addEventListener('click', () => {
-    // Officiële Untappd for Business iframe-embed (zelfde code als de huidige website).
+  // Officiële Untappd for Business iframe-embed (zelfde code als op de oude website). Untappd heeft een paar tellen nodig;
+  // tot dan staat er onder het (nog lege) kader dat de kaart geladen wordt.
+  const vul = (plek) => {
     const iframe = document.createElement('iframe');
     iframe.src = cfg.embed.iframeUrl;
     iframe.title = 'Actuele bierkaart van Dé Wieëtsjaf op Untappd';
-    iframe.loading = 'lazy';
     iframe.className = 'bierembed__iframe';
     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    // Untappd heeft een paar tellen nodig. Tot dan staat er onder het (nog lege) kader dat de kaart geladen wordt.
     const bezig = el('p', 'bierembed__laadt', 'De bierkaart wordt geladen…');
     bezig.setAttribute('role', 'status');
     iframe.addEventListener('load', () => { bezig.remove(); iframe.classList.add('is-geladen'); }, { once: true });
-    houder.replaceChildren(bezig, iframe);
+    plek.replaceChildren(bezig, iframe);
+    return iframe;
+  };
+
+  // Op een telefoon schermvullend, net als de grote foto's: in een kader op de pagina schuif je steeds de verkeerde van de
+  // twee. Sluiten kan met het kruisje, de terugknop of Escape. De lijst blijft geladen, dus nog eens openen gaat meteen.
+  const sjabloon = document.getElementById('bierscherm-sjabloon');
+  const smal = matchMedia('(max-width: 47.99rem)');
+  let scherm = null;
+  const toonScherm = () => {
+    if (!scherm) {
+      scherm = sjabloon.content.firstElementChild.cloneNode(true);
+      scherm.querySelector('[data-actie="sluiten"]').addEventListener('click', () => scherm.close());
+      scherm.addEventListener('close', () => { document.documentElement.classList.remove('bier-open'); knop.focus({ preventScroll: true }); });
+      document.body.append(scherm);
+      vul(scherm.querySelector('[data-deel="houder"]'));
+    }
+    document.documentElement.classList.add('bier-open');
+    scherm.showModal();
+    terugSluit(scherm, () => scherm.close());
+  };
+
+  knop?.addEventListener('click', function open() {
+    if (smal.matches && sjabloon && window.HTMLDialogElement?.prototype.showModal) { toonScherm(); return; }
+    knop.removeEventListener('click', open);
+    const iframe = vul(houder);
     const kader = knop.closest('.kader');
     kader.hidden = true;
     // Houdt een blokker of storing Untappd tegen, dan blijft het vlak leeg. De link naar de lijst blijft daarom staan.
     const link = kader.querySelector('a');
     if (link) { const p = el('p', 'klein', 'Laadt de kaart niet? '); p.append(link.cloneNode(true), '.'); houder.before(p); }
     iframe.focus();
-  }, { once: true });
+  });
 }
 
 async function laad() {

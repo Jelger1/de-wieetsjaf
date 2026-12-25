@@ -94,8 +94,12 @@ else if (fs.existsSync(snapshot)) {
 for (const [k, v] of Object.entries(site.juridisch)) if (!k.startsWith('_') && v == null) waarschuwingen.push(`site.json: juridisch.${k} is nog leeg (wettelijk verplicht op de website, zie docs/04-juridische-audit.md).`);
 if (!menu.allergenen.geverifieerd) waarschuwingen.push('menukaart.json: allergenen nog niet geverifieerd door de keuken; site toont alleen de algemene melding.');
 
-// Kleine inline-script: zet .js op <html> vóór het tekenen (voorkomt verspringen van de navigatie)
-const inlineScript = "document.documentElement.classList.add('js')";
+// Klein inline-script, vóór het tekenen:
+//  1. .js op <html> (voorkomt verspringen van de navigatie);
+//  2. .is-terug tijdens de overgang als je teruggaat, zodat het vel eraf schuift in plaats van erop (css/layout.css). Dat
+//     moet bekend zijn voor het eerste beeld, dus niet pas in js/main.js. Kent een browser de geschiedenis van dit tabblad
+//     niet (oudere Safari), dan is een pagina die hij had onthouden en opnieuw toont, er een waar je naar teruggaat.
+const inlineScript = `(h=>{h.classList.add('js');let eerder;addEventListener('pagereveal',e=>{const a=window.navigation&&navigation.activation,terug=a?a.navigationType==='traverse'&&a.from&&a.entry.index<a.from.index:eerder;eerder=true;if(!e.viewTransition)return;h.classList.toggle('is-terug',Boolean(terug));e.viewTransition.finished.finally(()=>h.classList.remove('is-terug'))})})(document.documentElement)`;
 // Volgende pagina alvast ophalen zodra je een link aanwijst of aantikt. Alleen de pagina zelf: er wordt niets uitgevoerd of
 // meegeteld in de bezoekcijfers. Browsers die dit niet kennen, slaan het over.
 const vooruit = JSON.stringify({ prefetch: [{
@@ -110,7 +114,17 @@ const inlineHashes = [inlineScript, vooruit].map((s) => `'sha256-${crypto.create
 
 // ---------------------------------------------------------------- CSS
 const CSS_VOLGORDE = ['css/tokens.css', 'css/base.css', 'css/layout.css', 'css/components.css', ...fs.readdirSync(path.join(root, 'css/pages')).sort().map((f) => `css/pages/${f}`)];
-const cssBron = CSS_VOLGORDE.map((f) => `/* ${f} */\n${fs.readFileSync(path.join(root, f), 'utf8')}`).join('\n');
+// De gescheurde rand van het nieuwe vel (overgang tussen pagina's, css/layout.css) als lijn in de stylesheet. Als plaatje
+// werd hij pas opgehaald als de overgang al liep, en tot hij er is, is het hele vel onzichtbaar. Op een smal scherm loopt
+// de rand buiten beeld door: in elkaar gedrukt worden de rafels naalden.
+const velRand = () => {
+  const [, breed, hoog] = /viewBox="0 0 (\d+) (\d+)"/.exec(scheur).map(Number);
+  const punten = [...scheur.matchAll(/L([\d.]+) ([\d.]+)/g)].slice(0, -1); // het laatste punt is de hoek rechtsonder
+  const rand = punten.map(([, x, y]) => `calc(var(--vel-breed) * ${Number((x / breed).toFixed(4))}) ${Number(((y / hoog) * 22).toFixed(1))}px`);
+  return `:root { --vel-breed: max(100%, 60rem); --vel-rand: polygon(${rand.join(', ')}, var(--vel-breed) 100%, 0 100%); }`;
+};
+const scheur = fs.readFileSync(path.join(root, 'assets/brand/scheur-boven.svg'), 'utf8');
+const cssBron = CSS_VOLGORDE.map((f) => `/* ${f} */\n${fs.readFileSync(path.join(root, f), 'utf8')}`).join('\n') + `\n${velRand()}`;
 // De minify is bewust eenvoudig; schrijf declaraties als 'kleur: waarde' (geen spatie vóór de dubbele punt).
 // Tekst tussen aanhalingstekens blijft precies zoals hij is: in content: ": " hoort die spatie erbij.
 const minify = (s) => s
@@ -175,13 +189,22 @@ if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart))
 // Scheidingspunt: ' · ' tussen korte gegevens wordt overal hetzelfde ronde puntje dat meeschaalt met de tekst (.punt).
 // Alleen in zichtbare tekst in <body>: niet in attributen, <title>, scripts (JSON-LD), <style>, <textarea> of <option>.
 // Het puntje plakt aan het woord ervoor (&nbsp;), zodat een regel nooit met een puntje begint.
-// In dezelfde stap: ons telefoonnummer nooit over twee regels (vaste spaties tussen de cijfergroepen).
+// In dezelfde stap: wat bij elkaar hoort, komt niet over twee regels. Dat zijn ons telefoonnummer, een tijd of aantal
+// met zijn eenheid ('19.00 uur'), een dag met zijn maand ('7 maart') en 's avonds.
 const telefoonHeel = site.telefoon.weergave.replace(/ /g, '&nbsp;');
+const bijElkaar = (t) => t
+  .replace(/ · /g, '&nbsp;<span class="punt" aria-hidden="true"></span> ')
+  .split(site.telefoon.weergave).join(telefoonHeel)
+  .replace(/(\d) (?=(?:uur|minuten|p\.p\.|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)(?![a-z]))/g, '$1&nbsp;')
+  .replace(/(^|[\s(])’s (?=[a-z])/gi, '$1’s&nbsp;');
+// Een woord met een koppelteken blijft heel, anders staat er 'een walk-' en op de volgende regel 'in fridge'. Niet in een
+// knop: dat is een flexbak, en daar valt de spatie naast zo'n woord weg.
+const heel = (t, tag = '') => (/\bclass="[^"]*\bknop\b/.test(tag) ? t : t.replace(/(?<![\w-])(walk-in|e-mail[a-z]*|QR-code)(?![\w-])/gi, '<span class="heel">$1</span>'));
 function punten(html) {
   const i = html.indexOf('<body');
   if (i < 0) return html;
   const delen = html.slice(i).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]+>)/);
-  return html.slice(0, i) + delen.map((d, n) => (n % 2 ? d : d.replace(/ · /g, '&nbsp;<span class="punt" aria-hidden="true"></span> ').split(site.telefoon.weergave).join(telefoonHeel))).join('');
+  return html.slice(0, i) + delen.map((d, n) => (n % 2 ? d : heel(bijElkaar(d), delen[n - 1]))).join('');
 }
 const paginas = [];
 // Pagina's buiten de sitemap die wel een geldig doel voor een redirect zijn (zoals /werken-bij/ zonder vacature).

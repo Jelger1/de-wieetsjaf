@@ -131,6 +131,8 @@ export const uploadUrl = (pad, info) => `${config.supabaseUrl}/storage/v1/object
 // ------------------------------------------------------------------------------------------- publiceren
 // Na elke wijziging: de site een seintje geven en bijhouden tot de nieuwe versie online staat.
 const WACHT = 'wieetsjaf-beheer-onderweg';
+// Het eigen adres vragen, ook op een testadres: een ander adres houdt de browser tegen (connect-src 'self' in de CSP).
+const STATUS = new URL('../../inhoud-status.json', import.meta.url);
 let seintjeTimer = 0;
 export function onderweg() {
   try { return JSON.parse(localStorage.getItem(WACHT) || '[]'); } catch { return []; }
@@ -147,7 +149,7 @@ export async function controleerOnline() {
   if (!lijst.length) return { klaar: [], wacht: [], status: null };
   let status;
   try {
-    const r = await fetch(`${config.basis}/inhoud-status.json?t=${Date.now()}`, { cache: 'no-store' });
+    const r = await fetch(`${STATUS}?t=${Date.now()}`, { cache: 'no-store' });
     status = await r.json();
   } catch { return { klaar: [], wacht: lijst, status: null }; }
   const klaar = [];

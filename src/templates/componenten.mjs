@@ -1,5 +1,6 @@
 // Herbruikbare bouwstenen voor pagina's.
 import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad, tijdMetPunt, hoofdletter } from '../lib/html.mjs';
+import { normaliseer } from '../../js/lib/menu-zoek.js';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -42,8 +43,10 @@ export function gerechtenLijst(items, opties = {}) {
 }
 
 /** Vind een gerecht op naam in de menukaartdata (voor uitlichtingen op andere pagina's). */
-export function zoekGerecht(menu, naam) {
-  for (const k of menu.kaarten) for (const g of k.groepen) for (const i of (g.items || [])) if (i.naam === naam) return i;
+/** Het eerste gerecht met dit woord in de naam. Zonder accenten en hoofdletters, zodat een kleine naamswijziging in het beheer niets stukmaakt. */
+export function zoekGerecht(menu, woord) {
+  const w = normaliseer(woord);
+  for (const k of menu.kaarten) for (const g of k.groepen) for (const i of (g.items || [])) if (normaliseer(i.naam).includes(w)) return i;
   return null;
 }
 
@@ -63,6 +66,17 @@ export { keukenSamenvatting, keukenLatereDag };
 export function kaartTijd(tijden, id) {
   const t = tijden.kaarten?.[id];
   return t ? `van ${fmtTijd(t[0])} tot ${fmtTijd(t[1])} uur` : '';
+}
+/** 'op maandag vanaf 12.00 uur' als de keuken op één dag pas opengaat na het begin van deze kaart; anders leeg */
+export function kaartLatereDag(tijden, id) {
+  const start = tijden.kaarten?.[id]?.[0];
+  const later = start ? WEEKVOLGORDE.filter((d) => tijden.keuken[d]?.[0] > start) : [];
+  return later.length === 1 ? `op ${DAGNAMEN[later[0]].toLowerCase()} vanaf ${fmtTijd(tijden.keuken[later[0]][0])} uur` : '';
+}
+/** De tijd naast het grote woord (LUNCH, DINER) op de homepage en de menukaart. Bij de lunch staat de uitzondering eronder. */
+export function kaartkopTijd(tijden, id) {
+  const t = tijden.kaarten?.[id], later = id === 'lunch' && kaartLatereDag(tijden, id);
+  return t ? `<span class="kaartkop__tijd">${fmtBereik(t)}${later ? ` <small>${later}</small>` : ''}</span>` : '';
 }
 
 /**
@@ -131,9 +145,12 @@ const GEWONE_DATUM = new RegExp(`^((?:(?:(?:maan|dins|woens|donder|vrij|zater|zo
 function agendaMeta(e) {
   const tekst = tijdMetPunt(e.datumTekst || fmtDatum(e.start));
   const [, datum, rest] = GEWONE_DATUM.exec(tekst) || [];
-  const zichtbaar = [datum ? hoofdletter(rest) : tekst, e.prijs].filter(Boolean).map((t) => esc(t)).join(' · ');
-  return `<p class="agenda__meta${zichtbaar ? '' : ' sr-only'}">${datum ? `<span class="sr-only" data-bm="datumtekst">${esc(datum)}, </span>` : ''}${zichtbaar}</p>`;
+  const zichtbaar = [datum ? hoofdletter(rest) : tekst, e.prijs].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join(' ');
+  return `<p class="agenda__meta${zichtbaar ? ' puntregel' : ' sr-only'}">${datum ? `<span class="sr-only" data-bm="datumtekst">${esc(datum)}, </span>` : ''}${zichtbaar}</p>`;
 }
+
+/** De korte tekst zonder de prijs aan het eind, want die staat in de lijst al op de regel erboven. */
+const zonderPrijs = (e) => (e.prijs && e.kort?.endsWith(` ${e.prijs}.`) ? e.kort.slice(0, -(e.prijs.length + 2)) : e.kort);
 
 export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
   const d = datumDelen(e.start);
@@ -150,7 +167,7 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
     <div class="agenda__tekst">
       <${kop}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
       ${agendaMeta(e)}
-      ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p>${isUitverkocht(e) ? '' : `<p><a class="tekstlink" href="${evenementLink(e)}">Alles over ${esc(e.titel)}</a></p>`}</details>` : ''}
+      ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(zonderPrijs(e))}</p>${isUitverkocht(e) ? '' : `<p><a class="tekstlink" href="${evenementLink(e)}">Alles over ${esc(e.titel)}</a></p>`}</details>` : ''}
     </div>
     ${knop && (e.reserveren?.verplicht || isUitverkocht(e)) ? `<div class="agenda__actie">${isUitverkocht(e) ? uitverkochtLabel() : reserveerLink(ctx, e)}</div>` : ''}
   </li>`;
@@ -164,11 +181,14 @@ export function isUitverkocht(e) {
 }
 export const uitverkochtLabel = (tekst = 'Uitverkocht') => `<span class="uitverkocht">${esc(tekst)}</span>`;
 
+/** 'Za 6 maart' op een knop zegt niet wat er gebeurt: 'Reserveer za 6 maart' */
+const dagKnop = (d) => (/^(ma|di|wo|do|vr|za|zo)\b/i.test(d.kort || '') ? `Reserveer ${d.kort.charAt(0).toLowerCase()}${d.kort.slice(1)}` : d.kort || d.label);
+
 function reserveerLink(ctx, e) {
   const g = ctx.integraties.reserveren.guestplan;
   const diensten = e.reserveren?.diensten;
   if (diensten?.length > 1) {
-    return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(`${d.kort || d.label}: uitverkocht`) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(d.kort || d.label)}<span class="sr-only">: reserveer ${esc(e.titel)}</span></a>`).join('');
+    return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(`${d.kort || d.label}: uitverkocht`) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(dagKnop(d))}<span class="sr-only">: ${esc(e.titel)}</span></a>`).join('');
   }
   const service = e.reserveren?.guestplanService;
   const href = service ? g.serviceLink.replace('{service}', service).replace('{accessKey}', g.accessKey) : g.directeLink;
@@ -237,6 +257,15 @@ export function makerLink({ naam, url }) {
 }
 
 export function datumBlokTekst(iso) { const d = datumDelen(iso); return `${d.weekdag} ${d.dag} ${d.maand}`; }
+/** Eén dag: 'zaterdag 6 maart'. Meer dagen: '6 en 7 maart 2027' of '6 t/m 9 maart 2027' (na middernacht telt nog als dezelfde avond). */
+export function dagenTekst(e) {
+  const eind = e.eind && !e.eindOnbekend && !/T0[0-5]:/.test(e.eind) ? e.eind.slice(0, 10) : '';
+  const start = e.start.slice(0, 10);
+  if (!eind || eind <= start) return datumBlokTekst(e.start);
+  const [a, b] = [datumDelen(start), datumDelen(eind)];
+  const naastElkaar = Date.parse(eind) - Date.parse(start) === 864e5;
+  return `${a.dag}${a.maand === b.maand ? '' : ` ${a.maand}`} ${naastElkaar ? 'en' : 't/m'} ${b.dag} ${b.maand} ${eind.slice(0, 4)}`;
+}
 export { fmtEuro, fmtDatum };
 
 /**
@@ -247,17 +276,18 @@ export { fmtEuro, fmtDatum };
 export function groepsplekken(ctx, { compact = false } = {}) {
   const k = ctx.site.kluis;
   const plekken = [
-    { id: 'zaak', naam: 'In de zaak', href: compact ? '/groepen/#in-de-zaak' : '#in-de-zaak', beeld: 'interieur-zaal', tekst: 'Samen eten in het restaurant, met gerechten om te delen.', knop: 'Zo werkt het', personen: 'Vanaf 10', prijs: 'Je betaalt wat je eet en drinkt', rolstoel: 'Ja' },
-    { id: 'zaal', naam: 'De zaal', href: '/de-zaal/', beeld: '360-zaal', tekst: 'Een aparte ruimte met eigen bar. Van repetitie tot feest.', knop: 'Bekijk de zaal', personen: 'In overleg', prijs: 'Op aanvraag', rolstoel: 'Ja' },
-    { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap' },
+    { id: 'zaak', naam: 'In de zaak', href: compact ? '/groepen/#in-de-zaak' : '#in-de-zaak', beeld: 'interieur-zaal', tekst: 'Samen eten in het restaurant, met gerechten om te delen.', knop: 'Zo werkt het', personen: 'Vanaf 10', prijs: 'Je betaalt wat je eet en drinkt', rolstoel: 'Ja', kort: 'Vanaf 10 personen. Je betaalt wat je eet en drinkt.' },
+    { id: 'zaal', naam: 'De zaal', href: '/de-zaal/', beeld: '360-zaal', tekst: 'Een aparte ruimte met eigen bar. Van repetitie tot feest.', knop: 'Bekijk de zaal', personen: 'In overleg', prijs: 'Op aanvraag', rolstoel: 'Ja', kort: 'Personen in overleg, prijs op aanvraag.' },
+    { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap', kort: `Tot ${k.maxPersonen} personen. Huur ${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken. Alleen met de trap.` },
   ];
   return html`<ul class="plekken${compact ? ' plekken--compact' : ''}">
     ${plekken.map((p) => html`<li class="plek kaart" data-overgang${compact ? '' : ` id="${p.id}"`}>
-      ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: compact ? '(min-width: 48rem) 24rem, 8rem' : '(min-width: 48rem) 24rem, 92vw', ...(compact ? {} : { laden: 'eager' }) })}
+      ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: '(min-width: 48rem) 24rem, 8rem', ...(compact ? {} : { laden: 'eager' }) })}
       <div class="plek__tekst">
         <h3 class="plek__naam"><a class="titellink" href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
-        <p>${esc(p.tekst)}</p>
-        ${compact ? '' : html`<dl class="plek__feiten">
+        <p class="plek__uitleg">${esc(p.tekst)}</p>
+        ${compact ? '' : html`<p class="plek__kort">${esc(p.kort)}</p>
+        <dl class="plek__feiten">
           <div><dt>Personen</dt><dd>${esc(p.personen)}</dd></div>
           <div><dt>Prijs</dt><dd>${esc(p.prijs)}</dd></div>
           <div><dt>Rolstoel</dt><dd>${esc(p.rolstoel)}</dd></div>

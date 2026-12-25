@@ -1,4 +1,4 @@
-// Aanmeldblok voor de nieuwsbrief (Over ons en de agenda). Dubbele bevestiging: na het versturen krijgt de bezoeker
+// Aanmeldblok voor de nieuwsbrief (onder de agenda). Dubbele bevestiging: na het versturen krijgt de bezoeker
 // een mail met een link naar /nieuwsbrief/bevestigen/; pas na een klik op de knop daar staat hij op de lijst.
 // Op de echte site post het formulier naar de Supabase-functie 'nieuwsbrief-aanmelden' (zie api/lib/nieuwsbrief.mjs),
 // lokaal en in de tests naar /api/nieuwsbrief-aanmelden van de dev-server, die niets verstuurt.
@@ -16,16 +16,16 @@ export const nieuwsbriefAan = (ctx) => Boolean(ctx.site.nieuwsbrief?.aanmelden);
 
 /**
  * @param {object} ctx
- * @param {{ id: string, donker?: boolean, lead?: string }} o  id: uniek voorvoegsel voor de velden op de pagina
+ * @param {{ id: string, lead?: string }} o  id: uniek voorvoegsel voor de velden op de pagina
  */
-export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eerste over ${ctx.beermonday ? 'Beermonday, ' : ''}nieuwe menu’s en evenementen.` }) {
+export function nieuwsbriefBlok(ctx, { id, lead = `Hoor als eerste over ${ctx.beermonday ? 'Beermonday, ' : ''}nieuwe menu’s en evenementen.` }) {
   const s = ctx.site;
   const v = (naam) => `${id}-${naam}`;
   const social = `<a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a> of <a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a>`;
   const kop = `<h2 id="${v('titel')}">Meld je aan voor de nieuwsbrief</h2>`;
   if (!nieuwsbriefAan(ctx)) {
     return `
-<section class="sectie${donker ? ' donker' : ''} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
+<section class="sectie nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
   <div class="container stapel">
     <h2 id="${v('titel')}">Als eerste weten wat er speelt?</h2>
     <p class="lead">Nieuws over ${ctx.beermonday ? 'Beermonday, ' : ''}nieuwe menu’s en evenementen delen we op Instagram en Facebook.</p>
@@ -35,7 +35,7 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
   }
   const mail = `mailto:${s.email}?subject=${encodeURIComponent('Aanmelden nieuwsbrief')}`;
   return `
-<section class="sectie${donker ? ' donker' : ' vlak nieuwsbrief--licht'} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
+<section class="sectie vlak nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
   <div class="container nieuwsbrief__raster" data-nb-blok>
     <div class="stapel">
       ${kop}

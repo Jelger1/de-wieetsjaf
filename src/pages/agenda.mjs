@@ -1,20 +1,19 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon, tijdMetPunt } from '../lib/html.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
-import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
+import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
 export default function agenda(ctx) {
   const kruimel = [{ label: 'Agenda', href: '/agenda/' }];
   const lijst = komendeEvenementen(ctx);
-  const bmData = ctx.agenda.terugkerend.find((t) => t.id === 'beermonday');
-  const data = terugkerendeData(bmData, ctx.vandaag, 4);
-  const bm = data.length ? bmData : null;
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Agenda',
     lead: 'Proeverijen, feestdagen en vaste avonden. Bij evenementen met beperkte plaatsen is reserveren verplicht; vol is vol.',
     kruimel,
+    beeld: 'bm-video-uiltje',
   })}
 <section class="sectie" aria-labelledby="komend-titel">
   <div class="container agenda-pagina">
@@ -23,26 +22,12 @@ ${paginakop(ctx, {
     <p class="melding" data-agenda-leeg ${lijst.length ? 'hidden' : ''}>Er staan op dit moment geen evenementen gepland. Volg ons op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> of <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a> voor nieuws.</p>
   </div>
 </section>
-${bm ? html`
-<section class="sectie donker beermonday-blok" aria-labelledby="bm-titel">
-  <div class="container raster-7-5">
-    <div class="stapel">
-      <h2 id="bm-titel"><span class="accent streep">Beermonday</span></h2>
-      <p class="lead">${esc(bm.omschrijving)}</p>
-      <p><a class="knop" href="/agenda/beermonday/">Meer over Beermonday</a></p>
-    </div>
-    <div>
-      <h3 class="kop-3" style="color:var(--c-goud)">Volgende data</h3>
-      <ul class="datalijst">${data.map((d) => `<li data-eind="${d}"><span>${esc(datumBlokTekst(d))}</span>${bm.brouwerijPerDatum?.[d] ? `<span>${esc(bm.brouwerijPerDatum[d])}</span>` : ''}</li>`)}</ul>
-    </div>
-  </div>
-</section>` : ''}
 ${nieuwsbriefBlok(ctx, { id: 'nb-agenda', lead: `Hoor als eerste over nieuwe evenementen${ctx.beermonday ? ', proeverijen en Beermonday' : ' en proeverijen'}.` })}`;
 
   return pagina(ctx, {
     pad: '/agenda/',
     titel: 'Agenda & evenementen in Kerkrade',
-    omschrijving: `Evenementen bij Dé Wieëtsjaf in Kerkrade: ${bm ? 'Beermonday elke eerste maandag van de maand, ' : ''}proeverijen, kerstdiner en carnavalsontbijt. Bekijk de agenda.`,
+    omschrijving: `Evenementen bij Dé Wieëtsjaf in Kerkrade: ${ctx.beermonday ? 'Beermonday op elke eerste maandag van de maand, ' : ''}High Wine, proeverijen en feestdagen. Bekijk de agenda.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...lijst.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],
     bodyKlasse: 'pagina-agenda',
@@ -82,7 +67,7 @@ function beermondayVideos(videos) {
       </li>`;
   })}
     </ul>
-    ${gedeeldeMaker ? `<p class="bm-videos__maker">Video's gemaakt door ${makerLink(gedeeldeMaker)}</p>` : ''}
+    ${gedeeldeMaker ? `<p class="bm-videos__maker">Video’s gemaakt door ${makerLink(gedeeldeMaker)}</p>` : ''}
   </div>
   ${spelerSjabloon()}
 </section>`;
@@ -141,11 +126,11 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: 'Elke eerste maandag van de maand 
       <dl class="feiten">
         <div><dt>Aanmelden</dt><dd>Hoeft niet, je loopt gewoon binnen</dd></div>
         <div><dt>Je krijgt</dt><dd>2 proefglazen${bm.gratis ? ', gratis' : ''}</dd></div>
-        <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke, maken we vooraf bekend op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
+        <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke het is, lees je vooraf op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
       </dl>
       ${daarna.length ? html`<h2 class="kop-3">Daarna</h2>
       <ul class="datalijst datalijst--licht" data-terugkerend-lijst="beermonday">${daarna.map((x) => `<li data-datum="${x}"><span data-bm="datum">${esc(fmtDatum(x))}</span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[x] || '')}</span></li>`)}</ul>` : ''}
-      <p class="klein">Wijkt een datum af, bijvoorbeeld door een feestdag, dan zie je dat hier. Geniet, maar drink met mate. NIX18.</p>
+      <p class="klein">Wijkt een datum af, bijvoorbeeld door een feestdag, dan zie je dat hier.</p>
     </div>
   </div>
 </section>
@@ -157,7 +142,7 @@ ${beermondayVideos(bm.videos)}
       <p>Ook zonder Beermonday proef je bij ons elke dag speciaalbier. Aan de bar zitten ${ctx.site.aanbod.tappunten} tappunten en in de <a href="/walk-in-fridge/">walk-in fridge</a> liggen ${esc(ctx.site.aanbod.bieren)} bieren.</p>
       <p><a class="tekstlink" href="/bierkaart/">Bekijk de bierkaart</a></p>
     </div>
-    ${picture('team-tap', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 24rem, 90vw' })}
+    ${fotoLink('team-tap', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>`,
       }),
@@ -175,15 +160,16 @@ ${beermondayVideos(bm.videos)}
       html: pagina(ctx, {
         pad: `/agenda/${e.id}/`,
         actief: '/agenda/',
-        titel: passendeTitel(e.titel, datumBlokTekst(e.start)),
+        titel: passendeTitel(e.titel, dagenTekst(e)),
         omschrijving: passendeOmschrijving(`${e.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, e.kort),
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(e.bevestigd ? [evenementJsonLd(ctx, e)] : [])],
         ogType: 'article',
-        reserveerAnker: uitverkocht ? null : eigenReservering(diensten, 'Reserveer dit evenement'),
+        // Uitverkocht: niet ongemerkt een gewone tafel laten boeken, maar terug naar wat er nog wel is
+        reserveerAnker: uitverkocht ? { href: '/agenda/', tekst: 'Bekijk de agenda', kort: 'Agenda' } : eigenReservering(diensten, 'Reserveer dit evenement'),
         inhoud: html`
 ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fmtDatum(e.start))), kruimel })}
 <section class="sectie">
-  <div class="container raster-7-5">
+  <div class="container raster-7-5 raster--boven">
     <div class="proza stapel">
       <p class="lead">${esc(e.omschrijving)}</p>
       <dl class="feiten">
@@ -200,7 +186,7 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
         ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>
     </div>
-    ${e.afbeelding ? picture(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' }) : ''}
+    ${e.afbeelding ? fotoLink(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' }) : ''}
   </div>
 </section>`,
       }),

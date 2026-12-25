@@ -9,10 +9,10 @@ test.use({ storageState: keuzeGemaakt() });
 const CODE = 'Abc123_-'.repeat(5) + 'xyz'; // 43 tekens, zoals een echte code
 
 test.describe('nieuwsbrief aanmelden', () => {
-  test('Over ons: formulier controleert het adres, verstuurt en zegt dat je je mail moet checken', async ({ page }) => {
+  test('onder de agenda: formulier controleert het adres, verstuurt en zegt dat je je mail moet checken', async ({ page }) => {
     await blokkeerExtern(page);
     const fouten = volgFouten(page);
-    await page.goto('/over-ons/#nieuwsbrief');
+    await page.goto('/agenda/#nieuwsbrief');
     const blok = page.locator('#nieuwsbrief');
     await expect(blok.getByRole('heading', { name: 'Meld je aan voor de nieuwsbrief' })).toBeVisible();
     const knop = blok.getByRole('button', { name: 'Aanmelden' });
@@ -27,7 +27,7 @@ test.describe('nieuwsbrief aanmelden', () => {
     await email.fill('anouk@voorbeeld');
     await knop.click();
     await expect(fout).toContainText('klopt niet');
-    // Wat je typt is te lezen: donkere letters in een licht veld, ook in dit donkere blok
+    // Wat je typt is te lezen: donkere letters in een licht veld
     const kleur = await email.evaluate((el) => { const c = getComputedStyle(el); return [c.color, c.backgroundColor].map((x) => x.match(/\d+/g).slice(0, 3).reduce((a, b) => a + Number(b), 0) / 3); });
     expect(kleur[1] - kleur[0]).toBeGreaterThan(150);
 
@@ -103,7 +103,7 @@ test.describe('nieuwsbrief aanmelden', () => {
     await expect(page.locator('[data-nieuwsbrief-fout]')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ja, meld me aan' })).toBeHidden();
     await page.goto('/nieuwsbrief/verlopen/');
-    await expect(page.getByRole('link', { name: 'Opnieuw aanmelden' })).toHaveAttribute('href', '/over-ons/#nieuwsbrief');
+    await expect(page.getByRole('link', { name: 'Opnieuw aanmelden' })).toHaveAttribute('href', '/agenda/#nieuwsbrief');
   });
 
   test('de afmeldpagina werkt nog zoals voorheen (token in het formulier)', async ({ page }) => {
@@ -115,9 +115,14 @@ test.describe('nieuwsbrief aanmelden', () => {
     await expect(form).toHaveAttribute('action', new RegExp(`nieuwsbrief-afmelden\\?t=${t}&c=2026-12-gondel$`));
   });
 
-  test('voet linkt naar het aanmeldformulier', async ({ page }) => {
+  test('één formulier op de hele site: de voet en de oude adressen komen onder de agenda uit', async ({ page }) => {
     await blokkeerExtern(page);
-    await page.goto('/');
-    await expect(page.locator('.site-voet').getByRole('link', { name: 'Nieuwsbrief' })).toHaveAttribute('href', '/over-ons/#nieuwsbrief');
+    await page.goto('/over-ons/');
+    await expect(page.locator('#nieuwsbrief')).toHaveCount(0);
+    await page.locator('.site-voet').getByRole('link', { name: 'Nieuwsbrief' }).click();
+    await expect(page).toHaveURL(/\/agenda\/#nieuwsbrief$/);
+    await expect(page.locator('#nieuwsbrief').getByRole('button', { name: 'Aanmelden' })).toBeInViewport();
+    await page.goto('/nieuwsbrief/');
+    await expect(page).toHaveURL(/\/agenda\/#nieuwsbrief$/);
   });
 });

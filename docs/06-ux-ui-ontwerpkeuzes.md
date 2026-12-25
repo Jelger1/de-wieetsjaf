@@ -14,10 +14,10 @@ Home
 ├── Agenda                 ── /agenda/beermonday/, /agenda/<evenement>/
 ├── Arrangementen ▾        ── wat er nu loopt (gondel, kerstmenu, wildmenu …) + High Wine
 ├── Groepen ▾              ── In de zaak (/groepen/#in-de-zaak) · De zaal (/de-zaal/) · De Kluis (/de-kluis/)
-├── Over ons               (verhaal, foto's, wandelen, nieuwsbrief)
-├── Contact
+├── Over ons               (verhaal, foto's, wandelen)
+├── Contact                (openingstijden, route, parkeren, bus en trein)
 ├── Reserveren (knop)
-└── Tweede lijn (mobiel menu + voet): Beermonday · Cadeaukaart · Wandelen · Nieuwsbrief · Privacy · Cookies · Toegankelijkheid · Voorwaarden
+└── Tweede lijn (mobiel menu + voet): Beermonday · Cadeaukaart · Wandelen · Nieuwsbrief · Privacy · Cookies · Toegankelijkheid · Voorwaarden loyaltyprogramma
 ```
 
 Acht hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er twee een lijstje eronder:
@@ -36,7 +36,7 @@ Acht hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er tw
 | Kan ik reserveren? | Knop in de kop, in de hero en in de mobiele actiebalk |
 | Wat kan ik eten? | Homepage: Lunch/Diner-blok met prijzen; menukaart als doorzoekbare tekst |
 | Welke bieren? | Homepage-blok ‘Uit de walk-in fridge’; bierkaart met zoeken en filters |
-| Openingstijden? | ‘Vandaag’-band direct onder de hero (live ‘Nu open tot …’), voet, contact |
+| Openingstijden? | ‘Vandaag’-band direct onder de hero (tijden van vandaag; na sluitingstijd wanneer we weer open zijn), voet, contact |
 | Waar? | ‘Vandaag’-band + ‘Route’ in de actiebalk (opent navigatie) |
 | Wat kost het? | Prijzen als tekst bij elk gerecht en arrangement |
 | Evenementen? | ‘Binnenkort’ op home, agenda met datumblokken |
@@ -71,18 +71,20 @@ Bewuste uitzonderingen, met reden:
 
 ## Bewegen en reageren (UX-ronde 25-12-2026)
 
-De regel: beweging laat zien waar iets vandaan komt of heen gaat, duurt korter dan een halve seconde en houdt je nooit op. Met ‘minder beweging’ op telefoon of computer staat alles stil.
+De regel: beweging laat zien waar iets vandaan komt of heen gaat, duurt hooguit een halve seconde en houdt je nooit op. Met ‘minder beweging’ op telefoon of computer staat alles stil.
 
 | Wat je doet | Wat je ziet | Waar |
 |---|---|---|
-| Naar een andere pagina | De kop blijft staan, de rest maakt in een kwart seconde plaats. Klik je op een kaart met een foto, dan groeit die uit tot de grote foto van de volgende pagina; terug krimpt hij weer naar zijn kaart. | `css/layout.css` (`@view-transition`), `js/modules/overgang.js`. Kaarten: `data-overgang`; de grote foto: klasse `vt-beeld` (hooguit één per pagina) |
+| Naar een andere pagina | De nieuwe pagina schuift als een vel met de gescheurde rand van de menukaart over de vorige, die donkerder wordt. Ga je terug, dan schuift het vel er weer af. De kop en de balk onderin blijven liggen. Klik je op een kaart met een foto, dan reist die foto mee naar zijn plek op het nieuwe vel (met het ronde logo op de rand, als dat er staat), en bij teruggaan weer naar zijn kaart. De video van de gondel wacht dan 1,8 seconde, zodat het beeld dat je aanklikte niet meteen wegspringt. | `css/layout.css` (`@view-transition`), `js/modules/overgang.js`; de richting en de rand komen uit `scripts/build.mjs`. Kaarten: `data-overgang`; de grote foto: `.vt-beeld` |
 | Een link aanwijzen of aantikken | De volgende pagina wordt alvast opgehaald | regels in `scripts/build.mjs` (`vooruit`) |
 | Klikken als het laden even duurt | Na 0,12 s loopt er een lijntje onder in de knop waar je op klikte | `aria-busy`, `css/components.css` |
 | Menu op de telefoon | Groeit als een cirkel uit de menuknop en gaat daar weer in terug. Kies je iets, dan kleurt dat goud en blijft het menu staan tot de nieuwe pagina er is. | `js/modules/navigatie.js` |
 | Op een foto tikken | De foto groeit vanaf zijn plek; vegen, knoppen of pijltjestoetsen bladeren | `src/templates/fotos.mjs`, `js/modules/fotos.js` |
 | ‘Kijk rond’ (360°) | Idem, en de 360°-foto neemt het naadloos over | `js/modules/rondkijken.js` |
 | Op ‘terug’ drukken bij een grote foto | De foto sluit en je blijft op de pagina. Daarna gaat ‘terug’ gewoon naar de vorige pagina. | `terugSluit` in `js/lib/groei.js` |
-| Een aanvraagformulier in beeld op de telefoon | De vaste balk onderin (Bel, Route, Reserveer) schuift weg en komt daarna terug | `js/modules/zwevend.js` |
+| Een aanvraagformulier of de keuze voor een gondel in beeld op de telefoon | De vaste balk onderin (Bel, Route, Reserveer) schuift weg en komt daarna terug. Zijn knop zou daar alleen naar hetzelfde stuk springen. | `js/modules/actiebalk.js` |
+| Naar beneden scrollen | Telefoon en tablet: de kop schuift weg en komt terug als je bewust omhoog scrolt. Computer: de kop blijft staan, met het menu en ‘Reserveer’ erin. Alleen op de menukaart neemt de balk met Lunch, Diner en Borrel zijn plek in. | `js/modules/kop.js` |
+| Springen naar een stuk van de pagina | Dat stuk begint precies onder de kop, zonder reepje van het vorige erboven | `--sprong` in `css/base.css` |
 
 Een browser die een overgang niet kent (Firefox), opent de pagina gewoon.
 
@@ -96,12 +98,14 @@ Een browser die een overgang niet kent (Firefox), opent de pagina gewoon.
 - **Op het goede moment:** een ingevuld veld dat niet klopt hoor je zodra je verdergaat; een leeg veld pas bij het versturen. De melding verdwijnt zodra het klopt.
 - **Label altijd boven het veld**, nooit alleen als voorbeeldtekst erin. Voorbeelden herhalen niet wat je hierboven al invulde.
 - **Kiezen in plaats van typen** waar het kan (‘Waarvoor?’ met knoppen), en het juiste toetsenbord op de telefoon.
-- **De knop zegt wat er gebeurt** (‘Vraag De Kluis aan’) en is de enige hoofdknop in beeld: de zwevende reserveerknop gaat bij een formulier weg.
+- **De knop zegt wat er gebeurt** (‘Vraag De Kluis aan’) en is op de telefoon de enige vaste knop in beeld: de balk onderin gaat bij een formulier weg.
 - Techniek: `src/templates/velden.mjs` + `js/lib/velden.js`, gedeeld door de aanvragen en de nieuwsbrief.
 
 ## Eén keer zeggen
 
-Bij elk onderdeel één plek die het vertelt; de rest verwijst. Datum en titel van een evenement staan niet meer dubbel, tijden staan op Contact in één tabel met één zin over de keuken, en de vergelijking van de drie groepsplekken staat alleen op `/groepen/`.
+Bij elk onderdeel één plek die het vertelt; de rest verwijst. Datum en titel van een evenement staan niet meer dubbel, tijden staan op Contact in één tabel met één zin over de keuken, en de vergelijking van de drie groepsplekken staat alleen op `/groepen/`. Op de homepage staan de tijden van vandaag op een telefoon alleen in de regel onder de eerste foto, op een breed scherm alleen in de groene band. Het bolletje ervoor: groen is nu open, goud is vandaag nog open, rood is dicht.
+
+In de nakijkronde van 25-12-2026 (avond) gingen er daarom ook af: de lege pagina `/voorwaarden/` (de voet linkt meteen naar de voorwaarden van het loyaltyprogramma), het tweede nieuwsbriefformulier op Over ons (er is er nog één, onder de agenda), het grote Beermondayblok in de agenda (Beermonday staat er gewoon als datum en heeft een eigen pagina), het blok over de tap op de fridge-pagina, ‘Waar groepen De Kluis voor boeken’ op De Kluis de leeftijdsgrens als losse zin naast het NIX18-logo, en de zwevende reserveerknop op de computer (de kop met ‘Reserveer’ blijft daar nu gewoon staan). Op een telefoon herhaalt de voet het menu niet: alleen wat niet in het menu staat, het adres en de tijden.
 
 ## Toegankelijkheid in het ontwerp
 

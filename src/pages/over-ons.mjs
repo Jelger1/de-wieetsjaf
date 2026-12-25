@@ -1,7 +1,9 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html, beeldRatio } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
-import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
-import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
+
+// Twee rijen van drie: liggend, staand, liggend en daaronder staand, liggend, staand. Zo past elke foto in zijn eigen vorm.
+const GALERIJ = ['interieur-zaal', 'team-wijnwand', 'interieur-muur', 'lunchplank', 'interieur-tap', 'cocktails'];
 
 export default function overOns(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }];
@@ -22,8 +24,8 @@ ${paginakop(ctx, {
       <p>We zijn echte bier- en wijnfanaten. Daarom hebben we met Brouwerij Rolduc onze eigen Sanctus-bieren laten brouwen, en schenken we twee eigen wijnen: de Cuvée Dé Wieëtsjaf.</p>
     </div>
     <div class="verhaal__beelden">
-      ${picture('interieur-neon', { klasse: 'foto foto--32', sizes: '(min-width: 64rem) 30rem, 100vw' })}
-      ${picture('team-dienblad', { klasse: 'foto foto--45 foto--scheur verhaal__klein', sizes: '(min-width: 64rem) 13rem, 45vw' })}
+      ${fotoLink('interieur-neon', { klasse: 'foto foto--32', sizes: '(min-width: 64rem) 36rem, 100vw' })}
+      ${fotoLink('team-dienblad', { link: 'verhaal__klein', klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 64rem) 13rem, 45vw' })}
     </div>
   </div>
 </section>
@@ -31,15 +33,9 @@ ${paginakop(ctx, {
 <section class="sectie--krap impressie" aria-labelledby="imp-titel">
   <div class="container">
     <h2 id="imp-titel" class="kop-3">Een kijkje binnen</h2>
-    <ul class="impressie__raster" data-fotos>
-      <li>${fotoLink('interieur-zaal', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
-      <li>${fotoLink('team-wijnwand', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
-      <li>${fotoLink('interieur-muur', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
-      <li>${fotoLink('lunchplank', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
-      <li>${fotoLink('interieur-tap', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
-      <li>${fotoLink('cocktails', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
+    <ul class="impressie__raster">
+      ${GALERIJ.map((k) => `<li style="--v:${beeldRatio(k).toFixed(2)}">${fotoLink(k, { klasse: 'foto', sizes: `(min-width: 48rem) ${beeldRatio(k) < 1 ? 19 : 40}rem, 50vw` })}</li>`)}
     </ul>
-    ${fotosKijker()}
     <p style="margin-top:var(--s-4)">Zelf rondkijken? Dat kan in <a href="/walk-in-fridge/#rondkijken">de walk-in fridge</a>, <a href="/de-zaal/">de zaal</a> en <a href="/de-kluis/">De Kluis</a>.</p>
   </div>
 </section>
@@ -56,11 +52,9 @@ ${paginakop(ctx, {
         <p style="margin-top:var(--s-3)"><a class="knop knop--rand" href="https://www.smart-market.nl/search?q=wieetsjaf&amp;options%5Bprefix%5D=last" rel="noopener">Bekijk de aanbiedingen</a></p>
       </div>
     </div>
-    ${picture('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 22rem, 90vw' })}
+    ${fotoLink('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 22rem, 90vw' })}
   </div>
 </section>
-
-${nieuwsbriefBlok(ctx, { id: 'nb', donker: true })}
 
 ${s.vacature?.open ? `<section class="sectie">
   <div class="container stapel">
@@ -76,6 +70,5 @@ ${s.vacature?.open ? `<section class="sectie">
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-over',
-    modules: ['fotos', ...(nieuwsbriefAan(ctx) ? ['nieuwsbrief-aanmelden'] : [])],
   });
 }

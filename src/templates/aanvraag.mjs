@@ -17,9 +17,9 @@ export function aanvraagEndpoint(ctx) {
 
 /**
  * @param {object} ctx
- * @param {{ soort: 'kluis'|'zaal'|'groep', id: string, wensenVoorbeeld?: string, standaardDoel?: string }} o
+ * @param {{ soort: 'kluis'|'zaal'|'groep', id: string, wensenVoorbeeld?: string, datumUitleg?: string }} o
  */
-export function aanvraagFormulier(ctx, { soort, id, wensenVoorbeeld = '', standaardDoel = '' }) {
+export function aanvraagFormulier(ctx, { soort, id, wensenVoorbeeld = '', datumUitleg = '' }) {
   const s = ctx.site;
   const def = SOORTEN[soort];
   const v = (naam) => `${id}-${naam}`;
@@ -36,10 +36,11 @@ export function aanvraagFormulier(ctx, { soort, id, wensenVoorbeeld = '', standa
         ${veld(v('datum'), 'datum', 'Datum', 'type="date" required data-leeg="Kies een datum." data-ongeldig="Kies een datum vanaf vandaag."')}
         ${veld(v('tijd'), 'tijd', `Tijd ${optioneel}`, 'type="time" step="900"')}
         ${veld(v('aantal'), 'aantal', `Aantal personen${def.teVeel ? ` <span class="optioneel">(max. ${def.maxPersonen})</span>` : ''}`, `type="number" inputmode="numeric" min="1" max="${def.maxPersonen}" required data-leeg="Vul in met hoeveel jullie komen." data-te-veel="${esc(teVeel)}"`)}
-      </div>
+      </div>${datumUitleg ? `
+      <p class="klein aanvraag__uitleg">${esc(datumUitleg)}</p>` : ''}
       <fieldset class="filters aanvraag__doel" role="radiogroup" aria-describedby="${v('doel')}-fout" data-leeg="Kies waarvoor je komt.">
         <legend>Waarvoor?</legend>
-        ${def.doelen.map((d) => `<label class="filter"><input type="radio" name="doel" value="${esc(d)}" required${d === standaardDoel ? ' checked' : ''}><span>${esc(d)}</span></label>`).join('')}
+        ${def.doelen.map((d) => `<label class="filter"><input type="radio" name="doel" value="${esc(d)}" required><span>${esc(d)}</span></label>`).join('')}
         ${foutregel(v('doel'))}
       </fieldset>
       <div class="veld"><label for="${v('wensen')}">Wensen ${optioneel}</label><textarea class="invoer aanvraag__wensen" id="${v('wensen')}" name="wensen" rows="2" maxlength="2000" aria-describedby="${v('wensen')}-fout" data-meegroeien${wensenVoorbeeld ? ` placeholder="${esc(wensenVoorbeeld)}"` : ''}></textarea>${foutregel(v('wensen'))}</div>

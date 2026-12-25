@@ -2,7 +2,7 @@
 // zonder JavaScript werken links, navigatie en reserveren (via de directe Guestplan-link) gewoon.
 import { leesConfig } from './config.js';
 import { initNavigatie, initSubmenus } from './modules/navigatie.js';
-import { initZwevendReserveer } from './modules/zwevend.js';
+import { initActiebalk } from './modules/actiebalk.js';
 import { initKop } from './modules/kop.js';
 import { initOvergang } from './modules/overgang.js';
 import { initReserveren } from './modules/reserveren.js';
@@ -14,12 +14,16 @@ import { initBezoekcijfers } from './modules/bezoekcijfers.js';
 
 const config = leesConfig();
 
+// Vloeiend scrollen begint pas als de pagina er staat (css/base.css)
+const geladen = () => setTimeout(() => document.documentElement.classList.add('is-geladen'), 150);
+if (document.readyState === 'complete') geladen(); else addEventListener('load', geladen, { once: true });
+
 herkomst(); // op elke pagina: de eerste pagina van een bezoek weet waar iemand vandaan komt
 
 initNavigatie();
 initSubmenus();
 initKop();
-initZwevendReserveer();
+initActiebalk();
 initOvergang();
 initReserveren(config);
 initOpeningsstatus(config);

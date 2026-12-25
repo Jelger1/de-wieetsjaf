@@ -38,17 +38,29 @@ export function initNavigatie() {
     achtergrond.forEach((el) => { el.inert = open; });
   };
 
+  // De terugknop van een Android-telefoon sluit eerst het menu en gaat niet meteen naar de vorige pagina. Browsers die
+  // dit niet kennen (Safari, Firefox) doen gewoon wat ze altijd doen.
+  let terugknop = null;
+  const letOpTerug = () => {
+    if (!('CloseWatcher' in window)) return;
+    terugknop = new CloseWatcher();
+    terugknop.onclose = () => { terugknop = null; if (isOpen()) sluit(); };
+  };
+
   const open = () => {
     paneel.style.setProperty('--kop-h', `${kop.getBoundingClientRect().bottom}px`);
     stopSluiten();
     zetStraal();
     paneel.hidden = false;
     zetStaat(true);
+    letOpTerug();
     document.addEventListener('keydown', toets);
   };
   const sluit = ({ focus = true, animatie = true } = {}) => {
     if (animatie) verberg(); else klaar();
     zetStaat(false);
+    terugknop?.destroy();
+    terugknop = null;
     document.removeEventListener('keydown', toets);
     if (focus) knop.focus({ preventScroll: true }); // de knop staat al in beeld; Safari schoof de pagina anders 64 px op
   };

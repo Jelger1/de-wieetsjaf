@@ -1,6 +1,7 @@
-import { esc, html, picture, icoon } from '../lib/html.mjs';
+import { esc, html, icoon } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { lenzen } from '../templates/componenten.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 
 const fmtAbv = (n) => (n == null ? '' : `${String(n).replace('.', ',')}%`);
 const fmtPrijs = (p) => (p == null ? '' : `€ ${p.toFixed(2).replace('.', ',')}`);
@@ -52,9 +53,9 @@ export default function bierkaart(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Bierkaart',
-    lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de walk-in fridge liggen er nog eens ${esc(a.bieren)} op fles. Hieronder zie je wat er nu op de kaart staat.`,
+    lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de <a href="/walk-in-fridge/">walk-in fridge</a> liggen er nog eens ${esc(a.bieren)} op fles.`,
     kruimel,
-    extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#actueel">Nu op de kaart</a></li><li><a href="#sanctus">Sanctus, ons eigen bier</a></li><li><a href="#wijn">Wijn</a></li><li><a href="/walk-in-fridge/">De walk-in fridge</a></li></ul></nav>',
+    beeld: 'bierfles',
   })}
 
 <section class="sectie bierkaart" id="actueel" aria-labelledby="actueel-titel">
@@ -73,12 +74,22 @@ ${paginakop(ctx, {
     </div>
     <div class="bierlijst" data-bierkaart>${heeftLijst ? bierLijstStatisch(ctx) : `<noscript>${bierLijstStatisch(ctx)}</noscript>`}</div>
     <div class="bierembed${heeftLijst ? '"' : ' alleen-js"'} data-bierembed${heeftLijst ? ' hidden' : ''}>
-      <div class="kader">
-        <p>Onze actuele tap- en flessenlijst staat bij Untappd. Met de knop laad je hem hier op de pagina; Untappd ziet dan dat de kaart bekeken is. Liever niet? <a href="${esc(b.venueUrl)}" rel="noopener">Open ons aanbod op Untappd</a>.</p>
-        <p style="margin-top:var(--s-4)"><button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button></p>
+      <div class="kader bierembed__kader">
+        <button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button>
+        <p>Bovenaan de lijst kies je tussen de tap en de fridge. We houden hem bij in Untappd, dus Untappd ziet dat iemand de kaart opent. Je kunt hem ook <a href="${esc(b.venueUrl)}" rel="noopener">op de site van Untappd</a> bekijken.</p>
       </div>
       <div class="bierembed__houder" data-bierembed-houder></div>
     </div>
+    <template id="bierscherm-sjabloon">
+      <dialog class="bierscherm" aria-labelledby="bierscherm-titel">
+        <div class="bierscherm__balk donker">
+          <h2 id="bierscherm-titel">Actuele bierkaart</h2>
+          <button type="button" class="schermknop" data-actie="sluiten" aria-label="Sluiten">${icoon('sluiten')}</button>
+        </div>
+        <div class="bierembed__houder" data-deel="houder"></div>
+        <p class="bierscherm__voet klein">Laadt de kaart niet? <a href="${esc(b.venueUrl)}" rel="noopener">Bekijk hem op Untappd</a>.</p>
+      </dialog>
+    </template>
     ${heeftLijst ? `<noscript><p class="klein" style="margin-top:var(--s-4)">Zonder JavaScript zie je de laatst opgeslagen lijst. De actuele kaart staat ook op <a href="${esc(b.venueUrl)}">Untappd</a>.</p></noscript>` : ''}
   </div>
 </section>
@@ -88,17 +99,17 @@ ${paginakop(ctx, {
     <div class="raster-7-5 raster--boven">
       <div class="stapel">
         <h2 id="sanctus-titel">Sanctus: <span class="accent streep">alleen van de tap</span></h2>
-        <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap.</p>
+        <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap. Ze staan niet altijd alle drie op de tap. In de lijst hierboven zie je welke er nu zijn.</p>
         <div class="sanctus__bieren">${lenzen()}</div>
       </div>
-      ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
+      ${fotoLink('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
     </div>
   </div>
 </section>
 
 <section class="sectie wijn" id="wijn" aria-labelledby="wijn-titel">
   <div class="container raster-5-7">
-    ${picture('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 28rem, 90vw' })}
+    ${fotoLink('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 28rem, 90vw' })}
     <div class="stapel">
       <h2 id="wijn-titel">Wijn</h2>
       <p class="lead">In de walk-in fridge liggen ook ${esc(a.wijnen)} wijnen. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf in rood (Pinot Noir en Cabernet Sauvignon) en in wit (Chardonnay).</p>
@@ -108,7 +119,7 @@ ${paginakop(ctx, {
 </section>
 
 <section class="sectie--krap">
-  <div class="container"><p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>Geniet, maar drink met mate. Wij schenken geen alcohol aan jongeren onder de 18 jaar.</span></p></div>
+  <div class="container"><p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>We schenken geen alcohol aan jongeren onder de 18 jaar.</span></p></div>
 </section>`;
 
   return pagina(ctx, {

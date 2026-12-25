@@ -1,7 +1,8 @@
 // Paginaschil: <head>, kop met navigatie, voet, mobiele actiebalk.
-import { esc, html, icoon, woordmerk } from '../lib/html.mjs';
+import { esc, html, icoon, picture, woordmerk } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
+import { fotosKijker } from './fotos.mjs';
 import { periodeTekst } from '../../js/lib/arrangement-regels.js';
 
 // Hoofdmenu: wat bezoekers het vaakst zoeken. Twee onderdelen hebben een lijstje eronder (sub): wat er nu te boeken is
@@ -59,19 +60,22 @@ export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'kn
   return `<a class="${klasse}" href="${esc(href)}" data-reserveer${service ? ` data-service="${esc(service)}"` : ''}${bron ? ` data-bron="${esc(bron)}"` : ''}${aria ? ` aria-label="${esc(aria)}"` : ''} rel="noopener">${esc(tekst)}</a>`;
 }
 
-// Vaste Reserveer-knoppen (kop, actiebalk, zwevend). Een pagina met een eigen reservering (gondel, kerstmenu, High Wine)
+// Vaste Reserveer-knoppen (kop, actiebalk). Een pagina met een eigen reservering (gondel, kerstmenu, High Wine)
 // geeft reserveerAnker mee, zodat niemand daar per ongeluk een gewone tafel boekt:
 //  - { service }: er is één dienst, dus de knoppen openen meteen die dienst;
 //  - { href }: er valt iets te kiezen (dag of optie), dus ze springen naar de knoppen op de pagina.
-// 'tekst' vervangt de tekst van de zwevende knop. De korte knoppen blijven 'Reserveer' en krijgen de volle tekst als naam
-// voor schermlezers.
+// Ze blijven 'Reserveer' heten, of 'kort' als er op die pagina niets te reserveren valt ('Aanvragen' bij De Kluis).
+// 'tekst' is de volle naam, voor schermlezers.
 function vasteReserveerKnop(ctx, anker, opts) {
   if (!anker) return reserveerKnop(ctx, opts);
-  const tekst = opts.bron === 'zwevend' ? anker.tekst : opts.tekst;
+  const tekst = anker.kort || opts.tekst;
   const aria = tekst === anker.tekst ? '' : anker.tekst;
   if (anker.service) return reserveerKnop(ctx, { ...opts, tekst, aria, service: anker.service });
   return `<a class="${opts.klasse}" href="${esc(anker.href)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(tekst)}</a>`;
 }
+
+/** De eigen reserveringen van een arrangement, per optie of per dag. Leeg: je reserveert er gewoon een tafel voor. */
+export const eigenDiensten = (a) => [...(a.opties || []).flatMap((o) => o.diensten || []), ...(a.reserveren?.diensten || [{ service: a.reserveren?.guestplanService }])].filter((d) => d.service);
 
 /** reserveerAnker voor een arrangement of evenement: 'diensten' zijn de reserveringen die op de pagina staan. */
 export function eigenReservering(diensten, tekst) {
@@ -113,11 +117,20 @@ function kop(ctx, actief, anker = null) {
 export const MAKER = { naam: 'JelgersDesign', url: 'https://jelgersdesign.nl/', persoon: 'Jelger Sieler' };
 const MAKER_LOGO = '<svg class="site-voet__maker-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#080a0d"/><g transform="translate(91 102.2) scale(1.3043)"><path fill="#03bcca" d="M244.05,41.54l-56.7,39.7-9.35-4.97-21.23-11.27-13.63-7.23c-.8-.43-1.77-.37-2.52.15l-12.5,8.75-.19-.1-57.35-30.45,13.72-9.6,17.93-12.56c23.79-16.66,54.91-18.57,80.56-4.95l15.74,8.36,14.93,7.93,21.23,11.27,9.35,4.97Z"/><path fill="#f3fffd" d="M253,149.99l-56.77,39.75-27.91,19.54-17.95,12.57c-23.79,16.66-54.91,18.57-80.56,4.95l-23.48-12.46-27.9-14.81-9.35-4.96,56.72-39.72,9.35,4.96,26.6,14.12c.8.43,1.77.37,2.52-.15l23.47-16.43c1.48-1.03,1.34-3.27-.25-4.11l-24.41-12.96-9.35-4.96-21.23-11.27,56.77-39.75,21.23,11.27,9.35,4.96,27.9,14.81,65.28,34.65Z"/><polygon fill="#f10067" points="114.31 76.36 57.54 116.11 0 85.57 56.77 45.81 114.31 76.36"/></g></svg>';
 
+/** Dagen met dezelfde tijden bij elkaar: [['ma'], ['di', 'wo', 'do'], …], in de volgorde van de week. */
+const dagenSamen = (tijden) => WEEKVOLGORDE.reduce((rijen, d) => {
+  const vorige = rijen.at(-1);
+  if (vorige && String(tijden[vorige[0]]) === String(tijden[d])) vorige.push(d); else rijen.push([d]);
+  return rijen;
+}, []);
+const dagKort = (d) => DAGNAMEN[d].slice(0, 2);
+
+// Op de telefoon toont de voet alleen wat niet in het menu staat (.in-menu gaat daar uit): het menu is er altijd één tik weg.
 function voet(ctx, pad = '', anker = null) {
   const s = ctx.site;
   const afwijkingen = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
   const j = s.juridisch;
-  const juridischeRegel = [j.statutaireNaam, j.kvkNummer && `KvK ${j.kvkNummer}`, j.btwId && `btw ${j.btwId}`].filter(Boolean).join(' · ');
+  const juridischeRegel = [`© ${new Date().getFullYear()} ${s.naam}`, j.statutaireNaam, j.kvkNummer && `KvK ${j.kvkNummer}`, j.btwId && `btw ${j.btwId}`].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join(' ');
   return html`
 <footer class="site-voet donker">
   <div class="container">
@@ -138,13 +151,13 @@ function voet(ctx, pad = '', anker = null) {
       <div>
         <h2>Open</h2>
         <dl class="site-voet__tijden">
-          ${WEEKVOLGORDE.map((d) => `<dt>${DAGNAMEN[d].slice(0, 2)}</dt><dd>${fmtBereik(ctx.tijden.zaak[d])}</dd>`)}
+          ${dagenSamen(ctx.tijden.zaak).map((r) => `<dt>${dagKort(r[0])}${r.length > 1 ? `${r.length > 2 ? ' –' : ' en'} ${dagKort(r.at(-1))}` : ''}</dt><dd>${fmtBereik(ctx.tijden.zaak[r[0]]).replace(/\s*uur$/, '')}</dd>`)}
         </dl>
-        <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}. <a href="/contact/#openingstijden">Alle tijden</a></p>
+        <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}.<br><a href="/contact/#openingstijden">Alle tijden</a></p>
         ${afwijkingen.length ? `<p class="klein" data-eind="${afwijkingen.at(-1).eind}"><a href="/contact/#feestdagen">${esc(kopAfwijkend(afwijkingen))}</a></p>` : ''}
       </div>
       <nav class="site-voet__nav" aria-label="Alle pagina’s">
-        <div>
+        <div class="in-menu">
           <h2>Eten & drinken</h2>
           <ul>
             <li><a href="/reserveren/">Reserveren</a></li>
@@ -155,7 +168,7 @@ function voet(ctx, pad = '', anker = null) {
             <li><a href="/high-wine/">High Wine</a></li>
           </ul>
         </div>
-        <div>
+        <div class="in-menu">
           <h2>Groepen</h2>
           <ul>
             <li><a href="/groepen/">Met een groep</a></li>
@@ -166,13 +179,13 @@ function voet(ctx, pad = '', anker = null) {
         <div>
           <h2>Meer</h2>
           <ul>
-            <li><a href="/agenda/">Agenda</a></li>
-            ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
-            <li><a href="/cadeaukaart/">Cadeaukaart</a></li>
-            <li><a href="/over-ons/">Over ons</a></li>
+            <li class="in-menu"><a href="/agenda/">Agenda</a></li>
+            ${ctx.beermonday ? '<li class="in-menu"><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
+            <li class="in-menu"><a href="/cadeaukaart/">Cadeaukaart</a></li>
+            <li class="in-menu"><a href="/over-ons/">Over ons</a></li>
             <li><a href="/over-ons/#wandelen">Wandelen</a></li>
-            <li><a href="/contact/">Contact</a></li>
-            ${s.nieuwsbrief?.aanmelden ? '<li><a href="/over-ons/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
+            <li class="in-menu"><a href="/contact/">Contact</a></li>
+            ${s.nieuwsbrief?.aanmelden ? '<li><a href="/agenda/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
             ${s.vacature?.open ? '<li><a href="/werken-bij/">Werken bij</a></li>' : ''}
             <li><a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a></li>
             <li><a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></li>
@@ -181,12 +194,12 @@ function voet(ctx, pad = '', anker = null) {
       </nav>
     </div>
     <div class="site-voet__onder">
-      <p>© ${new Date().getFullYear()} ${esc(s.naam)}${juridischeRegel ? ` · ${esc(juridischeRegel)}` : ''}</p>
+      <p class="puntregel">${juridischeRegel}</p>
       <ul>
         <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/cookies/">Cookies</a></li>
         <li><a href="/toegankelijkheid/">Toegankelijkheid</a></li>
-        <li><a href="/voorwaarden/">Voorwaarden</a></li>
+        <li><a href="/voorwaarden/loyaltyprogramma/">Voorwaarden loyaltyprogramma</a></li>
         ${ctx.integraties.consent.actief ? '<li><button type="button" class="linkknop" data-consent-open>Cookievoorkeuren</button></li>' : ''}
       </ul>
       <p class="site-voet__nix">Geniet, maar drink met mate. <img src="/assets/brand/nix18-wit.svg" alt="NIX18" width="73" height="20"></p>
@@ -201,8 +214,7 @@ function voet(ctx, pad = '', anker = null) {
   <a href="tel:${s.telefoon.e164}">${icoon('telefoon')}<span>Bel</span></a>
   <a href="${esc(s.routeUrl)}" rel="noopener">${icoon('route')}<span>Route</span></a>
   ${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer', klasse: 'actiebalk__reserveer', bron: 'actiebalk' })}
-</nav>
-${pad === '/reserveren/' ? '' : `<div class="zwevend-reserveer" data-zwevend-reserveer>${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer een tafel', klasse: 'knop knop--goud zwevend-reserveer__knop', bron: 'zwevend' })}</div>`}`;
+</nav>`;
 }
 
 /**
@@ -225,7 +237,8 @@ export function pagina(ctx, p) {
     terugkerend: ctx.agenda.terugkerend.map(({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum }) => ({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum })),
     versie: ctx.versie,
   };
-  const modules = ['main', ...(p.modules || [])];
+  const metFotos = p.inhoud.includes('<a class="fotolink'); // fotoLink() gebruikt: dan hoort de fotokijker erbij
+  const modules = ['main', ...(p.modules || []), ...(metFotos ? ['fotos'] : [])];
   return `<!doctype html>
 <html lang="nl"${ctx.testmodus ? ' data-testdata="true"' : ''}>
 <head>
@@ -263,9 +276,9 @@ ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringi
 <a class="skiplink" href="#inhoud">Naar de inhoud</a>
 ${ctx.testmodus ? '<div class="melding melding--testdata" role="status" style="border-radius:0;text-align:center">Lokale testomgeving – niet publiceren</div>' : ''}
 ${kop(ctx, p.actief || p.pad, p.reserveerAnker)}
-<main id="inhoud" tabindex="-1">
+<main id="inhoud" tabindex="-1"${metFotos ? ' data-fotos' : ''}>
 ${p.inhoud}
-</main>
+${metFotos ? fotosKijker() : ''}</main>
 ${voet(ctx, p.pad, p.reserveerAnker)}
 ${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="/js/meta-pixel.js?v=${ctx.versie}" data-pixel="${esc(ctx.metaPixel.id)}" data-domeinen="${esc((ctx.metaPixel.domeinen || []).join(','))}"></script>
 ` : ''}${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
@@ -287,19 +300,23 @@ export function passendeOmschrijving(lang, kort = lang, max = 155) {
   return `${kort.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
 }
 
-export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '' }) {
+/** Titel van een pagina. beeld: foto naast de titel, alleen op een breed scherm (daar bleef de rechterhelft anders leeg). */
+export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '', beeld = '' }) {
   // Een titel met een heel lang woord (zoals 'loyaltyprogramma') krijgt een bredere kop,
   // anders past dat woord niet binnen de 16ch en wordt het midden in het woord afgebroken.
   // Geef zo'n woord ook een zacht afbreekstreepje (&shy;) voor smalle telefoons.
   const langsteWoord = Math.max(...String(titel).replace(/<[^>]*>|&shy;|\u00ad/g, '').split(/[\s-]+/).map((w) => w.length));
   if (langsteWoord >= 13) klasse = `${klasse} paginakop--lang`.trim();
+  if (beeld) klasse = `${klasse} paginakop--beeld`.trim();
   return html`
 <header class="paginakop ${klasse}">
   <div class="container paginakop__inhoud">
+    ${beeld ? '<div class="paginakop__tekst">' : ''}
     ${kruimel.length ? `<nav class="kruimel" aria-label="Kruimelpad"><ol><li><a href="/">Home</a></li>${kruimel.map((k, i) => i === kruimel.length - 1 ? `<li aria-current="page">${esc(k.label)}</li>` : `<li><a href="${k.href}">${esc(k.label)}</a></li>`).join('')}</ol></nav>` : ''}
     <h1>${titel}</h1>
     ${lead ? `<p class="lead">${lead}</p>` : ''}
     ${extra}
+    ${beeld ? `</div>${picture(beeld, { klasse: 'foto paginakop__foto', sizes: '30rem' })}` : ''}
   </div>
 </header>`;
 }

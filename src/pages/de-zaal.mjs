@@ -1,7 +1,8 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 import { rondkijken } from '../templates/rondkijken.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 
 // De zaal: aparte ruimte met eigen bar, voor groepen, verenigingen en feesten.
 // Bevestigd door de opdrachtgever (24-12-2026): eigen bar, scherm en wifi; muziek regelt de gast zelf; bereikbaar met een
@@ -38,7 +39,7 @@ ${paginakop(ctx, {
         <div><dt>Rolstoel</dt><dd>De zaal is bereikbaar met een rolstoel</dd></div>
       </dl>
     </div>
-    ${picture('zaal-bar', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 28rem, 92vw' })}
+    ${fotoLink('zaal-tafel', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 28rem, 92vw' })}
   </div>
 </section>
 
@@ -47,7 +48,7 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="aanvraag-titel">De zaal aanvragen</h2>
       <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
-      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', wensenVoorbeeld: 'Bijvoorbeeld: elke dinsdagavond, scherm nodig' })}
+      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', datumUitleg: 'Elke week of maand? Kies de eerste datum en zet de rest bij Wensen.', wensenVoorbeeld: 'Bijvoorbeeld: elke dinsdagavond, scherm nodig' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>
@@ -65,5 +66,6 @@ ${paginakop(ctx, {
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-zaal',
     modules: ['aanvraag', 'rondkijken'],
+    reserveerAnker: { href: '#aanvragen', tekst: 'De zaal aanvragen', kort: 'Aanvragen' },
   });
 }

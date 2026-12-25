@@ -9,19 +9,20 @@
 .proza .datalijst { padding-left: 0; }
 .datalijst--licht { border-color: var(--c-lijn); }
 .datalijst--licht li { border-color: var(--c-lijn); }
-.beermonday-blok .ondertitel { color: var(--c-salie); }
 
 /* Arrangementen-overzicht */
 .arr-lijst { display: grid; gap: var(--s-9); }
 .arr { display: grid; gap: var(--s-6); align-items: center; }
 @media (min-width: 48rem) {
   .arr { grid-template-columns: 1.1fr 1fr; gap: var(--s-8); }
+  .arr--om { grid-template-columns: 1fr 1.1fr; }
   .arr--om > :first-child { order: 2; }
 }
+.arr__foto img { object-position: 50% 85%; } /* de borden staan meestal onderin de foto */
 .arr__prijs { font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-olijf); }
 /* Nog geen foto bij een arrangement: een rustig groen vlak met het ronde logo (de titel staat er al naast) */
 .arr__typo { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--c-bosgroen); }
-.arr__typo .naadlogo { width: clamp(7rem, 5rem + 6vw, 10rem); }
+.arr__typo .naadlogo { width: clamp(7rem, 5rem + 6vw, 10rem); pointer-events: none; } /* de tik is voor de kaart eronder */
 @media (max-width: 47.99rem) { .arr__typo { aspect-ratio: 2 / 1; } }
 
 /* Menu van een arrangement: het menu links, rechts de foto met de afspraken en de knoppen eronder.
@@ -37,7 +38,7 @@
   .arr-detail:not(.arr-detail--breed) > .arr-menus { grid-row: 1 / -1; }
   /* Eén menu: liggende foto, dan staan de afspraken en de knop ernaast meteen in beeld */
   .arr-detail__foto { aspect-ratio: 4 / 3; }
-  .arr-detail--breed > .arr-detail__foto { aspect-ratio: 4 / 5; }
+  .arr-detail--breed .arr-detail__foto { aspect-ratio: 4 / 5; }
   .arr-detail--breed > .arr-menus { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
 }
 .gangen { text-align: center; padding: var(--s-7) var(--s-5); border: 2px solid var(--c-goud); border-radius: var(--r-kader); background: #f6f3ec; }
@@ -114,6 +115,8 @@
 .gondel-optie--uitgelicht .gondel-optie__punten li::before { background: var(--c-goud); }
 .gondel-optie__punten li:first-child { font-weight: 700; }
 .gondel-optie__actie { margin-top: auto; padding-top: var(--s-4); display: grid; gap: var(--s-3); }
+/* Onder elkaar (telefoon) staan de knoppen vóór de lijst: tik je op 'Reserveer', dan zie je ze meteen */
+@media (max-width: 51.99rem) { .gondel-optie__actie { order: 1; margin-top: 0; padding-top: var(--s-2); } .gondel-optie__punten { order: 2; margin-top: var(--s-4); } }
 .gondel-wisselen { max-width: 46rem; margin: var(--s-7) auto 0; display: grid; gap: var(--s-2); }
 
 /* Wat ligt er op de Alpenplank? (donker) · Goed om te weten · Zo ziet het eruit */
@@ -130,7 +133,6 @@
 @media (min-width: 48rem) { .kluis__foto { position: sticky; top: calc(var(--s-6) + var(--kop-offset, 0px)); transition: top var(--duur-scherm) var(--ease-uit); } }
 .kluis .feiten { border-color: rgb(245 230 197 / 0.5); }
 .verenigingen { list-style: none; padding: 0; columns: 2 16rem; column-gap: var(--s-6); }
-.groep-zaak .proza h2 { font-size: var(--fs-h2); margin-top: 0; }
 .verenigingen li { break-inside: avoid; padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
 
 /* Over ons */
@@ -138,13 +140,17 @@
 @media (min-width: 64rem) { .verhaal__raster { grid-template-columns: 1fr 1fr; gap: var(--s-8); align-items: start; } }
 .verhaal__beelden { position: relative; padding-bottom: var(--s-8); }
 .verhaal__klein { position: absolute; right: var(--s-5); bottom: 0; width: clamp(9rem, 38%, 13rem); }
-/* Alle foto's in een rij even hoog; tik je erop, dan zie je de hele foto (js/modules/fotos.js) */
+/* Telefoon: vierkantjes. Vanaf een tablet elke foto in zijn eigen vorm (--v = breedte gedeeld door hoogte), drie per rij en
+   in een rij even hoog. De startbreedte is zo gekozen dat er precies drie naast elkaar passen. */
 .impressie__raster { list-style: none; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: repeat(2, 1fr); margin-top: var(--s-5); }
 .impressie__raster .foto { aspect-ratio: 1; height: 100%; width: 100%; }
-@media (min-width: 48rem) { .impressie__raster { grid-template-columns: 3fr 2fr 3fr 2fr; grid-auto-flow: dense; } .impressie__raster .foto { aspect-ratio: auto; } .impressie__raster li:nth-child(-n+4) { height: clamp(16rem, 27vw, 21rem); } .impressie__raster li:nth-child(n+5) { grid-column: span 2; aspect-ratio: 3 / 2; } }
-/* Nieuwsbrief: aanmeldblok (Over ons donker, agenda licht) */
-.nieuwsbrief { scroll-margin-top: 1rem; }
-.nieuwsbrief--licht { background: var(--c-paneel); }
+@media (min-width: 48rem) {
+  .impressie__raster { display: flex; flex-wrap: wrap; }
+  .impressie__raster li { flex: var(--v) 1 calc(var(--v) * min(21vw, 18rem)); }
+  .impressie__raster .foto { aspect-ratio: var(--v); height: auto; }
+}
+/* Nieuwsbrief: aanmeldblok (onder de agenda) */
+.nieuwsbrief { background: var(--c-paneel); }
 .nieuwsbrief .knoppen { margin-top: var(--s-2); }
 .nieuwsbrief__raster { display: grid; gap: var(--s-5) var(--s-8); align-items: start; }
 @media (min-width: 62rem) { .nieuwsbrief__raster { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
@@ -164,13 +170,22 @@
 .contact__raster { display: grid; gap: var(--s-7); }
 @media (min-width: 48rem) { .contact__raster { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 64rem) { .contact__raster { grid-template-columns: 1.1fr 1.1fr 1fr; gap: var(--s-8); } }
-@media (min-width: 48rem) and (max-width: 63.99rem) { .contact__foto { grid-column: 1 / -1; aspect-ratio: 16 / 9; } }
-@media (max-width: 47.99rem) { .contact__foto { aspect-ratio: 1; } .contact__foto img { object-position: 50% 30%; } }
-.stapel > .contact__kop2 { margin-top: var(--s-7); }
-.contact__adres { font-style: normal; font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.1; color: var(--c-olijf); }
-.contact__groot { font-family: var(--f-display); font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.6rem); line-height: 1.05; }
-.contact__groot a { font-weight: 400; color: var(--c-bosgroen); }
-.contact__groot--mail { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); overflow-wrap: anywhere; }
+@media (min-width: 48rem) and (max-width: 63.99rem) { .contact__foto { grid-column: 1 / -1; } .contact__foto .foto { aspect-ratio: 16 / 9; } }
+@media (max-width: 47.99rem) { .contact__foto .foto { aspect-ratio: 1; } .contact__foto img { object-position: 50% 30%; } }
+.contact__raster > * { min-width: 0; }
+/* Adres, telefoon en mail meteen onder de titel: op de telefoon onder elkaar, op een breed scherm naast elkaar */
+.contact__direct { display: grid; margin-top: var(--s-2); border-top: 1px solid var(--c-lijn); }
+.contact__direct div { display: grid; grid-template-columns: 5.5rem 1fr; align-items: baseline; padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); }
+.contact__direct dt { font-size: var(--fs-sm); font-weight: 700; }
+.contact__direct dd { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); }
+.contact__direct dd > a:only-child, .contact__direct address { font-weight: 700; }
+.contact__direct address { font-style: normal; }
+.contact__direct address span { white-space: nowrap; }
+.contact__direct address + a { font-size: var(--fs-body, 1rem); }
+@media (min-width: 48rem) {
+  .contact__direct { grid-template-columns: auto auto auto; justify-content: start; gap: 0 clamp(2.5rem, 6vw, 5.5rem); border-top: 0; }
+  .contact__direct div { display: block; padding-block: 0; border-bottom: 0; }
+}
 
 /* Reserveren */
 .reserveren__actie { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-6); background: var(--c-bosgroen); color: var(--c-creme); }
@@ -323,14 +338,7 @@
 .fridge-cta__binnen > * { margin: 0; }
 
 /* De Kluis */
-.kluis-gebruik__raster { display: grid; gap: var(--s-7); margin-top: var(--s-6); align-items: start; }
-@media (min-width: 48rem) { .kluis-gebruik__raster { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s-8); } }
-.kluis-gebruik__lijst { display: grid; gap: var(--s-2); max-width: 38rem; }
-.kluis-gebruik__lijst h3 { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--c-lijn); }
-.kluis-gebruik__lijst h3:first-child { margin-top: 0; }
-.kluis-gebruik__beelden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
-.kluis-gebruik__beelden figure:last-child { margin-top: var(--s-8); }
-.kluis-aanvraag { background: var(--c-paneel); scroll-margin-top: 1rem; }
+.kluis-aanvraag { background: var(--c-paneel); }
 /* Twee groepen met een titel. Binnen een groep staan de velden dichter bij elkaar dan de groepen onderling. */
 .aanvraag { display: grid; gap: var(--s-6); margin-top: var(--s-5); container-type: inline-size; }
 .aanvraag__groep { display: grid; gap: var(--s-4); }
@@ -382,13 +390,10 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
   .highwine__beelden { grid-area: 1 / 2 / span 2; }
 }
 .highwine__beelden { position: relative; padding: 0 clamp(3.5rem, 22%, 7rem) clamp(3rem, 10vw, 5rem) 0; max-width: 30rem; }
-.highwine__groot { width: 100%; }
 .highwine__klein { position: absolute; right: 0; bottom: 0; width: clamp(7.5rem, 42%, 12rem); border: 0.4rem solid var(--c-papier); }
 .highwine-data__leeg { max-width: 42rem; margin-top: var(--s-5); }
 .hw-editie { display: grid; gap: var(--s-7); margin-top: var(--s-6); align-items: start; }
 @media (min-width: 64rem) { .hw-editie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-9); } }
-.hw-editie__titel { font-size: var(--fs-h2); color: var(--c-creme); display: grid; gap: var(--s-2); }
-.hw-editie__titel .ondertitel { font-family: var(--f-tekst); color: var(--c-goud); }
 .hw-editie__datum { font-weight: 700; }
 .hw-editie .feiten { border-color: rgb(245 230 197 / 0.5); }
 .hw-editie .knoppen { margin-top: var(--s-3); }
@@ -467,7 +472,8 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 
 /* ---------------------------------------------- Foto's groter bekijken (js/modules/fotos.js)
    De bladen staan naast elkaar in een strook die per foto vastklikt; vegen gaat dus vanzelf. */
-.fotolink { display: block; height: 100%; cursor: zoom-in; }
+.fotolink { display: block; cursor: zoom-in; }
+li > .fotolink { height: 100%; }
 .fotolink .foto img { transition: transform 420ms var(--ease-uit); }
 .fotolink:active .foto img { transform: scale(1.015); }
 .fotos-open { overflow: hidden; }
@@ -501,5 +507,5 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 
 /* Tablet: minder ruimte tussen de kolommen, zodat tekst en foto breder zijn */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
-  .raster-2, .raster-7-5, .raster-5-7, .arr, .kluis__raster, .kluis-gebruik__raster, .bm-volgende__raster, .fridge-intro__raster, .fridge-aanbod__raster, .fridgeblok__raster { column-gap: var(--s-6); }
+  .raster-2, .raster-7-5, .raster-5-7, .arr, .kluis__raster, .bm-volgende__raster, .fridge-intro__raster, .fridge-aanbod__raster, .fridgeblok__raster { column-gap: var(--s-6); }
 }

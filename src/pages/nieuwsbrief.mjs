@@ -62,7 +62,7 @@ export function paginas(ctx) {
   <button class="knop" type="submit">Ja, meld me aan</button>
 </form>
 <noscript><p class="melding">Deze knop werkt alleen met JavaScript. Je kunt je ook aanmelden door een mail te sturen naar <a href="mailto:${mail}?subject=Aanmelden%20nieuwsbrief">${mail}</a>.</p></noscript>
-<p class="melding melding--fout" data-nieuwsbrief-fout hidden>Deze link is niet compleet. Gebruik de link uit de mail opnieuw, of <a href="/over-ons/#nieuwsbrief">meld je opnieuw aan</a>.</p>
+<p class="melding melding--fout" data-nieuwsbrief-fout hidden>Deze link is niet compleet. Gebruik de link uit de mail opnieuw, of <a href="/agenda/#nieuwsbrief">meld je opnieuw aan</a>.</p>
 <p>Toch geen nieuwsbrief? Sluit deze pagina, dan gebeurt er niets.</p>`,
     }),
     nieuwsbriefPagina(ctx, {
@@ -73,7 +73,7 @@ export function paginas(ctx) {
     nieuwsbriefPagina(ctx, {
       slug: 'verlopen', titel: 'Deze link werkt niet meer',
       lead: 'De link in de mail is verlopen of niet compleet. Meld je gewoon opnieuw aan, dan sturen we je een nieuwe mail.',
-      inhoud: '<div class="knoppen"><a class="knop" href="/over-ons/#nieuwsbrief">Opnieuw aanmelden</a></div>' + terug,
+      inhoud: '<div class="knoppen"><a class="knop" href="/agenda/#nieuwsbrief">Opnieuw aanmelden</a></div>' + terug,
     }),
   ];
 }

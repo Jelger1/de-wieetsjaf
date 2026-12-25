@@ -1,8 +1,7 @@
 import { esc, html, picture, icoon, hoofdletter } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, isUitverkocht, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, kaartLatereDag, kaartkopTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, isUitverkocht, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
-import { fmtBereik } from '../../js/modules/tijden.js';
 import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
 import { bierLijstStatisch } from './bierkaart.mjs';
 
@@ -22,11 +21,12 @@ export default function home(ctx) {
     for (let i = 0; uit.length < namen.length && i < 10; i++) for (const lijst of reserve) if (lijst[i] && uit.length < namen.length && !uit.includes(lijst[i])) uit.push(lijst[i]);
     return uit;
   };
-  const lunch = kies(['Limburgs zuurvlees', 'De Wieëtsjaf burger'], ['classics']);
-  const diner = kies(['Gebakken eend', 'Gestoomde zeewolf', 'Gnocchi ricotta & spinazie'], ['specials', 'vis', 'vegetarisch', 'vlees']);
+  const lunch = kies(['zuurvlees', 'Wieëtsjaf burger'], ['classics']);
+  const diner = kies(['eend', 'zeewolf', 'gnocchi'], ['specials', 'vis', 'vegetarisch', 'vlees']);
   const plankje = m.kaarten.flatMap((k) => k.groepen).find((g) => g.id === 'lunchplankje');
-  const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${ctx.tijden.kaarten[id] ? `<span class="kaartkop__tijd">${fmtBereik(ctx.tijden.kaarten[id])}</span>` : ''}</p>
-        <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}</h3>`;
+  const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${kaartkopTijd(ctx.tijden, id)}</p>
+        <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}${kaartLatereDag(ctx.tijden, id) ? `, ${kaartLatereDag(ctx.tijden, id)}` : ''}</h3>`;
+  const bieren = bierLijstStatisch(ctx, { max: 6, compact: true }); // leeg zolang Untappd niet is gekoppeld
   const agenda = komendeEvenementen(ctx).filter((e) => !isUitverkocht(e)).slice(0, 4);
   const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && x.afbeeldingen?.[0] && (!x.tot || x.tot >= ctx.vandaag));
   const seizoenKop = seizoen && (seizoen.kop || kopDelen(seizoen.titel));
@@ -37,13 +37,13 @@ export default function home(ctx) {
   <div class="container held__raster">
     <div class="held__tekst">
       <h1 class="blokkop" id="held-titel"><span>Welkom bij</span><span>Dé Wieëtsjaf</span></h1>
+      <p class="status held__status" data-status="zaak" hidden></p>
       <ul class="reeks"><li><a href="/menukaart/#lunch">Lunch</a></li><li><a href="/menukaart/#diner">Diner</a></li><li><a href="/menukaart/#borrel">Borrel</a></li><li><a href="/de-zaal/">Feestzaal</a></li></ul>
       <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en je bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen.</p>
       <div class="knoppen">
         ${reserveerKnop(ctx, { bron: 'home-held' })}
         <a class="knop knop--rand" href="/menukaart/">Bekijk de menukaart</a>
       </div>
-      <p class="status held__status" data-status="zaak" hidden></p>
     </div>
     <div class="held__beeld">
       ${picture('interieur-bar', { klasse: 'foto foto--43 held__foto', sizes: '(min-width: 64rem) 36rem, (min-width: 48rem) 48vw, 100vw', laden: 'eager' })}
@@ -63,11 +63,11 @@ export default function home(ctx) {
     <div class="vandaag__blok">
       <h2 class="ondertitel">Adres</h2>
       <p class="vandaag__groot">${esc(s.adres.straat)}</p>
-      <p class="klein">${esc(s.adres.postcode)} ${esc(s.adres.plaats)} · <a href="${esc(s.routeUrl)}" rel="noopener">Route plannen</a></p>
+      <p class="klein puntregel"><span>${esc(s.adres.postcode)} ${esc(s.adres.plaats)}</span> <span><a href="${esc(s.routeUrl)}" rel="noopener">Route plannen</a></span></p>
     </div>
     <div class="vandaag__blok">
       <h2 class="ondertitel">Bellen</h2>
-      <p class="vandaag__groot"><a class="titellink" href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a></p>
+      <p class="vandaag__groot"><a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a></p>
       <p class="klein"><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>
     </div>
   </div>
@@ -77,7 +77,8 @@ ${feestdagen(ctx, { zone: 'home-feestdagen' })}
 
 ${seizoen ? html`
 <section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-overgang data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
-  ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw' })}
+  ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 66vw, 100vw' })}
+  <a class="fotodoel naadblok__doel" href="/arrangementen/${seizoen.id}/" tabindex="-1" aria-hidden="true"></a>
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo')}
     <div class="container container--smal naadblok__tekst">
@@ -121,10 +122,11 @@ ${seizoen ? html`
 </section>
 
 <section class="sectie fridgeblok donker" aria-labelledby="fridge-titel" data-meetzone="home-fridge">
-  <div class="container fridgeblok__raster" data-overgang>
+  <div class="container fridgeblok__raster">
     <div class="fridgeblok__beelden">
       ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, (min-width: 48rem) 38vw, 80vw' })}
       ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, (min-width: 48rem) 20vw, 40vw' })}
+      <a class="fotodoel" href="/walk-in-fridge/" tabindex="-1" aria-hidden="true"></a>
     </div>
     <div class="fridgeblok__tekst stapel">
       <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>
@@ -139,7 +141,7 @@ ${seizoen ? html`
     <div class="tapblok__tekst stapel">
       <h3 class="tapblok__kop"><span class="tapblok__getal">${esc(String(a.tappunten))}</span> tappunten aan de bar</h3>
       <p>Op de tap wisselen de bieren met het seizoen. Ons eigen bier, Sanctus, gebrouwen door Brouwerij Rolduc, drink je alleen hier en alleen van de tap.</p>
-      <div class="bierpreview" data-bierpreview>${bierLijstStatisch(ctx, { max: 6, compact: true })}</div>
+      ${bieren && `<div class="bierpreview" data-bierpreview>${bieren}</div>`}
       <p><a class="tekstlink" href="/bierkaart/">Bekijk wat er nu op de tap staat</a></p>
     </div>
     ${lenzen({ kop: 'h4', compact: true })}
@@ -176,7 +178,7 @@ ${agenda.length ? html`
     inhoud,
     jsonld: [websiteJsonLd(ctx), restaurantJsonLd(ctx)],
     bodyKlasse: 'pagina-home',
-    modules: ['bierkaart'],
+    modules: bieren ? ['bierkaart'] : [],
     preload: '<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/images/interieur-bar-400.avif 400w, /assets/images/interieur-bar-800.avif 800w" imagesizes="(min-width: 64rem) 36rem, 100vw" fetchpriority="high">',
   });
 }

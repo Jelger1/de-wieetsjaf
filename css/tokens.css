@@ -109,12 +109,14 @@
      weggaan met ease-in en korter. Knoppen ~110 ms, panelen ~280 ms; niets boven de 500 ms. */
   --duur: 160ms;          /* hover, kleur */
   --duur-druk: 110ms;     /* knop indrukken */
-  --duur-scherm: 280ms;   /* menu, meldingen, zwevende knop: binnenkomen */
+  --duur-scherm: 280ms;   /* menu, meldingen, de balk onderin: binnenkomen */
   --duur-weg: 180ms;      /* hetzelfde: weggaan */
   --ease-uit: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-veer: cubic-bezier(0.34, 1.45, 0.64, 1); /* een heel klein beetje doorschieten */
   --ease-weg: cubic-bezier(0.4, 0, 0.4, 1);       /* iets groots dat zich terugtrekt: meteen zichtbaar, rustig einde */
+  --duur-vel: 500ms;                              /* de volgende pagina, een nieuw vel op tafel (css/layout.css) */
+  --ease-vel: cubic-bezier(0.38, 0.3, 0.12, 1);  /* meteen op gang, en de rand is een kwart seconde te volgen */
   --menuknop: calc(100% - var(--goot) - 3.2rem) 2.375rem; /* midden van de menuknop op telefoon en tablet */
 }
 

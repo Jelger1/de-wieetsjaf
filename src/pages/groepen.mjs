@@ -1,14 +1,15 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 import { groepsplekken } from '../templates/componenten.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 
 const VERENIGINGEN = [
-  'Kirchroatsjer Vasteloavends Verain (KVV 1936)', 'Koninklijk Kerkraads Mannenkoor St. Lambertus', 'Sjun Jek', 'De Jekke Sjuppe',
-  'Slavisch Byzantijns Koor Sobornost', 'Katholieke Vrouwengilde', 'Zangkoor St. Caecilia', 'Schuttersbroederschap St. Sebastianus 1617 Kerkrade',
-  'Elektronische Dartvereniging De Wieëtsjaf', 'Kirchroadsjer Dialectverain', 'De Unie Kerkrade', 'Damescomité St. Lambertus',
-  'Miranda Carnavals Verain (MCV)', 'ViaViella Kinderopvang', 'FNV', 'Blauw Wiess', 'VVE Beheer Willems',
-  'Diverse Verenigingen van Eigenaren', 'E.K.H. Goudwinde', 'CDAJ',
+  'Kirchröatsjer Vasteloavends Verain (KVV 1936)', 'Koninklijk Kerkraads Mannenkoor St. Lambertus', 'Sjun Jek', 'De Jekke Sjuppe',
+  'Slavisch Byzantijns Koor Sobornost', 'Katholiek Vrouwengilde', 'Zangkoor St. Caecilia', 'Schuttersbroederschap St. Sebastianus 1617 Kerkrade',
+  'Elektronische Dartvereniging De Wieëtsjaf', 'Dialekverain Kirchröadsjer Plat', 'De Unie Kerkrade', 'Damescomité St. Lambertus',
+  'Miranda Carnavals Verain (MCV)', 'ViaViela Kinderopvang', 'FNV', 'Blauw Wiess', 'VVE Beheer Willems',
+  'E.K.H. Goudwinde', 'CDJA', 'Verschillende verenigingen van eigenaren',
 ];
 
 export default function groepen(ctx) {
@@ -35,26 +36,26 @@ ${paginakop(ctx, {
       <ul>
         <li>Iedere tafel krijgt één rekening. Splitsen? Dan stuurt één persoon een Tikkie.</li>
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
-        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch of via het formulier hieronder, dan kijken we samen wat er kan.</li>
+        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Zijn jullie met ${s.reserveren.onlineMaxPersonen + 1} of meer? Bel ons, of vraag een plek aan met het formulier hieronder.</li>
       </ul>
-      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een kerstborrel met het team kan ook. <a href="#aanvragen" data-kies-doel="Bedrijfsfeest of kerstborrel">Vraag de mogelijkheden aan</a>.</p>
+      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een borrel met het team kan ook.</p>
       <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a></div>
     </div>
-    ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
+    ${fotoLink('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>
 
 <section class="sectie vlak kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="groep-aanvraag">
   <div class="container raster-7-5">
     <div class="stapel">
-      <h2 id="aanvraag-titel">Vraag een plek aan</h2>
+      <h2 id="aanvraag-titel">Vraag een plek in de zaak aan</h2>
       <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
+      <p>Liever een eigen ruimte? <a href="/de-zaal/#aanvragen">Vraag de zaal aan</a> of <a href="/de-kluis/#aanvragen">vraag De Kluis aan</a>.</p>
       ${aanvraagFormulier(ctx, { soort: 'groep', id: 'gr', wensenVoorbeeld: 'Bijvoorbeeld: twee kinderstoelen, één glutenvrij' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>
       <p>Tijdens openingstijden denken we graag mee: <a href="tel:${s.telefoon.e164}"><strong>${esc(s.telefoon.weergave)}</strong></a>.</p>
-      <p style="margin-top:var(--s-3)"><a href="/de-zaal/#aanvragen">De zaal</a> of <a href="/de-kluis/#aanvragen">De Kluis</a> aanvragen? Dat doe je op de pagina van die ruimte.</p>
     </aside>
   </div>
 </section>
@@ -64,7 +65,7 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="ver-titel">Stamcafé van Kerkrade</h2>
       <p class="lead">Veel Kerkraadse verenigingen hebben hun vaste plek bij ons. Na de repetitie, de vergadering of de optocht.</p>
-      <p>Zoekt jouw vereniging een vaste plek? <a href="#aanvragen" data-kies-doel="Vereniging">Laat het ons weten</a>.</p>
+      <p>Zoekt jouw vereniging een vaste tafel? <a href="#aanvragen">Laat het ons weten</a>. Liever een ruimte om te repeteren of te vergaderen? <a href="/de-zaal/#aanvragen">Vraag de zaal aan</a>.</p>
     </div>
     <ul class="verenigingen">${VERENIGINGEN.map((v) => `<li>${esc(v)}</li>`)}</ul>
   </div>
@@ -78,5 +79,6 @@ ${paginakop(ctx, {
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-groepen',
     modules: ['aanvraag'],
+    reserveerAnker: { href: '#aanvragen', tekst: 'Een plek aanvragen', kort: 'Aanvragen' },
   });
 }

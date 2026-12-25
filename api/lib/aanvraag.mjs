@@ -41,7 +41,8 @@ export const SOORTEN = {
   groep: {
     naam: 'Met een groep',
     onderwerp: 'Aanvraag groep',
-    doelen: ['Etentje met familie of vrienden', 'Vereniging', 'Bedrijfsfeest of kerstborrel', 'Zakelijke lunch of diner', 'Iets anders'],
+    doelen: ['Etentje met familie of vrienden', 'Vereniging', 'Bedrijfsfeest of borrel', 'Zakelijke lunch of diner', 'Iets anders'],
+    oudeDoelen: ['Bedrijfsfeest of kerstborrel'], // stond tot eind december 2026 op de site; wie die pagina nog open heeft, kan gewoon versturen
     maxPersonen: 250,
     knop: 'Vraag een plek voor je groep aan',
   },
@@ -103,7 +104,7 @@ export function controleer(invoer, nu = new Date()) {
   else if (aantal > def.maxPersonen) fouten.aantal = def.teVeel || `Met meer dan ${def.maxPersonen} personen? Bel ons even, dan kijken we samen wat er kan.`;
 
   const doel = eenRegel(i.doel);
-  if (!def.doelen.includes(doel)) fouten.doel = 'Kies waarvoor je komt.';
+  if (!def.doelen.includes(doel) && !def.oudeDoelen?.includes(doel)) fouten.doel = 'Kies waarvoor je komt.';
 
   const wensen = tekst(i.wensen).replace(/\r\n?/g, '\n').trim();
   if (wensen.length > LIMIET.wensen) fouten.wensen = `Je wensen mogen maximaal ${LIMIET.wensen} tekens zijn.`;

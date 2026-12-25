@@ -166,6 +166,32 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('na het opslaan: ‘onderweg’ tot de site bijgewerkt is, daarna ‘staat nu online’', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    await page.clock.install();
+    const db = await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
+    await page.getByLabel('Titel', { exact: true }).fill('Wine in Bloom 2027');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    const status = page.locator('[data-status]');
+    await expect(status).toContainText('1 wijziging onderweg naar de site');
+    // Het beheer kijkt elke 20 seconden op de site zelf (nooit op een ander adres)
+    const kijk = async () => {
+      const antwoord = page.waitForResponse(/\/inhoud-status\.json/);
+      await page.clock.fastForward(21_000);
+      expect(new URL((await antwoord).url()).origin).toBe(new URL(page.url()).origin);
+    };
+    await kijk();
+    await expect(status).toContainText('1 wijziging onderweg naar de site');
+    db.zetOnline();
+    await kijk();
+    await expect(page.getByText('‘Wine in Bloom 2027’ staat nu online.')).toBeVisible();
+    await expect(status).toContainText('Alles staat online');
+    expect(fouten).toEqual([]);
+  });
+
   test('bewerken: niet-opgeslagen wijzigingen, conflict met een collega, verwijderen en ongedaan maken', async ({ page }) => {
     await blokkeerExtern(page);
     const fouten = volgFouten(page);

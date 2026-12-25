@@ -1,7 +1,9 @@
-// Kop die meebeweegt (alle schermen):
+// Kop die meebeweegt (telefoon en tablet, en overal op de menukaart):
 // - naar beneden scrollen: de kop schuift weg, zodat je meer van de pagina ziet;
 // - bewust naar boven scrollen: de kop komt terug, met menu en Reserveer-knop.
 // 'Bewust' = minstens 56 px achter elkaar omhoog, of een snelle veeg omhoog. Een klein schokje terug (even teruglezen) laat hem dus weg.
+// Op de computer blijft hij staan: daar is ruimte genoeg, en zo zijn het menu en 'Reserveer' altijd bij de hand. Op de
+// menukaart neemt de balk met Lunch, Diner en Borrel zijn plek in; die heeft een eigen reserveerknop.
 // Zonder JavaScript staat de kop gewoon vast bovenaan (CSS: position: sticky).
 const OMHOOG_DREMPEL = 56; // px achter elkaar omhoog
 const SNELLE_VEEG = 1.4; // px per ms (= 1400 px per seconde), gemeten over minstens 16 px
@@ -11,6 +13,8 @@ export function initKop() {
   const kop = document.querySelector('.site-kop');
   if (!kop) return;
   const root = document.documentElement;
+  const computer = matchMedia('(min-width: 68.76rem)'); // net als in css/layout.css
+  const eigenBalk = document.querySelector('.menunav');
   let hoogte = kop.offsetHeight;
   let vorige = Math.max(0, scrollY);
   let vorigeTijd = performance.now();
@@ -34,7 +38,7 @@ export function initKop() {
   };
   const verberg = () => {
     // Niet wegschuiven als iemand met het toetsenbord in de kop zit, of als het menu open is
-    if (weg || kop.querySelector(':focus-visible') || root.classList.contains('nav-open')) return;
+    if (weg || (computer.matches && !eigenBalk) || kop.querySelector(':focus-visible') || root.classList.contains('nav-open')) return;
     weg = true;
     kop.classList.add('is-weg');
     zetOffset();
@@ -69,6 +73,7 @@ export function initKop() {
     stil = true;
     stilTot();
   });
+  computer.addEventListener('change', () => { if (computer.matches && !eigenBalk) toon(); });
   kop.addEventListener('focusin', () => { if (kop.querySelector(':focus-visible')) toon(); });
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => { hoogte = kop.offsetHeight; zetOffset(); }).observe(kop);

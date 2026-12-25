@@ -1,4 +1,4 @@
-// Aanmelden voor de nieuwsbrief (Over ons, agenda). Verstuurt naar data-endpoint: de Supabase-functie
+// Aanmelden voor de nieuwsbrief (onder de agenda). Verstuurt naar data-endpoint: de Supabase-functie
 // nieuwsbrief-aanmelden op de echte site, /api/nieuwsbrief-aanmelden lokaal (verstuurt niets).
 // De server stuurt een mail met een bevestigingslink; pas na die bevestiging staat iemand op de lijst.
 import { bewaakVelden } from '../lib/velden.js';

@@ -27,11 +27,12 @@ function meegroeien(veld) {
 }
 
 /** Opgestelde mail voor de terugval (zelfde inhoud als de mail die de server zou sturen). */
+const WAARVOOR = { kluis: 'De Kluis', zaal: 'de zaal', groep: 'een groep' };
 function mailTekst(v) {
   return [
     'Hallo,',
     '',
-    `Ik wil graag het volgende aanvragen (${v.doel}).`,
+    `Ik wil graag een aanvraag doen voor ${WAARVOOR[v.soort]} (${v.doel}).`,
     '',
     `Naam: ${v.naam}`,
     `E-mail: ${v.email}`,
@@ -123,11 +124,18 @@ function init(form) {
   });
 
   mislukt.querySelector('[data-aanvraag-kopieer]').addEventListener('click', async (e) => {
+    const knop = e.currentTarget; // na het wachten hieronder is currentTarget leeg
     const veld = mislukt.querySelector('[data-aanvraag-tekst]');
-    try { await navigator.clipboard.writeText(veld.value); } catch { veld.select(); document.execCommand?.('copy'); }
     const melding = mislukt.querySelector('[data-aanvraag-gekopieerd]');
+    // Het klembord kan geweigerd worden of even bezet zijn (Windows). Dan niet blijven wachten, maar kopiëren via de selectie.
+    let gelukt = await Promise.race([
+      navigator.clipboard?.writeText(veld.value).then(() => true, () => false),
+      new Promise((klaar) => setTimeout(klaar, 800, false)),
+    ]);
+    if (!gelukt) { veld.select(); gelukt = document.execCommand?.('copy'); }
+    if (gelukt) knop.textContent = 'Gekopieerd ✓';
+    else melding.textContent = 'Kopiëren lukt hier niet. De tekst is geselecteerd, dus je kunt hem zelf kopiëren.';
     melding.hidden = false;
-    e.currentTarget.textContent = 'Gekopieerd ✓';
   });
 
   mislukt.querySelector('[data-aanvraag-opnieuw]').addEventListener('click', () => {
@@ -139,14 +147,3 @@ function init(form) {
 }
 
 document.querySelectorAll('[data-aanvraag]').forEach(init);
-
-// Links die naar het formulier springen en meteen de juiste keuze maken (bijv. 'Bedrijfsfeest of kerstborrel')
-document.querySelectorAll('[data-kies-doel]').forEach((link) => {
-  link.addEventListener('click', () => {
-    const form = document.querySelector(link.getAttribute('href'))?.querySelector('[data-aanvraag]');
-    if (!form) return;
-    form.elements.doel.value = link.dataset.kiesDoel; // zet de juiste keuzeknop aan
-    form.querySelector('[name="doel"]:checked')?.dispatchEvent(new Event('input', { bubbles: true })); // een melding daarover vervalt
-    setTimeout(() => form.elements.datum.focus({ preventScroll: true }), 50);
-  });
-});
