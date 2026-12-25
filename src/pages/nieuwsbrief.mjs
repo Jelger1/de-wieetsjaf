@@ -7,10 +7,10 @@ import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop } from '../templates/layout.mjs';
 import { nieuwsbriefEndpoint } from '../templates/nieuwsbrief.mjs';
 
-function nieuwsbriefPagina(ctx, { slug, titel, lead, inhoud }) {
+function nieuwsbriefPagina(ctx, { slug, titel, lead, inhoud, redirectDoel }) {
   const pad = `/nieuwsbrief/${slug}/`;
   return {
-    pad, geenSitemap: true,
+    pad, geenSitemap: true, redirectDoel,
     html: pagina(ctx, {
       pad, titel, noindex: true, modules: ['nieuwsbrief'],
       omschrijving: 'Je inschrijving voor de nieuwsbrief van Dé Wieëtsjaf in Kerkrade: bevestigen, afmelden of weer aanmelden.',
@@ -23,24 +23,26 @@ function nieuwsbriefPagina(ctx, { slug, titel, lead, inhoud }) {
 export function paginas(ctx) {
   const endpoint = ctx.integraties.nieuwsbrief?.afmeldEndpoint;
   const mail = esc(ctx.site.email);
-  const formulier = (actie, knop, klasse = 'knop') => `<form method="post" data-nieuwsbrief data-endpoint="${esc(endpoint)}" hidden>
+  const formulier = (actie, knop, { klasse = 'knop', uitleg = '' } = {}) => `<form method="post" data-nieuwsbrief data-endpoint="${esc(endpoint)}" hidden>
+  ${uitleg && `<p>${esc(uitleg)}</p>`}
   <input type="hidden" name="actie" value="${actie}">
   <button class="${klasse}" type="submit">${esc(knop)}</button>
 </form>`;
   const zonderJs = `<noscript><p class="melding">Deze knop werkt alleen met JavaScript. Je kunt je ook afmelden door een mail te sturen naar <a href="mailto:${mail}?subject=Afmelden%20nieuwsbrief">${mail}</a>.</p></noscript>
-<p class="melding melding--fout" data-nieuwsbrief-fout hidden>Deze link is niet compleet. Gebruik de link uit de mail opnieuw, of mail naar <a href="mailto:${mail}?subject=Afmelden%20nieuwsbrief">${mail}</a>.</p>`;
+<p class="melding melding--fout" data-nieuwsbrief-fout hidden>Deze link werkt niet (meer). Mail naar <a href="mailto:${mail}?subject=Afmelden%20nieuwsbrief">${mail}</a>, dan halen we je van de lijst.</p>`;
   const terug = '<p><a href="/">Naar de homepage</a></p>';
 
   return [
     nieuwsbriefPagina(ctx, {
       slug: 'afmelden', titel: 'Afmelden voor de nieuwsbrief',
-      lead: 'Jammer dat je gaat! Bevestig hieronder, dan sturen we je geen nieuwsbrief meer.',
-      inhoud: formulier('afmelden', 'Ja, meld me af') + zonderJs + '<p>Liever toch blijven? Sluit deze pagina, dan verandert er niets.</p>',
+      lead: 'Jammer dat je gaat!',
+      redirectDoel: true, // afmeldlinks in mails van vóór deze site (/nieuwsbrief-afmelden/) komen hier uit
+      inhoud: formulier('afmelden', 'Ja, meld me af', { uitleg: 'Klik op de knop, dan sturen we je geen nieuwsbrief meer.' }) + zonderJs + '<p>Liever toch blijven? Sluit deze pagina, dan verandert er niets.</p>',
     }),
     nieuwsbriefPagina(ctx, {
       slug: 'afgemeld', titel: 'Je bent afgemeld',
       lead: 'Je ontvangt geen nieuwsbrief meer van Dé Wieëtsjaf. Je bent natuurlijk altijd welkom aan de Markt!',
-      inhoud: '<h2>Per ongeluk afgemeld?</h2><p>Geen probleem, met één klik sta je er weer op.</p>' + formulier('aanmelden', 'Meld me weer aan', 'knop knop--rand') + terug,
+      inhoud: '<h2>Per ongeluk afgemeld?</h2><p>Geen probleem, met één klik sta je er weer op.</p>' + formulier('aanmelden', 'Meld me weer aan', { klasse: 'knop knop--rand' }) + terug,
     }),
     nieuwsbriefPagina(ctx, {
       slug: 'aangemeld', titel: 'Fijn dat je blijft!',

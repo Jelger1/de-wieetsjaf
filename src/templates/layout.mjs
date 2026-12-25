@@ -59,11 +59,25 @@ export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'kn
   return `<a class="${klasse}" href="${esc(href)}" data-reserveer${service ? ` data-service="${esc(service)}"` : ''}${bron ? ` data-bron="${esc(bron)}"` : ''}${aria ? ` aria-label="${esc(aria)}"` : ''} rel="noopener">${esc(tekst)}</a>`;
 }
 
-// Vaste Reserveer-knoppen (kop, actiebalk, zwevend). Een pagina met eigen keuzes (de gondelpagina) geeft
-// reserveerAnker mee: dan springen die knoppen naar de keuzes op de pagina, in plaats van het gewone
-// tafelreserveren te openen. Zo boekt niemand per ongeluk een gewone tafel terwijl hij een gondel zoekt.
+// Vaste Reserveer-knoppen (kop, actiebalk, zwevend). Een pagina met een eigen reservering (gondel, kerstmenu, High Wine)
+// geeft reserveerAnker mee, zodat niemand daar per ongeluk een gewone tafel boekt:
+//  - { service }: er is één dienst, dus de knoppen openen meteen die dienst;
+//  - { href }: er valt iets te kiezen (dag of optie), dus ze springen naar de knoppen op de pagina.
+// 'tekst' vervangt de tekst van de zwevende knop. De korte knoppen blijven 'Reserveer' en krijgen de volle tekst als naam
+// voor schermlezers.
 function vasteReserveerKnop(ctx, anker, opts) {
-  return anker ? `<a class="${opts.klasse}" href="${esc(anker.href)}">${esc(anker.tekst?.[opts.bron] || opts.tekst)}</a>` : reserveerKnop(ctx, opts);
+  if (!anker) return reserveerKnop(ctx, opts);
+  const tekst = opts.bron === 'zwevend' ? anker.tekst : opts.tekst;
+  const aria = tekst === anker.tekst ? '' : anker.tekst;
+  if (anker.service) return reserveerKnop(ctx, { ...opts, tekst, aria, service: anker.service });
+  return `<a class="${opts.klasse}" href="${esc(anker.href)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(tekst)}</a>`;
+}
+
+/** reserveerAnker voor een arrangement of evenement: 'diensten' zijn de reserveringen die op de pagina staan. */
+export function eigenReservering(diensten, tekst) {
+  const open = diensten.filter((d) => d.service && !d.uitverkocht);
+  if (!open.length) return null; // geen eigen dienst, of alles uitverkocht: dan gewoon een tafel
+  return open.length === 1 ? { service: open[0].service, tekst } : { href: '#reserveren', tekst };
 }
 
 function kop(ctx, actief, anker = null) {
@@ -82,7 +96,7 @@ function kop(ctx, actief, anker = null) {
 </header>
 <div class="navpaneel donker" id="navpaneel" hidden>
   <nav aria-label="Hoofdmenu (mobiel)">
-    <ul class="navpaneel__lijst">${[...navigatie(ctx), { href: '/reserveren/', label: 'Reserveren' }].map((n, i) => mobielItem(n, actief, i))}</ul>
+    <ul class="navpaneel__lijst">${[{ href: '/reserveren/', label: 'Reserveren' }, ...navigatie(ctx)].map((n, i) => mobielItem(n, actief, i))}</ul>
     <ul class="navpaneel__extra">${extraLinks(ctx).map((n) => `<li>${navLink(n, actief)}</li>`)}</ul>
   </nav>
   <div class="navpaneel__voet">

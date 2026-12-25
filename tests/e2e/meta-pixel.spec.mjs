@@ -12,7 +12,8 @@ const pagina = (domeinen) => `<!doctype html><html lang="nl"><head><meta charset
   import { initMeten } from '/js/modules/meten.js';
   document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }); // geen echte tel:-link openen
   initMeten();
-  initConsent({ actief: true, versie: 1, categorieen: [{ id: 'marketing', naam: 'Marketing', uitleg: 'y', cookies: ['_fbp', '_fbc'] }] });
+  const open = initConsent({ actief: true, versie: 1, categorieen: [{ id: 'marketing', naam: 'Marketing', uitleg: 'y', cookies: ['_fbp', '_fbc'] }] });
+  document.querySelector('[data-consent-open]').addEventListener('click', open);
 </script>
 </body></html>`;
 
@@ -36,7 +37,7 @@ test('pixel laadt pas na toestemming, zonder automatische metingen, en zet meetp
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
   expect(cdn).toBe(0);
 
-  await page.getByRole('button', { name: 'Alles accepteren' }).click();
+  await page.getByRole('button', { name: 'Accepteren' }).click();
   await expect.poll(() => wachtrij(page)).toContainEqual(['track', 'PageView']);
   const begin = await wachtrij(page);
   expect(begin.slice(0, 3)).toEqual([['set', 'autoConfig', false, '123'], ['init', '123'], ['track', 'PageView']]);
@@ -67,13 +68,13 @@ test('pixel laadt pas na toestemming, zonder automatische metingen, en zet meetp
 
 test('weigeren: geen pixel; op een ander domein dan opgegeven ook niet', async ({ page }) => {
   await page.goto('/__pixel-test/menukaart/');
-  await page.getByRole('button', { name: 'Alles weigeren' }).click();
+  await page.getByRole('button', { name: 'Weigeren' }).click();
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 
   await page.goto('/__pixel-test/ander-domein/');
   await page.getByRole('button', { name: 'Cookievoorkeuren' }).click();
-  await page.getByRole('button', { name: 'Alles accepteren' }).click();
+  await page.getByRole('button', { name: 'Accepteren' }).click();
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
   expect(cdn).toBe(0);

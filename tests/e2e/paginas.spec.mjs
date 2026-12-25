@@ -51,7 +51,7 @@ for (const pad of PADEN) {
 test('404-pagina geeft status 404 met eigen opmaak', async ({ page }) => {
   const res = await page.goto('/deze-pagina-bestaat-niet/');
   expect(res.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText(/Deze pagina is op/i);
+  await expect(page.locator('h1')).toHaveText(/Deze pagina bestaat niet/i);
 });
 
 test('oude URL’s worden doorgestuurd (301)', async ({ request }) => {
@@ -60,6 +60,11 @@ test('oude URL’s worden doorgestuurd (301)', async ({ request }) => {
     expect(r.status(), van).toBe(301);
     expect(r.headers().location, van).toBe(naar);
   }
+  // Afmeldlinks in mails van vóór deze site: naar de afmeldpagina, niet naar het aanmeldformulier
+  expect((await request.get('/nieuwsbrief-afmelden/', { maxRedirects: 0 })).headers().location).toBe('/nieuwsbrief/afmelden/');
+  // Een evenement zonder eigen pagina (voorbij of van de site): naar de agenda, en tijdelijk
+  const oud = await request.get('/agenda/volkstoneel-menu-2026/', { maxRedirects: 0 });
+  expect([oud.status(), oud.headers().location]).toEqual([302, '/agenda/']);
 });
 
 test('alle interne links werken', async ({ page, request }) => {

@@ -31,6 +31,12 @@
 @keyframes knop-bezig { from { translate: -100% 0; } to { translate: 250% 0; } }
 @media (prefers-reduced-motion: reduce) { :is(.knop, .actiebalk a, .kaart .knop)::after { animation: none !important; width: 100% !important; } }
 .knoppen { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+/* De vaste Reserveer-knop springt hierheen als er een dag of optie te kiezen valt. De knoppen komen dan midden in beeld,
+   met de datum en de prijs er nog boven, en lichten even op: hier moet je zijn. */
+.reserveerplek { scroll-margin-block: 45vh 6rem; }
+.reserveerplek:target [data-reserveer] { animation: wijs-aan 480ms var(--ease-uit) 260ms; }
+@keyframes wijs-aan { 40% { box-shadow: 0 0 0 0.4rem rgb(208 165 80 / 0.55); } }
+@media (prefers-reduced-motion: reduce) { .reserveerplek:target [data-reserveer] { animation: none; } }
 .tekstlink { font-weight: 700; color: var(--c-bosgroen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--c-goud); }
 .donker .tekstlink { color: var(--c-creme); }
 
@@ -280,6 +286,13 @@
 .zoekveld { position: relative; }
 .zoekveld .icoon { position: absolute; left: 0.85rem; top: 50%; width: 1.15rem; height: 1.15rem; transform: translateY(-50%); color: var(--c-olijf); pointer-events: none; }
 .zoekveld .invoer { padding-left: 2.6rem; }
+/* Kruisje om het zoekveld te legen: in onze kleur, niet het blauwe van de browser */
+.zoekveld .invoer::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none; -webkit-mask: none; mask: none; opacity: 1; display: block; width: 24px; height: 24px; margin: auto 0; cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--c-olijf) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) center / 13px 13px no-repeat,
+    linear-gradient(-45deg, transparent calc(50% - 1px), var(--c-olijf) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) center / 13px 13px no-repeat;
+}
 .filters { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; padding: 0; }
 .filters legend { font-weight: 700; font-size: var(--fs-sm); margin-bottom: var(--s-2); padding: 0; }
 /* Het echte keuzevakje ligt onzichtbaar over de hele knop, ook tijdens het indrukken (dan is de tekst een eigen laag) */
@@ -296,6 +309,10 @@
 .filter input:focus-visible + span { outline: 3px solid var(--c-focus-licht); outline-offset: 2px; }
 
 /* ----------------------------------------------- Inhoudsopgave (sprongen) */
+@media (hover: hover) {
+  .tekstlink:hover, .springlijst a:hover, .arr-vast__lijst a:hover, .linkknop:hover { color: var(--c-oker-tekst); }
+  .donker :is(.tekstlink, .linkknop):hover { color: var(--c-goud); }
+}
 .springlijst { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); list-style: none; padding: 0; }
 .springlijst a { font-weight: 700; text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
 
@@ -389,7 +406,7 @@ select.invoer { appearance: none; background-image: linear-gradient(45deg, trans
 .plek__feiten div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
 .plek__feiten dt { font-weight: 700; }
 .plek__knop { align-self: start; margin-top: auto; }
-@media (min-width: 56rem) { .plekken { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 48rem) { .plekken { grid-template-columns: repeat(3, 1fr); } }
 /* Homepage: op de telefoon drie rijen met een kleine foto, op een breed scherm drie kaarten */
 @media (max-width: 47.99rem) {
   .plekken--compact { gap: 0; border-top: 1px solid var(--c-lijn); }

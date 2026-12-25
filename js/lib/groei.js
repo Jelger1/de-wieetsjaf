@@ -1,4 +1,5 @@
 // Een foto laten groeien vanaf de plek waar je klikt, en bij het sluiten weer laten krimpen naar diezelfde plek.
+// Plus: de terugknop van de telefoon sluit zo'n foto (terugSluit).
 
 const rustig = matchMedia('(prefers-reduced-motion: reduce)');
 const EASE_UIT = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -34,4 +35,26 @@ export async function groei(groot, klein, { terug = false, duur = terug ? 260 : 
   const beweging = groot.animate(terug ? [heel, plek] : [plek, heel], { duration: duur, easing: terug ? EASE_IN : EASE_UIT, fill: terug ? 'forwards' : 'none' });
   await beweging.finished.catch(() => {});
   return true;
+}
+
+let opgeruimd = Promise.resolve(); // de vorige kijker haalt zijn stap nog uit de geschiedenis
+
+/**
+ * Een foto over het hele scherm voelt als een nieuwe pagina: wie dan op 'terug' drukt of terugveegt, wil terug naar de
+ * pagina, niet naar de vorige. Daarom krijgt de kijker (een open <dialog>) een eigen stap in de geschiedenis. Sluit je hem
+ * met het kruisje, dan gaat die stap er weer uit.
+ */
+export async function terugSluit(kijker, sluit) {
+  await opgeruimd;
+  if (!kijker.open) return;
+  let viaTerug = false;
+  const terug = () => { viaTerug = true; sluit(); };
+  history.pushState({ kijker: true }, ''); // zelfde adres: telt niet als een nieuwe pagina in de bezoekcijfers
+  addEventListener('popstate', terug, { once: true });
+  kijker.addEventListener('close', () => {
+    removeEventListener('popstate', terug);
+    if (viaTerug) return;
+    opgeruimd = new Promise((klaar) => { addEventListener('popstate', klaar, { once: true }); setTimeout(klaar, 600); });
+    history.back();
+  }, { once: true });
 }

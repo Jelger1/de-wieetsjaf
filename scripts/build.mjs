@@ -38,6 +38,7 @@ if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus
 const tijden = leesJson('data/openingstijden.json');
 const menu = leesJson('data/menukaart.json');
 const agenda = leesJson('data/agenda.json');
+const evBestand = agenda.evenementen;
 // Inhoud uit het beheer (/beheer/), opgehaald door scripts/inhoud-ophalen.mjs. Staat iets daar (nog) niet in, dan geldt het databestand.
 const metInhoud = args.has('--inhoud') || process.env.INHOUD === 'beheer';
 const INHOUD = path.join(root, '.cache/inhoud');
@@ -110,16 +111,21 @@ const inlineHashes = [inlineScript, vooruit].map((s) => `'sha256-${crypto.create
 // ---------------------------------------------------------------- CSS
 const CSS_VOLGORDE = ['css/tokens.css', 'css/base.css', 'css/layout.css', 'css/components.css', ...fs.readdirSync(path.join(root, 'css/pages')).sort().map((f) => `css/pages/${f}`)];
 const cssBron = CSS_VOLGORDE.map((f) => `/* ${f} */\n${fs.readFileSync(path.join(root, f), 'utf8')}`).join('\n');
-const css = cssBron
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/\s+/g, ' ')
-  .replace(/\s*([{};,>])\s*/g, '$1')
-  // Bij ':' alleen de spatie erná weghalen: '.donker :focus-visible' (elk element bínnen .donker) is iets
-  // anders dan '.donker:focus-visible' (.donker zelf)
-  .replace(/:\s+/g, ':')
-  .replace(/;}/g, '}')
-  .trim();
 // De minify is bewust eenvoudig; schrijf declaraties als 'kleur: waarde' (geen spatie vóór de dubbele punt).
+// Tekst tussen aanhalingstekens blijft precies zoals hij is: in content: ": " hoort die spatie erbij.
+const minify = (s) => s
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .split(/("[^"]*"|'[^']*')/)
+  .map((deel, i) => (i % 2 ? deel : deel
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,>])\s*/g, '$1')
+    // Bij ':' alleen de spatie erná weghalen: '.donker :focus-visible' (elk element bínnen .donker) is iets
+    // anders dan '.donker:focus-visible' (.donker zelf)
+    .replace(/:\s+/g, ':')
+    .replace(/;}/g, '}')))
+  .join('')
+  .trim();
+const css = minify(cssBron);
 
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
@@ -135,7 +141,6 @@ const kopieerMap = (van, naar) => fs.cpSync(path.join(root, van), path.join(DIST
 
 schrijf('css/site.css', css);
 // Beheer (/beheer/): eigen stylesheet, zodat de site zelf er niets van hoeft te laden
-const minify = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>])\s*/g, '$1').replace(/:\s+/g, ':').replace(/;}/g, '}').trim();
 schrijf('css/beheer.css', minify(['css/tokens.css', 'css/base.css', 'css/beheer.css'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n')));
 kopieerMap('js', 'js');
 // Versie aan relatieve imports hangen, zodat browsers na een update geen oude modules gebruiken
@@ -153,7 +158,15 @@ schrijf('inhoud-status.json', JSON.stringify(inhoud
   : { bron: 'bestand', vingerafdruk: null, gebouwd: new Date().toISOString(), items: {} }));
 kopieerMap('assets/brand', 'assets/brand');
 if (fs.existsSync(path.join(root, 'assets/og'))) kopieerMap('assets/og', 'assets/og');
-if (fs.existsSync(path.join(root, 'assets/downloads'))) kopieerMap('assets/downloads', 'assets/downloads');
+// Downloads. Een papieren kaart die niet (meer) op /menukaart/ staat, is ook via zijn oude adres niet te openen: daar
+// kunnen prijzen of allergenen op staan die niet kloppen. Dat adres gaat naar de menukaart (zie de redirects hieronder).
+const oudePdfs = [];
+for (const f of fs.existsSync(path.join(root, 'assets/downloads')) ? fs.readdirSync(path.join(root, 'assets/downloads')) : []) {
+  const pad = `/assets/downloads/${f}`;
+  if (/^menukaart.*\.pdf$/i.test(f) && pad !== menu.pdf?.pad) { oudePdfs.push(pad); continue; }
+  fs.mkdirSync(path.join(DIST, 'assets/downloads'), { recursive: true });
+  fs.copyFileSync(path.join(root, pad), path.join(DIST, pad));
+}
 if (fs.existsSync(path.join(root, 'assets/video'))) kopieerMap('assets/video', 'assets/video');
 for (const f of ['favicon.ico', 'site.webmanifest']) if (fs.existsSync(path.join(root, 'assets/brand', f))) fs.copyFileSync(path.join(root, 'assets/brand', f), path.join(DIST, f));
 if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart));
@@ -244,7 +257,13 @@ for (const id of new Set([...arrBestand, ...alleArrangementen].map((a) => a.id))
   const pad = `/arrangementen/${id}/`;
   if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} /arrangementen/ 302`);
 }
+// Hetzelfde voor een evenement dat voorbij is of van de site is gehaald.
+for (const id of new Set([...evBestand, ...agenda.evenementen].map((e) => e.id))) {
+  const pad = `/agenda/${id}/`;
+  if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} /agenda/ 302`);
+}
 if (!beermonday) redirectRegels.push('/agenda/beermonday/ /agenda/ 302');
+for (const pad of oudePdfs) redirectRegels.push(`${pad} /menukaart/ 302`); // tijdelijk: hij kan onder dezelfde naam terugkomen
 // Cloudflare vergelijkt het pad letterlijk: '/lunch/' vangt '/lunch' niet. WordPress stuurde adressen zonder slash
 // zelf door, en op QR-codes en drukwerk staat vaak de korte vorm. Dus ook elke regel zonder de slash aan het eind
 // (ruim onder de grens van 2.000 vaste regels van Cloudflare Pages).

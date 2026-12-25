@@ -50,7 +50,7 @@ export function initNavigatie() {
     if (animatie) verberg(); else klaar();
     zetStaat(false);
     document.removeEventListener('keydown', toets);
-    if (focus) knop.focus();
+    if (focus) knop.focus({ preventScroll: true }); // de knop staat al in beeld; Safari schoof de pagina anders 64 px op
   };
   function toets(e) {
     if (e.key === 'Escape') { e.preventDefault(); sluit(); return; }
@@ -77,7 +77,14 @@ export function initNavigatie() {
   };
   paneel.addEventListener('click', klik);
   kop.addEventListener('click', klik);
-  addEventListener('pagehide', () => { gekozen?.classList.remove('is-gekozen'); if (isOpen()) sluit({ focus: false, animatie: false }); });
+  // Kom je terug op een pagina die de browser had onthouden, dan is het menu weer dicht. Dat gebeurt bewust pas bij het
+  // terugkomen en niet al bij het weggaan ('pagehide'): Safari legt dan net de overgang naar de volgende pagina vast, en
+  // liep vast als het menu op dat moment dichtging.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    gekozen?.classList.remove('is-gekozen');
+    if (isOpen()) sluit({ focus: false, animatie: false });
+  });
   matchMedia('(min-width: 68.76rem)').addEventListener('change', (e) => { if (e.matches && isOpen()) sluit({ focus: false }); });
 }
 

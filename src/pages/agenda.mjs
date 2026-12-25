@@ -1,5 +1,5 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon, tijdMetPunt } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
 import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
@@ -157,7 +157,7 @@ ${beermondayVideos(bm.videos)}
       <p>Ook zonder Beermonday proef je bij ons elke dag speciaalbier. Aan de bar zitten ${ctx.site.aanbod.tappunten} tappunten en in de <a href="/walk-in-fridge/">walk-in fridge</a> liggen ${esc(ctx.site.aanbod.bieren)} bieren.</p>
       <p><a class="tekstlink" href="/bierkaart/">Bekijk de bierkaart</a></p>
     </div>
-    ${picture('team-tap', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+    ${picture('team-tap', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>`,
       }),
@@ -169,6 +169,7 @@ ${beermondayVideos(bm.videos)}
     if (voorbij) continue; // voorbije evenementen worden niet meer gebouwd (oude URL's: zie redirects)
     const kruimel = [{ label: 'Agenda', href: '/agenda/' }, { label: e.titel, href: `/agenda/${e.id}/` }];
     const uitverkocht = isUitverkocht(e);
+    const diensten = e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }];
     uit.push({
       pad: `/agenda/${e.id}/`,
       html: pagina(ctx, {
@@ -178,6 +179,7 @@ ${beermondayVideos(bm.videos)}
         omschrijving: passendeOmschrijving(`${e.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, e.kort),
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(e.bevestigd ? [evenementJsonLd(ctx, e)] : [])],
         ogType: 'article',
+        reserveerAnker: uitverkocht ? null : eigenReservering(diensten, 'Reserveer dit evenement'),
         inhoud: html`
 ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fmtDatum(e.start))), kruimel })}
 <section class="sectie">
@@ -192,13 +194,13 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
       </dl>
       ${e.reeks === 'high-wine' ? '<p class="klein">Meer over de opzet: <a href="/high-wine/">High Wine bij Dé Wieëtsjaf</a>.</p>' : ''}
       ${uitverkocht ? `<p class="uitverkocht-melding">${uitverkochtLabel()} Alle plaatsen zijn vergeven.</p>` : ''}
-      <div class="knoppen">
-        ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : (e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }]).map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
+      <div class="knoppen reserveerplek" id="reserveren">
+        ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
         ${ctx.linkBestaat(e.link) ? `<a class="knop knop--rand" href="${esc(e.link)}">Bekijk het menu</a>` : ''}
         ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>
     </div>
-    ${e.afbeelding ? picture(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' }) : ''}
+    ${e.afbeelding ? picture(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' }) : ''}
   </div>
 </section>`,
       }),

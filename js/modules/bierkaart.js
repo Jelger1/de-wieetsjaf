@@ -141,12 +141,12 @@ function initGereedschap() {
   pasToe();
 }
 
+let embedKlaar = false;
 function toonEmbedKeuze() {
   const embed = document.querySelector('[data-bierembed]');
-  if (!embed || cfg.modus === 'api') return;
+  if (!embed || embedKlaar || cfg.modus === 'api') return;
+  embedKlaar = true;
   embed.hidden = false;
-  // De korte 'geen gegevens'-tekst (voor zonder JavaScript) is nu dubbel: het kader zegt hetzelfde
-  document.querySelector('[data-bierstatus="geen-data"]')?.setAttribute('hidden', '');
   const knop = embed.querySelector('[data-bierembed-laad]');
   const houder = embed.querySelector('[data-bierembed-houder]');
   knop?.addEventListener('click', () => {
@@ -157,8 +157,16 @@ function toonEmbedKeuze() {
     iframe.loading = 'lazy';
     iframe.className = 'bierembed__iframe';
     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    houder.replaceChildren(iframe);
-    knop.closest('.kader').hidden = true;
+    // Untappd heeft een paar tellen nodig. Tot dan staat er onder het (nog lege) kader dat de kaart geladen wordt.
+    const bezig = el('p', 'bierembed__laadt', 'De bierkaart wordt geladen…');
+    bezig.setAttribute('role', 'status');
+    iframe.addEventListener('load', () => { bezig.remove(); iframe.classList.add('is-geladen'); }, { once: true });
+    houder.replaceChildren(bezig, iframe);
+    const kader = knop.closest('.kader');
+    kader.hidden = true;
+    // Houdt een blokker of storing Untappd tegen, dan blijft het vlak leeg. De link naar de lijst blijft daarom staan.
+    const link = kader.querySelector('a');
+    if (link) { const p = el('p', 'klein', 'Laadt de kaart niet? '); p.append(link.cloneNode(true), '.'); houder.before(p); }
     iframe.focus();
   }, { once: true });
 }
@@ -169,6 +177,8 @@ async function laad() {
   const testUrl = document.documentElement.dataset.testdata ? '/api/bierkaart.testdata.json' : null;
   // Modus 'embed' (bijv. de GitHub Pages-preview, zonder server): geen API-verzoek, direct de Untappd-keuze
   if (cfg.modus === 'embed' && !testUrl) { if (lijstEl) toonEmbedKeuze(); return; }
+  // Staat er nog geen lijst, dan staat het kader van Untappd er al: de knop daarin werkt meteen, ook tijdens het ophalen
+  if (lijstEl && !testUrl && !lijstEl.querySelector('.bier')) toonEmbedKeuze();
   let data = null;
   try {
     const ctrl = new AbortController();
@@ -181,7 +191,7 @@ async function laad() {
   const heeftLijst = data && (data.status === 'ok' || data.status === 'verouderd') && Array.isArray(data.secties) && data.secties.length;
   if (heeftLijst) {
     if (data.testdata) document.documentElement.dataset.testdata = 'true';
-    if (lijstEl) render(lijstEl, data);
+    if (lijstEl) { render(lijstEl, data); document.querySelector('[data-bierembed]')?.remove(); }
     if (previewEl) render(previewEl, data, { max: 6 });
     const uren = (Date.now() - Date.parse(data.opgehaald)) / 36e5;
     if (data.status === 'verouderd' || uren > (cfg.verouderdNaUren || 24)) {

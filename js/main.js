@@ -28,5 +28,7 @@ initMeten();
 initBezoekcijfers(config.bezoekcijfers);
 
 if (config.consent?.actief) {
-  import('./modules/consent.js').then((m) => m.initConsent(config.consent));
+  const vraag = import('./modules/consent.js').then((m) => m.initConsent(config.consent));
+  // 'Cookievoorkeuren' werkt ook als je er al op tikt terwijl dat onderdeel nog laadt: de vraag komt zodra hij er is
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-consent-open]')) vraag.then((open) => open()); });
 }

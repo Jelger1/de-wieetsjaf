@@ -52,7 +52,7 @@ function toon(el) {
   void el.offsetWidth; // animatie opnieuw starten
   el.classList.add('is-binnen');
   el.focus({ preventScroll: true });
-  el.scrollIntoView({ block: 'nearest', behavior: rustig.matches ? 'auto' : 'smooth' });
+  el.scrollIntoView({ block: 'start', behavior: rustig.matches ? 'auto' : 'smooth' });
 }
 
 function init(form) {

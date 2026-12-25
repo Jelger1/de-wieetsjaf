@@ -1,6 +1,6 @@
 import { esc, html, picture, icoon, hoofdletter } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, isUitverkocht, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { fmtBereik } from '../../js/modules/tijden.js';
 import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
@@ -27,7 +27,7 @@ export default function home(ctx) {
   const plankje = m.kaarten.flatMap((k) => k.groepen).find((g) => g.id === 'lunchplankje');
   const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${ctx.tijden.kaarten[id] ? `<span class="kaartkop__tijd">${fmtBereik(ctx.tijden.kaarten[id])}</span>` : ''}</p>
         <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}</h3>`;
-  const agenda = komendeEvenementen(ctx, { max: 4 });
+  const agenda = komendeEvenementen(ctx).filter((e) => !isUitverkocht(e)).slice(0, 4);
   const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && x.afbeeldingen?.[0] && (!x.tot || x.tot >= ctx.vandaag));
   const seizoenKop = seizoen && (seizoen.kop || kopDelen(seizoen.titel));
   const seizoenTot = seizoen?.tot && !/t\/m|tot en met/i.test(seizoen.kort) ? ` ${periodeTekst(seizoen.tot)}.` : '';
@@ -89,7 +89,7 @@ ${seizoen ? html`
           : (seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
             .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
       </div>
-      <a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">${seizoen.opties?.length ? 'Prijzen, tijden en aanbetaling' : seizoen.menus?.length ? 'Bekijk het menu' : 'Alle details'}</a>
+      ${seizoen.opties?.length ? '' : `<a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">${seizoen.menus?.length ? 'Bekijk het menu' : 'Alle details'}</a>`}
     </div>
     ${seizoen.id === GONDEL_ID ? `<div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>` : ''}
   </div>
@@ -114,7 +114,7 @@ ${seizoen ? html`
         <p class="eten__meer"><a class="knop" href="/menukaart/">Naar de complete menukaart</a></p>
       </div>
       <figure class="eten__beeld">
-        ${picture('gerechten-tafel', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 20rem, (min-width: 48rem) 40vw, 90vw' })}
+        ${picture('gerechten-tafel', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 20rem, 92vw' })}
       </figure>
     </div>
   </div>
@@ -123,8 +123,8 @@ ${seizoen ? html`
 <section class="sectie fridgeblok donker" aria-labelledby="fridge-titel" data-meetzone="home-fridge">
   <div class="container fridgeblok__raster" data-overgang>
     <div class="fridgeblok__beelden">
-      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, 80vw' })}
-      ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, 40vw' })}
+      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, (min-width: 48rem) 38vw, 80vw' })}
+      ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, (min-width: 48rem) 20vw, 40vw' })}
     </div>
     <div class="fridgeblok__tekst stapel">
       <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>

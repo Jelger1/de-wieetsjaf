@@ -1,13 +1,13 @@
 /* Bierlijst (bierkaartpagina en voorproefje op de homepage) */
 .bierkaart__kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-5); }
 .bierkaart__gereedschap { display: grid; gap: var(--s-4); margin-bottom: var(--s-6); padding: var(--s-5); background: var(--c-paneel); border-radius: var(--r-paneel); }
-@media (min-width: 56rem) { .bierkaart__gereedschap { grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: end; } .bierkaart__gereedschap [data-bierteller] { grid-column: 1 / -1; } }
+@media (min-width: 48rem) { .bierkaart__gereedschap { grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: end; } .bierkaart__gereedschap [data-bierteller] { grid-column: 1 / -1; } }
 
 .biersectie + .biersectie { margin-top: var(--s-7); }
 .biersectie__kop { display: inline-block; font-family: var(--f-tekst); font-size: 1.125rem; font-weight: 700; line-height: 1.25; padding: 0.3rem 0.8rem 0.25rem; border-radius: var(--r-label); background: var(--c-olijf); color: var(--c-papier) !important; margin-bottom: var(--s-3); }
 .donker .biersectie__kop { background: var(--c-creme); color: var(--c-bosgroen) !important; }
 .bieren { list-style: none; padding: 0; display: grid; }
-@media (min-width: 56rem) { .bierkaart .bieren { grid-template-columns: 1fr 1fr; column-gap: var(--s-7); } }
+@media (min-width: 48rem) { .bierkaart .bieren { grid-template-columns: 1fr 1fr; column-gap: var(--s-7); } }
 .bier { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0 var(--s-3); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); align-items: start; }
 .donker .bier { border-color: rgb(245 230 197 / 0.18); }
 .bier__tap { font-family: var(--f-display); font-size: 1.6rem; line-height: 1; text-align: center; padding-top: 0.15rem; color: var(--c-goud); }
@@ -22,11 +22,17 @@
 .donker .bierpreview .bier__naam { color: var(--c-creme); }
 
 .bierembed { margin-top: var(--s-6); display: grid; gap: var(--s-5); }
-.bierembed__iframe { width: 100%; height: min(85vh, 60rem); border: 0; background: #fff; border-radius: var(--r-kader); }
+.bierembed__houder:not(:empty) { display: grid; }
+.bierembed__houder > * { grid-area: 1 / 1; }
+.bierembed__laadt { padding: var(--s-7) var(--s-5); font-weight: 600; text-align: center; }
+.bierembed__iframe { position: relative; width: 100%; height: min(85vh, 60rem); border: 0; border-radius: var(--r-kader); }
+.bierembed__iframe.is-geladen { background: #fff; }
 /* NIX18-regel (bierkaart, walk-in fridge): officieel logo (grijze variant) naast de slogan */
 .nix { display: flex; align-items: center; gap: var(--s-3); font-weight: 600; }
 .nix img { height: 1.5rem; width: auto; flex: none; }
 .sanctus .lenzen h3 { color: var(--c-creme); }
+.sanctus__bieren { margin-top: var(--s-4); }
+.wijn .foto img { object-position: 50% 100%; } /* het hele etiket in beeld, met onze naam */
 
 .biercijfers { list-style: none; padding: 0; display: grid; gap: var(--s-4); margin-bottom: var(--s-3); }
 @media (min-width: 40rem) { .biercijfers { grid-template-columns: repeat(3, 1fr); gap: var(--s-5); } }

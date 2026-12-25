@@ -1,5 +1,5 @@
 import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, eigenReservering } from '../templates/layout.mjs';
 import { naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
 import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
 import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
@@ -70,12 +70,12 @@ export default function arrangementen(ctx) {
   const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }];
   const lijst = ctx.arrangementen.filter((a) => actueel(ctx, a));
   const inhoud = html`
-${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, voor een korte tijd of op een feestdag. Je reserveert ze apart. Dit kun je nu boeken:', kruimel })}
+${paginakop(ctx, { titel: 'Arrangementen', lead: `Speciale menu’s en uitjes, voor een korte tijd of op een feestdag. Je reserveert ze apart.${lijst.length ? ' Dit kun je nu boeken:' : ''}`, kruimel })}
 <section class="sectie">
   <div class="container arr-lijst">
     ${lijst.map((a, i) => html`
     <article class="arr kaart ${i % 2 ? 'arr--om' : ''}" data-overgang data-eind="${esc(a.tot || '9999-12-31')}">
-      ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--43 arr__foto', sizes: '(min-width: 56rem) 34rem, 100vw', ...(i === 0 ? { laden: 'eager', prioriteit: true } : {}) }) : `<div class="arr__typo">${naadlogo()}</div>`}
+      ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--43 arr__foto', sizes: '(min-width: 48rem) 34rem, 100vw', ...(i === 0 ? { laden: 'eager', prioriteit: true } : {}) }) : `<div class="arr__typo">${naadlogo()}</div>`}
       <div class="arr__tekst stapel">
         <h2><a class="titellink" href="/arrangementen/${a.id}/">${esc(a.titel)}</a></h2>
         <p>${esc(a.kort)}</p>
@@ -151,7 +151,7 @@ ${a.plank ? html`
       <p>${esc(a.plank.uitleg)}</p>
       <p class="gondel-plank__prijs">${esc(a.plank.prijs)}</p>
     </div>
-    ${picture(a.afbeeldingen[2], { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 26rem, 90vw' })}
+    ${picture(a.afbeeldingen[2], { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
   </div>
 </section>` : ''}
 <section class="sectie gondel-feiten" aria-labelledby="gf-titel">
@@ -160,14 +160,14 @@ ${a.plank ? html`
       <h2 id="gf-titel">Goed om te weten</h2>
       ${feiten}
     </div>
-    ${picture(a.afbeeldingen[1], { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 26rem, 90vw' })}
+    ${picture(a.afbeeldingen[1], { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
   </div>
 </section>
 <section class="sectie gondel-sfeer" aria-labelledby="gs-titel">
   <div class="container">
     <h2 id="gs-titel">Zo ziet het eruit</h2>
     ${(a.verhaal || []).map((p) => `<p class="lead gondel-sfeer__lead">${esc(p)}</p>`)}
-    <div class="gondel-galerij" data-fotos>${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[5]].filter(Boolean).map((k) => fotoLink(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
+    <div class="gondel-galerij" data-fotos>${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[5]].filter(Boolean).map((k) => fotoLink(k, { klasse: 'foto foto--23', sizes: '(min-width: 48rem) 22rem, 45vw' }))}</div>
     ${fotosKijker()}
     <div class="knoppen" style="margin-top:var(--s-7)">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Vragen? Bel ${esc(ctx.site.telefoon.weergave)}</a></div>
   </div>
@@ -175,11 +175,11 @@ ${a.plank ? html`
 <section class="sectie">
   <div class="container arr-detail${a.menus?.length > 1 ? ' arr-detail--breed' : ''}">
     ${a.menus?.length ? `<div class="arr-menus">${a.menus.map((m) => gangenLijst(m, a.titel)).join('')}</div>` : ''}
-    ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--45 arr-detail__foto vt-beeld', sizes: '(min-width: 56rem) 28rem, 92vw', laden: 'eager', prioriteit: true }) : ''}
+    ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--45 arr-detail__foto vt-beeld', sizes: '(min-width: 48rem) 28rem, 92vw', laden: 'eager', prioriteit: true }) : ''}
     <div class="arr-detail__info stapel">
       ${a.tekst ? a.tekst.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('') : ''}
       ${feiten}
-      <div class="knoppen">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
+      <div class="knoppen reserveerplek" id="reserveren">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
       ${verlopen ? '' : '<p class="klein">Allergieën of dieetwensen? Geef ze door bij je reservering.</p>'}
     </div>
   </div>
@@ -198,7 +198,9 @@ ${a.plank ? html`
         noindex: verlopen,
         bodyKlasse: isGondel ? 'pagina-gondel' : 'pagina-arrangement',
         modules: isGondel ? [...(a.held?.video ? ['held-video'] : []), 'fotos'] : [],
-        reserveerAnker: isGondel && !verlopen && a.opties?.length ? { href: '#kiezen', tekst: { zwevend: 'Reserveer een gondel' } } : null,
+        reserveerAnker: verlopen || a.uitverkocht ? null
+          : isGondel && a.opties?.length ? { href: '#kiezen', tekst: 'Reserveer een gondel' }
+          : eigenReservering(diensten || [{ service: a.reserveren?.guestplanService }], 'Reserveer dit arrangement'),
       }),
       geenSitemap: verlopen,
     };

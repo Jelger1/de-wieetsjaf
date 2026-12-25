@@ -53,7 +53,7 @@ export function paginas(ctx) {
         : 'Kort gezegd: deze website plaatst zelf geen cookies en volgt je niet. Externe diensten laden pas als jij erom vraagt.',
       body: html`
         ${pixel
-    ? html`<p>Bij je eerste bezoek vragen we of je dat goedvindt. Weigeren is net zo makkelijk als accepteren, en niets staat vooraf aangevinkt. Lettertypes en afbeeldingen staan op onze eigen server, we gebruiken geen Google Analytics, en de kaart van Google Maps laden we niet in de pagina: je opent hem zelf via een link. Meer over de Meta Pixel staat in de <a href="/privacy/">privacyverklaring</a>.</p>
+    ? html`<p>Bij je eerste bezoek vragen we of je dat goedvindt. Weigeren is net zo makkelijk als accepteren. Lettertypes en afbeeldingen staan op onze eigen server, we gebruiken geen Google Analytics, en de kaart van Google Maps laden we niet in de pagina: je opent hem zelf via een link. Meer over de Meta Pixel staat in de <a href="/privacy/">privacyverklaring</a>.</p>
         <p><button type="button" class="knop knop--rand" data-consent-open>Cookievoorkeuren wijzigen</button></p>`
     : html`<p>Daarom zie je bij ons ook geen cookiemelding. Lettertypes en afbeeldingen staan op onze eigen server, we gebruiken geen Google Analytics en geen advertentiepixels, en de kaart van Google Maps laden we niet in de pagina: je opent hem zelf via een link.</p>`}
         <h2>Wanneer komen externe diensten in beeld?</h2>
@@ -114,8 +114,8 @@ export function paginas(ctx) {
         omschrijving: 'Deze pagina bestaat niet (meer).',
         inhoud: html`<section class="sectie niet-gevonden"><div class="container stapel">
           <p class="kaartkop" aria-hidden="true"><span class="kaartkop__woord">404</span></p>
-          <h1>Deze pagina is op</h1>
-          <p class="lead">De pagina die je zoekt bestaat niet (meer). Misschien vind je hier wat je zocht:</p>
+          <h1>Deze pagina bestaat niet</h1>
+          <p class="lead">Of niet meer. Misschien vind je hier wat je zoekt:</p>
           <ul class="springlijst">
             <li><a href="/menukaart/">Menukaart</a></li><li><a href="/bierkaart/">Bierkaart</a></li><li><a href="/agenda/">Agenda</a></li>
             <li><a href="/reserveren/">Reserveren</a></li><li><a href="/contact/">Contact & openingstijden</a></li>

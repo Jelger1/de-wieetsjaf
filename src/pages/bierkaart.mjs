@@ -48,6 +48,7 @@ export default function bierkaart(ctx) {
   const kruimel = [{ label: 'Bierkaart', href: '/bierkaart/' }];
   const b = ctx.integraties.bierkaart;
   const a = ctx.site.aanbod;
+  const heeftLijst = Boolean(ctx.bierkaart?.secties?.length);
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Bierkaart',
@@ -70,37 +71,37 @@ ${paginakop(ctx, {
       <fieldset class="filters" data-bierfilters><legend>Toon</legend></fieldset>
       <p class="klein" aria-live="polite" data-bierteller></p>
     </div>
-    <div class="bierlijst" data-bierkaart>${bierLijstStatisch(ctx)}</div>
-    <div class="bierembed" data-bierembed hidden>
+    <div class="bierlijst" data-bierkaart>${heeftLijst ? bierLijstStatisch(ctx) : `<noscript>${bierLijstStatisch(ctx)}</noscript>`}</div>
+    <div class="bierembed${heeftLijst ? '"' : ' alleen-js"'} data-bierembed${heeftLijst ? ' hidden' : ''}>
       <div class="kader">
         <p>Onze actuele tap- en flessenlijst staat bij Untappd. Met de knop laad je hem hier op de pagina; Untappd ziet dan dat de kaart bekeken is. Liever niet? <a href="${esc(b.venueUrl)}" rel="noopener">Open ons aanbod op Untappd</a>.</p>
         <p style="margin-top:var(--s-4)"><button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button></p>
       </div>
       <div class="bierembed__houder" data-bierembed-houder></div>
     </div>
-    <noscript><p class="klein" style="margin-top:var(--s-4)">Zonder JavaScript zie je de laatst opgeslagen lijst. De actuele kaart staat ook op <a href="${esc(b.venueUrl)}">Untappd</a>.</p></noscript>
+    ${heeftLijst ? `<noscript><p class="klein" style="margin-top:var(--s-4)">Zonder JavaScript zie je de laatst opgeslagen lijst. De actuele kaart staat ook op <a href="${esc(b.venueUrl)}">Untappd</a>.</p></noscript>` : ''}
   </div>
 </section>
 
 <section class="sectie sanctus donker" id="sanctus" aria-labelledby="sanctus-titel">
   <div class="container">
-    <div class="raster-7-5">
+    <div class="raster-7-5 raster--boven">
       <div class="stapel">
         <h2 id="sanctus-titel">Sanctus: <span class="accent streep">alleen van de tap</span></h2>
         <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap.</p>
+        <div class="sanctus__bieren">${lenzen()}</div>
       </div>
-      ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 26rem, 90vw' })}
+      ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
     </div>
-    <div style="margin-top:var(--s-8)">${lenzen()}</div>
   </div>
 </section>
 
 <section class="sectie wijn" id="wijn" aria-labelledby="wijn-titel">
   <div class="container raster-5-7">
-    ${picture('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 28rem, 90vw' })}
+    ${picture('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 28rem, 90vw' })}
     <div class="stapel">
       <h2 id="wijn-titel">Wijn</h2>
-      <p class="lead">In de walk-in fridge liggen ook ${esc(a.wijnen)} wijnen. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf, als Pinot Noir en als Chardonnay.</p>
+      <p class="lead">In de walk-in fridge liggen ook ${esc(a.wijnen)} wijnen. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf in rood (Pinot Noir en Cabernet Sauvignon) en in wit (Chardonnay).</p>
       <p>Bij een aantal gerechten op de menukaart staat een wijntip, zoals de Bodegas Briego Crianza bij de ossenhaas en de Paparuda Chardonnay Reserva bij de zeewolf. Op vaste data organiseren we een <a href="/high-wine/">High Wine</a>: een reeks wijnen, elk met een bijpassend gerechtje. Koffie, cocktails en de rest van ons drankaanbod staan op de drankenkaart in de zaak.</p>
     </div>
   </div>

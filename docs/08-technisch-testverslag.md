@@ -122,6 +122,35 @@ Hoogte tot de voet, telefoon (eerst → nu): contact 3450 → 2304, over ons 455
 - Overgangen tussen pagina's werken in Chrome, Edge en Safari. Firefox kent ze nog niet en wisselt gewoon van pagina.
 - 'Minder beweging' op het toestel: dan geen groei-effect en geen overgang.
 
+### Nacontrole op de live site (25-12-2026, middag)
+
+Vier aparte controles (telefoon, computer, teksten, bediening) bekeken www.wieetsjaf.nl met een frisse blik. Daarna is elke vondst nagegaan en tegengesproken. Van de 32 vondsten klopten ze allemaal, geheel of voor een deel. De belangrijkste:
+
+| Gevonden | Wat er nu gebeurt |
+|---|---|
+| In Safari liep het tabblad vast als je op een pagina met een formulier het menu opende en verderging | Het menu ruimt pas op als je terugkomt (`js/modules/navigatie.js`) |
+| Op het kerstmenu, wildmenu en High Wine openden de vaste knoppen een gewone tafel | Ze openen de reservering waar je over leest (`eigenReservering`) |
+| ‘Cookievoorkeuren’ deed niets als je tikte voordat het script er was | De tik wordt onthouden (`js/main.js`); 24 van 24 snelle tikken goed |
+| Zoeken op ‘tosti’, ‘dessert’ of ‘kids’ gaf ‘Geen gerechten gevonden’, en wat er wel was stond buiten beeld | Zoekt ook in de kopjes; het resultaat staat meteen onder het zoekvak |
+| De pdf van de papieren kaart had allergenentekens die elkaar tegenspreken | Link weg tot de keuken de kaart heeft nagekeken (punt 35 in docs/10) |
+| Met de terugknop verliet je bij een grote foto de pagina | De foto sluit en je blijft waar je was |
+| De gouden knop ‘Reserveer’ van de vaste balk leek de verzendknop van het aanvraagformulier | De balk schuift weg zolang het formulier in beeld is |
+| De sprong naar Sanctus op de bierkaart kwam verkeerd uit | Het blok van Untappd staat er meteen en verspringt niet meer |
+| Op tablets (768 tot 895 px) vulde een staande foto het hele scherm | Foto en tekst naast elkaar vanaf 768 px; de pagina's zijn daar tot 40% korter |
+| ‘Deze kaart printen’ gaf 12 vellen in één kolom, met het zoekvak erbij | 3 vellen in twee kolommen; elke prijs staat gegarandeerd bij zijn eigen gerecht |
+| Op de telefoon stond de cookievraag voor de knop ‘Ja, meld me af’ van de nieuwsbrief | De vraag komt niet op de nieuwsbriefpagina's; op de volgende pagina wel |
+| Oude afmeldlinks (`/nieuwsbrief-afmelden/`) kwamen uit bij het áánmeldformulier | Ze gaan naar `/nieuwsbrief/afmelden/`, met uitleg als de code niet meer werkt |
+| Zoeken op ‘vegetarisch’ gaf 3 gerechten, het vinkje 17 | Beide geven 17 |
+| Een link naar een evenement dat voorbij is, gaf ‘pagina niet gevonden’ | Tijdelijke doorverwijzing (302) naar de agenda, net als bij arrangementen |
+| In Safari schoof de pagina 64 px op als je het menu sloot | De pagina blijft staan |
+| Drie foto's hadden een zwarte rand onderin (zat in het origineel) | Uitsnede in `data/afbeeldingen.json` |
+
+Na deze ronde: 646 end-to-end tests geslaagd in vijf browsers, 0 mislukt, 44 bewust overgeslagen; 84 codetests geslaagd. (In de volledige ronde zakte eerst één nieuwe test in Firefox, door een fout in de test zelf: twee vloeiende scrollstappen haalden elkaar in. Verbeterd en daarna vijf keer achter elkaar goed in elke browser.)
+
+Niet getest: een echte telefoon of tablet, een echte printer en het venster van Guestplan zelf.
+
+De lokale voorbeeldsite is sindsdien alleen op de eigen computer te openen. Met `npm run dev -- --netwerk` ook op een telefoon in hetzelfde netwerk; Windows kan dan om toestemming vragen (firewall).
+
 ## 9. Zelf opnieuw testen
 
 ```bash

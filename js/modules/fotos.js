@@ -1,7 +1,7 @@
 // Foto's uit een reeks ([data-fotos]) groter bekijken. Tik op een foto: hij groeit vanaf zijn plek tot het hele scherm.
-// Bladeren met vegen, de knoppen of de pijltjestoetsen. Sluiten met het kruisje, Escape of een tik op de foto of
-// ernaast; dan krimpt hij terug naar zijn plek op de pagina. Zonder JavaScript opent de link gewoon de foto.
-import { groei, inBeeld } from '../lib/groei.js';
+// Bladeren met vegen, de knoppen of de pijltjestoetsen. Sluiten met het kruisje, Escape, de terugknop of een tik op de
+// foto of ernaast; dan krimpt hij terug naar zijn plek op de pagina. Zonder JavaScript opent de link gewoon de foto.
+import { groei, inBeeld, terugSluit } from '../lib/groei.js';
 
 const sjabloon = document.getElementById('fotos-sjabloon');
 const rustig = matchMedia('(prefers-reduced-motion: reduce)');
@@ -97,6 +97,7 @@ function toon(links, start) {
   const van = klein[start].closest('.foto').getBoundingClientRect(); // vóórdat de schuifbalk verdwijnt
   opPagina.add('fotos-open');
   kijker.showModal();
+  terugSluit(kijker, sluit);
   werkBij();
   naar(start, true);
   maat.observe(strook);

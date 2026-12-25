@@ -154,9 +154,9 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 @keyframes paneel-in { from { clip-path: circle(0 at var(--menuknop)); } to { clip-path: circle(var(--straal, 150vmax) at var(--menuknop)); } }
 @keyframes paneel-uit { from { clip-path: circle(var(--straal, 150vmax) at var(--menuknop)); } to { clip-path: circle(0 at var(--menuknop)); } }
 @keyframes menu-item-in { from { opacity: 0; transform: translateX(0.75rem); } }
-.navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-4); }
+.navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-2); }
 .navpaneel__lijst > li > a {
-  display: block; padding: 0.4rem 0; text-decoration: none;
+  display: block; padding: 0.3rem 0; text-decoration: none;
   font-family: var(--f-display); font-size: clamp(2rem, 8vw, 2.75rem); line-height: 1.1; color: var(--c-creme);
 }
 .navpaneel__lijst a[aria-current="page"] { color: var(--c-goud); }
@@ -195,6 +195,9 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
   .actiebalk a.actiebalk__reserveer:active { background: #c09440; }
   .actiebalk a:focus-visible { outline-color: var(--c-creme); outline-offset: -4px; }
   .actiebalk__reserveer:focus-visible { outline-color: var(--c-bosgroen) !important; }
+  /* Bij een aanvraagformulier schuift de balk weg (js/modules/zwevend.js) */
+  .actiebalk { transition: transform var(--duur-scherm) var(--ease-uit), visibility 0s; }
+  .actiebalk.is-weg { transform: translateY(100%); visibility: hidden; transition: transform var(--duur-weg) var(--ease-in), visibility 0s linear var(--duur-weg); }
   body { padding-bottom: calc(var(--balk-hoogte) + env(safe-area-inset-bottom)); }
 }
 
@@ -243,6 +246,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 @media (max-width: 22.99rem) { .site-voet__raster { grid-template-columns: 1fr; } }
 .site-voet__tijden { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--s-4); font-size: var(--fs-sm); }
 .site-voet__tijden dt { font-weight: 600; }
+@media (min-width: 64rem) and (max-width: 80rem) { .site-voet__tijden { column-gap: var(--s-2); } } /* smalle kolom: elke dag op één regel */
 .site-voet__onder {
   margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid rgb(245 230 197 / 0.2);
   display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); justify-content: space-between;
@@ -259,11 +263,11 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 
 /* ---------------------------------------------------------- Rasters ---- */
 .raster-2 { display: grid; gap: var(--s-7) var(--s-8); }
-@media (min-width: 56rem) { .raster-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (min-width: 48rem) { .raster-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
 .raster-7-5 { display: grid; gap: var(--s-7); }
-@media (min-width: 56rem) { .raster-7-5 { grid-template-columns: 7fr 5fr; align-items: center; } }
+@media (min-width: 48rem) { .raster-7-5 { grid-template-columns: 7fr 5fr; align-items: center; } }
 .raster-5-7 { display: grid; gap: var(--s-7); }
-@media (min-width: 56rem) { .raster-5-7 { grid-template-columns: 5fr 7fr; align-items: center; } }
+@media (min-width: 48rem) { .raster-5-7 { grid-template-columns: 5fr 7fr; align-items: center; } }
 
 .raster--boven { align-items: start !important; }
 

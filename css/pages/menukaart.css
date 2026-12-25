@@ -4,20 +4,31 @@
 .menunav__lijst::-webkit-scrollbar { display: none; }
 .menunav__lijst a { display: block; white-space: nowrap; padding: var(--s-3) 0; font-weight: 700; text-decoration: none; color: var(--c-olijf); border-bottom: var(--lijn-dik) solid transparent; }
 .menunav__lijst a:hover, .menunav__lijst a[aria-current="true"] { border-bottom-color: var(--c-goud); }
+/* Telefoon: de rij loopt door tot de schermrand, zodat je ziet dat er nog meer tabs zijn */
+@media (max-width: 39.99rem) { .menunav__lijst { gap: var(--s-4); margin-right: calc(-1 * var(--goot)); padding-right: var(--goot); } }
 
 .menukaart { padding-block: var(--s-7) var(--sectie); }
-.menukaart__gereedschap { display: grid; gap: var(--s-4); align-items: end; padding: var(--s-5); background: var(--c-paneel); border-radius: var(--r-paneel); margin-bottom: var(--s-6); }
-@media (min-width: 56rem) { .menukaart__gereedschap { grid-template-columns: minmax(16rem, 1.3fr) auto auto; } .menukaart__gereedschap [data-menuteller] { grid-column: 1 / -1; } }
+.menukaart__gereedschap { display: grid; gap: var(--s-4); align-items: end; padding: var(--s-5); background: var(--c-paneel); border-radius: var(--r-paneel); margin-bottom: var(--s-6); scroll-margin-top: var(--s-4); }
+.menukaart__gereedschap [data-menuteller]:empty { position: absolute; } /* nog geen aantal: dan ook geen lege regel */
+/* Zoek of filter je, dan komen de gerechten direct onder het zoekvak */
+.menukaart.is-gefilterd :is(.menukaart__extra, .menudeel__foto), .menukaart.is-gezocht .legenda { display: none; }
+.menukaart.is-gefilterd .legenda { margin-bottom: var(--s-3); }
+.menukaart.is-gefilterd .menudeel { padding-block: var(--s-5) 0; border-top: 0; }
+.menukaart.is-gefilterd .menudeel__kop { margin-bottom: var(--s-4); }
+.menukaart.is-gefilterd .menudeel .kaartkop__woord { font-size: 2.5rem; }
+.menukaart__leeg { margin-bottom: var(--s-6); font-weight: 600; }
+@media (min-width: 48rem) { .menukaart__gereedschap { grid-template-columns: minmax(16rem, 1.3fr) auto auto; } .menukaart__gereedschap [data-menuteller] { grid-column: 1 / -1; } }
 
 .legenda { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); font-size: var(--fs-sm); margin-bottom: var(--s-7); }
 .legenda div { display: flex; align-items: center; gap: var(--s-2); }
 .legenda dt { display: inline-flex; }
 
-.menudeel { padding-block: var(--s-7) var(--s-6); border-top: 1px solid var(--c-lijn); scroll-margin-top: 4rem; }
+.menudeel { padding-block: var(--s-7) var(--s-6); border-top: 1px solid var(--c-lijn); }
 .menudeel:first-of-type { border-top: 0; padding-top: 0; }
 .menudeel__kop { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-5); margin-bottom: var(--s-7); }
 .menudeel__kop .kaartkop { margin: 0; flex-wrap: wrap; row-gap: 0; }
 .menudeel__foto { width: clamp(7rem, 22vw, 14rem); flex: none; margin-bottom: calc(var(--s-2) * -1); }
+.menudeel__foto img { object-position: 50% 75%; } /* de borden staan onderin de foto */
 .kaartkop { display: flex; align-items: flex-end; gap: var(--s-3); color: var(--c-olijf); }
 .kaartkop__woord { font-family: var(--f-display); font-size: var(--fs-display); line-height: 0.78; }
 .kaartkop__tijd { font-family: var(--f-display); font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.5rem); line-height: 1; padding-bottom: 0.15em; white-space: nowrap; }
@@ -47,16 +58,48 @@
 .menu-uitgelicht__prijs { font-family: var(--f-tekst); font-size: 0.75em; }
 
 .menu-onder { display: grid; gap: var(--s-5); margin-top: var(--s-8); }
-@media (min-width: 56rem) { .menu-onder { grid-template-columns: 1.4fr 1fr 1fr; } }
+@media (min-width: 48rem) { .menu-onder { grid-template-columns: 1.4fr 1fr 1fr; } }
 .menukaart__cta { margin-top: var(--s-8); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); padding-top: var(--s-6); border-top: 1px solid var(--c-lijn); }
 
+/* Printen: alleen de kaart zelf, compact in twee kolommen, met de uitleg over allergenen eronder */
 @media print {
-  .menunav, .menukaart__gereedschap, .site-kop, .site-voet, .actiebalk, .paginakop .kruimel { display: none !important; }
-  .menudeel { break-before: page; border: 0; }
-  .menudeel:first-of-type { break-before: auto; }
-  .menugroep, .gerecht { break-inside: avoid; }
-  .menudeel__groepen { columns: 2; }
+  @page { margin: 12mm; }
+  .menunav, .js .alleen-js.menukaart__gereedschap, .site-kop, .site-voet, .actiebalk, .paginakop .kruimel, .menu-onder > :not(#allergenen) { display: none !important; }
   a::after { content: none !important; }
+  body { font-size: 10pt; line-height: 1.3; }
+  .container { width: auto; max-width: none; padding-inline: 0; }
+  .paginakop { padding-block: 0 4mm; }
+  .paginakop h1 { font-size: 30pt; }
+  .paginakop .lead { font-size: 10pt; max-width: none; text-wrap: wrap; }
+  .menukaart { padding-block: 4mm 0; }
+  .legenda { margin-bottom: 4mm; font-size: 9pt; }
+  /* Grid kan niet over kolommen en vellen lopen, dus alles als gewone blokken */
+  .menudeel__groepen, .menugroep, .menugroep--uitgelicht .paneel, .gerechten, .menu-onder { display: block !important; }
+  /* Een kaart die op één vel past, komt in zijn geheel op dat vel */
+  .menudeel { padding-block: 4mm 0; border: 0; break-inside: avoid; }
+  .menudeel:first-of-type { break-inside: auto; }
+  .menudeel__kop { margin-bottom: 3mm; break-after: avoid; }
+  .menudeel .kaartkop__woord { font-size: 26pt; }
+  .menudeel .kaartkop__tijd { font-size: 12pt; }
+  .menudeel__groepen { columns: 2; column-gap: 10mm; }
+  .menudeel__groepen > .menugroep { margin-bottom: 3mm; }
+  .menugroep > .label { display: block; padding: 0; margin-bottom: 1mm; background: none; color: #000; font-size: 11pt; break-after: avoid; }
+  .menugroep--uitgelicht .paneel { margin-top: 0; padding: 0; border: 0; background: none; }
+  .menugroep--uitgelicht .paneel__titel { position: static; transform: none; padding: 0; background: none; color: #000; font-size: 13pt; break-after: avoid; }
+  /* Omschrijving achter de naam in plaats van eronder: dan past elke kaart ongeveer op één vel. Flow-root houdt de prijs
+     altijd binnen zijn eigen gerecht. */
+  .gerecht { display: flow-root; break-inside: avoid; margin-bottom: 1.4mm; }
+  .gerecht__naam { display: inline; margin-right: 1mm; font-size: 10pt; }
+  .gerecht__naam .veg { min-width: 1.2rem; height: 1.2rem; font-size: 0.6rem; }
+  .gerecht__merk { vertical-align: -0.2em; margin-right: 0.5mm; }
+  .gerecht__merk svg { width: 0.85rem; height: 0.85rem; }
+  .gerecht__prijs { float: right; margin-left: 3mm; font-size: 10pt; }
+  .gerecht__prijs small, .gerecht__tip, .menugroep__noot { font-size: 8.5pt; }
+  .gerecht__oms { display: inline; margin-top: 0; }
+  .gerecht__tip { display: block; margin-top: 0; }
+  .menugroep__intro { margin-bottom: 1mm; }
+  .menu-onder { margin-top: 5mm; }
+  #allergenen { break-inside: avoid; padding: 3mm; }
 }
 
 /* Smalle schermen (320 px): foto naast de grote kop laten vallen, kop iets kleiner */

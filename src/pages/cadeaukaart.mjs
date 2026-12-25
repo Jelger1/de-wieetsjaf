@@ -23,7 +23,7 @@ ${paginakop(ctx, { titel: 'Cadeaukaart', lead: 'Geef een avond bij Dé Wieëtsja
       </div>
       <p class="klein">Spaar je ook punten bij ons? Lees de <a href="/voorwaarden/loyaltyprogramma/">voorwaarden van het loyaltyprogramma</a>.</p>
     </div>
-    ${picture('wijnen', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
+    ${picture('wijnen', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>`;
   return pagina(ctx, {

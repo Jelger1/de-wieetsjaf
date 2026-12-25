@@ -8,7 +8,7 @@ De site moet voelen als de menukaart en de Instagram-posts van Dé Wieëtsjaf: h
 
 ```
 Home
-├── Menukaart              (lunch, diner, borrel, kids, desserts, allergenen; papieren kaart als pdf)
+├── Menukaart              (lunch, diner, borrel, kids, desserts, allergenen)
 ├── Bierkaart              (19 tappunten via Untappd, Sanctus, wijn)
 ├── Walk-in fridge         (eigen pagina: zelf je bier kiezen, ruim 200 bieren, 50 wijnen)
 ├── Agenda                 ── /agenda/beermonday/, /agenda/<evenement>/
@@ -47,8 +47,9 @@ Acht hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er tw
 
 - **Actiebalk** onderaan (Bel · Route · Reserveer, 64 px hoog, rekening houdend met de iPhone-balk). De body krijgt evenveel ruimte onderaan, zodat de balk nooit inhoud afdekt.
 - Menu als volledig paneel met grote Bebas-links, focusval, Escape en `inert` op de achtergrond.
-- Menukaart: sticky sprongnavigatie (Lunch · Diner · Borrel · Kids · Desserts · Allergenen), zoeken en een filter op vegetarisch.
-- Getest op 320, 375, 390, 430, 768, 1024, 1440 en 1920 px zonder horizontale overflow.
+- Menukaart: sticky sprongnavigatie (Lunch · Diner · Borrel · Kids · Desserts · Allergenen), zoeken en een filter op vegetarisch. Je zoekt in de gerechten én in de kopjes (‘tosti’, ‘vis’, ‘dessert’); accenten en apostrofs maken niet uit. ‘Vegetarisch’ of ‘vega’ typen geeft hetzelfde als het vinkje. Tijdens het zoeken gaan foto’s, uitleg en lege onderdelen weg, zodat het resultaat meteen in beeld staat.
+- Tablet (vanaf 768 px): foto en tekst staan naast elkaar, net als op de computer. Eerst was dat pas vanaf 896 px, en vulde een staande foto op een iPad het hele scherm. Tussen 768 en 1024 px is de ruimte tussen de kolommen kleiner.
+- Getest op 320, 375, 390, 430, 768, 820, 1024, 1440 en 1920 px zonder horizontale overflow.
 
 ## Compositie per pagina (geen template)
 
@@ -80,6 +81,8 @@ De regel: beweging laat zien waar iets vandaan komt of heen gaat, duurt korter d
 | Menu op de telefoon | Groeit als een cirkel uit de menuknop en gaat daar weer in terug. Kies je iets, dan kleurt dat goud en blijft het menu staan tot de nieuwe pagina er is. | `js/modules/navigatie.js` |
 | Op een foto tikken | De foto groeit vanaf zijn plek; vegen, knoppen of pijltjestoetsen bladeren | `src/templates/fotos.mjs`, `js/modules/fotos.js` |
 | ‘Kijk rond’ (360°) | Idem, en de 360°-foto neemt het naadloos over | `js/modules/rondkijken.js` |
+| Op ‘terug’ drukken bij een grote foto | De foto sluit en je blijft op de pagina. Daarna gaat ‘terug’ gewoon naar de vorige pagina. | `terugSluit` in `js/lib/groei.js` |
+| Een aanvraagformulier in beeld op de telefoon | De vaste balk onderin (Bel, Route, Reserveer) schuift weg en komt daarna terug | `js/modules/zwevend.js` |
 
 Een browser die een overgang niet kent (Firefox), opent de pagina gewoon.
 

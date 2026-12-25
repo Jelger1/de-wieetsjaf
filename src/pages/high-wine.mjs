@@ -1,5 +1,5 @@
 import { esc, html, picture, tijdMetPunt } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, eigenReservering } from '../templates/layout.mjs';
 import { agendaRij, evenementJsonLd, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 
 // High Wine: terugkerend arrangement op vaste data. De edities zelf staan in data/agenda.json met "reeks": "high-wine".
@@ -15,6 +15,7 @@ export default function highWine(ctx) {
     .filter((e) => e.reeks === 'high-wine' && (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10) >= ctx.vandaag)
     .sort((a, b) => a.start.localeCompare(b.start));
   const volgende = edities[0];
+  const diensten = volgende?.reserveren?.diensten || [{ label: 'Reserveer', service: volgende?.reserveren?.guestplanService }];
 
   const inhoud = html`
 ${paginakop(ctx, {
@@ -32,7 +33,7 @@ ${paginakop(ctx, {
         <h3 class="hw-editie__titel">${esc(volgende.titel)}${volgende.ondertitel ? ` <span class="ondertitel">${esc(volgende.ondertitel)}</span>` : ''}</h3>
         <p class="hw-editie__datum">${esc(tijdMetPunt(volgende.datumTekst))}${volgende.prijs && !volgende.feiten?.some(([k]) => k === 'Prijs') ? ` · ${esc(volgende.prijs)}` : ''}</p>
         <p class="lead">${esc(volgende.omschrijving)}</p>
-        <div class="knoppen">${isUitverkocht(volgende) ? uitverkochtLabel() : (volgende.reserveren?.diensten || [{ label: 'Reserveer', service: volgende.reserveren?.guestplanService }]).map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
+        <div class="knoppen reserveerplek" id="reserveren">${isUitverkocht(volgende) ? uitverkochtLabel() : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
       </div>
       ${volgende.feiten ? `<dl class="feiten">${volgende.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     </article>
@@ -55,17 +56,11 @@ ${paginakop(ctx, {
       ${picture('wijn-gerechtjes', { klasse: 'foto foto--45 highwine__groot', sizes: '(min-width: 64rem) 22rem, 80vw' })}
       ${picture('highwine-flessen', { klasse: 'foto foto--45 highwine__klein', sizes: '(min-width: 64rem) 12rem, 40vw' })}
     </div>
-  </div>
-</section>
-
-<section class="sectie highwine-gewoon">
-  <div class="container raster-7-5">
-    <div class="stapel">
+    <div class="highwine__gewoon stapel">
       <h2 class="kop-3">Gewoon een glas wijn bij het eten?</h2>
       <p>Daarvoor hoef je niet op een High Wine te wachten. In de <a href="/walk-in-fridge/">walk-in fridge</a> liggen ${esc(s.aanbod.wijnen)} wijnen, en bij een aantal gerechten op de <a href="/menukaart/">menukaart</a> staat een wijntip. Een tafel reserveer je zoals altijd.</p>
       <div class="knoppen">${reserveerKnop(ctx, { tekst: 'Reserveer een tafel', klasse: 'knop knop--rand', bron: 'high-wine-tafel' })}</div>
     </div>
-    ${picture('wijn-flessen', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 24rem, 90vw' })}
   </div>
 </section>`;
 
@@ -76,5 +71,6 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...edities.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],
     bodyKlasse: 'pagina-highwine',
+    reserveerAnker: volgende && !isUitverkocht(volgende) ? eigenReservering(diensten, 'Reserveer de High Wine') : null,
   });
 }

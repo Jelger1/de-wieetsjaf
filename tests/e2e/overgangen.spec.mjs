@@ -68,6 +68,31 @@ for (const rustig of [false, true]) {
   });
 }
 
+test('de terugknop sluit een grote foto en houdt je op de pagina; daarna ga je gewoon een pagina terug', async ({ page }) => {
+  await blokkeerExtern(page);
+  const pad = () => new URL(page.url()).pathname;
+  await page.goto('/');
+  await page.goto('/over-ons/');
+  const foto = page.locator('[data-fotos] [data-foto]').first();
+  const kijker = page.getByRole('dialog', { name: 'Foto’s' });
+  await foto.click();
+  await expect(kijker).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker))).toBe(true);
+  await page.goBack();
+  await expect(page.locator('dialog.fotos')).toHaveCount(0);
+  expect(pad()).toBe('/over-ons/');
+  // Met het kruisje dicht: de extra stap gaat er ook weer uit
+  await foto.click();
+  await expect(kijker).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker))).toBe(true);
+  await kijker.getByRole('button', { name: 'Sluiten' }).click();
+  await expect(page.locator('dialog.fotos')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker))).toBe(false);
+  expect(pad()).toBe('/over-ons/');
+  await page.goBack();
+  await expect.poll(pad).toBe('/');
+});
+
 test('foto’s zijn zonder JavaScript gewone links naar de foto', async ({ browser }) => {
   // Leeg beginnen: Firefox kan zonder JavaScript geen bewaarde cookiekeuze klaarzetten
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });
@@ -101,3 +126,24 @@ test('bij het aanvraagformulier staat er geen tweede hoofdknop in beeld', async 
   await page.locator('#aanvragen form').scrollIntoViewIfNeeded();
   await expect(zwevend).not.toHaveClass(/is-zichtbaar/);
 });
+
+// Safari liep vast als het menu dichtging terwijl de overgang naar de volgende pagina al bezig was. Dat gebeurde alleen
+// vanaf pagina's met een formulier, dus daar beginnen we.
+for (const [van, naar] of [['/groepen/', '/contact/'], ['/agenda/', '/menukaart/']]) {
+  test(`met het menu van ${van} naar ${naar}`, async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(van);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('#navpaneel').getByRole('link', { name: naar === '/contact/' ? 'Contact' : 'Menukaart', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${naar}$`));
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('#navpaneel')).toBeHidden();
+    // Terug: het menu is dicht en de pagina is te bedienen
+    await page.waitForLoadState('load');
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${van}$`));
+    await expect(page.locator('#navpaneel')).toBeHidden();
+    await expect(page.locator('main')).not.toHaveAttribute('inert', /.*/);
+  });
+}

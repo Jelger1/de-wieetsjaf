@@ -14,7 +14,7 @@
 /* Arrangementen-overzicht */
 .arr-lijst { display: grid; gap: var(--s-9); }
 .arr { display: grid; gap: var(--s-6); align-items: center; }
-@media (min-width: 56rem) {
+@media (min-width: 48rem) {
   .arr { grid-template-columns: 1.1fr 1fr; gap: var(--s-8); }
   .arr--om > :first-child { order: 2; }
 }
@@ -22,19 +22,22 @@
 /* Nog geen foto bij een arrangement: een rustig groen vlak met het ronde logo (de titel staat er al naast) */
 .arr__typo { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--c-bosgroen); }
 .arr__typo .naadlogo { width: clamp(7rem, 5rem + 6vw, 10rem); }
-@media (max-width: 55.99rem) { .arr__typo { aspect-ratio: 2 / 1; } }
+@media (max-width: 47.99rem) { .arr__typo { aspect-ratio: 2 / 1; } }
 
 /* Menu van een arrangement: het menu links, rechts de foto met de afspraken en de knoppen eronder.
    Bij twee menu's staan die naast elkaar en komt de rest eronder. */
 .arr-detail { display: grid; gap: var(--s-6) var(--s-8); align-items: start; }
 .arr-menus { display: grid; gap: var(--s-6); }
 .arr-detail__foto { aspect-ratio: 3 / 2; }
+.arr-detail__foto img { object-position: 50% 85%; } /* de borden staan meestal onderin de foto */
 /* Op de telefoon staat deze foto onder de tekst: de foto van de kaart zou anders het beeld uit vliegen */
-@media (max-width: 55.99rem) { .arr-detail__foto.vt-beeld { view-transition-name: none; } }
-@media (min-width: 56rem) {
+@media (max-width: 47.99rem) { .arr-detail__foto.vt-beeld { view-transition-name: none; } }
+@media (min-width: 48rem) {
   .arr-detail { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; }
   .arr-detail:not(.arr-detail--breed) > .arr-menus { grid-row: 1 / -1; }
-  .arr-detail__foto { aspect-ratio: 4 / 5; }
+  /* Eén menu: liggende foto, dan staan de afspraken en de knop ernaast meteen in beeld */
+  .arr-detail__foto { aspect-ratio: 4 / 3; }
+  .arr-detail--breed > .arr-detail__foto { aspect-ratio: 4 / 5; }
   .arr-detail--breed > .arr-menus { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
 }
 .gangen { text-align: center; padding: var(--s-7) var(--s-5); border: 2px solid var(--c-goud); border-radius: var(--r-kader); background: #f6f3ec; }
@@ -121,8 +124,10 @@
 
 /* Groepen & De Kluis */
 .kluis__raster { display: grid; gap: var(--s-7); }
-@media (min-width: 56rem) { .kluis__raster { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; } }
-@media (max-width: 55.99rem) { .kluis__foto { order: 1; } }
+@media (min-width: 48rem) { .kluis__raster { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; } }
+@media (max-width: 47.99rem) { .kluis__foto { order: 1; } }
+/* De lijst ernaast is langer dan de foto: die loopt mee, zodat er geen lege kolom overblijft */
+@media (min-width: 48rem) { .kluis__foto { position: sticky; top: calc(var(--s-6) + var(--kop-offset, 0px)); transition: top var(--duur-scherm) var(--ease-uit); } }
 .kluis .feiten { border-color: rgb(245 230 197 / 0.5); }
 .verenigingen { list-style: none; padding: 0; columns: 2 16rem; column-gap: var(--s-6); }
 .groep-zaak .proza h2 { font-size: var(--fs-h2); margin-top: 0; }
@@ -136,7 +141,7 @@
 /* Alle foto's in een rij even hoog; tik je erop, dan zie je de hele foto (js/modules/fotos.js) */
 .impressie__raster { list-style: none; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: repeat(2, 1fr); margin-top: var(--s-5); }
 .impressie__raster .foto { aspect-ratio: 1; height: 100%; width: 100%; }
-@media (min-width: 56rem) { .impressie__raster { grid-template-columns: 3fr 2fr 3fr 2fr; grid-auto-flow: dense; } .impressie__raster .foto { aspect-ratio: auto; } .impressie__raster li:nth-child(-n+4) { height: clamp(16rem, 27vw, 21rem); } .impressie__raster li:nth-child(n+5) { grid-column: span 2; aspect-ratio: 3 / 2; } }
+@media (min-width: 48rem) { .impressie__raster { grid-template-columns: 3fr 2fr 3fr 2fr; grid-auto-flow: dense; } .impressie__raster .foto { aspect-ratio: auto; } .impressie__raster li:nth-child(-n+4) { height: clamp(16rem, 27vw, 21rem); } .impressie__raster li:nth-child(n+5) { grid-column: span 2; aspect-ratio: 3 / 2; } }
 /* Nieuwsbrief: aanmeldblok (Over ons donker, agenda licht) */
 .nieuwsbrief { scroll-margin-top: 1rem; }
 .nieuwsbrief--licht { background: var(--c-paneel); }
@@ -188,7 +193,7 @@
 
 /* Beermonday: eerstvolgende editie groot, als het datumblok op een poster */
 .bm-volgende__raster { display: grid; gap: var(--s-7); align-items: start; }
-@media (min-width: 56rem) { .bm-volgende__raster { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s-8); } }
+@media (min-width: 48rem) { .bm-volgende__raster { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s-8); } }
 .bm-volgende__blok { padding: var(--s-6) clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: var(--s-2); border-top: 6px solid var(--c-goud); }
 .bm-volgende__blok h2 { color: var(--c-creme); }
 .bm-volgende__datum { font-family: var(--f-display); font-size: clamp(3.5rem, 2.6rem + 3vw, 5rem); line-height: 0.9; margin-block: var(--s-2); color: var(--c-goud); }
@@ -303,12 +308,12 @@
 
 /* Walk-in fridge */
 .fridge-intro__raster { display: grid; gap: var(--s-7); align-items: start; }
-@media (max-width: 55.99rem) { .fridge-intro__beelden { order: -1; max-width: 22rem; } }
-@media (min-width: 56rem) { .fridge-intro__raster { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: var(--s-9); } }
+@media (max-width: 47.99rem) { .fridge-intro__beelden { order: -1; max-width: 22rem; } }
+@media (min-width: 48rem) { .fridge-intro__raster { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: var(--s-9); } }
 .fridge-intro__beelden { max-width: 26rem; }
 .fridge-aanbod__kop { max-width: 44rem; }
 .fridge-aanbod__raster { display: grid; gap: var(--s-6); margin-top: var(--s-8); }
-@media (min-width: 56rem) { .fridge-aanbod__raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7); } }
+@media (min-width: 48rem) { .fridge-aanbod__raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7); } }
 .fridge-aanbod__kolom { border-top: var(--lijn-dik) solid var(--c-goud); padding-top: var(--s-4); display: grid; gap: var(--s-3); align-content: start; }
 .fridge-aanbod__kolom h3 { color: var(--c-creme); }
 .fridge-galerij { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-8); }
@@ -319,7 +324,7 @@
 
 /* De Kluis */
 .kluis-gebruik__raster { display: grid; gap: var(--s-7); margin-top: var(--s-6); align-items: start; }
-@media (min-width: 56rem) { .kluis-gebruik__raster { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s-8); } }
+@media (min-width: 48rem) { .kluis-gebruik__raster { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s-8); } }
 .kluis-gebruik__lijst { display: grid; gap: var(--s-2); max-width: 38rem; }
 .kluis-gebruik__lijst h3 { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--c-lijn); }
 .kluis-gebruik__lijst h3:first-child { margin-top: 0; }
@@ -372,7 +377,10 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 
 /* High Wine */
 .highwine__raster { display: grid; gap: var(--s-7); align-items: start; }
-@media (min-width: 64rem) { .highwine__raster { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--s-9); } }
+@media (min-width: 64rem) {
+  .highwine__raster { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); grid-template-rows: auto 1fr; gap: var(--s-8) var(--s-9); }
+  .highwine__beelden { grid-area: 1 / 2 / span 2; }
+}
 .highwine__beelden { position: relative; padding: 0 clamp(3.5rem, 22%, 7rem) clamp(3rem, 10vw, 5rem) 0; max-width: 30rem; }
 .highwine__groot { width: 100%; }
 .highwine__klein { position: absolute; right: 0; bottom: 0; width: clamp(7.5rem, 42%, 12rem); border: 0.4rem solid var(--c-papier); }
@@ -489,4 +497,9 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
   .verenigingen { columns: auto; line-height: 1.7; }
   .verenigingen li { display: inline; padding: 0; border: 0; }
   .verenigingen li:not(:last-child)::after { content: "\2c\20"; } /* komma en spatie, als code: de verkleiner haalt een gewone spatie na een komma weg */
+}
+
+/* Tablet: minder ruimte tussen de kolommen, zodat tekst en foto breder zijn */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .raster-2, .raster-7-5, .raster-5-7, .arr, .kluis__raster, .kluis-gebruik__raster, .bm-volgende__raster, .fridge-intro__raster, .fridge-aanbod__raster, .fridgeblok__raster { column-gap: var(--s-6); }
 }

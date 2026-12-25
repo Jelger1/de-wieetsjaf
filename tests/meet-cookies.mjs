@@ -19,7 +19,7 @@ const opslag = async (label) => {
 
 await p.goto(`${BASIS}/`, { waitUntil: 'networkidle' });
 await opslag('Homepage geladen, niets aangeklikt');
-const weiger = p.getByRole('button', { name: 'Alles weigeren' }); // de cookiemelding ligt anders over de knoppen
+const weiger = p.getByRole('button', { name: 'Weigeren' }); // de cookiemelding ligt anders over de knoppen
 await weiger.click({ timeout: 5000 }).catch(() => {});
 await p.goto(`${BASIS}/?utm_source=ig&utm_medium=paid&utm_campaign=meting`, { waitUntil: 'networkidle' });
 await opslag('Cookies geweigerd, binnengekomen via een advertentielink');

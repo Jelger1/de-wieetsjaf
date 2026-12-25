@@ -38,8 +38,8 @@
   .held .reeks { order: 1; }
   .held .lead { order: 2; }
   .held .knoppen { order: 3; }
-  .held__status { order: 4; margin-top: 0; }
-  .held__foto { order: 5; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
+  .js .held__status, .js .held__status[hidden] { display: none !important; } /* 'Vandaag' staat er hier meteen onder */
+  .held__foto { order: 4; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
   .held__logo { left: auto; right: var(--goot); bottom: 0; translate: 0 50%; }
 }
 /* Grote telefoon of kleine tablet: iets lager in de foto, zodat de tap met de lenzen in beeld blijft */
@@ -65,14 +65,17 @@
 .kaartkop__woord { font-family: var(--f-display); font-size: var(--fs-display); line-height: 0.78; }
 .kaartkop__tijd { font-family: var(--f-display); font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.5rem); line-height: 1; padding-bottom: 0.15em; white-space: nowrap; }
 .eten__raster { display: grid; gap: var(--s-8) var(--s-7); }
+/* Lunch en diner naast elkaar: de tijd onder het woord. Ernaast stond '11.00 – 17.00 uur' tegen DINER aan. */
+@media (min-width: 48rem) { .eten__kaart .kaartkop { flex-direction: column; align-items: flex-start; gap: var(--s-3); } }
 .eten__beeld .foto { width: 100%; }
 @media (min-width: 64rem) {
   .eten__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.75fr); align-items: start; }
 }
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .eten__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .eten__beeld { grid-column: 1 / -1; max-width: 26rem; }
-  .eten__beeld .foto { aspect-ratio: 4 / 3; }
+  .eten__beeld { grid-column: 1 / -1; }
+  .eten__beeld .foto { aspect-ratio: 21 / 9; }
+  .eten__beeld img { object-position: 50% 60%; }
 }
 @media (max-width: 47.99rem) {
   .eten__raster { gap: var(--s-7); }
@@ -88,7 +91,8 @@
 
 /* --- Walk-in fridge en tap (donker) --- */
 .fridgeblok__raster { display: grid; gap: var(--s-7); align-items: center; }
-@media (min-width: 64rem) { .fridgeblok__raster { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); gap: var(--s-9); } }
+@media (min-width: 48rem) { .fridgeblok__raster { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); } }
+@media (min-width: 64rem) { .fridgeblok__raster { gap: var(--s-9); } }
 .fridgeblok__beelden { position: relative; padding: 0 clamp(4rem, 18%, 8rem) clamp(3rem, 10vw, 5rem) 0; max-width: 34rem; }
 .fridgeblok__groot { width: 100%; }
 .fridgeblok__klein { position: absolute; right: 0; bottom: 0; width: clamp(8rem, 42%, 13rem); border: 0.4rem solid var(--c-bosgroen); }
