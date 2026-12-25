@@ -146,14 +146,14 @@
 .nb-form { display: grid; gap: var(--s-4); max-width: 36rem; container-type: inline-size; }
 .js .alleen-js.nb-form { display: grid !important; }
 .js .alleen-js.nb-form[hidden] { display: none !important; }
-.nb-form__velden { display: grid; gap: var(--s-4); align-items: end; }
+.nb-form__velden { display: grid; gap: var(--s-4); align-items: start; }
 @container (min-width: 30rem) { .nb-form__velden { grid-template-columns: 1.4fr 1fr; } }
 .nb-form__fout { color: var(--c-fout); font-weight: 700; }
-.donker .nb-form__fout { color: #ffb4a6; } /* lichtrood: 9:1 op bosgroen */
+.donker :is(.nb-form__fout, .veld__fout) { color: #ffb4a6; } /* lichtrood: 9:1 op bosgroen */
+.donker .invoer[aria-invalid="true"] { border-color: #ffb4a6; box-shadow: 0 0 0 1px #ffb4a6; }
 .donker .optioneel { color: #c9c2b0; }   /* 8,7:1 op bosgroen */
 .nb-klaar { color: var(--c-inkt); max-width: 36rem; }
 .nb-social { margin-top: var(--s-2); }
-@media (prefers-reduced-motion: no-preference) { .nb-form__fout.is-fout { animation: fout-schud 320ms var(--ease-uit); } }
 
 /* Contact */
 .contact__raster { display: grid; gap: var(--s-7); }
@@ -326,21 +326,28 @@
 .kluis-gebruik__beelden { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .kluis-gebruik__beelden figure:last-child { margin-top: var(--s-8); }
 .kluis-aanvraag { background: var(--c-paneel); scroll-margin-top: 1rem; }
-.aanvraag { display: grid; gap: var(--s-4); margin-top: var(--s-4); container-type: inline-size; }
-/* Kolommen naar de breedte van het formulier zelf; velden onderaan uitgelijnd, ook als een label twee regels is */
-.aanvraag__raster { display: grid; gap: var(--s-4); align-items: end; }
-@container (min-width: 30rem) { .aanvraag__raster { grid-template-columns: 1fr 1fr; } }
+/* Twee groepen met een titel. Binnen een groep staan de velden dichter bij elkaar dan de groepen onderling. */
+.aanvraag { display: grid; gap: var(--s-6); margin-top: var(--s-5); container-type: inline-size; }
+.aanvraag__groep { display: grid; gap: var(--s-4); }
+.aanvraag__groep + .aanvraag__groep { border-top: 1px solid var(--c-lijn); padding-top: var(--s-5); }
+.aanvraag__slot { display: grid; gap: var(--s-3); justify-items: start; }
+/* Kolommen naar de breedte van het formulier zelf. Datum en tijd horen bij elkaar en staan ook op de telefoon naast elkaar. */
+.aanvraag__raster { display: grid; gap: var(--s-4); align-items: start; }
+.aanvraag__raster .invoer { height: 3.125rem; } /* datum en tijd zijn uit zichzelf net iets hoger dan de rest */
+.aanvraag__plannen { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.aanvraag__plannen > :last-child { grid-column: 1 / -1; }
+@container (min-width: 30rem) { .aanvraag__wie { grid-template-columns: 1fr 1fr; } }
 @container (min-width: 40rem) {
   .aanvraag__plannen { grid-template-columns: 1.15fr 1fr 1fr; }
+  .aanvraag__plannen > :last-child { grid-column: auto; }
   .aanvraag__wie { grid-template-columns: 1fr 1.35fr 1fr; }
 }
-/* Rustige scheiding tussen 'wat en wanneer' en 'wie ben je' */
-.aanvraag__wie { border-top: 1px solid var(--c-lijn); padding-top: var(--s-4); }
 /* Waarvoor: keuzeknoppen in plaats van een uitklapmenu */
 .aanvraag__doel { margin: 0; min-width: 0; }
 .aanvraag__doel .filter span { min-height: 44px; background: #fffdf8; }
 .aanvraag__doel .filter input:checked + span { background: var(--c-bosgroen); border-color: var(--c-bosgroen); color: var(--c-creme); }
-.aanvraag__doel[aria-invalid="true"] .filter span { border-color: var(--c-fout); border-width: 2px; }
+.aanvraag__doel[aria-invalid="true"] .filter span { border-color: var(--c-fout); }
+.aanvraag__doel .veld__fout { width: 100%; }
 /* Wensen: twee regels, groeit mee met de tekst (js/modules/aanvraag.js) */
 textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 /* Spamval: voor mensen onzichtbaar en niet bereikbaar met de tab-toets */
@@ -358,11 +365,9 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .aanvraag-uitslag.is-binnen { animation: uitslag-in var(--duur-scherm) var(--ease-uit); }
   .aanvraag-uitslag.is-binnen .aanvraag-uitslag__vink { animation: vink-in 360ms var(--ease-veer) 120ms both; }
-  .aanvraag__fout.is-fout { animation: fout-schud 320ms var(--ease-uit); }
 }
 @keyframes uitslag-in { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes vink-in { from { opacity: 0; transform: scale(0.4); } }
-@keyframes fout-schud { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
 .kluis-aanvraag__bel { align-self: start; background: var(--c-papier); }
 
 /* High Wine */

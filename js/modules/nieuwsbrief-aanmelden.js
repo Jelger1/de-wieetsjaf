@@ -1,9 +1,8 @@
 // Aanmelden voor de nieuwsbrief (Over ons, agenda). Verstuurt naar data-endpoint: de Supabase-functie
 // nieuwsbrief-aanmelden op de echte site, /api/nieuwsbrief-aanmelden lokaal (verstuurt niets).
 // De server stuurt een mail met een bevestigingslink; pas na die bevestiging staat iemand op de lijst.
+import { bewaakVelden } from '../lib/velden.js';
 import { meet } from './meten.js';
-
-const EMAIL = /^[^\s@<>()",;:\\]+@[^\s@<>()",;:\\]+\.[a-z]{2,}$/i;
 
 function toon(el) {
   el.hidden = false;
@@ -19,29 +18,19 @@ function init(form) {
   const fout = form.querySelector('[data-nb-fout]');
   const knop = form.querySelector('button[type="submit"]');
   const klaar = blok.querySelector('[data-nb-klaar]');
-  const email = form.elements.email;
   const gestart = Date.now();
 
-  const markeer = (veld, melding) => {
-    if (veld) veld.setAttribute('aria-invalid', 'true');
-    fout.textContent = melding;
-    fout.hidden = false;
-    fout.classList.remove('is-fout');
-    void fout.offsetWidth;
-    fout.classList.add('is-fout');
-    veld?.focus();
-  };
-  form.addEventListener('input', (e) => e.target.removeAttribute?.('aria-invalid'));
+  const velden = bewaakVelden(form, knop);
+  // Een melding die niet bij één veld hoort
+  const meld = (melding) => { fout.textContent = melding; fout.hidden = false; };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (knop.getAttribute('aria-busy') === 'true') return;
-    form.querySelectorAll('[aria-invalid]').forEach((veld) => veld.removeAttribute('aria-invalid'));
+    fout.hidden = true;
+    if (!velden.controleer()) return;
     const v = Object.fromEntries(new FormData(form));
     v.email = String(v.email || '').trim();
-    if (!v.email) return markeer(email, 'Vul je e-mailadres in.');
-    if (!EMAIL.test(v.email)) return markeer(email, 'Dit e-mailadres klopt niet. Kijk het even na.');
-    fout.hidden = true;
 
     const tekstNormaal = knop.textContent;
     knop.setAttribute('aria-busy', 'true');
@@ -69,12 +58,12 @@ function init(form) {
       return;
     }
     if (status === 422 && data?.fouten) {
-      const [naam] = Object.keys(data.fouten);
-      return markeer(form.elements[naam] || null, Object.values(data.fouten).join(' '));
+      if (!velden.toon(data.fouten)) meld(Object.values(data.fouten).join(' '));
+      return;
     }
-    if (status === 429) return markeer(null, 'Je hebt het al een paar keer geprobeerd. Wacht even een kwartier en probeer het dan opnieuw.');
+    if (status === 429) return meld('Je hebt het al een paar keer geprobeerd. Wacht even een kwartier en probeer het dan opnieuw.');
     meet('nieuwsbrief_aanmelding_mislukt', { status });
-    return markeer(null, 'Aanmelden lukt nu even niet. Probeer het later nog eens.');
+    meld('Aanmelden lukt nu even niet. Probeer het later nog eens.');
   });
 }
 

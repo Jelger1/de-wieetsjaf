@@ -351,7 +351,9 @@
 .optioneel { font-weight: 400; color: #5f6156; } /* iets lichter dan het label; 4,9:1 op --c-paneel (WCAG AA) */
 textarea.invoer { min-height: 7rem; resize: vertical; line-height: 1.5; }
 select.invoer { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--c-olijf) 50%), linear-gradient(135deg, var(--c-olijf) 50%, transparent 50%); background-position: calc(100% - 1.2rem) 55%, calc(100% - 0.85rem) 55%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; padding-right: 2.5rem; }
-.invoer[aria-invalid="true"] { border-color: var(--c-fout); border-width: 2px; }
+/* Klopt er iets niet: rode rand plus één zin eronder, bij het veld zelf */
+.invoer[aria-invalid="true"] { border-color: var(--c-fout); }
+.veld__fout { color: var(--c-fout); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
 .aanvraag__fout { color: var(--c-fout); font-weight: 700; }
 
 /* --------------------------------------------- Feestdagen (afwijkende openingstijden) */
