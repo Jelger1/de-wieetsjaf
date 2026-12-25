@@ -67,7 +67,7 @@ export function paginas(ctx) {
       omschrijving: 'Hoe de website van Dé Wieëtsjaf toegankelijk is gemaakt voor iedereen, en waar je terechtkunt als iets niet werkt.',
       lead: 'We willen dat iedereen onze website kan gebruiken: met een muis, het toetsenbord, een schermlezer of een vergrootglas.',
       body: html`
-        <h2>Wat we hebben gedaan</h2>
+        <h2>Op de website</h2>
         <ul>
           <li>We volgen de internationale richtlijnen voor toegankelijke websites (WCAG 2.2, niveau AA).</li>
           <li>Alle informatie staat als echte tekst op de site, ook de menukaart. Geen menukaart als plaatje.</li>
@@ -75,6 +75,8 @@ export function paginas(ctx) {
           <li>Kleurcontrasten zijn gecontroleerd. De tekst blijft leesbaar bij 200% zoom.</li>
           <li>Afbeeldingen hebben een beschrijving. Bewegingen staan uit als je dat in je apparaat hebt ingesteld.</li>
         </ul>
+        <h2>In de zaak</h2>
+        <p>Het restaurant en de zaal zijn bereikbaar met een rolstoel. De Kluis ligt in de kelder: daar kom je alleen met de trap.</p>
         <h2>Wat nog niet goed werkt</h2>
         <ul>
           <li>Het reserveringsvenster komt van Guestplan. Daar hebben wij geen invloed op. Lukt reserveren niet? Bel ons op <a href="tel:${ctx.site.telefoon.e164}">${esc(ctx.site.telefoon.weergave)}</a>.</li>

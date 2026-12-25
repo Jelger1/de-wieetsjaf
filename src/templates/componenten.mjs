@@ -237,6 +237,15 @@ export function makerLink({ naam, url }) {
 }
 
 export function datumBlokTekst(iso) { const d = datumDelen(iso); return `${d.weekdag} ${d.dag} ${d.maand}`; }
+/** Eén dag: 'zaterdag 6 maart'. Meer dagen: '6 en 7 maart 2027' of '6 t/m 9 maart 2027' (na middernacht telt nog als dezelfde avond). */
+export function dagenTekst(e) {
+  const eind = e.eind && !e.eindOnbekend && !/T0[0-5]:/.test(e.eind) ? e.eind.slice(0, 10) : '';
+  const start = e.start.slice(0, 10);
+  if (!eind || eind <= start) return datumBlokTekst(e.start);
+  const [a, b] = [datumDelen(start), datumDelen(eind)];
+  const naastElkaar = Date.parse(eind) - Date.parse(start) === 864e5;
+  return `${a.dag}${a.maand === b.maand ? '' : ` ${a.maand}`} ${naastElkaar ? 'en' : 't/m'} ${b.dag} ${b.maand} ${eind.slice(0, 4)}`;
+}
 export { fmtEuro, fmtDatum };
 
 /**

@@ -27,11 +27,12 @@ function meegroeien(veld) {
 }
 
 /** Opgestelde mail voor de terugval (zelfde inhoud als de mail die de server zou sturen). */
+const WAARVOOR = { kluis: 'De Kluis', zaal: 'de zaal', groep: 'een groep' };
 function mailTekst(v) {
   return [
     'Hallo,',
     '',
-    `Ik wil graag het volgende aanvragen (${v.doel}).`,
+    `Ik wil graag een aanvraag doen voor ${WAARVOOR[v.soort]} (${v.doel}).`,
     '',
     `Naam: ${v.naam}`,
     `E-mail: ${v.email}`,
@@ -140,7 +141,7 @@ function init(form) {
 
 document.querySelectorAll('[data-aanvraag]').forEach(init);
 
-// Links die naar het formulier springen en meteen de juiste keuze maken (bijv. 'Bedrijfsfeest of kerstborrel')
+// Links die naar het formulier springen en meteen de juiste keuze maken (bijv. 'Bedrijfsfeest of borrel')
 document.querySelectorAll('[data-kies-doel]').forEach((link) => {
   link.addEventListener('click', () => {
     const form = document.querySelector(link.getAttribute('href'))?.querySelector('[data-aanvraag]');

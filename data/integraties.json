@@ -33,9 +33,9 @@
     "actief": true,
     "categorieen": [
       { "id": "statistiek", "naam": "Statistieken", "uitleg": "Helpt ons te zien welke pagina’s worden bezocht.", "cookies": ["_ga"], "inGebruik": false },
-      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram.", "vraag": "Met cookies van Meta kunnen we zien of onze advertenties op Facebook en Instagram werken. Dat doen we alleen als jij het goedvindt.", "cookies": ["_fbp", "_fbc"] }
+      { "id": "marketing", "naam": "Marketing", "uitleg": "Meet het effect van onze advertenties op Facebook en Instagram, en laat daar advertenties zien aan mensen die onze site bezochten.", "vraag": "Met cookies van Meta zien we of onze advertenties op Facebook en Instagram werken. Ook kunnen we daar advertenties laten zien aan mensen die hier eerder waren. Dat doen we alleen als jij het goedvindt.", "cookies": ["_fbp", "_fbc"] }
     ],
-    "versie": 1
+    "versie": 2
   },
   "bezoekcijfers": {
     "_uitleg": "Cloudflare Web Analytics: telt paginaweergaven zonder cookies, dus zonder toestemmingsvraag. Het token is openbaar (staat in elke pagina). Alleen op 'host'; op de testadressen en lokaal gebeurt er niets. Cijfers bekijken: https://dash.cloudflare.com/?to=/:account/web-analytics (account van JelgersDesign). Uitzetten: token leegmaken. Zie docs/09-beheerhandleiding.md, 'Meten'.",

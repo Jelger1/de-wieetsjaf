@@ -12,7 +12,6 @@
 .held .reeks a { transition: text-decoration-color var(--duur); }
 .held .reeks a:hover { text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
 .held .lead { max-width: 34rem; }
-.held__status { margin-top: calc(var(--s-2) * -1); }
 
 .held__beeld { position: relative; padding: 0 0 clamp(4rem, 12vw, 6rem) 0; }
 .held__foto { width: 100%; }
@@ -38,7 +37,6 @@
   .held .reeks { order: 1; }
   .held .lead { order: 2; }
   .held .knoppen { order: 3; }
-  .js .held__status, .js .held__status[hidden] { display: none !important; } /* 'Vandaag' staat er hier meteen onder */
   .held__foto { order: 4; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
   .held__logo { left: auto; right: var(--goot); bottom: 0; translate: 0 50%; }
 }

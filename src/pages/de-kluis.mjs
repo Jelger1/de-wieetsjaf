@@ -39,7 +39,7 @@ ${paginakop(ctx, {
       <dl class="feiten">
         <div><dt>Gezelschap</dt><dd>Tot ${k.maxPersonen} personen</dd></div>
         <div><dt>Opstelling</dt><dd>De tafels staan standaard in een U. Liever anders? Dan zetten we ze neer zoals jij wilt</dd></div>
-        <div><dt>Zaalhuur</dt><dd>${fmtBedrag(k.zaalhuur)} als je samen minder dan ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken besteedt. Daarboven betaal je alleen wat je eet en drinkt</dd></div>
+        <div><dt>Huur</dt><dd>${fmtBedrag(k.zaalhuur)} als je samen minder dan ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken besteedt. Daarboven betaal je alleen wat je eet en drinkt</dd></div>
         <div><dt>Techniek</dt><dd>${esc(k.techniek)}</dd></div>
         <div><dt>Vergaderen</dt><dd>Koffie met vlaai ${fmtBedrag(k.vergaderen.koffieVlaai)} p.p., een lunchplank ${fmtBedrag(k.vergaderen.lunchplank)} p.p.</dd></div>
         <div><dt>Bestellen</dt><dd>Eten en drinken bestel je via een QR-code aan tafel</dd></div>

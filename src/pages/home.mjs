@@ -43,7 +43,6 @@ export default function home(ctx) {
         ${reserveerKnop(ctx, { bron: 'home-held' })}
         <a class="knop knop--rand" href="/menukaart/">Bekijk de menukaart</a>
       </div>
-      <p class="status held__status" data-status="zaak" hidden></p>
     </div>
     <div class="held__beeld">
       ${picture('interieur-bar', { klasse: 'foto foto--43 held__foto', sizes: '(min-width: 64rem) 36rem, (min-width: 48rem) 48vw, 100vw', laden: 'eager' })}

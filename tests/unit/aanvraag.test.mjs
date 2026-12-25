@@ -46,6 +46,8 @@ test('controleer: aantal, keuze, tijd, telefoon en onbekend soort', () => {
   assert.ok(!controleer({ ...goed, aantal: '25' }, NU).fouten.aantal, '25 mag');
   assert.match(controleer({ ...goed, aantal: '26' }, NU).fouten.aantal, /maximaal 25 personen.*De zaal/);
   assert.match(controleer({ ...goed, soort: 'groep', doel: SOORTEN.groep.doelen[0], aantal: String(SOORTEN.groep.maxPersonen + 1) }, NU).fouten.aantal, /Bel ons/);
+  // Een keuze die net van de site is (iemand had de pagina nog open), gaat gewoon door
+  for (const doel of SOORTEN.groep.oudeDoelen) assert.deepEqual(controleer({ ...goed, soort: 'groep', doel }, NU).fouten, {});
   assert.ok(controleer({ ...goed, aantal: '2.5' }, NU).fouten.aantal);
   assert.ok(controleer({ ...goed, doel: 'Iets wat niet in de lijst staat' }, NU).fouten.doel);
   assert.ok(controleer({ ...goed, tijd: '25:00' }, NU).fouten.tijd);

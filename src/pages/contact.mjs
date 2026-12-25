@@ -24,7 +24,7 @@ ${feest}
       <h2 class="kop-3">Adres</h2>
       <address class="contact__adres">${esc(s.adres.straat)}<br>${esc(s.adres.postcode)} ${esc(s.adres.plaats)}</address>
       <div class="knoppen"><a class="knop" href="${esc(s.routeUrl)}" rel="noopener">${icoon('route')}Route plannen</a></div>
-      <p class="klein">${esc(s.bereikbaarheid.tekstZaak)} Alleen De Kluis in de kelder is via een trap bereikbaar.</p>
+      <p class="klein">De zaak en de zaal zijn bereikbaar met een rolstoel. De Kluis in de kelder niet: daar kom je alleen met de trap.</p>
       <h2 class="kop-3 contact__kop2">Bellen of mailen</h2>
       <p class="contact__groot"><a class="titellink" href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a></p>
       <p class="contact__groot contact__groot--mail"><a class="titellink" href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>

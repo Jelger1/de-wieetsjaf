@@ -641,7 +641,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.goto('/groepen/');
     await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
     await page.locator('#bedrijven').getByRole('link', { name: 'Vraag de mogelijkheden aan' }).click();
-    await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of kerstborrel' })).toBeChecked();
+    await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of borrel' })).toBeChecked();
     await expect(page.locator('#gr-datum')).toBeFocused();
     for (const pad of ['/de-kluis/', '/de-zaal/']) {
       await page.goto(pad);
@@ -669,7 +669,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
   test('aanvraag-server: controleert invoer, stelt beide mails op en negeert spam', async ({ request }) => {
     test.skip(test.info().project.name !== 'chromium', 'servertest: eenmaal is genoeg');
     const post = (data) => request.post('/api/aanvraag', { data });
-    const goed = { soort: 'groep', naam: 'Anouk Bos', email: 'anouk@voorbeeld.nl', datum: '2027-04-01', tijd: '18:30', aantal: '20', doel: 'Bedrijfsfeest of kerstborrel', wensen: 'Één tafel graag <b>XQZ-vrij</b>', website: '' };
+    const goed = { soort: 'groep', naam: 'Anouk Bos', email: 'anouk@voorbeeld.nl', datum: '2027-04-01', tijd: '18:30', aantal: '20', doel: 'Bedrijfsfeest of borrel', wensen: 'Één tafel graag <b>XQZ-vrij</b>', website: '' };
     const fout = await post({ ...goed, email: 'geen-adres', aantal: '0' });
     expect(fout.status()).toBe(422);
     expect(Object.keys((await fout.json()).fouten).sort()).toEqual(['aantal', 'email']);

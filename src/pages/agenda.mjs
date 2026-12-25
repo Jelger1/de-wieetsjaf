@@ -1,6 +1,6 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon, tijdMetPunt } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
-import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
+import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
@@ -42,7 +42,7 @@ ${nieuwsbriefBlok(ctx, { id: 'nb-agenda', lead: `Hoor als eerste over nieuwe eve
   return pagina(ctx, {
     pad: '/agenda/',
     titel: 'Agenda & evenementen in Kerkrade',
-    omschrijving: `Evenementen bij Dé Wieëtsjaf in Kerkrade: ${bm ? 'Beermonday elke eerste maandag van de maand, ' : ''}proeverijen, kerstdiner en carnavalsontbijt. Bekijk de agenda.`,
+    omschrijving: `Evenementen bij Dé Wieëtsjaf in Kerkrade: ${bm ? 'Beermonday op elke eerste maandag van de maand, ' : ''}High Wine, proeverijen en feestdagen. Bekijk de agenda.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...lijst.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],
     bodyKlasse: 'pagina-agenda',
@@ -141,7 +141,7 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: 'Elke eerste maandag van de maand 
       <dl class="feiten">
         <div><dt>Aanmelden</dt><dd>Hoeft niet, je loopt gewoon binnen</dd></div>
         <div><dt>Je krijgt</dt><dd>2 proefglazen${bm.gratis ? ', gratis' : ''}</dd></div>
-        <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke, maken we vooraf bekend op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
+        <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke het is, lees je vooraf op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
       </dl>
       ${daarna.length ? html`<h2 class="kop-3">Daarna</h2>
       <ul class="datalijst datalijst--licht" data-terugkerend-lijst="beermonday">${daarna.map((x) => `<li data-datum="${x}"><span data-bm="datum">${esc(fmtDatum(x))}</span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[x] || '')}</span></li>`)}</ul>` : ''}
@@ -175,7 +175,7 @@ ${beermondayVideos(bm.videos)}
       html: pagina(ctx, {
         pad: `/agenda/${e.id}/`,
         actief: '/agenda/',
-        titel: passendeTitel(e.titel, datumBlokTekst(e.start)),
+        titel: passendeTitel(e.titel, dagenTekst(e)),
         omschrijving: passendeOmschrijving(`${e.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, e.kort),
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(e.bevestigd ? [evenementJsonLd(ctx, e)] : [])],
         ogType: 'article',

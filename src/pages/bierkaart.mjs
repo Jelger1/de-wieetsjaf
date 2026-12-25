@@ -52,7 +52,7 @@ export default function bierkaart(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Bierkaart',
-    lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de walk-in fridge liggen er nog eens ${esc(a.bieren)} op fles. Hieronder zie je wat er nu op de kaart staat.`,
+    lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de walk-in fridge liggen er nog eens ${esc(a.bieren)} op fles. ${heeftLijst ? 'Hieronder zie je wat er nu op de kaart staat.' : 'Met de knop hieronder open je de actuele kaart.'}`,
     kruimel,
     extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#actueel">Nu op de kaart</a></li><li><a href="#sanctus">Sanctus, ons eigen bier</a></li><li><a href="#wijn">Wijn</a></li><li><a href="/walk-in-fridge/">De walk-in fridge</a></li></ul></nav>',
   })}
@@ -74,7 +74,7 @@ ${paginakop(ctx, {
     <div class="bierlijst" data-bierkaart>${heeftLijst ? bierLijstStatisch(ctx) : `<noscript>${bierLijstStatisch(ctx)}</noscript>`}</div>
     <div class="bierembed${heeftLijst ? '"' : ' alleen-js"'} data-bierembed${heeftLijst ? ' hidden' : ''}>
       <div class="kader">
-        <p>Onze actuele tap- en flessenlijst staat bij Untappd. Met de knop laad je hem hier op de pagina; Untappd ziet dan dat de kaart bekeken is. Liever niet? <a href="${esc(b.venueUrl)}" rel="noopener">Open ons aanbod op Untappd</a>.</p>
+        <p>Onze actuele tap- en flessenlijst staat bij Untappd. Met de knop open je hem hier op de pagina. Untappd ziet dan dat iemand de kaart bekijkt. Je kunt hem ook <a href="${esc(b.venueUrl)}" rel="noopener">op de site van Untappd</a> bekijken.</p>
         <p style="margin-top:var(--s-4)"><button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button></p>
       </div>
       <div class="bierembed__houder" data-bierembed-houder></div>

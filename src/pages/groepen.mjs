@@ -4,11 +4,11 @@ import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 import { groepsplekken } from '../templates/componenten.mjs';
 
 const VERENIGINGEN = [
-  'Kirchroatsjer Vasteloavends Verain (KVV 1936)', 'Koninklijk Kerkraads Mannenkoor St. Lambertus', 'Sjun Jek', 'De Jekke Sjuppe',
-  'Slavisch Byzantijns Koor Sobornost', 'Katholieke Vrouwengilde', 'Zangkoor St. Caecilia', 'Schuttersbroederschap St. Sebastianus 1617 Kerkrade',
-  'Elektronische Dartvereniging De Wieëtsjaf', 'Kirchroadsjer Dialectverain', 'De Unie Kerkrade', 'Damescomité St. Lambertus',
-  'Miranda Carnavals Verain (MCV)', 'ViaViella Kinderopvang', 'FNV', 'Blauw Wiess', 'VVE Beheer Willems',
-  'Diverse Verenigingen van Eigenaren', 'E.K.H. Goudwinde', 'CDAJ',
+  'Kirchröatsjer Vasteloavends Verain (KVV 1936)', 'Koninklijk Kerkraads Mannenkoor St. Lambertus', 'Sjun Jek', 'De Jekke Sjuppe',
+  'Slavisch Byzantijns Koor Sobornost', 'Katholiek Vrouwengilde', 'Zangkoor St. Caecilia', 'Schuttersbroederschap St. Sebastianus 1617 Kerkrade',
+  'Elektronische Dartvereniging De Wieëtsjaf', 'Dialekverain Kirchröadsjer Plat', 'De Unie Kerkrade', 'Damescomité St. Lambertus',
+  'Miranda Carnavals Verain (MCV)', 'ViaViela Kinderopvang', 'FNV', 'Blauw Wiess', 'VVE Beheer Willems',
+  'E.K.H. Goudwinde', 'CDJA', 'verschillende verenigingen van eigenaren',
 ];
 
 export default function groepen(ctx) {
@@ -35,9 +35,9 @@ ${paginakop(ctx, {
       <ul>
         <li>Iedere tafel krijgt één rekening. Splitsen? Dan stuurt één persoon een Tikkie.</li>
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
-        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch of via het formulier hieronder, dan kijken we samen wat er kan.</li>
+        <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Zijn jullie met ${s.reserveren.onlineMaxPersonen + 1} of meer? Bel ons, of vraag een plek aan met het formulier hieronder.</li>
       </ul>
-      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een kerstborrel met het team kan ook. <a href="#aanvragen" data-kies-doel="Bedrijfsfeest of kerstborrel">Vraag de mogelijkheden aan</a>.</p>
+      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een borrel met het team kan ook. <a href="#aanvragen" data-kies-doel="Bedrijfsfeest of borrel">Vraag de mogelijkheden aan</a>.</p>
       <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a></div>
     </div>
     ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}

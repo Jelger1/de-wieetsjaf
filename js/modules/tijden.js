@@ -36,27 +36,31 @@ export function tijdenVoor(data, soort, iso, dag) {
   return { tijden: data[soort]?.[dag] ?? null, label: null };
 }
 
-/** Geeft status: { open, tekst } voor 'zaak' of 'keuken'. */
+/** Geeft status: { open, tekst } voor 'zaak' of 'keuken'. Is de zaak dicht voor vandaag, dan ook 'straks': 'morgen open vanaf 11.00 uur'. */
 export function status(data, soort = 'zaak', datum = new Date()) {
   const nu = nuInKerkrade(datum);
   const { tijden, label, toelichting } = tijdenVoor(data, soort, nu.iso, nu.dag);
   const erbij = soort === 'zaak' && toelichting ? toelichting : '';
-  if (tijden && (!tijden[0] || !tijden[1])) return statusOpenGrens(nu, tijden, label, erbij, soort === 'zaak' ? weerOpen(data, nu.iso) : '');
-  if (!tijden) return { open: false, vandaag: null, label, tekst: soort === 'zaak' ? `Vandaag gesloten${weerOpen(data, nu.iso)}` : 'Keuken vandaag gesloten' };
+  const straks = soort === 'zaak' ? weerOpen(data, nu.iso) : '';
+  if (tijden && (!tijden[0] || !tijden[1])) return statusOpenGrens(nu, tijden, label, erbij, straks);
+  if (!tijden) return { open: false, vandaag: null, label, straks, tekst: soort === 'zaak' ? metStraks('Vandaag gesloten', straks) : 'Keuken vandaag gesloten' };
   const open = naarMinuten(tijden[0]);
   let dicht = naarMinuten(tijden[1]);
   if (dicht <= open) dicht += 24 * 60; // over middernacht
   const isOpen = nu.minuten >= open && nu.minuten < dicht;
   const sluit = tijden[1] === '00:00' ? 'middernacht' : `${fmtTijd(tijden[1])} uur`;
   const met = erbij ? `, ${erbij}` : '';
+  const voorbij = !isOpen && nu.minuten >= open;
   let tekst;
   if (isOpen) tekst = soort === 'zaak' ? `Nu open tot ${sluit}${met}` : `Keuken open tot ${fmtTijd(tijden[1])} uur`;
   else if (nu.minuten < open) tekst = soort === 'zaak' ? `Vandaag open vanaf ${fmtTijd(tijden[0])} uur${met}` : `Keuken vandaag vanaf ${fmtTijd(tijden[0])} uur`;
-  else tekst = soort === 'zaak' ? `Nu gesloten${weerOpen(data, nu.iso)}` : 'Keuken is gesloten';
-  return { open: isOpen, vandaag: tijden, label, tekst };
+  else tekst = soort === 'zaak' ? metStraks('Nu gesloten', straks) : 'Keuken is gesloten';
+  return { open: isOpen, vandaag: tijden, label, tekst, ...(voorbij ? { straks } : {}) };
 }
 
-// Wie voor een dichte deur staat, wil weten wanneer die weer opengaat: ', morgen open vanaf 11.00 uur'
+const metStraks = (tekst, straks) => (straks ? `${tekst}, ${straks}` : tekst);
+
+// Wie voor een dichte deur staat, wil weten wanneer die weer opengaat: 'morgen open vanaf 11.00 uur'
 function weerOpen(data, iso) {
   for (let n = 1; n <= 7; n++) {
     const d = new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5);
@@ -64,7 +68,7 @@ function weerOpen(data, iso) {
     const { tijden, toelichting } = tijdenVoor(data, 'zaak', d.toISOString().slice(0, 10), dag);
     if (!tijden) continue;
     const [open, erbij] = fmtOpen(tijden[0] ? [tijden[0], null] : tijden, toelichting || '');
-    return `, ${n === 1 ? 'morgen' : DAGNAMEN[dag].toLowerCase()} ${open.toLowerCase()}${erbij}`;
+    return `${n === 1 ? 'morgen' : DAGNAMEN[dag].toLowerCase()} ${open.toLowerCase()}${erbij}`;
   }
   return '';
 }
@@ -72,7 +76,7 @@ function weerOpen(data, iso) {
 // Afwijkende dag met een onbekende grens: zeg alleen wat zeker is. 'open' is null als we niet weten of de deur nu open is.
 function statusOpenGrens(nu, tijden, label, erbij, straks) {
   const [van, tot] = tijden;
-  if (tot && nu.minuten >= naarMinuten(tot)) return { open: false, vandaag: tijden, label, tekst: `Nu gesloten${straks}` };
+  if (tot && nu.minuten >= naarMinuten(tot)) return { open: false, vandaag: tijden, label, straks, tekst: metStraks('Nu gesloten', straks) };
   const wanneer = van ? ` vanaf ${fmtTijd(van)} uur` : tot ? ` tot ${fmtTijd(tot)} uur` : '';
   return { open: null, vandaag: tijden, label, tekst: `Vandaag open${wanneer}${erbij ? `${wanneer ? ',' : ''} ${erbij}` : ''}` };
 }

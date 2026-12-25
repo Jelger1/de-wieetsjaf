@@ -2,6 +2,8 @@
 import { status, nuInKerkrade, tijdenVoor, fmtBereik, fmtTijd, naarMinuten } from './tijden.js';
 import { vulMetPunten } from '../lib/punt.js';
 
+const hoofdletter = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export function initOpeningsstatus(config) {
   const data = config?.tijden;
   if (!data) return;
@@ -29,10 +31,14 @@ export function initOpeningsstatus(config) {
   document.querySelectorAll('[data-vandaag]').forEach((el) => {
     const soort = el.dataset.vandaag;
     const { tijden, label, toelichting, afwijkend } = tijdenVoor(data, soort, nu.iso, nu.dag);
+    // Dicht voor vandaag? Dan telt alleen nog wanneer de deur weer opengaat (op een feestdag met de naam van die dag ervoor).
+    if (soort === 'keuken' && zaak.straks) {
+      el.textContent = zaak.vandaag ? `Nu gesloten, ${zaak.straks}` : [label, zaak.straks].filter(Boolean).map(hoofdletter).join('. ');
+      return;
+    }
     // Feestdag: onder de tijd van de zaak staat dan waarvoor we open zijn, of welke dag het is
     if (afwijkend && soort === 'keuken' && !tijden) {
-      const uitleg = toelichting || label || '';
-      el.textContent = uitleg.charAt(0).toUpperCase() + uitleg.slice(1);
+      el.textContent = hoofdletter(toelichting || label || '');
       return;
     }
     // 'Vandaag' staat er al boven

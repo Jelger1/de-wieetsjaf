@@ -1,5 +1,5 @@
 import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, eigenReservering } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
 import { naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
 import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
 import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
@@ -101,7 +101,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: `Speciale menu’s en uitjes, v
   return pagina(ctx, {
     pad: '/arrangementen/',
     titel: 'Arrangementen: seizoensmenu’s en High Wine',
-    omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: ${lijst.map((x) => x.titel).join(', ') || 'speciale menu’s'}, plus ${ctx.beermonday ? 'Beermonday en ' : ''}High Wine op vaste data.`.slice(0, 158),
+    omschrijving: `Arrangementen bij Dé Wieëtsjaf in Kerkrade: speciale menu’s, High Wine${ctx.beermonday ? ' en Beermonday' : ' en meer'}. Bekijk wat er nu loopt en hoe je reserveert.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-arrangementen',
@@ -191,7 +191,7 @@ ${a.plank ? html`
         pad: `/arrangementen/${a.id}/`,
         actief: '/arrangementen/',
         titel: isGondel ? 'Alpine Gondel: borrelen of dineren in Kerkrade' : passendeTitel(a.titel, a.ondertitel, `${a.titel} in Kerkrade`),
-        omschrijving: `${a.kort}`.slice(0, 158),
+        omschrijving: passendeOmschrijving(`${a.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, a.kort),
         inhoud,
         jsonld: [kruimelJsonLd(ctx, kruimel)],
         ogBeeld: isGondel ? '/assets/og/og-gondel.jpg' : undefined,

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, naarSite, nieuwItem, splitsNotitie } from '../../js/lib/agenda-regels.js';
+import { dagenTekst } from '../../src/templates/componenten.mjs';
 
 test('datumregel: één dag, twee dagen, meerdere dagen, over maand- en jaargrens', () => {
   assert.equal(maakDatumTekst({ datum: '2027-03-06', tijd: '20:00' }), 'Zaterdag 6 maart 2027, aanvang 20.00 uur');
@@ -90,4 +91,13 @@ test('controle: extra reserveerknoppen en eigen lijstje', () => {
   assert.equal(goed.fouten.diensten, undefined);
   assert.match(controleer({ ...basis, feiten: [['Wijnen', '']] }).fouten.feiten, /beide vakjes/);
   assert.equal(controleer({ ...basis, feiten: [['', ''], ['Wijnen', '6']] }).fouten.feiten, undefined);
+});
+
+test('titel van een evenement noemt alle dagen, niet alleen de eerste', () => {
+  assert.equal(dagenTekst({ start: '2027-03-06T20:00', eind: '2027-03-07T15:30' }), '6 en 7 maart 2027');
+  assert.equal(dagenTekst({ start: '2026-12-25', eind: '2026-12-26' }), '25 en 26 december 2026');
+  assert.equal(dagenTekst({ start: '2027-02-27', eind: '2027-03-01' }), '27 februari t/m 1 maart 2027');
+  assert.equal(dagenTekst({ start: '2027-02-06T20:00', eind: '2027-02-07T01:00' }), 'zaterdag 6 februari'); // na middernacht: dezelfde avond
+  assert.equal(dagenTekst({ start: '2027-02-06T20:00', eind: '2027-02-06T23:00' }), 'zaterdag 6 februari');
+  assert.equal(dagenTekst({ start: '2027-02-06', eind: '2027-02-08', eindOnbekend: true }), 'zaterdag 6 februari');
 });

@@ -6,14 +6,14 @@ export default function cadeaukaart(ctx) {
   const s = ctx.site;
   const c = s.cadeaukaart;
   const inhoud = html`
-${paginakop(ctx, { titel: 'Cadeaukaart', lead: 'Geef een avond bij Dé Wieëtsjaf cadeau: voor een lunch, diner of een rondje speciaalbier uit de walk-in fridge.', kruimel })}
+${paginakop(ctx, { titel: 'Cadeaukaart', lead: 'Geef een cadeaukaart van Dé Wieëtsjaf: voor een lunch, een diner of een speciaalbier uit de walk-in fridge.', kruimel })}
 <section class="sectie">
   <div class="container raster-7-5">
     <div class="stapel">
       ${c.shopUrl ? `<p><a class="knop" href="${esc(c.shopUrl)}" rel="noopener">Bestel een cadeaukaart</a></p>` : `<p class="lead">Een cadeaukaart koop je bij ons in de zaak, aan de Markt in Kerkrade. Vragen? Mail naar <a href="mailto:${esc(s.email)}?subject=${encodeURIComponent('Cadeaukaart')}">${esc(s.email)}</a>.</p>`}
       <div class="kader">
         <p class="kader__kop">Saldo bekijken</p>
-        <p>Benieuwd hoeveel er nog op je cadeaukaart staat? Check het saldo via de saldochecker van onze kaartleverancier.</p>
+        <p>Benieuwd hoeveel er nog op je cadeaukaart staat? Dat zie je op de site van onze kaartleverancier.</p>
         <p style="margin-top:var(--s-3)"><a class="knop knop--rand" href="${esc(c.saldoUrl)}" rel="noopener">Saldo checken</a></p>
       </div>
       <p>Betalen met je cadeaukaart? Vertel het ons vóór het afrekenen.</p>
@@ -29,7 +29,7 @@ ${paginakop(ctx, { titel: 'Cadeaukaart', lead: 'Geef een avond bij Dé Wieëtsja
   return pagina(ctx, {
     pad: '/cadeaukaart/',
     titel: 'Cadeaukaart en saldo',
-    omschrijving: 'Geef een cadeaukaart van Dé Wieëtsjaf in Kerkrade cadeau en check het saldo van je kaart.',
+    omschrijving: 'Een cadeaukaart van Dé Wieëtsjaf koop je in de zaak, aan de Markt in Kerkrade. Check hier hoeveel er nog op je kaart staat.',
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
   });
