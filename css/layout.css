@@ -92,14 +92,15 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .hoofdnav__lijst .submenu a:hover { background: var(--c-paneel); }
 .submenu__uitleg { font-weight: 400; color: var(--c-inkt); }
 .submenu a[aria-current="page"] .submenu__naam { text-decoration: underline; text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-@media (max-width: 64rem) { .submenu { display: none; } }
+@media (max-width: 68.75rem) { .submenu { display: none; } }
 .hoofdnav__lijst a[aria-current="page"], .hoofdnav__lijst a[aria-current="true"] { border-bottom-color: var(--c-goud); color: var(--c-bosgroen); }
 .site-kop__acties { display: flex; align-items: center; gap: var(--s-3); }
-@media (min-width: 64.01rem) and (max-width: 80rem) { .hoofdnav__lijst { column-gap: var(--s-4); } .site-kop__binnen { gap: var(--s-4); } }
+@media (min-width: 68.76rem) and (max-width: 80rem) { .hoofdnav__lijst { column-gap: var(--s-4); } .site-kop__binnen { gap: var(--s-4); } }
 .navknop { display: none; }
 
-/* Zonder JavaScript: navigatie blijft gewoon zichtbaar (onder het logo) */
-@media (max-width: 64rem) {
+/* Tot 1100 px (telefoon en tablet) een menuknop en de balk onderin: smaller past het hele menu niet op één regel.
+   Zonder JavaScript blijft de navigatie gewoon zichtbaar, onder het logo. */
+@media (max-width: 68.75rem) {
   .site-kop__binnen { flex-wrap: wrap; row-gap: 0; }
   .hoofdnav { margin-left: 0; width: 100%; padding-bottom: var(--s-3); }
   .site-kop__acties .knop--reserveer { display: none; }
@@ -174,7 +175,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 
 /* ----------------------------------------------- Mobiele actiebalk ---- */
 .actiebalk { display: none; }
-@media (max-width: 64rem) {
+@media (max-width: 68.75rem) {
   .actiebalk {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     display: grid; grid-template-columns: 1fr 1fr 1.4fr;
@@ -200,7 +201,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 /* Desktop: Reserveer-knop rechtsonder zodra je voorbij de bovenkant bent gescrold (js/modules/zwevend.js).
    Hij schuift vanaf de onderrand binnen (ease-out) en gaat sneller weer weg (ease-in). */
 .zwevend-reserveer { display: none; }
-@media (min-width: 64.0625rem) {
+@media (min-width: 68.76rem) {
   .zwevend-reserveer {
     display: block; position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem); z-index: 25;
     opacity: 0; visibility: hidden; transform: translateY(0.75rem); pointer-events: none;

@@ -78,7 +78,7 @@ export function initNavigatie() {
   paneel.addEventListener('click', klik);
   kop.addEventListener('click', klik);
   addEventListener('pagehide', () => { gekozen?.classList.remove('is-gekozen'); if (isOpen()) sluit({ focus: false, animatie: false }); });
-  matchMedia('(min-width: 64.0625rem)').addEventListener('change', (e) => { if (e.matches && isOpen()) sluit({ focus: false }); });
+  matchMedia('(min-width: 68.76rem)').addEventListener('change', (e) => { if (e.matches && isOpen()) sluit({ focus: false }); });
 }
 
 /**

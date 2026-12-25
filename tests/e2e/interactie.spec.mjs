@@ -233,6 +233,29 @@ test.describe('navigatie', () => {
     await expect(page).toHaveURL(/\/de-kluis\/$/);
   });
 
+  test('hoofdmenu past altijd op één regel; op telefoon en tablet staat er een menuknop', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'we proberen hier zelf alle breedtes');
+    await blokkeerExtern(page);
+    await page.goto('/menukaart/');
+    const onderdelen = page.locator('#hoofdnav .hoofdnav__lijst > li');
+    for (const breedte of [1101, 1180, 1280, 1281, 1440]) {
+      await page.setViewportSize({ width: breedte, height: 800 });
+      const regels = await onderdelen.evaluateAll((li) => new Set(li.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+      expect(regels, `regels bij ${breedte} px`).toBe(1);
+    }
+    // Een iPad in de breedte krijgt de menuknop en de balk onderin
+    await page.setViewportSize({ width: 1080, height: 810 });
+    await expect(page.locator('#hoofdnav')).toBeHidden();
+    await expect(page.locator('.navknop')).toBeVisible();
+    await expect(page.locator('.actiebalk')).toBeVisible();
+    // Over ons vind je meteen in het menu
+    await page.locator('.navknop').click();
+    await page.locator('#navpaneel').getByRole('link', { name: 'Over ons' }).click();
+    await expect(page).toHaveURL(/\/over-ons\/$/);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator('#hoofdnav').getByRole('link', { name: 'Over ons' })).toHaveAttribute('aria-current', 'page');
+  });
+
   test('zonder JavaScript is de navigatie zichtbaar', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();

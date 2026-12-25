@@ -14,17 +14,19 @@ Home
 ├── Agenda                 ── /agenda/beermonday/, /agenda/<evenement>/
 ├── Arrangementen ▾        ── wat er nu loopt (gondel, kerstmenu, wildmenu …) + High Wine
 ├── Groepen ▾              ── In de zaak (/groepen/#in-de-zaak) · De zaal (/de-zaal/) · De Kluis (/de-kluis/)
+├── Over ons               (verhaal, foto's, wandelen, nieuwsbrief)
 ├── Contact
 ├── Reserveren (knop)
-└── Tweede lijn (mobiel menu + voet): Over ons · Beermonday · Cadeaukaart · Wandelen · Nieuwsbrief · Privacy · Cookies · Toegankelijkheid · Voorwaarden
+└── Tweede lijn (mobiel menu + voet): Beermonday · Cadeaukaart · Wandelen · Nieuwsbrief · Privacy · Cookies · Toegankelijkheid · Voorwaarden
 ```
 
-Zeven hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er twee een lijstje eronder:
+Acht hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er twee een lijstje eronder:
 - **Groepen**: iemand met een gezelschap weet vaak nog niet of het de zaak, de zaal of De Kluis wordt. Daarom staan die drie bij elkaar in het menu, en vergelijkt `/groepen/` ze op personen, prijs en rolstoel. De zaal kreeg een eigen pagina met een eigen aanvraagformulier (stond eerst halverwege `/groepen/`).
 - **Arrangementen**: het lijstje vult zich uit `data/arrangementen.json`, dus een afgelopen menu verdwijnt vanzelf.
 - De naam zelf blijft altijd een gewone link; het pijltje ernaast opent het lijstje (ook met toetsenbord, Escape sluit). Op de telefoon staan de onderdelen meteen open in het menu: geen extra tik.
 - **Walk-in fridge** is een hoofdonderdeel: dat heeft alleen Dé Wieëtsjaf.
-- **Over ons** staat in de tweede lijn: minder gezocht, en via home en de voet direct bereikbaar.
+- **Over ons** staat sinds 25-12-2026 weer in het hoofdmenu. Alleen in de voet was te verstopt: de opdrachtgever vond hem zelf niet terug.
+- Acht onderdelen passen vanaf 1101 px op één regel. Tot en met 1100 px (ook een iPad in de breedte) staan er een menuknop en de balk onderin. Komt er een onderdeel bij, pas dan ook die grens aan (68,75rem in `css/layout.css` en `js/modules/navigatie.js`); een test bewaakt dat het menu niet over twee regels loopt.
 - **High Wine** kreeg een eigen pagina die zich vult zodra er een editie in de agenda staat.
 
 ## De negen bezoekersvragen
