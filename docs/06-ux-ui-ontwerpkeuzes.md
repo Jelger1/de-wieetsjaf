@@ -103,7 +103,7 @@ Een browser die een overgang niet kent (Firefox), opent de pagina gewoon.
 
 ## Eén keer zeggen
 
-Bij elk onderdeel één plek die het vertelt; de rest verwijst. Datum en titel van een evenement staan niet meer dubbel, tijden staan op Contact in één tabel met één zin over de keuken, en de vergelijking van de drie groepsplekken staat alleen op `/groepen/`.
+Bij elk onderdeel één plek die het vertelt; de rest verwijst. Datum en titel van een evenement staan niet meer dubbel, tijden staan op Contact in één tabel met één zin over de keuken, en de vergelijking van de drie groepsplekken staat alleen op `/groepen/`. Op de homepage staan de tijden van vandaag op een telefoon alleen in de regel onder de eerste foto, op een breed scherm alleen in de groene band. Het bolletje ervoor: groen is nu open, goud is vandaag nog open, rood is dicht.
 
 In de nakijkronde van 25-12-2026 (avond) gingen er daarom ook af: de lege pagina `/voorwaarden/` (de voet linkt meteen naar de voorwaarden van het loyaltyprogramma), het tweede nieuwsbriefformulier op Over ons (er is er nog één, onder de agenda), het grote Beermondayblok in de agenda (Beermonday staat er gewoon als datum en heeft een eigen pagina), het blok over de tap op de fridge-pagina, ‘Waar groepen De Kluis voor boeken’ op De Kluis de leeftijdsgrens als losse zin naast het NIX18-logo, en de zwevende reserveerknop op de computer (de kop met ‘Reserveer’ blijft daar nu gewoon staan). Op een telefoon herhaalt de voet het menu niet: alleen wat niet in het menu staat, het adres en de tijden.
 

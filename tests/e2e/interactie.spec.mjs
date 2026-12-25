@@ -719,7 +719,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.goto('/groepen/');
     await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
     await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of borrel' })).toBeVisible();
-    await page.locator('main').getByRole('link', { name: 'Vraag de zaal aan' }).click();
+    await page.locator('#verenigingen').getByRole('link', { name: 'Vraag de zaal aan' }).click();
     await expect(page).toHaveURL(/\/de-zaal\/#aanvragen$/);
     await expect(page.locator('#aanvragen')).toContainText('Elke week of maand? Kies de eerste datum en zet de rest bij Wensen.');
     for (const pad of ['/de-kluis/', '/de-zaal/']) {

@@ -170,6 +170,8 @@ De hele site is nog twee keer met een frisse blik nagelopen (telefoon, computer,
 | Het formulier op Groepen zei niet voor welke plek het is | De titel zegt ‘in de zaak’, met links naar de zaal en De Kluis |
 | Na een sprong stond er nog een strook van het vorige stuk boven | Je landt precies op het stuk |
 | ‘Walk-in’ en ‘e-mailadres’ braken soms af na het streepje | Ze blijven heel |
+| Op de telefoon stonden de tijden van vandaag twee keer kort onder elkaar | Eén regel onder de eerste foto, met de keuken erbij. De groene band toont daar alleen adres en telefoon |
+| ‘Kopieer je aanvraag’ (als versturen niet lukt) deed niets als het klembord even bezet was | Kopieert dan via de selectie, en de knop zegt ‘Gekopieerd’ |
 
 Ook weg: de zwevende reserveerknop op de computer. De kop met het menu en ‘Reserveer’ blijft daar nu staan.
 

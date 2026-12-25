@@ -124,11 +124,18 @@ function init(form) {
   });
 
   mislukt.querySelector('[data-aanvraag-kopieer]').addEventListener('click', async (e) => {
+    const knop = e.currentTarget; // na het wachten hieronder is currentTarget leeg
     const veld = mislukt.querySelector('[data-aanvraag-tekst]');
-    try { await navigator.clipboard.writeText(veld.value); } catch { veld.select(); document.execCommand?.('copy'); }
     const melding = mislukt.querySelector('[data-aanvraag-gekopieerd]');
+    // Het klembord kan geweigerd worden of even bezet zijn (Windows). Dan niet blijven wachten, maar kopiëren via de selectie.
+    let gelukt = await Promise.race([
+      navigator.clipboard?.writeText(veld.value).then(() => true, () => false),
+      new Promise((klaar) => setTimeout(klaar, 800, false)),
+    ]);
+    if (!gelukt) { veld.select(); gelukt = document.execCommand?.('copy'); }
+    if (gelukt) knop.textContent = 'Gekopieerd ✓';
+    else melding.textContent = 'Kopiëren lukt hier niet. De tekst is geselecteerd, dus je kunt hem zelf kopiëren.';
     melding.hidden = false;
-    e.currentTarget.textContent = 'Gekopieerd ✓';
   });
 
   mislukt.querySelector('[data-aanvraag-opnieuw]').addEventListener('click', () => {

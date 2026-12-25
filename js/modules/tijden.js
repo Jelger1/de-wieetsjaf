@@ -53,7 +53,7 @@ export function status(data, soort = 'zaak', datum = new Date()) {
   const voorbij = !isOpen && nu.minuten >= open;
   let tekst;
   if (isOpen) tekst = soort === 'zaak' ? `Nu open tot ${sluit}${met}` : `Keuken open tot ${fmtTijd(tijden[1])} uur`;
-  else if (nu.minuten < open) tekst = soort === 'zaak' ? `Vandaag open vanaf ${fmtTijd(tijden[0])} uur${met}` : `Keuken vandaag vanaf ${fmtTijd(tijden[0])} uur`;
+  else if (nu.minuten < open) tekst = soort === 'zaak' ? `Vandaag open van ${fmtTijd(tijden[0])}${sluit === 'middernacht' ? ' uur' : ''} tot ${sluit}${met}` : `Keuken vandaag vanaf ${fmtTijd(tijden[0])} uur`;
   else tekst = soort === 'zaak' ? metStraks('Nu gesloten', straks) : 'Keuken is gesloten';
   return { open: isOpen, vandaag: tijden, label, tekst, ...(voorbij ? { straks } : {}) };
 }

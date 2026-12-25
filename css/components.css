@@ -195,9 +195,11 @@
 
 /* ---------------------------------------------------------- Status-regel */
 .js .status[hidden] { display: inline-flex !important; visibility: hidden; }
-.status { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; font-size: var(--fs-sm); }
-.status::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--c-salie); flex: none; }
+/* Het bolletje staat naast de eerste regel, ook als de tekst over twee regels loopt */
+.status { display: inline-flex; align-items: flex-start; gap: var(--s-2); font-weight: 600; font-size: var(--fs-sm); }
+.status::before { content: ""; width: 0.6rem; height: 0.6rem; margin-top: 0.45em; margin-top: calc((1lh - 0.6rem) / 2); border-radius: 50%; background: var(--c-salie); flex: none; }
 .status[data-open="true"]::before { background: #3f9c5a; box-shadow: 0 0 0 3px rgb(63 156 90 / 0.25); }
+.status[data-open="straks"]::before { background: var(--c-goud); } /* vandaag nog open */
 .status[data-open="false"]::before { background: #a8564a; }
 
 /* ------------------------------------------------------- Openingstijden */

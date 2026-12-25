@@ -57,7 +57,9 @@ test('dicht: dan staat erbij wanneer we weer opengaan', () => {
   assert.equal(op('2027-01-05T22:30:00Z'), 'Nu gesloten, morgen open vanaf 11.00 uur'); // dinsdag 23.30
   assert.equal(op('2027-01-03T21:30:00Z'), 'Nu gesloten, morgen open vanaf 12.00 uur'); // zondag 22.30, maandag later open
   assert.equal(op('2026-12-30T22:30:00Z'), 'Nu gesloten, vrijdag open vanaf 17.00 uur, met live muziek'); // oudejaarsdag dicht
-  assert.equal(op('2027-01-05T09:00:00Z'), 'Vandaag open vanaf 11.00 uur'); // voor openingstijd: niets extra
+  // Voor openingstijd: van wanneer tot wanneer
+  assert.equal(op('2027-01-05T09:00:00Z'), 'Vandaag open van 11.00 tot 23.00 uur');
+  assert.equal(op('2027-01-08T08:00:00Z'), 'Vandaag open van 10.00 uur tot middernacht'); // vrijdag
   // 'straks' is er alleen als de deur vandaag niet meer opengaat (de groene band op de homepage gebruikt dat)
   const straks = (t) => status(tijden, 'zaak', new Date(t)).straks;
   assert.equal(straks('2027-01-05T22:30:00Z'), 'morgen open vanaf 11.00 uur'); // na sluitingstijd

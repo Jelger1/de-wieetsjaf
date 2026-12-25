@@ -10,6 +10,7 @@ export function initOpeningsstatus(config) {
   const zaak = status(data, 'zaak');
   const keuken = status(data, 'keuken');
   const nu = nuInKerkrade();
+  const nogDicht = Boolean(zaak.vandaag) && zaak.open === false && !zaak.straks; // vandaag wel open, maar nu nog niet
 
   // De keuken gaat later open en eerder dicht dan de zaak: 'vanaf 11.00 uur', 'tot 20.00 uur' of 'gesloten'
   const keukenTekst = () => {
@@ -22,10 +23,11 @@ export function initOpeningsstatus(config) {
     const s = el.dataset.status === 'keuken' ? keuken : zaak;
     // In een eigen span: dan loopt de regel als gewone tekst door, en breekt hij hooguit bij het puntje
     const regel = document.createElement('span');
-    const erbij = el.dataset.status === 'zaak' && zaak.open && keuken.vandaag ? keukenTekst() : '';
+    // Nog niet open: op de homepage (telefoon) staat dit nergens anders, dus daar ook de keuken van vandaag erbij
+    const erbij = nogDicht && el.classList.contains('held__status') && keuken.vandaag?.every(Boolean) ? `keuken ${fmtBereik(keuken.vandaag)}` : el.dataset.status === 'zaak' && zaak.open && keuken.vandaag ? keukenTekst() : '';
     vulMetPunten(regel, [s.tekst, erbij.replaceAll(' ', '\u00a0')].filter(Boolean));
     el.replaceChildren(regel);
-    el.dataset.open = String(s.open);
+    el.dataset.open = s === zaak && nogDicht ? 'straks' : String(s.open);
     el.hidden = false;
   });
   document.querySelectorAll('[data-vandaag]').forEach((el) => {

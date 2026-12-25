@@ -81,16 +81,26 @@ test('homepage: ook een tik op de foto van de fridge of het seizoensblok brengt 
   }
 });
 
-test('telefoon: onder de eerste foto staat of we open zijn, op een breed scherm staat dat in de band eronder', async ({ page }) => {
+test('de tijden van vandaag staan er één keer: op de telefoon onder de eerste foto, op een breed scherm in de band', async ({ page }) => {
   await page.setViewportSize(TELEFOON);
-  await page.goto('/');
   const status = page.locator('.held__status');
-  await expect(status).toBeVisible();
-  await expect(status).not.toBeEmpty();
-  await expect(status).toBeInViewport();
+  const band = page.locator('.vandaag [data-vandaag="zaak"]');
+  // Woensdag: voor openingstijd, tijdens en na de keuken. De regel zegt dan ook alles wat anders in de band staat.
+  for (const [tijd, tekst, open] of [
+    ['08:30', /^Vandaag open van 11\.00 tot 23\.00 uur\s+keuken\s11\.00\s–\s20\.00\suur$/, 'straks'],
+    ['14:00', /^Nu open tot 23\.00 uur\s+keuken\stot\s20\.00\suur$/, 'true'],
+    ['21:00', /^Nu open tot 23\.00 uur\s+keuken\sgesloten$/, 'true'],
+  ]) {
+    await page.clock.setFixedTime(new Date(`2027-01-13T${tijd}:00+01:00`));
+    await page.goto('/');
+    await expect(status, tijd).toHaveText(tekst);
+    await expect(status, tijd).toHaveAttribute('data-open', open);
+    await expect(status, tijd).toBeInViewport();
+    await expect(band, tijd).toBeHidden();
+  }
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(status).toBeHidden();
-  await expect(page.locator('.vandaag [data-vandaag="zaak"]')).toBeVisible();
+  await expect(band).toBeVisible();
 });
 
 test('telefoon: de voet herhaalt het menu niet, en alles wat er weg is staat in het menu', async ({ page }) => {

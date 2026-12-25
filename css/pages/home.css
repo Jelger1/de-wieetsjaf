@@ -12,7 +12,7 @@
 .held .reeks a { transition: text-decoration-color var(--duur); }
 .held .reeks a:hover { text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
 .held .lead { max-width: 34rem; }
-.held__status { display: none; } /* alleen op de telefoon: op een breed scherm staat de vandaag-band al in beeld */
+.held__status { display: none; } /* alleen op de telefoon: op een breed scherm staan de tijden in de vandaag-band */
 
 .held__beeld { position: relative; padding: 0 0 clamp(4rem, 12vw, 6rem) 0; }
 .held__foto { width: 100%; }
@@ -55,9 +55,11 @@
 .vandaag__groot a[href^="tel:"]:hover { text-decoration-color: currentColor; }
 .vandaag .klein { color: rgb(245 230 197 / 0.88); margin-top: var(--s-1); }
 .vandaag .klein a { margin-block: -0.3rem; } /* wel tikruimte, maar de drie onderste regels blijven op één hoogte */
-@media (max-width: 40rem) {
-  .vandaag__raster { grid-template-columns: 1fr 1fr; gap: var(--s-4) var(--s-5); }
-  .vandaag__blok:first-child { grid-column: 1 / -1; }
+/* Telefoon: de tijden van vandaag staan al onder de eerste foto (.held__status). Hier dan alleen adres en telefoon.
+   Het rechter blok sluit onderaan aan, zodat het vrij blijft van het logo op de naad. */
+@media (max-width: 47.99rem) {
+  .vandaag__raster { grid-template-columns: 1fr 1fr; gap: var(--s-4) var(--s-5); align-items: end; }
+  .vandaag__blok:first-child { display: none; }
   .vandaag__groot { font-size: 1.6rem; }
 }
 
