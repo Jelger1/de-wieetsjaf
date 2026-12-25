@@ -233,6 +233,7 @@
 .invoer {
   min-height: 48px; width: 100%; padding: 0.65rem 0.9rem;
   background: #fffdf8; border: 1.5px solid var(--c-olijf); border-radius: var(--r-label);
+  color: var(--c-inkt); /* ook in een donker blok: het veld zelf is altijd licht */
 }
 .invoer:focus-visible { outline-offset: 1px; }
 .zoekveld { position: relative; }

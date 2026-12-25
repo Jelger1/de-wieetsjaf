@@ -44,7 +44,7 @@ test('controleer: datum in het verleden, ongeldige datum, te ver vooruit', () =>
 test('controleer: aantal, keuze, tijd, telefoon en onbekend soort', () => {
   assert.equal(SOORTEN.kluis.maxPersonen, 25, 'De Kluis is voor 25 personen (eigenaar 15-12-2026)');
   assert.ok(!controleer({ ...goed, aantal: '25' }, NU).fouten.aantal, '25 mag');
-  assert.match(controleer({ ...goed, aantal: '26' }, NU).fouten.aantal, /maximaal 25 personen.*Groepen/);
+  assert.match(controleer({ ...goed, aantal: '26' }, NU).fouten.aantal, /maximaal 25 personen.*De zaal/);
   assert.match(controleer({ ...goed, soort: 'groep', doel: SOORTEN.groep.doelen[0], aantal: String(SOORTEN.groep.maxPersonen + 1) }, NU).fouten.aantal, /Bel ons/);
   assert.ok(controleer({ ...goed, aantal: '2.5' }, NU).fouten.aantal);
   assert.ok(controleer({ ...goed, doel: 'Iets wat niet in de lijst staat' }, NU).fouten.doel);
