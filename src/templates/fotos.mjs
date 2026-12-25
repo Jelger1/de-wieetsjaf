@@ -1,9 +1,10 @@
-// Foto's groter bekijken: tik op een foto uit een reeks en hij groeit vanaf zijn plek tot het hele scherm
-// (js/modules/fotos.js). Zo gebruik je het: een element met data-fotos, daarin fotoLink() voor elke foto, één keer
-// fotosKijker() op de pagina en modules: ['fotos']. Zonder JavaScript opent de link gewoon de foto.
+// Foto's groter bekijken: tik op een foto en hij groeit vanaf zijn plek tot het hele scherm (js/modules/fotos.js).
+// Zo gebruik je het: fotoLink('sleutel', …) in plaats van picture('sleutel', …). De paginaschil (layout.mjs) ziet dat en
+// zet de kijker erbij; alle foto's van een pagina vormen samen één reeks. Zonder JavaScript opent de link gewoon de foto.
+// 'link' is een klasse voor de link om de foto, voor als die zelf een plek in het raster heeft.
 import { esc, icoon, picture, beeldPad, beeldAlt } from '../lib/html.mjs';
 
-export const fotoLink = (key, opties = {}) => `<a class="fotolink" href="${beeldPad(key)}" data-foto aria-label="${esc(`Bekijk groter: ${beeldAlt(key)}`)}">${picture(key, opties)}</a>`;
+export const fotoLink = (key, { link = '', ...opties } = {}) => `<a class="fotolink${link ? ` ${link}` : ''}" href="${beeldPad(key)}" data-foto aria-label="${esc(`Bekijk groter: ${opties.alt ?? beeldAlt(key)}`)}">${picture(key, opties)}</a>`;
 
 export const fotosKijker = () => `<template id="fotos-sjabloon">
     <dialog class="fotos donker" aria-label="Foto’s">

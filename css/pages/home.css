@@ -12,6 +12,7 @@
 .held .reeks a { transition: text-decoration-color var(--duur); }
 .held .reeks a:hover { text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
 .held .lead { max-width: 34rem; }
+.held__status { display: none; } /* alleen op de telefoon: op een breed scherm staat de vandaag-band al in beeld */
 
 .held__beeld { position: relative; padding: 0 0 clamp(4rem, 12vw, 6rem) 0; }
 .held__foto { width: 100%; }
@@ -27,21 +28,20 @@
   .held__tekst, .held__beeld { display: contents; }
   .held__foto, .held__foto2 { position: relative; width: auto; max-width: none; justify-self: stretch; margin-inline: calc(-1 * var(--goot)); }
   .held__foto2 {
-    grid-area: 1 / 1; aspect-ratio: auto; height: clamp(22rem, 125vw, 40rem);
+    grid-area: 1 / 1; aspect-ratio: auto; height: clamp(20rem, 106vw, 36rem);
     /* Alleen onderaan gescheurd: bovenaan sluit de foto aan op de menubalk */
     -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 21px) no-repeat, url("/assets/brand/scheur-onder.svg") bottom / 100% 22px no-repeat;
     mask: linear-gradient(#000 0 0) top / 100% calc(100% - 21px) no-repeat, url("/assets/brand/scheur-onder.svg") bottom / 100% 22px no-repeat;
   }
-  .held__foto2 img { object-position: 50% 0; }
+  .held__foto2 img { object-position: 50% 45%; }
   .held .blokkop { grid-area: 1 / 1; align-self: start; z-index: 1; margin-top: var(--s-5); }
-  .held .reeks { order: 1; }
+  .held__status:not([hidden]) { display: flex; }
+  .held .reeks { order: 1; margin-top: calc(-1 * var(--s-3)); }
   .held .lead { order: 2; }
   .held .knoppen { order: 3; }
   .held__foto { order: 4; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
   .held__logo { left: auto; right: var(--goot); bottom: 0; translate: 0 50%; }
 }
-/* Grote telefoon of kleine tablet: iets lager in de foto, zodat de tap met de lenzen in beeld blijft */
-@media (min-width: 37.5rem) and (max-width: 47.99rem) { .held__foto2 img { object-position: 50% 45%; } }
 /* Heel smal: de vier woorden blijven op één regel */
 @media (max-width: 22rem) { .held .reeks, .held .reeks li { column-gap: 0.45rem; } .held .reeks { font-size: 1.0625rem; } }
 
@@ -72,11 +72,10 @@
 @media (min-width: 64rem) {
   .eten__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.75fr); align-items: start; }
 }
+/* Tablet: lunch en diner naast elkaar. De staande foto paste daar alleen als een smalle strook, dus die blijft weg. */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .eten__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .eten__beeld { grid-column: 1 / -1; }
-  .eten__beeld .foto { aspect-ratio: 21 / 9; }
-  .eten__beeld img { object-position: 50% 60%; }
+  .eten__beeld { display: none; }
 }
 @media (max-width: 47.99rem) {
   .eten__raster { gap: var(--s-7); }

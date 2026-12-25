@@ -46,6 +46,7 @@ function toon(links, start) {
   const klein = links.map((a) => a.querySelector('img'));
   const bladen = klein.map(maakBlad);
   strook.append(...bladen.map((b) => b.blad));
+  if (links.length < 2) teller.parentElement.remove(); // één foto: niets om te bladeren
   let nu = start, doel = start, stil; // doel loopt voor op nu als je snel achter elkaar op 'volgende' drukt
 
   const werkBij = () => {

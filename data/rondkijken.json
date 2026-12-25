@@ -3,7 +3,8 @@
   "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" },
   "extraFotos": [
     { "id": "zaal-bar", "bron": "DE_ZAAL1_360_FILMERIJ.jpg", "draai": 90, "hoogte": -4, "hoek": 43, "maat": [1200, 1500] },
-    { "id": "kluis-tafel", "bron": "DE_KLUIS1_360_FILMERIJ.jpg", "draai": 177, "hoogte": -10, "hoek": 50, "maat": [1200, 1500] }
+    { "id": "kluis-tafel", "bron": "DE_KLUIS1_360_FILMERIJ.jpg", "draai": 177, "hoogte": -10, "hoek": 50, "maat": [1200, 1500] },
+    { "id": "kluis-hek", "bron": "DE_KLUIS1_360_FILMERIJ.jpg", "draai": 26, "hoogte": -14, "hoek": 60, "maat": [1200, 1500] }
   ],
   "plekken": {
     "kluis": {

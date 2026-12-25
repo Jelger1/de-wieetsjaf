@@ -1,7 +1,8 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 import { groepsplekken } from '../templates/componenten.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 
 const VERENIGINGEN = [
   'Kirchröatsjer Vasteloavends Verain (KVV 1936)', 'Koninklijk Kerkraads Mannenkoor St. Lambertus', 'Sjun Jek', 'De Jekke Sjuppe',
@@ -37,10 +38,10 @@ ${paginakop(ctx, {
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
         <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Zijn jullie met ${s.reserveren.onlineMaxPersonen + 1} of meer? Bel ons, of vraag een plek aan met het formulier hieronder.</li>
       </ul>
-      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een borrel met het team kan ook. <a href="#aanvragen" data-kies-doel="Bedrijfsfeest of borrel">Vraag de mogelijkheden aan</a>.</p>
+      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een borrel met het team kan ook.</p>
       <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a></div>
     </div>
-    ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
+    ${fotoLink('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>
 
@@ -64,7 +65,7 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="ver-titel">Stamcafé van Kerkrade</h2>
       <p class="lead">Veel Kerkraadse verenigingen hebben hun vaste plek bij ons. Na de repetitie, de vergadering of de optocht.</p>
-      <p>Zoekt jouw vereniging een vaste plek? <a href="#aanvragen" data-kies-doel="Vereniging">Laat het ons weten</a>.</p>
+      <p>Zoekt jouw vereniging een vaste tafel? <a href="#aanvragen">Laat het ons weten</a>. Liever een ruimte om te repeteren of te vergaderen? <a href="/de-zaal/#aanvragen">Vraag de zaal aan</a>.</p>
     </div>
     <ul class="verenigingen">${VERENIGINGEN.map((v) => `<li>${esc(v)}</li>`)}</ul>
   </div>

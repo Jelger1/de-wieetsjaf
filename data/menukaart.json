@@ -239,7 +239,6 @@
       }
     ]
   },
-  "groepsinfo": "Voor groepen vanaf 10 personen serveren we shared plates; laat je hierover informeren door onze medewerkers. Iedere tafel ontvangt één rekening.",
   "allergenen": {
     "_uitleg": "De papieren kaart toont per gerecht allergeen-iconen. Die zijn NIET automatisch overgenomen: de iconen zijn te klein om betrouwbaar uit te lezen en een fout is een gezondheidsrisico. Laat de keuken docs/allergenen-controlelijst.csv invullen en zet daarna per gerecht 'allergenen': [...] en hieronder 'geverifieerd': true. Tot die tijd toont de site alleen de algemene melding.",
     "geverifieerd": false,

@@ -20,7 +20,7 @@ function prozaPagina(ctx, { pad, titel, omschrijving, lead, body, noindex = fals
       pad, titel, omschrijving, noindex,
       jsonld: [kruimelJsonLd(ctx, kruimel)],
       inhoud: html`${paginakop(ctx, { titel: esc(titel), lead, kruimel })}
-<section class="sectie--krap"><div class="container"><div class="proza stapel">${body}</div></div></section>`,
+<section class="sectie--krap"><div class="container"><div class="proza proza--regels stapel">${body}</div></div></section>`,
     }),
   };
 }
@@ -58,7 +58,7 @@ export function paginas(ctx) {
     : html`<p>Daarom zie je bij ons ook geen cookiemelding. Lettertypes en afbeeldingen staan op onze eigen server, we gebruiken geen Google Analytics en geen advertentiepixels, en de kaart van Google Maps laden we niet in de pagina: je opent hem zelf via een link.</p>`}
         <h2>Wanneer komen externe diensten in beeld?</h2>
         ${cookieTabel}
-        <p class="klein">Laatst gecontroleerd: ${esc(cookies.gecontroleerd)}. ${esc(cookies.methode)}</p>
+        <p class="klein">Laatst gecontroleerd: ${esc(cookies.gecontroleerd)}.</p>
         <h2>Zelf regelen</h2>
         <p>${pixel ? 'Je toestemming intrekken kan altijd via ‘Cookievoorkeuren’ onderaan elke pagina. Dan wissen we de cookies van Meta en stopt de pixel. ' : ''}In je browser kun je cookies altijd bekijken en verwijderen. Vragen? Mail naar <a href="mailto:${esc(ctx.site.email)}">${esc(ctx.site.email)}</a>.</p>`,
     }),
@@ -86,25 +86,15 @@ export function paginas(ctx) {
         <p>Werkt er iets niet, of is iets moeilijk te gebruiken? Mail naar <a href="mailto:${esc(ctx.site.email)}">${esc(ctx.site.email)}</a>. We reageren zo snel mogelijk.</p>
         <p class="klein">Laatst getest in december 2026, met automatische controles en met het toetsenbord.</p>`,
     }),
-    prozaPagina(ctx, {
-      pad: '/voorwaarden/', titel: 'Voorwaarden',
-      omschrijving: 'Voorwaarden van Dé Wieëtsjaf, waaronder de voorwaarden van het loyaltyprogramma.',
-      body: html`
-        <ul>
-          <li><a href="/voorwaarden/loyaltyprogramma/">Voorwaarden loyaltyprogramma</a> (versie 1.0, 1 mei 2026)</li>
-          <li><a href="/privacy/">Privacyverklaring</a></li>
-          <li><a href="/cookies/">Cookies</a></li>
-        </ul>`,
-    }),
     {
       pad: '/voorwaarden/loyaltyprogramma/',
       html: pagina(ctx, {
-        pad: '/voorwaarden/loyaltyprogramma/', actief: '/voorwaarden/',
+        pad: '/voorwaarden/loyaltyprogramma/',
         titel: 'Voorwaarden loyaltyprogramma',
         omschrijving: 'De algemene voorwaarden van het loyaltyprogramma van Dé Wieëtsjaf in Kerkrade.',
-        jsonld: [kruimelJsonLd(ctx, [{ label: 'Voorwaarden', href: '/voorwaarden/' }, { label: 'Loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }])],
-        inhoud: html`${paginakop(ctx, { titel: 'Voorwaarden loyalty&shy;programma', kruimel: [{ label: 'Voorwaarden', href: '/voorwaarden/' }, { label: 'Loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }] })}
-<section class="sectie--krap"><div class="container"><div class="proza stapel">${loyalty}</div></div></section>`,
+        jsonld: [kruimelJsonLd(ctx, [{ label: 'Voorwaarden loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }])],
+        inhoud: html`${paginakop(ctx, { titel: 'Voorwaarden loyalty&shy;programma', kruimel: [{ label: 'Voorwaarden loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }] })}
+<section class="sectie--krap"><div class="container"><div class="proza proza--regels stapel">${loyalty}</div></div></section>`,
       }),
     },
     {

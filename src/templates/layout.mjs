@@ -1,7 +1,8 @@
 // Paginaschil: <head>, kop met navigatie, voet, mobiele actiebalk.
-import { esc, html, icoon, woordmerk } from '../lib/html.mjs';
+import { esc, html, icoon, picture, woordmerk } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
+import { fotosKijker } from './fotos.mjs';
 import { periodeTekst } from '../../js/lib/arrangement-regels.js';
 
 // Hoofdmenu: wat bezoekers het vaakst zoeken. Twee onderdelen hebben een lijstje eronder (sub): wat er nu te boeken is
@@ -116,6 +117,15 @@ function kop(ctx, actief, anker = null) {
 export const MAKER = { naam: 'JelgersDesign', url: 'https://jelgersdesign.nl/', persoon: 'Jelger Sieler' };
 const MAKER_LOGO = '<svg class="site-voet__maker-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#080a0d"/><g transform="translate(91 102.2) scale(1.3043)"><path fill="#03bcca" d="M244.05,41.54l-56.7,39.7-9.35-4.97-21.23-11.27-13.63-7.23c-.8-.43-1.77-.37-2.52.15l-12.5,8.75-.19-.1-57.35-30.45,13.72-9.6,17.93-12.56c23.79-16.66,54.91-18.57,80.56-4.95l15.74,8.36,14.93,7.93,21.23,11.27,9.35,4.97Z"/><path fill="#f3fffd" d="M253,149.99l-56.77,39.75-27.91,19.54-17.95,12.57c-23.79,16.66-54.91,18.57-80.56,4.95l-23.48-12.46-27.9-14.81-9.35-4.96,56.72-39.72,9.35,4.96,26.6,14.12c.8.43,1.77.37,2.52-.15l23.47-16.43c1.48-1.03,1.34-3.27-.25-4.11l-24.41-12.96-9.35-4.96-21.23-11.27,56.77-39.75,21.23,11.27,9.35,4.96,27.9,14.81,65.28,34.65Z"/><polygon fill="#f10067" points="114.31 76.36 57.54 116.11 0 85.57 56.77 45.81 114.31 76.36"/></g></svg>';
 
+/** Dagen met dezelfde tijden bij elkaar: [['ma'], ['di', 'wo', 'do'], …], in de volgorde van de week. */
+const dagenSamen = (tijden) => WEEKVOLGORDE.reduce((rijen, d) => {
+  const vorige = rijen.at(-1);
+  if (vorige && String(tijden[vorige[0]]) === String(tijden[d])) vorige.push(d); else rijen.push([d]);
+  return rijen;
+}, []);
+const dagKort = (d) => DAGNAMEN[d].slice(0, 2);
+
+// Op de telefoon toont de voet alleen wat niet in het menu staat (.in-menu gaat daar uit): het menu is er altijd één tik weg.
 function voet(ctx, pad = '', anker = null, zwevend = true) {
   const s = ctx.site;
   const afwijkingen = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
@@ -141,13 +151,13 @@ function voet(ctx, pad = '', anker = null, zwevend = true) {
       <div>
         <h2>Open</h2>
         <dl class="site-voet__tijden">
-          ${WEEKVOLGORDE.map((d) => `<dt>${DAGNAMEN[d].slice(0, 2)}</dt><dd>${fmtBereik(ctx.tijden.zaak[d])}</dd>`)}
+          ${dagenSamen(ctx.tijden.zaak).map((r) => `<dt>${dagKort(r[0])}${r.length > 1 ? `${r.length > 2 ? ' –' : ' en'} ${dagKort(r.at(-1))}` : ''}</dt><dd>${fmtBereik(ctx.tijden.zaak[r[0]]).replace(/\s*uur$/, '')}</dd>`)}
         </dl>
-        <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}. <a href="/contact/#openingstijden">Alle tijden</a></p>
+        <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}.<br><a href="/contact/#openingstijden">Alle tijden</a></p>
         ${afwijkingen.length ? `<p class="klein" data-eind="${afwijkingen.at(-1).eind}"><a href="/contact/#feestdagen">${esc(kopAfwijkend(afwijkingen))}</a></p>` : ''}
       </div>
       <nav class="site-voet__nav" aria-label="Alle pagina’s">
-        <div>
+        <div class="in-menu">
           <h2>Eten & drinken</h2>
           <ul>
             <li><a href="/reserveren/">Reserveren</a></li>
@@ -158,7 +168,7 @@ function voet(ctx, pad = '', anker = null, zwevend = true) {
             <li><a href="/high-wine/">High Wine</a></li>
           </ul>
         </div>
-        <div>
+        <div class="in-menu">
           <h2>Groepen</h2>
           <ul>
             <li><a href="/groepen/">Met een groep</a></li>
@@ -169,13 +179,13 @@ function voet(ctx, pad = '', anker = null, zwevend = true) {
         <div>
           <h2>Meer</h2>
           <ul>
-            <li><a href="/agenda/">Agenda</a></li>
-            ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
-            <li><a href="/cadeaukaart/">Cadeaukaart</a></li>
-            <li><a href="/over-ons/">Over ons</a></li>
+            <li class="in-menu"><a href="/agenda/">Agenda</a></li>
+            ${ctx.beermonday ? '<li class="in-menu"><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
+            <li class="in-menu"><a href="/cadeaukaart/">Cadeaukaart</a></li>
+            <li class="in-menu"><a href="/over-ons/">Over ons</a></li>
             <li><a href="/over-ons/#wandelen">Wandelen</a></li>
-            <li><a href="/contact/">Contact</a></li>
-            ${s.nieuwsbrief?.aanmelden ? '<li><a href="/over-ons/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
+            <li class="in-menu"><a href="/contact/">Contact</a></li>
+            ${s.nieuwsbrief?.aanmelden ? '<li><a href="/agenda/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
             ${s.vacature?.open ? '<li><a href="/werken-bij/">Werken bij</a></li>' : ''}
             <li><a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a></li>
             <li><a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></li>
@@ -189,7 +199,7 @@ function voet(ctx, pad = '', anker = null, zwevend = true) {
         <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/cookies/">Cookies</a></li>
         <li><a href="/toegankelijkheid/">Toegankelijkheid</a></li>
-        <li><a href="/voorwaarden/">Voorwaarden</a></li>
+        <li><a href="/voorwaarden/loyaltyprogramma/">Voorwaarden loyaltyprogramma</a></li>
         ${ctx.integraties.consent.actief ? '<li><button type="button" class="linkknop" data-consent-open>Cookievoorkeuren</button></li>' : ''}
       </ul>
       <p class="site-voet__nix">Geniet, maar drink met mate. <img src="/assets/brand/nix18-wit.svg" alt="NIX18" width="73" height="20"></p>
@@ -228,7 +238,8 @@ export function pagina(ctx, p) {
     terugkerend: ctx.agenda.terugkerend.map(({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum }) => ({ id, regel, tijd, actief, uitzonderingen, extraData, brouwerijPerDatum })),
     versie: ctx.versie,
   };
-  const modules = ['main', ...(p.modules || [])];
+  const metFotos = p.inhoud.includes('<a class="fotolink'); // fotoLink() gebruikt: dan hoort de fotokijker erbij
+  const modules = ['main', ...(p.modules || []), ...(metFotos ? ['fotos'] : [])];
   return `<!doctype html>
 <html lang="nl"${ctx.testmodus ? ' data-testdata="true"' : ''}>
 <head>
@@ -266,9 +277,9 @@ ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringi
 <a class="skiplink" href="#inhoud">Naar de inhoud</a>
 ${ctx.testmodus ? '<div class="melding melding--testdata" role="status" style="border-radius:0;text-align:center">Lokale testomgeving – niet publiceren</div>' : ''}
 ${kop(ctx, p.actief || p.pad, p.reserveerAnker)}
-<main id="inhoud" tabindex="-1">
+<main id="inhoud" tabindex="-1"${metFotos ? ' data-fotos' : ''}>
 ${p.inhoud}
-</main>
+${metFotos ? fotosKijker() : ''}</main>
 ${voet(ctx, p.pad, p.reserveerAnker, p.zwevend !== false)}
 ${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="/js/meta-pixel.js?v=${ctx.versie}" data-pixel="${esc(ctx.metaPixel.id)}" data-domeinen="${esc((ctx.metaPixel.domeinen || []).join(','))}"></script>
 ` : ''}${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
@@ -290,19 +301,23 @@ export function passendeOmschrijving(lang, kort = lang, max = 155) {
   return `${kort.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
 }
 
-export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '' }) {
+/** Titel van een pagina. beeld: foto naast de titel, alleen op een breed scherm (daar bleef de rechterhelft anders leeg). */
+export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '', beeld = '' }) {
   // Een titel met een heel lang woord (zoals 'loyaltyprogramma') krijgt een bredere kop,
   // anders past dat woord niet binnen de 16ch en wordt het midden in het woord afgebroken.
   // Geef zo'n woord ook een zacht afbreekstreepje (&shy;) voor smalle telefoons.
   const langsteWoord = Math.max(...String(titel).replace(/<[^>]*>|&shy;|\u00ad/g, '').split(/[\s-]+/).map((w) => w.length));
   if (langsteWoord >= 13) klasse = `${klasse} paginakop--lang`.trim();
+  if (beeld) klasse = `${klasse} paginakop--beeld`.trim();
   return html`
 <header class="paginakop ${klasse}">
   <div class="container paginakop__inhoud">
+    ${beeld ? '<div class="paginakop__tekst">' : ''}
     ${kruimel.length ? `<nav class="kruimel" aria-label="Kruimelpad"><ol><li><a href="/">Home</a></li>${kruimel.map((k, i) => i === kruimel.length - 1 ? `<li aria-current="page">${esc(k.label)}</li>` : `<li><a href="${k.href}">${esc(k.label)}</a></li>`).join('')}</ol></nav>` : ''}
     <h1>${titel}</h1>
     ${lead ? `<p class="lead">${lead}</p>` : ''}
     ${extra}
+    ${beeld ? `</div>${picture(beeld, { klasse: 'foto paginakop__foto', sizes: '30rem' })}` : ''}
   </div>
 </header>`;
 }

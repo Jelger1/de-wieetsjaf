@@ -44,7 +44,7 @@ function maakDialoog(cfg, huidig, klaar) {
   d.innerHTML = `
     <form method="dialog" class="toestemming__form">
       <h2 id="toestemming-titel" class="kop-3" tabindex="-1" autofocus>Cookies en metingen</h2>
-      <p>${waarvoor} Je kunt je keuze altijd wijzigen via ‘Cookievoorkeuren’ onderaan de pagina. <a href="/cookies/">Meer uitleg</a>.</p>
+      <p>${waarvoor} Wijzigen kan altijd onderaan de pagina. <a href="/cookies/">Meer uitleg</a></p>
       ${nu}${vinkjes && `<details class="toestemming__details"><summary>Zelf kiezen</summary>${vinkjes}</details>`}
       <div class="knoppen">
         <button class="knop" value="weigeren">${meer.length ? 'Alles weigeren' : 'Weigeren'}</button>

@@ -24,14 +24,16 @@ const OOK = {
   steak: ['biefstuk', 'ossenhaas'],
   vis: ['zalm', 'forel', 'tonijn', 'heilbot', 'zeewolf', 'scampi', 'garnalen', 'coquille'],
   ijs: ['roomijs'],
+  borrelplank: ['charcuterie', 'bittergarnituur'],
 };
 
 // Op de kaart staan geen allergenen. Wie op 'pinda' zoekt en 'geen gerechten gevonden' leest, kan denken dat er nergens
 // pinda in zit. Bij deze woorden zeggen we dus wat het zoekvak wel en niet doet.
-const ALLERGIE = /^(allerg|intoleran|dieet|gluten|coeliak|lactose|melk|zuivel|pinda|noot$|noten|nootjes|soja|soya|ei$|eieren|schaaldier|schelpdier|weekdier|selder|mosterd|sesam|sulfiet|zwavel|lupine|histamine|vegan|plantaardig|halal)/;
+const ALLERGIE = new RegExp('allerg|intoleran|^(dieet|gluten|coeliak|lactose|melk|koemelk|zuivel|pinda|noot$|noten|nootjes|hazelno|walno|pecan|cashew|amandel|pistache|pijnboom'
+  + '|tarwe|soja|soya|ei$|eieren|eivrij|schaaldier|schelpdier|weekdier|selder|mosterd|sesam|sulfiet|zwavel|lupine|histamine|vegan|plantaardig|halal)');
 const DRANK = new Set(['drank', 'dranken', 'drankje', 'drankjes', 'drankenkaart', 'bier', 'bieren', 'biertje', 'biertjes', 'speciaalbier', 'bierkaart',
   'wijn', 'wijnen', 'wijnkaart', 'cocktail', 'cocktails', 'mocktail', 'mocktails', 'prosecco', 'champagne', 'gin', 'whisky', 'cola', 'fris', 'frisdrank',
-  'koffie', 'cappuccino', 'espresso', 'thee', 'sanctus', 'mordax', 'equinox', 'fusion']);
+  'rose', 'port', 'spritz', 'aperol', 'whiskey', 'rum', 'likeur', 'alcoholvrij', 'alcoholvrije', 'koffie', 'cappuccino', 'espresso', 'thee', 'sanctus', 'mordax', 'equinox', 'fusion']);
 
 /** 'allergie', 'drank' of '': gaat de zoekvraag over iets wat niet op de kaart staat? */
 export function vraagOver(woorden) {

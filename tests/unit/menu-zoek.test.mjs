@@ -19,6 +19,8 @@ test('zoeken: woorden die gasten gebruiken maar die niet op de kaart staan', () 
   assert.ok(p('vis', 'Gerookte heilbot'));
   assert.ok(p('visgerecht', 'Focaccia gerookte zalm'));
   assert.ok(p('ijs', 'roomijs van speculaas'));
+  assert.ok(p('borrelplank', 'Charcuterieplankje'));
+  assert.ok(p('borrelplank', 'Gemengde bittergarnituur'));
 });
 
 test('zoeken: korte woorden passen alleen aan het begin van een woord', () => {
@@ -31,7 +33,7 @@ test('zoeken: korte woorden passen alleen aan het begin van een woord', () => {
 });
 
 test('zoeken: allergie en drank worden herkend, gewone gerechten niet', () => {
-  for (const w of ['pinda', 'pinda’s', 'noten', 'notenallergie', 'glutenvrij', 'lactose', 'melk', 'ei', 'vegan', 'allergie', 'schaaldieren']) assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
-  for (const w of ['bier', 'wijn', 'cola', 'Sanctus', 'cocktails']) assert.equal(vraagOver(zoekwoorden(w)), 'drank', w);
-  for (const w of ['vis', 'burger', 'eend', 'geitenkaas', 'biefstuk', 'soep', 'kids', 'vegetarisch', 'vega', 'ham', 'noodles']) assert.equal(vraagOver(zoekwoorden(w)), '', w);
+  for (const w of ['pinda', 'pinda’s', 'noten', 'notenallergie', 'glutenvrij', 'lactose', 'melk', 'ei', 'vegan', 'allergie', 'schaaldieren', 'notenallergie', 'voedselallergie', 'lactose-intolerantie', 'hazelnoot', 'walnoten', 'pecannoten', 'cashewnoten', 'amandelen', 'pistachenoten', 'pijnboompitten', 'tarwe', 'eivrij', 'koemelk']) assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
+  for (const w of ['bier', 'wijn', 'cola', 'Sanctus', 'cocktails', 'rosé', 'alcoholvrij']) assert.equal(vraagOver(zoekwoorden(w)), 'drank', w);
+  for (const w of ['vis', 'burger', 'eend', 'geitenkaas', 'biefstuk', 'soep', 'kids', 'vegetarisch', 'vega', 'ham', 'noodles', 'eiersalade', 'portie', 'rundercarpaccio', 'borrelplank', 'tartaar']) assert.equal(vraagOver(zoekwoorden(w)), '', w);
 });

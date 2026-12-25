@@ -1,5 +1,6 @@
 // Herbruikbare bouwstenen voor pagina's.
 import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad, tijdMetPunt, hoofdletter } from '../lib/html.mjs';
+import { normaliseer } from '../../js/lib/menu-zoek.js';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -42,8 +43,10 @@ export function gerechtenLijst(items, opties = {}) {
 }
 
 /** Vind een gerecht op naam in de menukaartdata (voor uitlichtingen op andere pagina's). */
-export function zoekGerecht(menu, naam) {
-  for (const k of menu.kaarten) for (const g of k.groepen) for (const i of (g.items || [])) if (i.naam === naam) return i;
+/** Het eerste gerecht met dit woord in de naam. Zonder accenten en hoofdletters, zodat een kleine naamswijziging in het beheer niets stukmaakt. */
+export function zoekGerecht(menu, woord) {
+  const w = normaliseer(woord);
+  for (const k of menu.kaarten) for (const g of k.groepen) for (const i of (g.items || [])) if (normaliseer(i.naam).includes(w)) return i;
   return null;
 }
 
@@ -259,17 +262,18 @@ export { fmtEuro, fmtDatum };
 export function groepsplekken(ctx, { compact = false } = {}) {
   const k = ctx.site.kluis;
   const plekken = [
-    { id: 'zaak', naam: 'In de zaak', href: compact ? '/groepen/#in-de-zaak' : '#in-de-zaak', beeld: 'interieur-zaal', tekst: 'Samen eten in het restaurant, met gerechten om te delen.', knop: 'Zo werkt het', personen: 'Vanaf 10', prijs: 'Je betaalt wat je eet en drinkt', rolstoel: 'Ja' },
-    { id: 'zaal', naam: 'De zaal', href: '/de-zaal/', beeld: '360-zaal', tekst: 'Een aparte ruimte met eigen bar. Van repetitie tot feest.', knop: 'Bekijk de zaal', personen: 'In overleg', prijs: 'Op aanvraag', rolstoel: 'Ja' },
-    { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap' },
+    { id: 'zaak', naam: 'In de zaak', href: compact ? '/groepen/#in-de-zaak' : '#in-de-zaak', beeld: 'interieur-zaal', tekst: 'Samen eten in het restaurant, met gerechten om te delen.', knop: 'Zo werkt het', personen: 'Vanaf 10', prijs: 'Je betaalt wat je eet en drinkt', rolstoel: 'Ja', kort: 'Vanaf 10 personen. Je betaalt wat je eet en drinkt.' },
+    { id: 'zaal', naam: 'De zaal', href: '/de-zaal/', beeld: '360-zaal', tekst: 'Een aparte ruimte met eigen bar. Van repetitie tot feest.', knop: 'Bekijk de zaal', personen: 'In overleg', prijs: 'Op aanvraag', rolstoel: 'Ja', kort: 'Personen in overleg, prijs op aanvraag.' },
+    { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap', kort: `Tot ${k.maxPersonen} personen. Huur ${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken. Alleen met de trap.` },
   ];
   return html`<ul class="plekken${compact ? ' plekken--compact' : ''}">
     ${plekken.map((p) => html`<li class="plek kaart" data-overgang${compact ? '' : ` id="${p.id}"`}>
-      ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: compact ? '(min-width: 48rem) 24rem, 8rem' : '(min-width: 48rem) 24rem, 92vw', ...(compact ? {} : { laden: 'eager' }) })}
+      ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: '(min-width: 48rem) 24rem, 8rem', ...(compact ? {} : { laden: 'eager' }) })}
       <div class="plek__tekst">
         <h3 class="plek__naam"><a class="titellink" href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
-        <p>${esc(p.tekst)}</p>
-        ${compact ? '' : html`<dl class="plek__feiten">
+        <p class="plek__uitleg">${esc(p.tekst)}</p>
+        ${compact ? '' : html`<p class="plek__kort">${esc(p.kort)}</p>
+        <dl class="plek__feiten">
           <div><dt>Personen</dt><dd>${esc(p.personen)}</dd></div>
           <div><dt>Prijs</dt><dd>${esc(p.prijs)}</dd></div>
           <div><dt>Rolstoel</dt><dd>${esc(p.rolstoel)}</dd></div>

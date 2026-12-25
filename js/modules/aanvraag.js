@@ -140,14 +140,3 @@ function init(form) {
 }
 
 document.querySelectorAll('[data-aanvraag]').forEach(init);
-
-// Links die naar het formulier springen en meteen de juiste keuze maken (bijv. 'Bedrijfsfeest of borrel')
-document.querySelectorAll('[data-kies-doel]').forEach((link) => {
-  link.addEventListener('click', () => {
-    const form = document.querySelector(link.getAttribute('href'))?.querySelector('[data-aanvraag]');
-    if (!form) return;
-    form.elements.doel.value = link.dataset.kiesDoel; // zet de juiste keuzeknop aan
-    form.querySelector('[name="doel"]:checked')?.dispatchEvent(new Event('input', { bubbles: true })); // een melding daarover vervalt
-    setTimeout(() => form.elements.datum.focus({ preventScroll: true }), 50);
-  });
-});

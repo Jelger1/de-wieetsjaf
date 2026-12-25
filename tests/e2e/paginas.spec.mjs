@@ -161,10 +161,11 @@ test('nergens een woord midden in het woord afgebroken (alle pagina’s, 320–1
 test('officieel NIX18-logo staat in de voet, op de bierkaart en bij de walk-in fridge', async ({ page }) => {
   test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg');
   const geladen = (img) => img.evaluate((el) => el.complete && el.naturalWidth > 0);
-  for (const [pad, sel, variant] of [
-    ['/', '.site-voet__nix img', 'nix18-wit.svg'],
-    ['/bierkaart/', 'main .nix img', 'nix18-grijs.svg'],
-    ['/walk-in-fridge/', 'main .nix img', 'nix18-grijs.svg'],
+  // De slogan staat één keer, in de voet; bij het bier staat alleen nog de leeftijd
+  for (const [pad, sel, variant, tekst] of [
+    ['/', '.site-voet__nix img', 'nix18-wit.svg', 'Geniet, maar drink met mate.'],
+    ['/bierkaart/', 'main .nix img', 'nix18-grijs.svg', 'geen alcohol aan jongeren onder de 18 jaar'],
+    ['/walk-in-fridge/', 'main .nix img', 'nix18-grijs.svg', 'geen alcohol aan jongeren onder de 18 jaar'],
   ]) {
     await page.goto(pad);
     const img = page.locator(sel);
@@ -173,6 +174,6 @@ test('officieel NIX18-logo staat in de voet, op de bierkaart en bij de walk-in f
     await expect(img).toHaveAttribute('src', `/assets/brand/${variant}`);
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => geladen(img)).toBe(true);
-    await expect(img.locator('xpath=..')).toContainText('Geniet, maar drink met mate.');
+    await expect(img.locator('xpath=..')).toContainText(tekst);
   }
 });

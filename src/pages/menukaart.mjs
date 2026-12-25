@@ -72,7 +72,7 @@ ${paginakop(ctx, {
       <p class="klein" data-menuteller></p>
       <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
       <p data-menumelding="vegkan" hidden>Bij V* maken we het gerecht vegetarisch als je erom vraagt.</p>
-      <p data-menumelding="drank" hidden>Drankjes staan niet op deze kaart. Welke bieren we hebben, zie je op de <a href="/bierkaart/">bierkaart</a>.</p>
+      <p data-menumelding="drank" hidden>Drankjes staan niet op deze kaart. De bieren zie je op de <a href="/bierkaart/">bierkaart</a>. Wil je weten welke wijnen of cocktails we hebben? Vraag het in de zaak of bel ${tel}.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Bel ons op ${tel} of zet het bij je reservering, dan houden we er rekening mee.</p>
     </div>
   </div>

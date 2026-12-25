@@ -246,19 +246,24 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 /* Alle pagina's in drie groepjes. Telefoon: Bezoek en Open naast elkaar, daaronder de pagina's in twee kolommen */
 .site-voet__nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--s-6); }
 .site-voet__nav h2 { white-space: nowrap; }
-@media (min-width: 64rem) { .site-voet__raster { grid-template-columns: 1.1fr 0.9fr 1fr auto; } }
-@media (min-width: 64rem) and (max-width: 80rem) { .site-voet__raster { column-gap: var(--s-6); } .site-voet__nav { column-gap: var(--s-5); } }
-@media (min-width: 40rem) and (max-width: 63.99rem) { .site-voet__raster { grid-template-columns: repeat(3, 1fr); } .site-voet__nav { grid-column: 1 / -1; justify-content: start; column-gap: var(--s-8); } }
+@media (min-width: 72rem) { .site-voet__raster { grid-template-columns: 1.1fr 0.9fr 1fr auto; } }
+@media (min-width: 72rem) and (max-width: 80rem) { .site-voet__raster { column-gap: var(--s-6); } .site-voet__nav { column-gap: var(--s-5); } }
+@media (min-width: 40rem) and (max-width: 71.99rem) { .site-voet__raster { grid-template-columns: repeat(3, 1fr); } .site-voet__nav { grid-column: 1 / -1; justify-content: start; column-gap: var(--s-8); } }
+/* Telefoon: wat al in het menu staat (.in-menu), staat hier niet nog een keer */
 @media (max-width: 39.99rem) {
+  .site-voet { padding-top: var(--s-7); }
+  .site-voet .in-menu, .site-voet__nav h2 { display: none; }
   .site-voet__raster { grid-template-columns: 1fr 1fr; gap: var(--s-6) var(--s-4); }
   .site-voet__merk, .site-voet__nav { grid-column: 1 / -1; }
-  .site-voet__nav { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; justify-content: stretch; gap: var(--s-6) var(--s-4); }
-  .site-voet__nav > :last-child { grid-area: 1 / 2 / 3 / 3; }
+  .site-voet__nav { display: block; }
+  .site-voet__nav ul { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
+  .site-voet__onder { margin-top: var(--s-6); }
 }
 @media (max-width: 22.99rem) { .site-voet__raster { grid-template-columns: 1fr; } }
 .site-voet__tijden { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--s-4); font-size: var(--fs-sm); }
 .site-voet__tijden dt { font-weight: 600; }
-@media (min-width: 64rem) and (max-width: 80rem) { .site-voet__tijden { column-gap: var(--s-2); } } /* smalle kolom: elke dag op één regel */
+.site-voet__tijden dd { white-space: nowrap; }
+@media (min-width: 72rem) and (max-width: 80rem) { .site-voet__tijden { column-gap: var(--s-2); } } /* smalle kolom: elke dag op één regel */
 .site-voet__onder {
   margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid rgb(245 230 197 / 0.2);
   display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); justify-content: space-between;
@@ -289,6 +294,15 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .paginakop h1 { max-width: 16ch; }
 .paginakop--lang h1 { max-width: 22ch; } /* titel met een lang woord: nooit midden in het woord afbreken */
 .paginakop .lead { max-width: var(--max-tekst); }
+/* Foto naast de titel: alleen op een breed scherm, en hij staat op de lijn onder de kop */
+.paginakop__tekst { display: grid; gap: inherit; }
+.paginakop__foto { display: none; }
+@media (min-width: 64rem) {
+  .paginakop--beeld { padding-bottom: 0; }
+  .paginakop--beeld .paginakop__inhoud { grid-template-columns: minmax(0, 1fr) min(30rem, 38%); column-gap: var(--s-8); align-items: end; }
+  .paginakop__tekst { align-self: start; padding-bottom: clamp(2rem, 1.4rem + 2.2vw, 3rem); }
+  .paginakop__foto { display: block; aspect-ratio: 8 / 5; }
+}
 .kruimel { font-size: var(--fs-sm); }
 .paginakop .kruimel { margin-bottom: clamp(0rem, -0.5rem + 1.6vw, 1rem); }
 .kruimel ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); }

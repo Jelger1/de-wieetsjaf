@@ -1,6 +1,7 @@
-import { esc, html, picture, icoon } from '../lib/html.mjs';
+import { esc, html, icoon } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { lenzen } from '../templates/componenten.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 
 const fmtAbv = (n) => (n == null ? '' : `${String(n).replace('.', ',')}%`);
 const fmtPrijs = (p) => (p == null ? '' : `€ ${p.toFixed(2).replace('.', ',')}`);
@@ -54,6 +55,7 @@ ${paginakop(ctx, {
     titel: 'Bierkaart',
     lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de <a href="/walk-in-fridge/">walk-in fridge</a> liggen er nog eens ${esc(a.bieren)} op fles.`,
     kruimel,
+    beeld: 'bierfles',
   })}
 
 <section class="sectie bierkaart" id="actueel" aria-labelledby="actueel-titel">
@@ -100,14 +102,14 @@ ${paginakop(ctx, {
         <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap. Ze staan niet altijd alle drie op de tap. In de lijst hierboven zie je welke er nu zijn.</p>
         <div class="sanctus__bieren">${lenzen()}</div>
       </div>
-      ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
+      ${fotoLink('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
     </div>
   </div>
 </section>
 
 <section class="sectie wijn" id="wijn" aria-labelledby="wijn-titel">
   <div class="container raster-5-7">
-    ${picture('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 28rem, 90vw' })}
+    ${fotoLink('cuvee', { klasse: 'foto foto--43', sizes: '(min-width: 48rem) 28rem, 90vw' })}
     <div class="stapel">
       <h2 id="wijn-titel">Wijn</h2>
       <p class="lead">In de walk-in fridge liggen ook ${esc(a.wijnen)} wijnen. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf in rood (Pinot Noir en Cabernet Sauvignon) en in wit (Chardonnay).</p>
@@ -117,7 +119,7 @@ ${paginakop(ctx, {
 </section>
 
 <section class="sectie--krap">
-  <div class="container"><p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>Geniet, maar drink met mate. Wij schenken geen alcohol aan jongeren onder de 18 jaar.</span></p></div>
+  <div class="container"><p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>We schenken geen alcohol aan jongeren onder de 18 jaar.</span></p></div>
 </section>`;
 
   return pagina(ctx, {

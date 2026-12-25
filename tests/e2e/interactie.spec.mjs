@@ -715,13 +715,14 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect(page.locator('#gr-naam')).toHaveValue('Piet Jansen');
   });
 
-  test('groepen: geen losse maillinks meer; knoppen springen naar het formulier met de juiste keuze', async ({ page }) => {
+  test('groepen: geen losse maillinks; een vereniging komt bij het formulier van de zaal uit, met uitleg voor een vaste avond', async ({ page }) => {
     await blokkeerExtern(page);
     await page.goto('/groepen/');
     await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
-    await page.locator('#bedrijven').getByRole('link', { name: 'Vraag de mogelijkheden aan' }).click();
-    await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of borrel' })).toBeChecked();
-    await expect(page.locator('#gr-datum')).toBeFocused();
+    await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of borrel' })).toBeVisible();
+    await page.locator('main').getByRole('link', { name: 'Vraag de zaal aan' }).click();
+    await expect(page).toHaveURL(/\/de-zaal\/#aanvragen$/);
+    await expect(page.locator('#aanvragen')).toContainText('Elke week of maand? Kies de eerste datum en zet de rest bij Wensen.');
     for (const pad of ['/de-kluis/', '/de-zaal/']) {
       await page.goto(pad);
       await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);

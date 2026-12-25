@@ -155,6 +155,24 @@
   "fallback": "kluis-tafel-480.jpg",
   "ratio": 0.8
  },
+ "kluis-hek": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 600
+   },
+   {
+    "w": 800,
+    "h": 1000
+   },
+   {
+    "w": 1200,
+    "h": 1500
+   }
+  ],
+  "fallback": "kluis-hek-480.jpg",
+  "ratio": 0.8
+ },
  "interieur-zaal": {
   "varianten": [
    {

@@ -107,7 +107,7 @@
    Mobiel/tablet: foto boven (4:5, vanaf 40rem 5:4), naad horizontaal, tekst gecentreerd.
    Vanaf 60rem: foto links over de volle hoogte, tekst rechts, logo op de verticale naad. */
 .naadblok { position: relative; display: grid; }
-.naadblok__foto, .naadblok__doel { grid-area: 1 / 1; }
+.naadblok:has(> .naadblok__doel) > .naadblok__foto, .naadblok__doel { grid-area: 1 / 1; } /* de link ligt over de foto */
 .naadblok__foto { display: block; overflow: hidden; }
 .naadblok .naadblok__doel { position: relative; }
 .naadblok__foto img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 62%; }
@@ -264,7 +264,8 @@
 }
 .agenda__meta { font-size: var(--fs-sm); font-weight: 600; color: var(--c-olijf); }
 .agenda__actie { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--s-2); }
-@media (min-width: 48rem) { .agenda__actie { grid-column: 3; } }
+/* Breed: de knoppen staan rechts onder elkaar, zodat titel en datum de ruimte houden (Wine in Bloom heeft er twee) */
+@media (min-width: 48rem) { .agenda__actie { grid-column: 3; flex-direction: column; align-items: stretch; } }
 
 /* --------------------------------------------------------- Feitenlijst */
 .feiten { display: grid; gap: 0; border-top: 1px solid currentColor; }
@@ -334,7 +335,8 @@
 
 /* -------------------------------------------------------- Proza-pagina’s */
 .proza { max-width: var(--max-tekst); }
-.proza h2 { font-size: var(--fs-h3); margin-top: var(--s-7); margin-bottom: var(--s-3); }
+.proza h2 { margin-top: var(--s-7); margin-bottom: var(--s-3); }
+.proza--regels h2 { font-size: var(--fs-h3); } /* voorwaarden, privacy en andere lange lappen: veel kopjes, dus klein */
 .proza > h2:first-child { margin-top: 0; }
 .proza h3 { font-family: var(--f-tekst); font-size: var(--fs-h4); font-weight: 700; margin-top: var(--s-5); margin-bottom: var(--s-2); line-height: 1.3; }
 .proza ul, .proza ol { padding-left: 1.25rem; margin-top: var(--s-3); }
@@ -412,23 +414,30 @@ select.invoer { appearance: none; background-image: linear-gradient(45deg, trans
 
 /* ------------------------------------- Drie plekken voor een groep (groepsplekken, src/templates/componenten.mjs)
    De hele kaart is aan te klikken via de link in de naam. */
-.plekken { list-style: none; padding: 0; display: grid; gap: var(--s-6); }
-.plek { display: flex; flex-direction: column; }
-.plek__foto { aspect-ratio: 16 / 10; }
-.plek__tekst { display: flex; flex-direction: column; flex: 1; padding-top: var(--s-4); }
-.plek__naam { font-size: var(--fs-h2); color: var(--c-olijf); margin-bottom: var(--s-1); }
+.plekken { list-style: none; padding: 0; display: grid; }
+.plek { display: grid; }
+.plek__naam { font-size: var(--fs-h3); color: var(--c-olijf); margin-bottom: var(--s-1); }
 .plek__naam a { color: inherit; }
-.plek__feiten { margin-block: var(--s-4); border-top: 1px solid var(--c-lijn); }
-.plek__feiten div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
-.plek__feiten dt { font-weight: 700; }
-.plek__knop { align-self: start; margin-top: auto; }
-@media (min-width: 48rem) { .plekken { grid-template-columns: repeat(3, 1fr); } }
-/* Homepage: op de telefoon drie rijen met een kleine foto, op een breed scherm drie kaarten */
+/* Telefoon: drie rijen met een kleine foto. Personen en prijs staan in één zin (.plek__kort) in plaats van in een lijstje. */
 @media (max-width: 47.99rem) {
-  .plekken--compact { gap: 0; border-top: 1px solid var(--c-lijn); }
-  .plekken--compact .plek { flex-direction: row; align-items: center; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); }
-  .plekken--compact .plek__foto { flex: none; width: 7rem; aspect-ratio: 1; }
-  .plekken--compact .plek__tekst { padding-top: 0; }
-  .plekken--compact .plek__naam { font-size: var(--fs-h3); }
+  .plekken { border-top: 1px solid var(--c-lijn); }
+  .plek { grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); }
+  .plek__foto { aspect-ratio: 1; }
+  .plek__feiten, .plek__knop { display: none; }
+  .plek__kort { margin-top: var(--s-1); font-size: var(--fs-sm); }
 }
-@media (min-width: 48rem) { .plekken--compact { grid-template-columns: repeat(3, 1fr); } .plekken--compact .plek__naam { font-size: var(--fs-h3); } }
+/* Breed scherm: drie kaarten. De rijen lopen door (subgrid), zodat naam, tekst, feiten en knop overal op dezelfde hoogte staan. */
+@media (min-width: 48rem) {
+  .plekken { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-6); }
+  .plek { grid-row: span 3; grid-template-rows: subgrid; }
+  .plekken:not(.plekken--compact) .plek { grid-row: span 7; }
+  .plek__foto { aspect-ratio: 16 / 10; }
+  .plek__tekst { grid-row: 2 / -1; display: grid; grid-template-rows: subgrid; }
+  .plekken:not(.plekken--compact) .plek__naam { font-size: var(--fs-h2); }
+  .plek__naam { padding-top: var(--s-4); }
+  .plek__kort { display: none; }
+  .plek__feiten { grid-row: span 3; display: grid; grid-template-rows: subgrid; margin-block: var(--s-4); border-top: 1px solid var(--c-lijn); }
+  .plek__feiten div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
+  .plek__feiten dt { font-weight: 700; }
+  .plek__knop { justify-self: start; }
+}

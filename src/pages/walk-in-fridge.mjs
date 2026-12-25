@@ -1,7 +1,7 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { rondkijken } from '../templates/rondkijken.mjs';
-import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 
 // Landingspagina voor het onderdeel dat alleen Dé Wieëtsjaf heeft. Bronnen: menukaart 2026 (pagina 1 en 2:
 // 'Stap de fridge gerust binnen', 'meer dan 200 bieren en 50 wijnen', 'groot aanbod trappistenbieren',
@@ -18,6 +18,13 @@ ${paginakop(ctx, {
     klasse: 'paginakop--fridge',
   })}
 
+<section class="sectie rondkijken-sectie" id="rondkijken" aria-labelledby="rondkijken-titel">
+  <div class="container">
+    <h2 id="rondkijken-titel">Kijk rond in de fridge</h2>
+    ${rondkijken('fridge', { laden: 'eager', prioriteit: true, overgang: true })}
+  </div>
+</section>
+
 <section class="sectie fridge-intro" aria-labelledby="hoe-titel">
   <div class="container fridge-intro__raster">
     <div class="proza stapel">
@@ -29,15 +36,8 @@ ${paginakop(ctx, {
       <p>Weet je niet waar je moet beginnen? Vraag het een van ons. We vertellen je graag wat er ligt en wat bij jouw smaak past.</p>
     </div>
     <div class="fridge-intro__beelden">
-      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur vt-beeld', sizes: '(min-width: 64rem) 24rem, 90vw', laden: 'eager', prioriteit: true })}
+      ${fotoLink('team-fridge', { klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 64rem) 26rem, 90vw' })}
     </div>
-  </div>
-</section>
-
-<section class="sectie rondkijken-sectie" id="rondkijken" aria-labelledby="rondkijken-titel">
-  <div class="container">
-    <h2 id="rondkijken-titel">Kijk rond in de fridge</h2>
-    ${rondkijken('fridge')}
   </div>
 </section>
 
@@ -62,24 +62,9 @@ ${paginakop(ctx, {
         <p>De actuele tap- en flessenlijst houden we bij in Untappd. Op de <a href="/bierkaart/">bierkaart</a> zie je wat er nu is.</p>
       </div>
     </div>
-    <ul class="fridge-galerij" data-fotos>
-      <li>${fotoLink('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 18rem, 45vw' })}</li>
-      <li>${fotoLink('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 18rem, 45vw' })}</li>
-      <li>${fotoLink('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 18rem, 45vw' })}</li>
+    <ul class="fridge-galerij">
+      ${['fridge-wijnkist', 'fridge-wijnwand', 'bierfles'].map((k) => `<li>${fotoLink(k, { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 45vw' })}</li>`)}
     </ul>
-    ${fotosKijker()}
-  </div>
-</section>
-
-<section class="sectie fridge-tap" aria-labelledby="tap-titel">
-  <div class="container raster-7-5">
-    <div class="stapel">
-      <h2 id="tap-titel">En van de tap</h2>
-      <p class="lead">Aan de bar zitten ${a.tappunten} tappunten. Daar wisselen de bieren met het seizoen, en daar schenken we Sanctus: ons eigen bier van Brouwerij Rolduc, dat je alleen hier drinkt.</p>
-      <p><a class="tekstlink" href="/bierkaart/#sanctus">Bekijk de drie Sanctus-bieren</a></p>
-      ${ctx.beermonday ? '<p>Elke eerste maandag van de maand is het <a href="/agenda/beermonday/">Beermonday</a>: dan komt er een brouwerij langs en proef je mee.</p>' : ''}
-    </div>
-    ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>
 </section>
 
@@ -88,7 +73,7 @@ ${paginakop(ctx, {
     <p class="kop kop-3">Kom kiezen</p>
     <p>Je hoeft niet te reserveren om de fridge in te lopen. Wil je zeker zijn van een tafel, voor een borrel of om te eten? Reserveer dan.</p>
     <div class="knoppen">${reserveerKnop(ctx, { bron: 'walk-in-fridge' })}<a class="knop knop--rand" href="/contact/#openingstijden">Openingstijden</a></div>
-    <p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>Geniet, maar drink met mate. We schenken geen alcohol aan jongeren onder de 18 jaar.</span></p>
+    <p class="klein nix"><img src="/assets/brand/nix18-grijs.svg" alt="NIX18" width="88" height="24"> <span>We schenken geen alcohol aan jongeren onder de 18 jaar.</span></p>
   </div></div>
 </section>`;
 
@@ -99,7 +84,7 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-fridge',
-    modules: ['rondkijken', 'fotos'],
+    modules: ['rondkijken'],
     ogBeeld: '/assets/og/og-bierkaart.jpg',
   });
 }

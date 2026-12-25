@@ -1,6 +1,7 @@
-import { esc, html, picture, tijdMetPunt } from '../lib/html.mjs';
+import { esc, html, tijdMetPunt } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, eigenReservering } from '../templates/layout.mjs';
 import { agendaRij, evenementJsonLd, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 
 // High Wine: terugkerend arrangement op vaste data. De edities zelf staan in data/agenda.json met "reeks": "high-wine".
 // Bekend uit de oude site: Autumn High Wine (28-29 nov. 2026: 5 wijnen, elk met een bijpassend gerechtje, vol = vol),
@@ -9,7 +10,7 @@ import { agendaRij, evenementJsonLd, isUitverkocht, uitverkochtLabel } from '../
 const EERDERE = ['Autumn High Wine', 'After Summer High Wine', 'High Wine Sommeliers Edition'];
 
 export default function highWine(ctx) {
-  const kruimel = [{ label: 'High Wine', href: '/high-wine/' }];
+  const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }, { label: 'High Wine', href: '/high-wine/' }];
   const s = ctx.site;
   const edities = ctx.agenda.evenementen
     .filter((e) => e.reeks === 'high-wine' && (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10) >= ctx.vandaag)
@@ -22,15 +23,15 @@ ${paginakop(ctx, {
     titel: 'High Wine',
     lead: 'Een middag of avond aan tafel met een reeks wijnen, en bij elke wijn een gerechtje uit onze keuken. Op vaste data, met reserveren vooraf.',
     kruimel,
+    beeld: 'gerecht-salade',
   })}
 
 <section class="sectie sectie--compact donker highwine-data" aria-labelledby="data-titel" data-meetzone="high-wine">
   <div class="container">
-    <h2 id="data-titel">Volgende <span class="accent streep">editie</span></h2>
+    <h2 id="data-titel">Volgende editie${volgende ? `: <span class="accent streep">${esc(volgende.titel)}</span>` : ''}</h2>
     ${volgende ? html`
     <article class="hw-editie" data-eind="${esc((volgende.eind || volgende.start).slice(0, 10))}">
       <div class="hw-editie__tekst stapel">
-        <h3 class="hw-editie__titel">${esc(volgende.titel)}${volgende.ondertitel ? ` <span class="ondertitel">${esc(volgende.ondertitel)}</span>` : ''}</h3>
         <p class="hw-editie__datum">${esc(tijdMetPunt(volgende.datumTekst))}${volgende.prijs && !volgende.feiten?.some(([k]) => k === 'Prijs') ? ` · ${esc(volgende.prijs)}` : ''}</p>
         <p class="lead">${esc(volgende.omschrijving)}</p>
         <div class="knoppen reserveerplek" id="reserveren">${isUitverkocht(volgende) ? uitverkochtLabel() : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
@@ -53,8 +54,8 @@ ${paginakop(ctx, {
       <p>Elke editie heeft een eigen thema en een eigen selectie wijnen. Eerdere edities waren onder meer de ${EERDERE.map((x) => `<em>${esc(x)}</em>`).join(', ').replace(/, ([^,]*)$/, ' en $1')}.</p>
     </div>
     <div class="highwine__beelden">
-      ${picture('wijn-gerechtjes', { klasse: 'foto foto--45 highwine__groot', sizes: '(min-width: 64rem) 22rem, 80vw' })}
-      ${picture('highwine-flessen', { klasse: 'foto foto--45 highwine__klein', sizes: '(min-width: 64rem) 12rem, 40vw' })}
+      ${fotoLink('wijnen', { klasse: 'foto foto--45', sizes: '(min-width: 64rem) 22rem, 80vw' })}
+      ${fotoLink('highwine-flessen', { link: 'highwine__klein', klasse: 'foto foto--45', sizes: '(min-width: 64rem) 12rem, 40vw' })}
     </div>
     <div class="highwine__gewoon stapel">
       <h2 class="kop-3">Gewoon een glas wijn bij het eten?</h2>

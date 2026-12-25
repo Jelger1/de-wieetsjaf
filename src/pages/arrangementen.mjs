@@ -1,7 +1,7 @@
 import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
 import { naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
-import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
 import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
 
 const actueel = (ctx, a) => !a.tot || a.tot >= ctx.vandaag;
@@ -70,7 +70,7 @@ export default function arrangementen(ctx) {
   const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }];
   const lijst = ctx.arrangementen.filter((a) => actueel(ctx, a));
   const inhoud = html`
-${paginakop(ctx, { titel: 'Arrangementen', lead: `Speciale menu’s en uitjes, voor een korte tijd of op een feestdag. Je reserveert ze apart.${lijst.length ? ' Dit kun je nu boeken:' : ''}`, kruimel })}
+${paginakop(ctx, { titel: 'Arrangementen', lead: `Speciale menu’s en uitjes, voor een korte tijd of op een feestdag.${lijst.length ? ' Dit kun je nu boeken:' : ''}`, kruimel })}
 <section class="sectie">
   <div class="container arr-lijst">
     ${lijst.map((a, i) => html`
@@ -90,7 +90,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: `Speciale menu’s en uitjes, v
 </section>
 <section class="sectie--krap arr-vast" aria-labelledby="vast-titel">
   <div class="container">
-    <h2 id="vast-titel" class="kop-3">Steeds terug</h2>
+    <h2 id="vast-titel" class="kop-3">${ctx.beermonday ? 'Beermonday en High Wine' : 'High Wine'}</h2>
     <ul class="arr-vast__lijst">
       ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a><span>Elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop.</span></li>' : ''}
       <li><a href="/high-wine/">High Wine</a><span>Een reeks wijnen met bijpassende gerechtjes, op vaste data. Reserveren verplicht.</span></li>
@@ -151,7 +151,7 @@ ${a.plank ? html`
       <p>${esc(a.plank.uitleg)}</p>
       <p class="gondel-plank__prijs">${esc(a.plank.prijs)}</p>
     </div>
-    ${picture(a.afbeeldingen[2], { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
+    ${fotoLink(a.afbeeldingen[2], { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
   </div>
 </section>` : ''}
 <section class="sectie gondel-feiten" aria-labelledby="gf-titel">
@@ -160,22 +160,21 @@ ${a.plank ? html`
       <h2 id="gf-titel">Goed om te weten</h2>
       ${feiten}
     </div>
-    ${picture(a.afbeeldingen[1], { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
+    ${fotoLink(a.afbeeldingen[1], { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}
   </div>
 </section>
 <section class="sectie gondel-sfeer" aria-labelledby="gs-titel">
   <div class="container">
     <h2 id="gs-titel">Zo ziet het eruit</h2>
     ${(a.verhaal || []).map((p) => `<p class="lead gondel-sfeer__lead">${esc(p)}</p>`)}
-    <div class="gondel-galerij" data-fotos>${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[5]].filter(Boolean).map((k) => fotoLink(k, { klasse: 'foto foto--23', sizes: '(min-width: 48rem) 22rem, 45vw' }))}</div>
-    ${fotosKijker()}
+    <div class="gondel-galerij">${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[5]].filter(Boolean).map((k) => fotoLink(k, { klasse: 'foto foto--23', sizes: '(min-width: 48rem) 22rem, 45vw' }))}</div>
     <div class="knoppen" style="margin-top:var(--s-7)">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Vragen? Bel ${esc(ctx.site.telefoon.weergave)}</a></div>
   </div>
 </section>` : html`
 <section class="sectie">
   <div class="container arr-detail${a.menus?.length > 1 ? ' arr-detail--breed' : ''}">
     ${a.menus?.length ? `<div class="arr-menus">${a.menus.map((m) => gangenLijst(m, a.titel)).join('')}</div>` : ''}
-    ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--45 arr-detail__foto vt-beeld', sizes: '(min-width: 48rem) 28rem, 92vw', laden: 'eager', prioriteit: true }) : ''}
+    ${a.afbeeldingen?.[0] ? fotoLink(a.afbeeldingen[0], { klasse: 'foto foto--45 arr-detail__foto vt-beeld', sizes: '(min-width: 48rem) 28rem, 92vw', laden: 'eager', prioriteit: true }) : ''}
     <div class="arr-detail__info stapel">
       ${a.tekst ? a.tekst.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('') : ''}
       ${feiten}
@@ -197,7 +196,7 @@ ${a.plank ? html`
         ogBeeld: isGondel ? '/assets/og/og-gondel.jpg' : undefined,
         noindex: verlopen,
         bodyKlasse: isGondel ? 'pagina-gondel' : 'pagina-arrangement',
-        modules: isGondel ? [...(a.held?.video ? ['held-video'] : []), 'fotos'] : [],
+        modules: isGondel && a.held?.video ? ['held-video'] : [],
         reserveerAnker: verlopen ? null
           : a.uitverkocht ? { href: '/arrangementen/', tekst: 'Bekijk de arrangementen', kort: 'Arrangementen' }
           : isGondel && a.opties?.length ? { href: '#kiezen', tekst: 'Reserveer een gondel' }
