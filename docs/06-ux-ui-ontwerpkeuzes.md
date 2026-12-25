@@ -36,7 +36,7 @@ Acht hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er tw
 | Kan ik reserveren? | Knop in de kop, in de hero en in de mobiele actiebalk |
 | Wat kan ik eten? | Homepage: Lunch/Diner-blok met prijzen; menukaart als doorzoekbare tekst |
 | Welke bieren? | Homepage-blok ‘Uit de walk-in fridge’; bierkaart met zoeken en filters |
-| Openingstijden? | ‘Vandaag’-band direct onder de hero (live ‘Nu open tot …’), voet, contact |
+| Openingstijden? | ‘Vandaag’-band direct onder de hero (tijden van vandaag; na sluitingstijd wanneer we weer open zijn), voet, contact |
 | Waar? | ‘Vandaag’-band + ‘Route’ in de actiebalk (opent navigatie) |
 | Wat kost het? | Prijzen als tekst bij elk gerecht en arrangement |
 | Evenementen? | ‘Binnenkort’ op home, agenda met datumblokken |

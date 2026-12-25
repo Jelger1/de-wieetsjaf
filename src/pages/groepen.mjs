@@ -8,7 +8,7 @@ const VERENIGINGEN = [
   'Slavisch Byzantijns Koor Sobornost', 'Katholiek Vrouwengilde', 'Zangkoor St. Caecilia', 'Schuttersbroederschap St. Sebastianus 1617 Kerkrade',
   'Elektronische Dartvereniging De Wieëtsjaf', 'Dialekverain Kirchröadsjer Plat', 'De Unie Kerkrade', 'Damescomité St. Lambertus',
   'Miranda Carnavals Verain (MCV)', 'ViaViela Kinderopvang', 'FNV', 'Blauw Wiess', 'VVE Beheer Willems',
-  'E.K.H. Goudwinde', 'CDJA', 'verschillende verenigingen van eigenaren',
+  'E.K.H. Goudwinde', 'CDJA', 'Verschillende verenigingen van eigenaren',
 ];
 
 export default function groepen(ctx) {
