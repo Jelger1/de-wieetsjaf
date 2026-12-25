@@ -47,7 +47,7 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="aanvraag-titel">De zaal aanvragen</h2>
       <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
-      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', wensenVoorbeeld: 'Bijvoorbeeld: elke dinsdag repetitie, of een verjaardag' })}
+      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', wensenVoorbeeld: 'Bijvoorbeeld: elke dinsdagavond, scherm nodig' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>

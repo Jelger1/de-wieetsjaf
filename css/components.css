@@ -269,10 +269,10 @@
 .melding--fout { border-color: var(--c-fout); }
 
 /* ------------------------------------------------------ Formuliervelden */
-.veld { display: grid; gap: var(--s-1); }
+.veld { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-1); align-content: start; min-width: 0; }
 .veld label { font-weight: 700; font-size: var(--fs-sm); }
 .invoer {
-  min-height: 48px; width: 100%; padding: 0.65rem 0.9rem;
+  min-height: 48px; width: 100%; min-width: 0; padding: 0.65rem 0.9rem;
   background: #fffdf8; border: 1.5px solid var(--c-olijf); border-radius: var(--r-label);
   color: var(--c-inkt); /* ook in een donker blok: het veld zelf is altijd licht */
 }
@@ -282,8 +282,9 @@
 .zoekveld .invoer { padding-left: 2.6rem; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; padding: 0; }
 .filters legend { font-weight: 700; font-size: var(--fs-sm); margin-bottom: var(--s-2); padding: 0; }
-.filter { position: relative; }
-.filter input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+/* Het echte keuzevakje ligt onzichtbaar over de hele knop, ook tijdens het indrukken (dan is de tekst een eigen laag) */
+.filter { position: relative; isolation: isolate; }
+.filter input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .filter span {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.85rem;
   border: 1.5px solid var(--c-olijf); border-radius: var(--r-label); font-weight: 600; font-size: var(--fs-sm); background: transparent;

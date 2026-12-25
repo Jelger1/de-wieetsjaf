@@ -77,7 +77,7 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="aanvraag-titel">De Kluis aanvragen</h2>
       <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
-      ${aanvraagFormulier(ctx, { soort: 'kluis', id: 'kl', wensenVoorbeeld: 'Bijvoorbeeld: lunch voor 12 personen, scherm nodig, één vegetariër' })}
+      ${aanvraagFormulier(ctx, { soort: 'kluis', id: 'kl', wensenVoorbeeld: 'Bijvoorbeeld: lunch erbij, scherm nodig, één vegetariër' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>

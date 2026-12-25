@@ -51,7 +51,8 @@ small { font-size: var(--fs-sm); }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
-.klein a, .vandaag a, .site-voet a, .kruimel a, .springlijst a, .tekstlink { display: inline-block; padding-block: 0.2rem; }
+.vandaag a, .site-voet a, .kruimel a, .springlijst a, .tekstlink { display: inline-block; padding-block: 0.2rem; }
+.klein a:not(.tekstlink) { padding-block: 0.3rem; } /* in een lopende zin: wel tikruimte, zonder de regel op te rekken */
 .tekst a, p a { color: var(--c-bosgroen); font-weight: 600; }
 
 ::selection { background: var(--c-goud); color: var(--c-bosgroen); }
