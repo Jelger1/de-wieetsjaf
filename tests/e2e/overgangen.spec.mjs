@@ -69,7 +69,8 @@ for (const rustig of [false, true]) {
 }
 
 test('foto’s zijn zonder JavaScript gewone links naar de foto', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+  // Leeg beginnen: Firefox kan zonder JavaScript geen bewaarde cookiekeuze klaarzetten
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/over-ons/');
   const href = await page.locator('[data-foto]').first().getAttribute('href');
