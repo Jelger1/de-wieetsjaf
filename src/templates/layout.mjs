@@ -23,13 +23,13 @@ export function navigatie(ctx) {
       { href: '/de-zaal/', label: 'De zaal', uitleg: 'Eigen bar, van repetitie tot feest' },
       { href: '/de-kluis/', label: 'De Kluis', uitleg: `Vergaderen of feest tot ${ctx.site.kluis.maxPersonen} personen` },
     ] },
+    { href: '/over-ons/', label: 'Over ons' },
     { href: '/contact/', label: 'Contact' },
   ];
 }
 /** Tweede lijn, onder in het mobiele menu. Beermonday kan in het beheer worden uitgezet: dan ook geen link. */
 const extraLinks = (ctx) => [
   { href: '/', label: 'Home' },
-  { href: '/over-ons/', label: 'Over ons' },
   ...(ctx.beermonday ? [{ href: '/agenda/beermonday/', label: 'Beermonday' }] : []),
   { href: '/cadeaukaart/', label: 'Cadeaukaart' },
 ];
@@ -241,6 +241,7 @@ export function pagina(ctx, p) {
 ${p.preload || ''}
 <link rel="stylesheet" href="/css/site.css?v=${ctx.versie}">
 <script>${ctx.inlineScript}</script>
+<script type="speculationrules">${ctx.vooruit}</script>
 ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 <script type="application/json" id="site-config">${JSON.stringify(config, (k, v) => (k.startsWith('_') ? undefined : v)).replace(/</g, '\\u003c')}</script>
 </head>

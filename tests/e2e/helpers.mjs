@@ -9,8 +9,9 @@ export function paginas() {
 /** Verzamel console-fouten en paginafouten. */
 export function volgFouten(page) {
   const fouten = [];
+  const alleenLokaal = /^Prefetch request denied: URL must be secure/; // Safari haalt alleen via https vooruit op, dus niet hier
   page.on('pageerror', (e) => fouten.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') fouten.push(`console: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !alleenLokaal.test(m.text())) fouten.push(`console: ${m.text()}`); });
   return fouten;
 }
 
@@ -29,4 +30,24 @@ export function keuzeGemaakt(origin = 'http://localhost:4322') {
   const keuzes = Object.fromEntries(consent.categorieen.map((c) => [c.id, false]));
   const waarde = JSON.stringify({ versie: consent.versie || 1, keuzes, datum: '2026-12-17T00:00:00.000Z' });
   return { cookies: [], origins: [{ origin, localStorage: [{ name: 'wieetsjaf-toestemming', value: waarde }] }] };
+}
+
+/**
+ * Klik op een link naar een pagina die een halve seconde op zich laat wachten, en geef terug hoe de link er in die tijd
+ * uitzag. Dat meten we in de pagina zelf: Playwright wacht tijdens het laden, en wat de browser vooraf ophaalt gaat langs
+ * page.route heen (daarom gaan die regels eerst weg).
+ */
+export async function klikOpTragePagina(page, link, pad) {
+  await page.route(`**${pad}`, async (r) => { await new Promise((ok) => setTimeout(ok, 500)); await r.continue(); });
+  await page.evaluate(() => document.querySelector('script[type="speculationrules"]')?.remove());
+  await link.evaluate((a) => {
+    new MutationObserver((_, kijk) => {
+      if (!a.hasAttribute('aria-busy')) return;
+      kijk.disconnect(); // bij het verlaten van de pagina wordt alles weer opgeruimd; dat telt niet mee
+      sessionStorage.setItem('tussentijd', JSON.stringify({ bezig: a.getAttribute('aria-busy'), klasse: a.className, zichtbaar: a.getBoundingClientRect().height > 0 }));
+    }).observe(a, { attributes: true });
+  });
+  await link.click({ noWaitAfter: true });
+  await page.waitForURL(`**${pad}`);
+  return JSON.parse(await page.evaluate(() => sessionStorage.getItem('tussentijd')));
 }

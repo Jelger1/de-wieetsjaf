@@ -93,7 +93,7 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
 
   await page.goto('/reserveren/');
   await expect(page.locator('.reserveren__actie')).toContainText('tot en met 9 personen');
-  await expect(page.locator('main')).toContainText('ook zonder reservering ben je welkom');
+  await expect(page.locator('main')).toContainText('Zonder reservering ben je ook welkom');
   await page.goto('/cadeaukaart/');
   await expect(page.locator('main')).toContainText('Een cadeaukaart koop je bij ons in de zaak');
 

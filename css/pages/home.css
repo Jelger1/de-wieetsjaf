@@ -9,6 +9,7 @@
 .held .blokkop { font-size: clamp(3rem, 1.6rem + 6vw, 6rem); margin-block: var(--s-1); }
 .held .reeks { color: var(--c-olijf); font-weight: 400; }
 .held .reeks a { color: inherit; text-decoration-color: var(--c-lijn); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.held .reeks a { transition: text-decoration-color var(--duur); }
 .held .reeks a:hover { text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
 .held .lead { max-width: 34rem; }
 .held__status { margin-top: calc(var(--s-2) * -1); }
@@ -51,8 +52,7 @@
 .vandaag__raster { display: grid; gap: var(--s-5) var(--s-7); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .vandaag__blok h2 { font-family: var(--f-tekst); font-size: var(--fs-xs); color: var(--c-goud); margin-bottom: var(--s-1); }
 .vandaag__groot { font-family: var(--f-display); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); line-height: 1.05; }
-.vandaag__groot a { text-decoration: none; font-weight: 400; }
-.vandaag__groot a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.vandaag__groot a { font-weight: 400; }
 .vandaag .klein { color: rgb(245 230 197 / 0.88); margin-top: var(--s-1); }
 @media (max-width: 40rem) {
   .vandaag__raster { grid-template-columns: 1fr 1fr; gap: var(--s-4) var(--s-5); }
@@ -68,8 +68,6 @@
 .eten__beeld .foto { width: 100%; }
 @media (min-width: 64rem) {
   .eten__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.75fr); align-items: start; }
-  .eten__kaart:nth-child(2) { padding-top: var(--s-8); }
-  .eten__beeld { margin-top: var(--s-8); }
 }
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .eten__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -82,7 +80,7 @@
   .eten__beeld .foto { aspect-ratio: 3 / 2; }
   .eten__beeld img { object-position: 50% 60%; }
 }
-.eten__kaart .paneel { margin-bottom: var(--s-6); }
+.eten__kaart .paneel { margin-block: calc(var(--s-5) + 0.8rem) var(--s-6); } /* de titel van het paneel steekt boven de rand uit */
 .paneel__prijs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s-4); text-align: center; margin-bottom: var(--s-2); }
 .paneel__prijs span { white-space: nowrap; }
 .eten__kaart .paneel .klein { text-align: center; }
@@ -128,11 +126,3 @@
 .groepenblok { background: var(--c-paneel); }
 .groepenblok__kop { display: grid; gap: var(--s-2); max-width: 38rem; margin-bottom: var(--s-5); }
 .groepenblok__meer { margin-top: var(--s-5); }
-
-/* --- Bezoek --- */
-.bezoek__raster { display: grid; gap: var(--s-7); align-items: start; }
-@media (min-width: 64rem) { .bezoek__raster { grid-template-columns: 1.1fr 1fr 0.8fr; } }
-.bezoek__adres { font-style: normal; font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.05; color: var(--c-olijf); }
-.bezoek__foto { max-width: 22rem; }
-/* Mobiel: de voet direct hieronder toont de tijden al; hier alleen adres, route en bellen */
-@media (max-width: 47.99rem) { .bezoek__foto, .bezoek__tijden { display: none; } }

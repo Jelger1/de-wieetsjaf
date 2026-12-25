@@ -1,8 +1,10 @@
-// Aanvraagformulier (De Kluis, de zaal en groepen). Volgorde: eerst de plannen (datum, tijd, aantal, waarvoor, wensen), dan wie je bent.
+// Aanvraagformulier (De Kluis, de zaal en groepen). Twee groepen: 'Je plannen' en 'Je gegevens'. Klopt er iets niet, dan
+// staat dat in één zin bij het veld zelf.
 // Op de echte site verstuurt het via de Supabase-functie 'aanvraag' (Resend, zie api/lib/aanvraag.mjs); lokaal en in de
 // tests via /api/aanvraag van de dev-server, die niets verstuurt. Lukt versturen niet, dan toont js/modules/aanvraag.js
 // een terugval: mailprogramma openen, de aanvraag kopiëren of bellen.
 import { esc } from '../lib/html.mjs';
+import { veld, foutregel, optioneel } from './velden.mjs';
 import { SOORTEN } from '../../api/lib/aanvraag.mjs';
 
 /** Lokale preview of test (localhost): formulieren posten dan naar de dev-server, die niets verstuurt. */
@@ -28,25 +30,34 @@ export function aanvraagFormulier(ctx, { soort, id, wensenVoorbeeld = '', standa
 <div class="aanvraag-blok" data-aanvraag-blok>
   <form class="aanvraag alleen-js" data-aanvraag data-endpoint="${esc(aanvraagEndpoint(ctx))}" data-onderwerp="${esc(def.onderwerp)}" data-email="${esc(s.email)}" novalidate>
     <input type="hidden" name="soort" value="${esc(soort)}">
-    <div class="aanvraag__raster aanvraag__plannen">
-      <div class="veld"><label for="${v('datum')}">Datum</label><input class="invoer" id="${v('datum')}" name="datum" type="date" required data-ongeldig="Kies een datum vanaf vandaag."></div>
-      <div class="veld"><label for="${v('tijd')}">Hoe laat? <span class="optioneel">(optioneel)</span></label><input class="invoer" id="${v('tijd')}" name="tijd" type="time" step="900"></div>
-      <div class="veld"><label for="${v('aantal')}">Aantal personen${def.teVeel ? ` <span class="optioneel">(max. ${def.maxPersonen})</span>` : ''}</label><input class="invoer" id="${v('aantal')}" name="aantal" type="number" inputmode="numeric" min="1" max="${def.maxPersonen}" required data-te-veel="${esc(teVeel)}"></div>
+    <div class="aanvraag__groep" role="group" aria-labelledby="${v('plannen')}">
+      <h3 class="aanvraag__titel" id="${v('plannen')}">Je plannen</h3>
+      <div class="aanvraag__raster aanvraag__plannen">
+        ${veld(v('datum'), 'datum', 'Datum', 'type="date" required data-leeg="Kies een datum." data-ongeldig="Kies een datum vanaf vandaag."')}
+        ${veld(v('tijd'), 'tijd', `Tijd ${optioneel}`, 'type="time" step="900"')}
+        ${veld(v('aantal'), 'aantal', `Aantal personen${def.teVeel ? ` <span class="optioneel">(max. ${def.maxPersonen})</span>` : ''}`, `type="number" inputmode="numeric" min="1" max="${def.maxPersonen}" required data-leeg="Vul in met hoeveel jullie komen." data-te-veel="${esc(teVeel)}"`)}
+      </div>
+      <fieldset class="filters aanvraag__doel" role="radiogroup" aria-describedby="${v('doel')}-fout" data-leeg="Kies waarvoor je komt.">
+        <legend>Waarvoor?</legend>
+        ${def.doelen.map((d) => `<label class="filter"><input type="radio" name="doel" value="${esc(d)}" required${d === standaardDoel ? ' checked' : ''}><span>${esc(d)}</span></label>`).join('')}
+        ${foutregel(v('doel'))}
+      </fieldset>
+      <div class="veld"><label for="${v('wensen')}">Wensen ${optioneel}</label><textarea class="invoer aanvraag__wensen" id="${v('wensen')}" name="wensen" rows="2" maxlength="2000" aria-describedby="${v('wensen')}-fout" data-meegroeien${wensenVoorbeeld ? ` placeholder="${esc(wensenVoorbeeld)}"` : ''}></textarea>${foutregel(v('wensen'))}</div>
     </div>
-    <fieldset class="filters aanvraag__doel" role="radiogroup" data-label="waarvoor je komt">
-      <legend>Waarvoor?</legend>
-      ${def.doelen.map((d) => `<label class="filter"><input type="radio" name="doel" value="${esc(d)}" required${d === standaardDoel ? ' checked' : ''}><span>${esc(d)}</span></label>`).join('')}
-    </fieldset>
-    <div class="veld"><label for="${v('wensen')}">Wensen <span class="optioneel">(optioneel)</span></label><textarea class="invoer aanvraag__wensen" id="${v('wensen')}" name="wensen" rows="2" maxlength="2000" data-meegroeien${wensenVoorbeeld ? ` placeholder="${esc(wensenVoorbeeld)}"` : ''}></textarea></div>
-    <div class="aanvraag__raster aanvraag__wie">
-      <div class="veld"><label for="${v('naam')}">Naam</label><input type="text" class="invoer" id="${v('naam')}" name="naam" autocomplete="name" maxlength="80" required></div>
-      <div class="veld"><label for="${v('email')}">E-mail</label><input class="invoer" id="${v('email')}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required data-ongeldig="Dit e-mailadres klopt niet. Kijk het even na."></div>
-      <div class="veld"><label for="${v('tel')}">Telefoon <span class="optioneel">(optioneel)</span></label><input class="invoer" id="${v('tel')}" name="telefoon" type="tel" autocomplete="tel" maxlength="30"></div>
+    <div class="aanvraag__groep" role="group" aria-labelledby="${v('gegevens')}">
+      <h3 class="aanvraag__titel" id="${v('gegevens')}">Je gegevens</h3>
+      <div class="aanvraag__raster aanvraag__wie">
+        ${veld(v('naam'), 'naam', 'Naam', 'type="text" autocomplete="name" maxlength="80" required data-leeg="Vul je naam in."')}
+        ${veld(v('email'), 'email', 'E-mail', 'type="email" autocomplete="email" inputmode="email" maxlength="120" pattern="[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}" required data-leeg="Vul je e-mailadres in." data-ongeldig="Dit e-mailadres klopt niet. Kijk het even na."')}
+        ${veld(v('telefoon'), 'telefoon', `Telefoon ${optioneel}`, 'type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+\\(\\)\\s.\\-]{6,}" data-ongeldig="Dit telefoonnummer klopt niet."')}
+      </div>
     </div>
     <div class="aanvraag__val" aria-hidden="true"><label>Laat dit veld leeg <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-    <p class="aanvraag__fout" role="alert" data-aanvraag-fout hidden></p>
-    <div class="knoppen"><button class="knop" type="submit" data-tekst-bezig="Versturen…">${esc(def.knop)}</button></div>
-    <p class="klein">Vrijblijvend: het is nog geen reservering. We nemen zo snel mogelijk contact met je op. Lees in de <a href="/privacy/">privacyverklaring</a> wat we met je gegevens doen.</p>
+    <div class="aanvraag__slot">
+      <p class="aanvraag__fout" role="alert" data-aanvraag-fout hidden></p>
+      <button class="knop" type="submit" data-tekst-bezig="Versturen…">${esc(def.knop)}</button>
+      <p class="klein">Dit is nog geen reservering. In de <a href="/privacy/">privacyverklaring</a> lees je wat we met je gegevens doen.</p>
+    </div>
   </form>
 
   <div class="aanvraag-uitslag aanvraag-uitslag--klaar" data-aanvraag-klaar role="status" tabindex="-1" hidden>

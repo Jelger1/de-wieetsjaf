@@ -16,8 +16,8 @@ test.describe('nieuwsbrief aanmelden', () => {
     const blok = page.locator('#nieuwsbrief');
     await expect(blok.getByRole('heading', { name: 'Meld je aan voor de nieuwsbrief' })).toBeVisible();
     const knop = blok.getByRole('button', { name: 'Aanmelden' });
-    const fout = blok.locator('[data-nb-fout]');
     const email = blok.getByLabel('E-mailadres');
+    const fout = page.locator(`#${await email.getAttribute('aria-describedby')}`); // de melding staat bij het veld zelf
 
     await knop.click();
     await expect(fout).toHaveText('Vul je e-mailadres in.');
@@ -27,9 +27,13 @@ test.describe('nieuwsbrief aanmelden', () => {
     await email.fill('anouk@voorbeeld');
     await knop.click();
     await expect(fout).toContainText('klopt niet');
+    // Wat je typt is te lezen: donkere letters in een licht veld, ook in dit donkere blok
+    const kleur = await email.evaluate((el) => { const c = getComputedStyle(el); return [c.color, c.backgroundColor].map((x) => x.match(/\d+/g).slice(0, 3).reduce((a, b) => a + Number(b), 0) / 3); });
+    expect(kleur[1] - kleur[0]).toBeGreaterThan(150);
 
     await email.fill('Anouk@Voorbeeld.nl');
     await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(fout).toBeHidden();
     await blok.getByLabel('Voornaam').fill('Anouk');
     await page.waitForTimeout(1600); // geen 'te snel ingevuld'
     const verzoek = page.waitForRequest((r) => r.url().endsWith('/api/nieuwsbrief-aanmelden') && r.method() === 'POST');

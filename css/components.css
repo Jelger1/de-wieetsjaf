@@ -21,7 +21,15 @@
 .donker .knop--rand { background: transparent; border-color: var(--c-creme); color: var(--c-creme); }
 .donker .knop--rand:hover { background: var(--c-creme); color: var(--c-bosgroen); }
 .knop .icoon { width: 1.15rem; height: 1.15rem; }
-.knop[aria-busy="true"] { cursor: progress; opacity: 0.85; }
+/* Bezig: het laden van een pagina, het reserveervenster of het versturen duurt even. Onderin de knop waar je op klikte
+   loopt dan een lijntje. Alleen dan is de knop 'relative': in een .kaart zou hij anders boven de klikbare kaart liggen. */
+:is(.knop[aria-busy="true"], .actiebalk a[aria-busy="true"], .kaart:has([aria-busy="true"]) .knop) { position: relative; overflow: hidden; cursor: progress; }
+:is(.knop[aria-busy="true"], .actiebalk a[aria-busy="true"], .kaart:has([aria-busy="true"]) .knop)::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 40%; height: 3px; background: currentColor;
+  animation: knop-bezig 900ms ease-in-out infinite;
+}
+@keyframes knop-bezig { from { translate: -100% 0; } to { translate: 250% 0; } }
+@media (prefers-reduced-motion: reduce) { :is(.knop, .actiebalk a, .kaart .knop)::after { animation: none !important; width: 100% !important; } }
 .knoppen { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .tekstlink { font-weight: 700; color: var(--c-bosgroen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--c-goud); }
 .donker .tekstlink { color: var(--c-creme); }
@@ -104,6 +112,30 @@
   .naadblok__knoppen { justify-content: flex-start; }
 }
 
+/* ------------------------------------------- Aanwijzen en indrukken: overal hetzelfde
+   Grote titels krijgen een andere kleur, geen streep: in Bebas raakt een streep de regel eronder.
+   Een kaart met een foto (.kaart) is in zijn geheel aan te klikken; de foto komt een klein stukje dichterbij. */
+.titellink { text-decoration: none; transition: color var(--duur); }
+.titellink:active { color: var(--c-oker-tekst); }
+.donker .titellink:active { color: var(--c-goud); }
+.kaart { position: relative; }
+.kaart .titellink::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.kaart .titellink:focus-visible { outline: none; }
+.kaart:has(.titellink:focus-visible) { outline: 3px solid var(--c-focus-licht); outline-offset: 4px; }
+.kaart .foto img { transition: transform 420ms var(--ease-uit); }
+.kaart:active .foto img { transform: scale(1.015); }
+.kaart:has([aria-busy="true"]) .titellink { color: var(--c-oker-tekst); }
+.kaart .knop { transition: background-color var(--duur), color var(--duur), border-color var(--duur), transform var(--duur-druk) var(--ease-uit); }
+.kaart:active .knop { transform: scale(0.97); }
+@media (hover: hover) {
+  .titellink:hover, .kaart:hover .titellink { color: var(--c-oker-tekst); }
+  .donker .titellink:hover { color: var(--c-goud); }
+  .kaart:hover .foto img { transform: scale(1.03); }
+  .kaart:hover .knop:not(.knop--rand) { background: var(--c-bosgroen-2); border-color: var(--c-bosgroen-2); }
+  .kaart:hover .knop--rand { background: var(--c-bosgroen); color: var(--c-creme); }
+}
+@media (prefers-reduced-motion: reduce) { .kaart .foto img, .kaart:hover .foto img, .kaart:active .foto img { transition: none; transform: none; } }
+
 /* --------------------------------------------------------------- Foto’s */
 .foto { position: relative; overflow: hidden; background: var(--c-paneel); }
 .foto img { width: 100%; height: 100%; object-fit: cover; }
@@ -117,6 +149,9 @@
   mask: url("/assets/brand/scheur-boven.svg") top / 100% 22px no-repeat, linear-gradient(#000 0 0) center / 100% calc(100% - 42px) no-repeat, url("/assets/brand/scheur-onder.svg") bottom / 100% 22px no-repeat;
 }
 .bijschrift { font-size: var(--fs-xs); margin-top: var(--s-2); color: var(--c-olijf); }
+/* Naam van een maker met zijn logo ervoor (makerLink), op dezelfde hoogte als de tekst ernaast */
+.maker { display: inline-flex; align-items: center; gap: 0.35rem; vertical-align: middle; }
+.maker img { width: 1.25rem; height: 1.25rem; flex: none; }
 
 /* ----------------------------------------- Uitgelicht paneel (Lunchplankje) */
 .paneel {
@@ -183,7 +218,6 @@
 .datumblok__wd { display: block; font-family: var(--f-tekst); font-size: var(--fs-xs); font-weight: 600; margin-top: 0.35rem; }
 .agenda__tekst h3 { font-size: var(--fs-h3); }
 .agenda__tekst h3 a { text-decoration: none; }
-.agenda__tekst h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .agenda__tekst p { margin-top: var(--s-2); }
 /* De beschrijving klapt uit onder ‘Meer info’: zo blijft de lijst rustig (titel, datum, prijs en knop blijven staan) */
 .agenda__meer { margin-top: var(--s-1); }
@@ -197,7 +231,9 @@
   transform: translateY(-0.15em) rotate(45deg); transition: transform var(--duur) var(--ease-uit);
 }
 .agenda__meer[open] summary::after { transform: translateY(0.1em) rotate(-135deg); }
-.agenda__meer summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.agenda__meer summary { transition: color var(--duur); }
+.agenda__meer summary:hover { color: var(--c-oker-tekst); }
+.donker .agenda__meer summary, .donker .agenda__meer summary:hover { color: var(--c-goud); }
 .agenda__meer p { margin-top: var(--s-1); max-width: 60ch; }
 @media (prefers-reduced-motion: no-preference) {
   .agenda__meer { interpolate-size: allow-keywords; }
@@ -214,6 +250,11 @@
 .feiten dt { font-weight: 700; }
 @media (max-width: 30rem) { .feiten div { grid-template-columns: 1fr; gap: 0; } }
 
+/* Korte punten onder elkaar, met hetzelfde ronde puntje als op de rest van de site */
+.puntenlijst { list-style: none; padding: 0; display: grid; gap: var(--s-3); max-width: var(--max-tekst); }
+.puntenlijst li { position: relative; padding-left: 1.35rem; }
+.puntenlijst li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--c-oker-tekst); }
+
 /* --------------------------------------------------------- Taplenzen */
 .lenzen { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); list-style: none; padding: 0; }
 .lens { text-align: center; }
@@ -228,10 +269,10 @@
 .melding--fout { border-color: var(--c-fout); }
 
 /* ------------------------------------------------------ Formuliervelden */
-.veld { display: grid; gap: var(--s-1); }
+.veld { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-1); align-content: start; min-width: 0; }
 .veld label { font-weight: 700; font-size: var(--fs-sm); }
 .invoer {
-  min-height: 48px; width: 100%; padding: 0.65rem 0.9rem;
+  min-height: 48px; width: 100%; min-width: 0; padding: 0.65rem 0.9rem;
   background: #fffdf8; border: 1.5px solid var(--c-olijf); border-radius: var(--r-label);
   color: var(--c-inkt); /* ook in een donker blok: het veld zelf is altijd licht */
 }
@@ -241,12 +282,16 @@
 .zoekveld .invoer { padding-left: 2.6rem; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; padding: 0; }
 .filters legend { font-weight: 700; font-size: var(--fs-sm); margin-bottom: var(--s-2); padding: 0; }
-.filter { position: relative; }
-.filter input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+/* Het echte keuzevakje ligt onzichtbaar over de hele knop, ook tijdens het indrukken (dan is de tekst een eigen laag) */
+.filter { position: relative; isolation: isolate; }
+.filter input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .filter span {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.85rem;
   border: 1.5px solid var(--c-olijf); border-radius: var(--r-label); font-weight: 600; font-size: var(--fs-sm); background: transparent;
 }
+.filter span { transition: background-color var(--duur), color var(--duur), border-color var(--duur), transform var(--duur-druk) var(--ease-uit); }
+.filter input:active + span { transform: scale(0.96); }
+@media (hover: hover) { .filter:hover input:not(:checked) + span { background: rgb(62 67 54 / 0.1); } }
 .filter input:checked + span { background: var(--c-olijf); color: var(--c-papier); }
 .filter input:focus-visible + span { outline: 3px solid var(--c-focus-licht); outline-offset: 2px; }
 
@@ -308,7 +353,9 @@
 .optioneel { font-weight: 400; color: #5f6156; } /* iets lichter dan het label; 4,9:1 op --c-paneel (WCAG AA) */
 textarea.invoer { min-height: 7rem; resize: vertical; line-height: 1.5; }
 select.invoer { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--c-olijf) 50%), linear-gradient(135deg, var(--c-olijf) 50%, transparent 50%); background-position: calc(100% - 1.2rem) 55%, calc(100% - 0.85rem) 55%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; padding-right: 2.5rem; }
-.invoer[aria-invalid="true"] { border-color: var(--c-fout); border-width: 2px; }
+/* Klopt er iets niet: rode rand plus één zin eronder, bij het veld zelf */
+.invoer[aria-invalid="true"] { border-color: var(--c-fout); }
+.veld__fout { color: var(--c-fout); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
 .aanvraag__fout { color: var(--c-fout); font-weight: 700; }
 
 /* --------------------------------------------- Feestdagen (afwijkende openingstijden) */
@@ -333,15 +380,11 @@ select.invoer { appearance: none; background-image: linear-gradient(45deg, trans
 /* ------------------------------------- Drie plekken voor een groep (groepsplekken, src/templates/componenten.mjs)
    De hele kaart is aan te klikken via de link in de naam. */
 .plekken { list-style: none; padding: 0; display: grid; gap: var(--s-6); }
-.plek { position: relative; display: flex; flex-direction: column; }
+.plek { display: flex; flex-direction: column; }
 .plek__foto { aspect-ratio: 16 / 10; }
 .plek__tekst { display: flex; flex-direction: column; flex: 1; padding-top: var(--s-4); }
 .plek__naam { font-size: var(--fs-h2); color: var(--c-olijf); margin-bottom: var(--s-1); }
-.plek__naam a { color: inherit; text-decoration: none; }
-.plek__naam a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.plek__naam a:focus-visible { outline: none; }
-.plek:focus-within { outline: 3px solid var(--c-focus-licht); outline-offset: 4px; }
-.plek:hover .plek__naam a { text-decoration: underline; text-decoration-color: var(--c-goud); text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+.plek__naam a { color: inherit; }
 .plek__feiten { margin-block: var(--s-4); border-top: 1px solid var(--c-lijn); }
 .plek__feiten div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
 .plek__feiten dt { font-weight: 700; }

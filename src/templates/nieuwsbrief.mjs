@@ -5,6 +5,7 @@
 // Werkt met js/modules/nieuwsbrief-aanmelden.js (zet die in modules[] van de pagina).
 import { esc } from '../lib/html.mjs';
 import { isLokaal } from './aanvraag.mjs';
+import { veld, optioneel } from './velden.mjs';
 
 export function nieuwsbriefEndpoint(ctx) {
   return isLokaal(ctx) ? '/api/nieuwsbrief-aanmelden' : ctx.integraties.nieuwsbrief?.aanmeldEndpoint || '/api/nieuwsbrief-aanmelden';
@@ -25,7 +26,7 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
   if (!nieuwsbriefAan(ctx)) {
     return `
 <section class="sectie${donker ? ' donker' : ''} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
-  <div class="container container--smal stapel">
+  <div class="container stapel">
     <h2 id="${v('titel')}">Als eerste weten wat er speelt?</h2>
     <p class="lead">Nieuws over ${ctx.beermonday ? 'Beermonday, ' : ''}nieuwe menu’s en evenementen delen we op Instagram en Facebook.</p>
     <div class="knoppen"><a class="knop" href="${esc(s.social.instagram)}" rel="noopener">Volg ons op Instagram</a><a class="knop knop--rand" href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></div>
@@ -34,14 +35,17 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
   }
   const mail = `mailto:${s.email}?subject=${encodeURIComponent('Aanmelden nieuwsbrief')}`;
   return `
-<section class="sectie${donker ? ' donker' : ' nieuwsbrief--licht'} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
-  <div class="container container--smal stapel" data-nb-blok>
-    ${kop}
-    <p class="lead">${esc(lead)}</p>
+<section class="sectie${donker ? ' donker' : ' vlak nieuwsbrief--licht'} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
+  <div class="container nieuwsbrief__raster" data-nb-blok>
+    <div class="stapel">
+      ${kop}
+      <p class="lead">${esc(lead)}</p>
+    </div>
+    <div class="nieuwsbrief__form">
     <form class="nb-form alleen-js" data-nb-aanmelden data-endpoint="${esc(nieuwsbriefEndpoint(ctx))}" novalidate>
       <div class="nb-form__velden">
-        <div class="veld"><label for="${v('email')}">E-mailadres</label><input class="invoer" id="${v('email')}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></div>
-        <div class="veld"><label for="${v('voornaam')}">Voornaam <span class="optioneel">(optioneel)</span></label><input type="text" class="invoer" id="${v('voornaam')}" name="voornaam" autocomplete="given-name" maxlength="40"></div>
+        ${veld(v('email'), 'email', 'E-mailadres', 'type="email" autocomplete="email" inputmode="email" maxlength="120" pattern="[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}" required data-leeg="Vul je e-mailadres in." data-ongeldig="Dit e-mailadres klopt niet. Kijk het even na."')}
+        ${veld(v('voornaam'), 'voornaam', `Voornaam ${optioneel}`, 'type="text" autocomplete="given-name" maxlength="40"')}
       </div>
       <div class="aanvraag__val" aria-hidden="true"><label>Laat dit veld leeg <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <p class="nb-form__fout" role="alert" data-nb-fout hidden></p>
@@ -55,6 +59,7 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
     </div>
     <noscript><p>Aanmelden kan ook per mail: stuur een mailtje naar <a href="${esc(mail)}">${esc(s.email)}</a>.</p></noscript>
     <p class="klein nb-social">Liever via social media? Volg ons op ${social}.</p>
+    </div>
   </div>
 </section>`;
 }

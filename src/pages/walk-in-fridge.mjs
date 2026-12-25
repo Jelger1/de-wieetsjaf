@@ -1,7 +1,7 @@
 import { esc, html, picture } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
-import { lenzen } from '../templates/componenten.mjs';
 import { rondkijken } from '../templates/rondkijken.mjs';
+import { fotoLink, fotosKijker } from '../templates/fotos.mjs';
 
 // Landingspagina voor het onderdeel dat alleen Dé Wieëtsjaf heeft. Bronnen: menukaart 2026 (pagina 1 en 2:
 // 'Stap de fridge gerust binnen', 'meer dan 200 bieren en 50 wijnen', 'groot aanbod trappistenbieren',
@@ -29,12 +29,12 @@ ${paginakop(ctx, {
       <p>Weet je niet waar je moet beginnen? Vraag het een van ons. We vertellen je graag wat er ligt en wat bij jouw smaak past.</p>
     </div>
     <div class="fridge-intro__beelden">
-      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur', sizes: '(min-width: 64rem) 24rem, 90vw', laden: 'eager', prioriteit: true })}
+      ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur vt-beeld', sizes: '(min-width: 64rem) 24rem, 90vw', laden: 'eager', prioriteit: true })}
     </div>
   </div>
 </section>
 
-<section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
+<section class="sectie rondkijken-sectie" id="rondkijken" aria-labelledby="rondkijken-titel">
   <div class="container">
     <h2 id="rondkijken-titel">Kijk rond in de fridge</h2>
     ${rondkijken('fridge')}
@@ -50,22 +50,23 @@ ${paginakop(ctx, {
     <div class="fridge-aanbod__raster">
       <div class="fridge-aanbod__kolom">
         <h3>Bier</h3>
-        <p>${esc(a.bieren.charAt(0).toUpperCase() + a.bieren.slice(1))} bieren op fles. Een groot deel zijn trappisten, maar je vindt er ook frisse witbieren, volle donkere bieren en bittere IPA’s. Nieuwe en seizoensbieren komen er regelmatig bij.</p>
+        <p>Een groot deel zijn trappisten, maar je vindt er ook frisse witbieren, volle donkere bieren en bittere IPA’s. Nieuwe en seizoensbieren komen er regelmatig bij.</p>
       </div>
       <div class="fridge-aanbod__kolom">
         <h3>Wijn</h3>
-        <p>${esc(a.wijnen.charAt(0).toUpperCase() + a.wijnen.slice(1))} wijnen, waaronder onze eigen Cuvée Dé Wieëtsjaf als Pinot Noir en als Chardonnay. Ook voor een fles wijn loop je de fridge in.</p>
+        <p>Ook voor een fles wijn loop je de fridge in. Er liggen er twee met onze eigen naam: de Cuvée Dé Wieëtsjaf, als Pinot Noir en als Chardonnay.</p>
       </div>
       <div class="fridge-aanbod__kolom">
         <h3>Wat ligt er nu?</h3>
         <p>De actuele tap- en flessenlijst houden we bij in Untappd. Op de <a href="/bierkaart/">bierkaart</a> zie je wat er nu is.</p>
       </div>
     </div>
-    <ul class="fridge-galerij">
-      <li>${picture('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
-      <li>${picture('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
-      <li>${picture('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
+    <ul class="fridge-galerij" data-fotos>
+      <li>${fotoLink('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
+      <li>${fotoLink('fridge-wijnwand', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
+      <li>${fotoLink('bierfles', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 18rem, 45vw' })}</li>
     </ul>
+    ${fotosKijker()}
   </div>
 </section>
 
@@ -74,15 +75,14 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="tap-titel">En van de tap</h2>
       <p class="lead">Aan de bar zitten ${a.tappunten} tappunten. Daar wisselen de bieren met het seizoen, en daar schenken we Sanctus: ons eigen bier van Brouwerij Rolduc, dat je alleen hier drinkt.</p>
-      <p><a class="tekstlink" href="/bierkaart/">Bekijk wat er nu op de tap staat</a></p>
+      <p><a class="tekstlink" href="/bierkaart/#sanctus">Bekijk de drie Sanctus-bieren</a></p>
       ${ctx.beermonday ? '<p>Elke eerste maandag van de maand is het <a href="/agenda/beermonday/">Beermonday</a>: dan komt er een brouwerij langs en proef je mee.</p>' : ''}
     </div>
     ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
   </div>
-  <div class="container" style="margin-top:var(--s-8)">${lenzen({ kop: 'h3', compact: true })}</div>
 </section>
 
-<section class="sectie--krap fridge-cta" data-meetzone="fridge-cta">
+<section class="sectie--krap vlak fridge-cta" data-meetzone="fridge-cta">
   <div class="container"><div class="fridge-cta__binnen">
     <p class="kop kop-3">Kom kiezen</p>
     <p>Je hoeft niet te reserveren om de fridge in te lopen. Wil je zeker zijn van een tafel, voor een borrel of om te eten? Reserveer dan.</p>
@@ -98,7 +98,7 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-fridge',
-    modules: ['rondkijken'],
+    modules: ['rondkijken', 'fotos'],
     ogBeeld: '/assets/og/og-bierkaart.jpg',
   });
 }

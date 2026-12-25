@@ -26,6 +26,9 @@
 @media (min-width: 64rem) {
   .menudeel__groepen { display: block; columns: 2; column-gap: var(--s-8); }
   .menudeel__groepen > .menugroep { break-inside: avoid; margin-bottom: var(--s-7); }
+  .menudeel__groepen:has(> .menugroep:only-child) { columns: auto; }
+  .menudeel__groepen > .menugroep:only-child .gerechten { display: block; columns: 2; column-gap: var(--s-8); }
+  .menudeel__groepen > .menugroep:only-child .gerecht { break-inside: avoid; margin-bottom: var(--s-4); }
 }
 .menugroep { display: grid; gap: var(--s-4); align-content: start; }
 .menugroep > .label { justify-self: start; }
@@ -40,8 +43,7 @@
 .menu-uitgelicht { margin-top: var(--s-8); display: grid; gap: var(--s-5); align-items: center; scroll-margin-top: 4rem; }
 @media (min-width: 40rem) { .menu-uitgelicht { grid-template-columns: 13rem 1fr; gap: var(--s-6); } }
 .menu-uitgelicht__foto { width: min(13rem, 60vw); border-radius: var(--r-paneel); }
-.menu-uitgelicht__tekst { display: grid; gap: var(--s-3); justify-items: start; max-width: 40rem; }
-.menu-uitgelicht__vraag { font-weight: 700; font-size: var(--fs-h4); color: var(--c-olijf); }
+.menu-uitgelicht__tekst { max-width: 36rem; }
 .menu-uitgelicht__prijs { font-family: var(--f-tekst); font-size: 0.75em; }
 
 .menu-onder { display: grid; gap: var(--s-5); margin-top: var(--s-8); }

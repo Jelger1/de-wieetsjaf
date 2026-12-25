@@ -37,45 +37,36 @@ ${paginakop(ctx, {
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
         <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Met ${s.reserveren.onlineMaxPersonen + 1} personen of meer reserveer je telefonisch of via het <a href="#aanvragen">aanvraagformulier</a>, dan kijken we samen wat er kan.</li>
       </ul>
-      <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a><a class="knop knop--rand" href="tel:${s.telefoon.e164}">Bel ${esc(s.telefoon.weergave)}</a></div>
+      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een kerstborrel met het team kan ook. <a href="#aanvragen" data-kies-doel="Bedrijfsfeest of kerstborrel">Vraag de mogelijkheden aan</a>.</p>
+      <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a></div>
     </div>
     ${picture('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 24rem, 90vw' })}
   </div>
 </section>
 
-<section class="sectie bedrijven" id="bedrijven" aria-labelledby="bedrijf-titel">
-  <div class="container">
-    <div class="paneel bedrijven__paneel">
-      <h2 class="paneel__titel" id="bedrijf-titel">Met je bedrijf</h2>
-      <p class="lead">Een personeelsfeest, een zakelijke lunch of een kerstborrel met het team. Vertel ons met hoeveel mensen jullie komen en wat jullie zoeken, dan maken we een voorstel.</p>
-      <p style="margin-top:var(--s-4)"><a class="tekstlink" href="#aanvragen" data-kies-doel="Bedrijfsfeest of kerstborrel">Vraag de mogelijkheden aan</a></p>
-    </div>
-  </div>
-</section>
-
-<section class="sectie" id="verenigingen" aria-labelledby="ver-titel">
-  <div class="container raster-5-7">
-    <div class="stapel">
-      <h2 id="ver-titel">Stamcafé van Kerkrade</h2>
-      <p class="lead">Veel Kerkraadse verenigingen hebben hun vaste plek bij ons. Na de repetitie, de vergadering of de optocht.</p>
-      <p>Zoekt jouw vereniging een vaste plek? <a href="#aanvragen" data-kies-doel="Vereniging">Laat het ons weten</a>.</p>
-    </div>
-    <ul class="verenigingen">${VERENIGINGEN.map((v) => `<li>${esc(v)}</li>`)}</ul>
-  </div>
-</section>
-
-<section class="sectie kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="groep-aanvraag">
+<section class="sectie vlak kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="groep-aanvraag">
   <div class="container raster-7-5">
     <div class="stapel">
       <h2 id="aanvraag-titel">Groep aanvragen</h2>
-      <p class="lead">Vul in wat je al weet. Je krijgt meteen een bevestiging per mail, en wij nemen contact met je op om het rond te maken.</p>
-      ${aanvraagFormulier(ctx, { soort: 'groep', id: 'gr', wensenVoorbeeld: 'Bijvoorbeeld: verjaardag, 14 personen, twee kinderen, één glutenvrij' })}
+      <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
+      ${aanvraagFormulier(ctx, { soort: 'groep', id: 'gr', wensenVoorbeeld: 'Bijvoorbeeld: twee kinderstoelen, één glutenvrij' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>
       <p>Tijdens openingstijden denken we graag mee: <a href="tel:${s.telefoon.e164}"><strong>${esc(s.telefoon.weergave)}</strong></a>.</p>
       <p style="margin-top:var(--s-3)"><a href="/de-zaal/#aanvragen">De zaal</a> of <a href="/de-kluis/#aanvragen">De Kluis</a> aanvragen? Dat doe je op de pagina van die ruimte.</p>
     </aside>
+  </div>
+</section>
+
+<section class="sectie" id="verenigingen" aria-labelledby="ver-titel">
+  <div class="container raster-5-7 raster--boven">
+    <div class="stapel">
+      <h2 id="ver-titel">Stamcafé van Kerkrade</h2>
+      <p class="lead">Veel Kerkraadse verenigingen hebben hun vaste plek bij ons. Na de repetitie, de vergadering of de optocht.</p>
+      <p>Zoekt jouw vereniging een vaste plek? <a href="#aanvragen" data-kies-doel="Vereniging">Laat het ons weten</a>.</p>
+    </div>
+    <ul class="verenigingen">${VERENIGINGEN.map((v) => `<li>${esc(v)}</li>`)}</ul>
   </div>
 </section>`;
 

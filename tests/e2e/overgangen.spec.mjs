@@ -1,0 +1,103 @@
+// Overgangen tussen pagina's en foto's die groeien vanaf de plek waar je klikt. De beweging zelf kijken we na op beelden
+// (vertraagd opgenomen); hier gaat het erom dat je altijd aankomt waar je heen wilt, ook met 'minder beweging'.
+import { test, expect } from '@playwright/test';
+import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina } from './helpers.mjs';
+
+test.use({ storageState: keuzeGemaakt() });
+
+/** De kaart van een plek op de groepenpagina. De hele kaart is aan te klikken, de link zelf is de naam. */
+const kaart = (page, naam) => page.locator('[data-overgang]').filter({ has: page.getByRole('link', { name: naam, exact: true }) });
+
+test('van een kaart naar de volgende pagina en weer terug, zonder fouten', async ({ page }) => {
+  await blokkeerExtern(page);
+  const fouten = volgFouten(page);
+  await page.goto('/groepen/');
+  await kaart(page, 'De zaal').click(); // midden op de kaart, niet op de naam
+  await expect(page).toHaveURL(/\/de-zaal\/$/);
+  await expect(page.locator('h1')).toHaveText('De zaal');
+  // De grote foto heeft op elke pagina hooguit één naam, anders slaat de browser de overgang over
+  expect(await page.locator('.vt-beeld').count()).toBeLessThanOrEqual(1);
+  await page.waitForLoadState('load'); // Safari meldt een fout als je weggaat terwijl een script nog binnenkomt
+  await page.goBack();
+  await expect(page).toHaveURL(/\/groepen\/$/);
+  await expect(page.locator('[data-overgang] .foto').first()).toBeVisible();
+  // Na de overgang is er geen tijdelijke naam en geen 'bezig' blijven hangen
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[style*="view-transition-name"], main [aria-busy]')].length)).toBe(0);
+  expect(fouten).toEqual([]);
+});
+
+test('duurt een pagina even, dan zie je dat aan de link waar je op klikte', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/groepen/');
+  const link = kaart(page, 'De Kluis').getByRole('link', { name: 'De Kluis', exact: true });
+  expect((await klikOpTragePagina(page, link, '/de-kluis/')).bezig).toBe('true');
+  await expect(page.locator('h1')).toHaveText('De Kluis');
+});
+
+for (const rustig of [false, true]) {
+  test(`foto's groter bekijken: openen, bladeren en sluiten${rustig ? ' (minder beweging)' : ''}`, async ({ page }) => {
+    if (rustig) await page.emulateMedia({ reducedMotion: 'reduce' });
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    await page.goto('/over-ons/');
+    const fotos = page.locator('[data-fotos] [data-foto]');
+    const aantal = await fotos.count();
+    expect(aantal).toBeGreaterThan(3);
+    await fotos.nth(1).click();
+    const kijker = page.getByRole('dialog', { name: 'Foto’s' });
+    await expect(kijker).toBeVisible();
+    await expect(kijker.locator('[data-deel="teller"]')).toHaveText(`2 van ${aantal}`);
+    await expect(kijker.getByRole('button', { name: 'Sluiten' })).toBeFocused();
+    // Bladeren met de knop en de pijltjestoetsen; aan het begin kun je niet verder terug
+    await kijker.getByRole('button', { name: 'Volgende foto' }).click();
+    await expect(kijker.locator('[data-deel="teller"]')).toHaveText(`3 van ${aantal}`);
+    await page.keyboard.press('Home');
+    await expect(kijker.locator('[data-deel="teller"]')).toHaveText(`1 van ${aantal}`);
+    await expect(kijker.getByRole('button', { name: 'Vorige foto' })).toHaveAttribute('aria-disabled', 'true');
+    // Escape sluit; je bent terug bij de foto waar je was gebleven
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog.fotos')).toHaveCount(0);
+    await expect(fotos.first()).toBeFocused();
+    await expect(fotos.first().locator('img')).toBeVisible();
+    // Een tik naast de foto sluit ook
+    await fotos.first().click();
+    await expect(kijker).toBeVisible();
+    await kijker.locator('.fotos__strook').click({ position: { x: 8, y: 120 } });
+    await expect(page.locator('dialog.fotos')).toHaveCount(0);
+    expect(fouten).toEqual([]);
+  });
+}
+
+test('foto’s zijn zonder JavaScript gewone links naar de foto', async ({ browser }) => {
+  // Leeg beginnen: Firefox kan zonder JavaScript geen bewaarde cookiekeuze klaarzetten
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/over-ons/');
+  const href = await page.locator('[data-foto]').first().getAttribute('href');
+  expect((await page.request.get(href)).headers()['content-type']).toMatch(/^image\//);
+  await context.close();
+});
+
+test('de volgende pagina wordt alvast opgehaald, maar reserveren, foto’s en het beheer niet', async ({ page }) => {
+  test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg');
+  const antwoord = await page.goto('/over-ons/');
+  const regels = await page.locator('script[type="speculationrules"]').textContent();
+  const [{ where, eagerness }] = JSON.parse(regels).prefetch;
+  expect(eagerness).toBe('moderate');
+  expect(JSON.stringify(where)).toMatch(/\/beheer\/\*.*\/assets\/\*.*data-reserveer.*data-foto/);
+  // Het beveiligingsbeleid moet precies dit script toestaan
+  const hash = await page.evaluate(async (t) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))))), regels);
+  expect(antwoord.headers()['content-security-policy']).toContain(`'sha256-${hash}'`);
+});
+
+test('bij het aanvraagformulier staat er geen tweede hoofdknop in beeld', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'de zwevende knop is er alleen op een breed scherm');
+  await blokkeerExtern(page);
+  await page.goto('/de-kluis/');
+  const zwevend = page.locator('[data-zwevend-reserveer]');
+  await page.mouse.move(600, 500);
+  await page.mouse.wheel(0, 900);
+  await expect(zwevend).toHaveClass(/is-zichtbaar/);
+  await page.locator('#aanvragen form').scrollIntoViewIfNeeded();
+  await expect(zwevend).not.toHaveClass(/is-zichtbaar/);
+});

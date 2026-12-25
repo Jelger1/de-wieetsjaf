@@ -61,7 +61,7 @@ Elk gerecht:
 
 **Uitgelicht van de bar** (`"uitgelicht"` → `"items"`, nu: ube latte): specialiteiten die niet op de papieren kaart staan. Ze verschijnen op de menukaart onder de desserts, met foto, en zijn direct te linken via `/menukaart/#<id>` (bijv. `/menukaart/#ube-latte`).
 ```json
-{ "id": "ube-latte", "label": "Aan de bar", "titel": "Ube latte", "vraag": "Al eens een ube latte geprobeerd?", "tekst": "…", "prijs": null, "afbeelding": "ube-latte" }
+{ "id": "ube-latte", "titel": "Ube latte", "tekst": "…", "prijs": null, "afbeelding": "ube-latte" }
 ```
 - `"prijs"` mag `null` blijven zolang die niet bevestigd is; met een getal (bijv. `4.5`) verschijnt “€ 4,50” naast de titel.
 - `"afbeelding"` is een sleutel uit `data/afbeeldingen.json` (zie Foto’s).
@@ -139,6 +139,10 @@ Naam, adres, telefoon, e-mail, social media, en (nog in te vullen) **statutaire 
 3. Draai `npm run images` (Python + Pillow): dat maakt AVIF- en WebP-versies. Originelen blijven onaangetast.
 4. Gebruik de sleutel in een pagina of in `agenda.json`.
 
+**Foto’s groter laten bekijken.** Zet `data-fotos` op de lijst, gebruik `fotoLink('sleutel', …)` in plaats van `picture('sleutel', …)`, zet één keer `${fotosKijker()}` op de pagina en voeg `'fotos'` toe aan `modules`. Voorbeeld: `src/pages/over-ons.mjs`.
+
+**Naam van de maker.** `makerLink({ naam, url })` zet de naam neer met een klein logo ervoor. Een nieuw logo: SVG in `assets/brand/` en een regel in `MAKER_LOGOS` (`src/templates/componenten.mjs`). Nu alleen Filmerij, op De Kluis, De zaal, de walk-in fridge en Beermonday.
+
 ## Video's — `assets/video/` + `data/agenda.json` → `videos`
 
 De Beermonday-pagina toont video's van eerdere edities. De pagina blijft snel, omdat er vóór een klik alleen een klein voorplaatje laadt (7–32 kB). Pas na een klik op het voorplaatje haalt de browser de video op en speelt hem af. Er zijn geen externe spelers (YouTube, Vimeo) en dus geen trackers of cookiemelding nodig.
@@ -159,7 +163,7 @@ De speler is eigen werk in de huisstijl (`js/modules/video.js`, sjabloon in `src
 
 ### 360°-foto's (rondkijken)
 
-Op /de-kluis/, /walk-in-fridge/ en /groepen/ staat een gewone foto met de knop "Kijk rond". Pas na een klik laadt de kijker: eerst een klein bestand (± 20–60 kB), dan alleen de kanten die in beeld zijn. Er is geen Google Maps of ander extern programma voor nodig.
+Op /de-kluis/, /walk-in-fridge/ en /de-zaal/ staat een gewone foto met de knop "Kijk rond". Pas na een klik laadt de kijker: eerst een klein bestand (± 20–60 kB), dan alleen de kanten die in beeld zijn. Er is geen Google Maps of ander extern programma voor nodig.
 
 1. Zet de originele panoramafoto (dubbel zo breed als hoog, bijvoorbeeld 11904 × 5952) in de map `360-foto's Filmerij` naast deze website. Die map gaat niet naar GitHub.
 2. Voeg een standpunt toe in `data/rondkijken.json`: `id`, `naam` (staat op de knop), `bron`, en met `draai` en `hoogte` waar je bij het openen naar kijkt.
@@ -214,6 +218,7 @@ De formulieren op `/de-kluis/#aanvragen`, `/de-zaal/#aanvragen` en `/groepen/#aa
 - **Wat er gebeurt:** de browser stuurt de aanvraag naar de Supabase-functie `aanvraag` (`supabase/functions/aanvraag/index.ts`; het adres staat in `data/integraties.json` → `aanvraag.endpoint`). Die controleert de invoer (`api/lib/aanvraag.mjs`) en verstuurt via **Resend** twee mails: de aanvraag naar de zaak (antwoorden gaat direct naar de gast) en een bevestiging naar de gast (‘aanvraag ontvangen, nog geen definitieve reservering’). De vrije tekst van de gast komt niet in de bevestiging.
 - **Keuzes bij ‘Waarvoor?’, het maximum aantal personen (De Kluis: 25) en de knoptekst** staan in `api/lib/aanvraag.mjs` → `SOORTEN`. Na een wijziging daar: `node scripts/beheer/installeer.mjs` draaien, want de functie gebruikt een kopie van dat bestand.
 - **Spam:** een verborgen veld en een minimale invultijd; maximaal 5 aanvragen per IP-adres per 10 minuten, alleen vanaf de eigen site (github.io-preview, de testomgeving wieetsjaf.pages.dev en wieetsjaf.nl), en hooguit 30 aanvragen per uur in totaal (tabel `aanvraag_teller`, alleen tijdstippen). Daarboven valt het formulier terug op kopiëren/mailen. Komt er toch veel spam, dan kan Cloudflare Turnstile erbij.
+- **Meldingen bij de velden** (‘Kies een datum.’) staan in `src/templates/aanvraag.mjs` als `data-leeg`, `data-ongeldig` en `data-te-veel`. De server geeft bij zijn eigen controle dezelfde soort zinnen terug; die komen ook bij het veld te staan.
 - **Lukt versturen niet** (storing of te druk), dan toont het formulier de aanvraag kant-en-klaar om te kopiëren of te mailen, met het telefoonnummer.
 - **Instellingen (geheimen van de Supabase-functie, nooit in de code):** `node scripts/beheer/installeer.mjs` zet ze, samen met de functie zelf.
   - `RESEND_API_KEY`: dezelfde sleutel als de nieuwsbrief (uit `../nieuwsbrief/.env`);

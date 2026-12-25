@@ -1,4 +1,4 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html, picture, tijdMetPunt } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { agendaRij, evenementJsonLd, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 
@@ -23,26 +23,6 @@ ${paginakop(ctx, {
     kruimel,
   })}
 
-<section class="sectie highwine" aria-labelledby="hw-titel">
-  <div class="container highwine__raster">
-    <div class="proza stapel">
-      <h2 id="hw-titel">Zo gaat een High Wine</h2>
-      <p class="lead">Je schuift aan met je eigen gezelschap. Wij schenken de wijnen één voor één en de keuken maakt er telkens een klein gerecht bij. Bij de laatste editie, de Autumn High Wine van november 2026, waren dat vijf wijnen met elk een bijpassend gerechtje.</p>
-      <p>Elke editie heeft een eigen thema en een eigen selectie wijnen. Eerdere edities waren onder meer de ${EERDERE.map((x) => `<em>${esc(x)}</em>`).join(', ').replace(/, ([^,]*)$/, ' en $1')}.</p>
-      <dl class="feiten">
-        <div><dt>Wanneer</dt><dd>Op vaste data, zie hieronder</dd></div>
-        <div><dt>Reserveren</dt><dd>Verplicht, het aantal plaatsen is beperkt. Vol is vol</dd></div>
-        <div><dt>Allergieën</dt><dd>Geef ze door bij je reservering</dd></div>
-        <div><dt>Waar</dt><dd>${esc(s.naam)}, ${esc(s.adres.straat)}, ${esc(s.adres.plaats)}</dd></div>
-      </dl>
-    </div>
-    <div class="highwine__beelden">
-      ${picture('wijn-gerechtjes', { klasse: 'foto foto--45 highwine__groot', sizes: '(min-width: 64rem) 22rem, 80vw' })}
-      ${picture('highwine-flessen', { klasse: 'foto foto--45 highwine__klein', sizes: '(min-width: 64rem) 12rem, 40vw' })}
-    </div>
-  </div>
-</section>
-
 <section class="sectie sectie--compact donker highwine-data" aria-labelledby="data-titel" data-meetzone="high-wine">
   <div class="container">
     <h2 id="data-titel">Volgende <span class="accent streep">editie</span></h2>
@@ -50,7 +30,7 @@ ${paginakop(ctx, {
     <article class="hw-editie" data-eind="${esc((volgende.eind || volgende.start).slice(0, 10))}">
       <div class="hw-editie__tekst stapel">
         <h3 class="hw-editie__titel">${esc(volgende.titel)}${volgende.ondertitel ? ` <span class="ondertitel">${esc(volgende.ondertitel)}</span>` : ''}</h3>
-        <p class="hw-editie__datum">${esc(volgende.datumTekst)}${volgende.prijs ? ` · ${esc(volgende.prijs)}` : ''}</p>
+        <p class="hw-editie__datum">${esc(tijdMetPunt(volgende.datumTekst))}${volgende.prijs && !volgende.feiten?.some(([k]) => k === 'Prijs') ? ` · ${esc(volgende.prijs)}` : ''}</p>
         <p class="lead">${esc(volgende.omschrijving)}</p>
         <div class="knoppen">${isUitverkocht(volgende) ? uitverkochtLabel() : (volgende.reserveren?.diensten || [{ label: 'Reserveer', service: volgende.reserveren?.guestplanService }]).map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
       </div>
@@ -61,6 +41,20 @@ ${paginakop(ctx, {
       <p class="lead">De volgende High Wine staat nog niet in de agenda. Zodra de datum bekend is, staat hij hier en in de <a href="/agenda/">agenda</a>.</p>
       <p>Wil je het als eerste weten? Volg ons op <a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a> of <a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a>, of vraag ernaar via <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>
     </div>`}
+  </div>
+</section>
+
+<section class="sectie highwine" aria-labelledby="hw-titel">
+  <div class="container highwine__raster">
+    <div class="proza stapel">
+      <h2 id="hw-titel">Zo gaat een High Wine</h2>
+      <p class="lead">Je schuift aan met je eigen gezelschap, en wij schenken de wijnen één voor één. Bij de laatste editie, de Autumn High Wine van november 2026, waren dat er vijf.</p>
+      <p>Elke editie heeft een eigen thema en een eigen selectie wijnen. Eerdere edities waren onder meer de ${EERDERE.map((x) => `<em>${esc(x)}</em>`).join(', ').replace(/, ([^,]*)$/, ' en $1')}.</p>
+    </div>
+    <div class="highwine__beelden">
+      ${picture('wijn-gerechtjes', { klasse: 'foto foto--45 highwine__groot', sizes: '(min-width: 64rem) 22rem, 80vw' })}
+      ${picture('highwine-flessen', { klasse: 'foto foto--45 highwine__klein', sizes: '(min-width: 64rem) 12rem, 40vw' })}
+    </div>
   </div>
 </section>
 

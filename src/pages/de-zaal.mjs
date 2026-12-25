@@ -21,7 +21,7 @@ ${paginakop(ctx, {
 <section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
   <div class="container">
     <h2 id="rondkijken-titel">Kijk rond in de zaal</h2>
-    ${rondkijken('zaal', { laden: 'eager', prioriteit: true })}
+    ${rondkijken('zaal', { laden: 'eager', prioriteit: true, overgang: true })}
   </div>
 </section>
 
@@ -36,19 +36,18 @@ ${paginakop(ctx, {
         <div><dt>Tijden</dt><dd>In overleg</dd></div>
         <div><dt>Personen en prijs</dt><dd>Laat weten met hoeveel mensen jullie komen, dan hoor je wat er kan en wat het kost</dd></div>
         <div><dt>Rolstoel</dt><dd>De zaal is bereikbaar met een rolstoel</dd></div>
-        <div><dt>Adres</dt><dd>${esc(s.adres.straat)}, ${esc(s.adres.postcode)} ${esc(s.adres.plaats)}</dd></div>
       </dl>
     </div>
     ${picture('zaal-bar', { klasse: 'foto foto--45', sizes: '(min-width: 56rem) 28rem, 92vw' })}
   </div>
 </section>
 
-<section class="sectie kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="zaal-aanvraag">
+<section class="sectie vlak kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="zaal-aanvraag">
   <div class="container raster-7-5">
     <div class="stapel">
       <h2 id="aanvraag-titel">De zaal aanvragen</h2>
-      <p class="lead">Vul in wat je al weet. Je krijgt meteen een bevestiging per mail, en wij nemen contact met je op om het rond te maken.</p>
-      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', wensenVoorbeeld: 'Bijvoorbeeld: elke dinsdag repetitie, of een verjaardag' })}
+      <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
+      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', wensenVoorbeeld: 'Bijvoorbeeld: elke dinsdagavond, scherm nodig' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>

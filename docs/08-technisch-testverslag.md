@@ -103,7 +103,26 @@ De homepage is op een telefoon het traagst: de foto is na ± 0,3 s binnen, maar 
 - HSTS (`Strict-Transport-Security`) op de echte site, zonder `includeSubDomains` vanwege de mail op subdomeinen.
 - Doorverwijzingen werken nu ook zonder slash aan het eind (zoals `/menu`), voor QR-codes en drukwerk.
 
-## 8. Zelf opnieuw testen
+## 8. UX-ronde (25-12-2026)
+
+Wat er veranderde staat in docs/06 ('Bewegen en reageren', 'Formulieren', 'Eén keer zeggen'). Gemeten op de lokale bouw:
+
+| Onderdeel | Resultaat |
+|---|---|
+| End-to-end, vijf profielen | 558 geslaagd, 0 mislukt, 37 bewust overgeslagen |
+| Codetests (`npm run test:unit`) | 79 geslaagd |
+| Lighthouse mobiel: home, groepen, de zaal, gondel | prestaties 97–100, toegankelijkheid 100, best practices 100 |
+| Hoverlijntjes, 20 pagina's op 390 en 1280 px | geen enkel lijntje raakt nog andere tekst |
+| Formulieren op 320, 390, 768 en 1280 px | niets valt buiten het scherm; leeg versturen geeft één melding per veld en springt naar het eerste |
+| Hoofdmenu | één regel vanaf 1101 px; tot en met 1100 px een menuknop |
+
+Hoogte tot de voet, telefoon (eerst → nu): contact 3450 → 2304, over ons 4552 → 3830, fridge 4953 → 4297, high wine 3447 → 2889, groepen 6140 → 5662, reserveren 2000 → 1561, home 8198 → 7744.
+
+- Gevonden en hersteld: in het nieuwsbriefveld op Over ons was wat je typte bijna niet te lezen (lichte letters op een licht vlak). Er is nu een test voor.
+- Overgangen tussen pagina's werken in Chrome, Edge en Safari. Firefox kent ze nog niet en wisselt gewoon van pagina.
+- 'Minder beweging' op het toestel: dan geen groei-effect en geen overgang.
+
+## 9. Zelf opnieuw testen
 
 ```bash
 npm install

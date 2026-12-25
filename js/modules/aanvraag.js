@@ -2,7 +2,10 @@
 // op de echte site, /api/aanvraag lokaal). De server stuurt een mail naar de zaak en een bevestiging naar de gast
 // (Resend; sleutel alleen op de server).
 // Lukt versturen niet, dan staat de aanvraag klaar om te kopiëren of in het mailprogramma te openen.
+import { bewaakVelden } from '../lib/velden.js';
 import { meet } from './meten.js';
+
+const rustig = matchMedia('(prefers-reduced-motion: reduce)');
 
 const vandaag = () => {
   const d = new Date();
@@ -12,39 +15,6 @@ const vandaag = () => {
 function datumTekst(iso) {
   const [j, m, d] = iso.split('-').map(Number);
   return new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(j, m - 1, d)));
-}
-
-function labelVan(form, veld) {
-  return veld.closest('[data-label]')?.dataset.label
-    || form.querySelector(`label[for="${veld.id}"]`)?.firstChild?.textContent.trim().toLowerCase() || veld.name;
-}
-
-/** Het element dat rood wordt: bij keuzeknoppen de hele groep, anders het veld zelf. */
-const markeerbaar = (veld) => (veld.type === 'radio' ? veld.closest('fieldset') : veld);
-
-/**
- * Controle vóór het versturen. Lege verplichte velden komen samen in één zin ("Vul nog in: …");
- * een veld met een eigen melding (te veel personen, onjuist e-mailadres) krijgt die melding.
- */
-function controleer(form) {
-  const leeg = [];
-  const meldingen = [];
-  const gezien = new Set();
-  for (const veld of form.querySelectorAll('[required], input[max]')) {
-    if (gezien.has(veld.name)) continue;
-    gezien.add(veld.name);
-    if (veld.type === 'radio') {
-      if (!form.querySelector(`input[name="${veld.name}"]:checked`)) leeg.push(veld);
-    } else if (veld.required && !veld.value.trim()) leeg.push(veld);
-    else if (!veld.checkValidity()) {
-      const eigen = veld.validity.rangeOverflow ? veld.dataset.teVeel : veld.dataset.ongeldig;
-      if (eigen) meldingen.push([veld, eigen]); else leeg.push(veld);
-    }
-  }
-  const zinnen = [];
-  if (leeg.length) zinnen.push(`Vul nog in: ${leeg.map((veld) => labelVan(form, veld)).join(', ')}.`);
-  zinnen.push(...meldingen.map(([, m]) => m));
-  return { velden: [...leeg, ...meldingen.map(([veld]) => veld)], melding: zinnen.join(' ') };
 }
 
 /** Tekstvak groeit mee met wat je typt (tot ongeveer 12 regels, daarna scrolt het). */
@@ -82,13 +52,7 @@ function toon(el) {
   void el.offsetWidth; // animatie opnieuw starten
   el.classList.add('is-binnen');
   el.focus({ preventScroll: true });
-  el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-}
-
-function schud(el) {
-  el.classList.remove('is-fout');
-  void el.offsetWidth;
-  el.classList.add('is-fout');
+  el.scrollIntoView({ block: 'nearest', behavior: rustig.matches ? 'auto' : 'smooth' });
 }
 
 function init(form) {
@@ -102,25 +66,13 @@ function init(form) {
 
   form.querySelectorAll('[data-meegroeien]').forEach(meegroeien);
 
-  const markeer = (velden, melding) => {
-    velden.forEach((veld) => markeerbaar(veld).setAttribute('aria-invalid', 'true'));
-    fout.textContent = melding;
-    fout.hidden = false;
-    schud(fout);
-    velden[0]?.focus();
-  };
-  // Rood weg zodra je het veld aanpast
-  const herstel = (e) => markeerbaar(e.target)?.removeAttribute?.('aria-invalid');
-  form.addEventListener('input', herstel);
-  form.addEventListener('change', herstel);
+  const velden = bewaakVelden(form, knop);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (knop.getAttribute('aria-busy') === 'true') return;
-    form.querySelectorAll('[aria-invalid]').forEach((veld) => veld.removeAttribute('aria-invalid'));
-    const controle = controleer(form);
-    if (controle.velden.length) return markeer(controle.velden, controle.melding);
     fout.hidden = true;
+    if (!velden.controleer()) return;
 
     const v = Object.fromEntries(new FormData(form));
     const tekstNormaal = knop.textContent;
@@ -152,14 +104,12 @@ function init(form) {
       toon(klaar);
       return;
     }
-    if (status === 422 && data?.fouten) {
-      const velden = Object.keys(data.fouten)
-        .map((naam) => form.elements[naam])
-        .map((el) => (el instanceof RadioNodeList ? el[0] : el))
-        .filter((el) => el && el.name);
-      return markeer(velden, Object.values(data.fouten).join(' '));
+    if (status === 422 && data?.fouten && velden.toon(data.fouten)) return;
+    if (status === 429) {
+      fout.textContent = 'Je hebt al een paar aanvragen gestuurd. Probeer het over een kwartier nog eens, of bel ons even.';
+      fout.hidden = false;
+      return;
     }
-    if (status === 429) return markeer([], 'Je hebt al een paar aanvragen gestuurd. Probeer het over een kwartier nog eens, of bel ons even.');
 
     // Terugval: versturen lukte niet. De aanvraag staat klaar om te kopiëren of te mailen.
     meet('aanvraag_terugval', { soort: v.soort, status });
@@ -196,6 +146,7 @@ document.querySelectorAll('[data-kies-doel]').forEach((link) => {
     const form = document.querySelector(link.getAttribute('href'))?.querySelector('[data-aanvraag]');
     if (!form) return;
     form.elements.doel.value = link.dataset.kiesDoel; // zet de juiste keuzeknop aan
+    form.querySelector('[name="doel"]:checked')?.dispatchEvent(new Event('input', { bubbles: true })); // een melding daarover vervalt
     setTimeout(() => form.elements.datum.focus({ preventScroll: true }), 50);
   });
 });

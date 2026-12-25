@@ -13,9 +13,9 @@
 | Wijn | wijnen, wijn-gerechtjes, wijn-flessen, highwine-flessen, cuvee | 300–600 px | Bierkaart, /high-wine/ |
 | Team en gasten | team-dienblad, team-wijnwand, gasten, cocktails | 600 px | Over ons, groepen |
 | Gondels / terras winter | gondel-01 t/m 11 | 1600 px | Home (seizoen), gondelpagina |
-| Exterieur | gondel-04 (gevel ’s avonds, met gondels) | 1600 px | Home (bezoek) |
-| De Kluis (leeg) | 360-kluis en drie 360°-foto's van Filmerij (juni 2025) | 2400 px | /de-kluis/ |
-| De zaal (leeg) | 360-zaal en twee 360°-foto's van Filmerij | 2400 px | /groepen/ |
+| Exterieur | gondel-04 (gevel ’s avonds, met gondels) | 1600 px | Contact |
+| De Kluis (leeg) | 360-kluis en drie 360°-foto's van Filmerij (juni 2025); kluis-tafel is een uitsnede daaruit | 2400 px | /de-kluis/, /groepen/, home |
+| De zaal (leeg) | 360-zaal en twee 360°-foto's van Filmerij; zaal-bar is een uitsnede daaruit | 2400 px | /de-zaal/, /groepen/, home |
 | Walk-in fridge | 360-fridge en een 360°-foto van Filmerij | 2400 px | /walk-in-fridge/ |
 | Beermonday / evenementen | **geen** | – | – |
 

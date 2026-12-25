@@ -26,13 +26,13 @@ ${paginakop(ctx, {
 <section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
   <div class="container">
     <h2 id="rondkijken-titel">Kijk rond in De Kluis</h2>
-    ${rondkijken('kluis', { laden: 'eager', prioriteit: true })}
+    ${rondkijken('kluis', { laden: 'eager', prioriteit: true, overgang: true })}
   </div>
 </section>
 
 <section class="sectie kluis donker" aria-labelledby="kluis-titel">
   <div class="container kluis__raster">
-    <div class="kluis__typo" aria-hidden="true"><span>De</span><span>Kluis</span></div>
+    ${picture('kluis-tafel', { klasse: 'foto foto--45 kluis__foto', sizes: '(min-width: 64rem) 28rem, 92vw' })}
     <div class="stapel">
       <h2 id="kluis-titel">Een echte <span class="accent streep">bankkluis</span></h2>
       <p class="lead">Dé Wieëtsjaf zit in het voormalige Rabobank-gebouw aan de Markt. De bank is vertrokken, de kluis in de kelder is gebleven. Daar zit je met je gezelschap samen aan tafel, beneden en apart van de zaak.</p>
@@ -45,7 +45,6 @@ ${paginakop(ctx, {
         <div><dt>Bestellen</dt><dd>Eten en drinken bestel je via een QR-code aan tafel</dd></div>
         <div><dt>Keuken</dt><dd>${keukenSamenvatting(ctx.tijden).replace(/^Keuken (.)/, (_, c) => c.toUpperCase())}</dd></div>
         <div><dt>Bereikbaarheid</dt><dd>${esc(s.bereikbaarheid.tekstKluis)} De zaak zelf is wel rolstoelvriendelijk.</dd></div>
-        <div><dt>Adres</dt><dd>${esc(s.adres.straat)}, ${esc(s.adres.postcode)} ${esc(s.adres.plaats)}</dd></div>
       </dl>
     </div>
   </div>
@@ -57,7 +56,7 @@ ${paginakop(ctx, {
     <div class="kluis-gebruik__raster">
       <div class="kluis-gebruik__lijst">
         <h3 class="kop-4">Vergaderen</h3>
-        <p>Een overleg, teamdag of bestuursvergadering. Met koffie en vlaai (${fmtBedrag(k.vergaderen.koffieVlaai)} p.p.), een lunchplank tussendoor (${fmtBedrag(k.vergaderen.lunchplank)} p.p.) en je presentatie op het grote scherm.</p>
+        <p>Een overleg, teamdag of bestuursvergadering, met je presentatie op het grote scherm.</p>
         <h3 class="kop-4">Proeverij</h3>
         <p>Bier of wijn proeven met je groep, beneden aan tafel.</p>
         <h3 class="kop-4">Groepsuitje</h3>
@@ -73,12 +72,12 @@ ${paginakop(ctx, {
   </div>
 </section>
 
-<section class="sectie kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="kluis-aanvraag">
+<section class="sectie vlak kluis-aanvraag" id="aanvragen" aria-labelledby="aanvraag-titel" data-meetzone="kluis-aanvraag">
   <div class="container raster-7-5">
     <div class="stapel">
       <h2 id="aanvraag-titel">De Kluis aanvragen</h2>
-      <p class="lead">Vul in wat je al weet. Je krijgt meteen een bevestiging per mail, en wij nemen contact met je op om het rond te maken.</p>
-      ${aanvraagFormulier(ctx, { soort: 'kluis', id: 'kl', wensenVoorbeeld: 'Bijvoorbeeld: lunch voor 12 personen, scherm nodig, één vegetariër' })}
+      <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
+      ${aanvraagFormulier(ctx, { soort: 'kluis', id: 'kl', wensenVoorbeeld: 'Bijvoorbeeld: lunch erbij, scherm nodig, één vegetariër' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>

@@ -73,7 +73,6 @@ ${paginakop(ctx, {
     <div class="bierlijst" data-bierkaart>${bierLijstStatisch(ctx)}</div>
     <div class="bierembed" data-bierembed hidden>
       <div class="kader">
-        <p class="kader__kop">Wat staat er nu op de tap?</p>
         <p>Onze actuele tap- en flessenlijst staat bij Untappd. Met de knop laad je hem hier op de pagina; Untappd ziet dan dat de kaart bekeken is. Liever niet? <a href="${esc(b.venueUrl)}" rel="noopener">Open ons aanbod op Untappd</a>.</p>
         <p style="margin-top:var(--s-4)"><button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button></p>
       </div>

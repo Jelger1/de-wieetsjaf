@@ -1,5 +1,5 @@
 // Herbruikbare bouwstenen voor pagina's.
-import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad } from '../lib/html.mjs';
+import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad, tijdMetPunt, hoofdletter } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -120,18 +120,33 @@ export function komendeEvenementen(ctx, { max = 20 } = {}) {
 
 export function evenementLink(e) { return e.link && e.soort === 'terugkerend' ? e.link : `/agenda/${e.id}/`; }
 
+/* De datum staat groot links in de rij. De regel onder de titel herhaalt hem daarom niet, maar zegt alleen hoe laat
+   en wat het kost. Voor schermlezers staat de volledige datum er wel: het blok links is voor hen verborgen.
+   Een datum met extra uitleg ('Zaterdagavond 6 of zondagmiddag 7 maart 2027') blijft gewoon staan. */
+const MND = 'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december';
+const GEWONE_DATUM = new RegExp(`^((?:(?:(?:maan|dins|woens|donder|vrij|zater|zon)dag|\\d{1,2}|&|en|t/m|${MND})\\s+)+\\d{4})(?:,\\s*(\\S.*))?$`, 'i');
+function agendaMeta(e) {
+  const tekst = tijdMetPunt(e.datumTekst || fmtDatum(e.start));
+  const [, datum, rest] = GEWONE_DATUM.exec(tekst) || [];
+  const zichtbaar = [datum ? hoofdletter(rest) : tekst, e.prijs].filter(Boolean).map((t) => esc(t)).join(' · ');
+  return `<p class="agenda__meta${zichtbaar ? '' : ' sr-only'}">${datum ? `<span class="sr-only" data-bm="datumtekst">${esc(datum)}, </span>` : ''}${zichtbaar}</p>`;
+}
+
 export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
   const d = datumDelen(e.start);
   const eindDelen = e.eind && !e.eindOnbekend && e.eind.slice(0, 10) !== e.start.slice(0, 10) ? datumDelen(e.eind) : null;
   const dagTekst = eindDelen ? `${d.dag}–${eindDelen.dag}` : String(d.dag);
+  const maandTekst = eindDelen && eindDelen.maandKort !== d.maandKort ? `${d.maandKort}–${eindDelen.maandKort}` : d.maandKort;
+  const dagen = eindDelen ? (Date.parse(e.eind.slice(0, 10)) - Date.parse(e.start.slice(0, 10))) / 864e5 : 0;
+  const weekdagTekst = eindDelen ? `${d.weekdag.slice(0, 2)} ${dagen === 1 ? 'en' : 't/m'} ${eindDelen.weekdag.slice(0, 2)}` : d.weekdag;
   const eindIso = (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10);
   // Terugkerende evenementen (Beermonday) werkt de browser bij als de bouw ouder is dan de eerstvolgende editie (js/modules/agenda.js)
   const bm = e.soort === 'terugkerend' ? ` data-terugkerend="${esc(e.id)}"` : '';
   return html`<li class="agenda__item${e.soort === 'terugkerend' ? ' agenda__item--vast' : ''}" data-start="${esc(e.start.slice(0, 10))}" data-eind="${eindIso}"${bm}>
-    <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}" data-bm="dag">${dagTekst}</span><span class="datumblok__maand" data-bm="maand">${d.maandKort}</span><span class="datumblok__wd" data-bm="weekdag">${d.weekdag}</span></p>
+    <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}" data-bm="dag">${dagTekst}</span><span class="datumblok__maand" data-bm="maand">${maandTekst}</span><span class="datumblok__wd" data-bm="weekdag">${weekdagTekst}</span></p>
     <div class="agenda__tekst">
-      <${kop}><a href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
-      <p class="agenda__meta"><span data-bm="datumtekst">${esc(e.datumTekst || fmtDatum(e.start))}</span>${e.prijs ? ` · ${esc(e.prijs)}` : ''}</p>
+      <${kop}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
+      ${agendaMeta(e)}
       ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p></details>` : ''}
     </div>
     ${knop && (e.reserveren?.verplicht || isUitverkocht(e)) ? `<div class="agenda__actie">${isUitverkocht(e) ? uitverkochtLabel() : reserveerLink(ctx, e)}</div>` : ''}
@@ -207,6 +222,17 @@ export function naadlogo(klasse = '', { laden = 'lazy' } = {}) {
   return `<img class="naadlogo ${klasse}" src="/assets/images/logo-rond-128.png" srcset="/assets/images/logo-rond-128.webp 128w, /assets/images/logo-rond-256.webp 256w" sizes="7.5rem" width="128" height="128" alt="" loading="${laden}">`;
 }
 
+/** Logo's van makers (op naam). Zo staat het logo er overal waar iemand als maker genoemd wordt. */
+const MAKER_LOGOS = { Filmerij: '/assets/brand/filmerij.svg' };
+
+/** Naam van een maker (foto's, video's) met een klein logo ervoor; een link als er een website bij staat. */
+export function makerLink({ naam, url }) {
+  const logo = MAKER_LOGOS[naam] ? `<img src="${MAKER_LOGOS[naam]}" width="20" height="20" alt="" loading="lazy">` : '';
+  return url
+    ? `<a class="maker" href="${esc(url)}" target="_blank" rel="noopener">${logo}${esc(naam)}<span class="sr-only"> (opent in een nieuw tabblad)</span></a>`
+    : `<span class="maker">${logo}${esc(naam)}</span>`;
+}
+
 export function datumBlokTekst(iso) { const d = datumDelen(iso); return `${d.weekdag} ${d.dag} ${d.maand}`; }
 export { fmtEuro, fmtDatum };
 
@@ -223,10 +249,10 @@ export function groepsplekken(ctx, { compact = false } = {}) {
     { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap' },
   ];
   return html`<ul class="plekken${compact ? ' plekken--compact' : ''}">
-    ${plekken.map((p) => html`<li class="plek"${compact ? '' : ` id="${p.id}"`}>
+    ${plekken.map((p) => html`<li class="plek kaart" data-overgang${compact ? '' : ` id="${p.id}"`}>
       ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: compact ? '(min-width: 48rem) 24rem, 8rem' : '(min-width: 56rem) 24rem, 92vw', ...(compact ? {} : { laden: 'eager' }) })}
       <div class="plek__tekst">
-        <h3 class="plek__naam"><a href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
+        <h3 class="plek__naam"><a class="titellink" href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
         <p>${esc(p.tekst)}</p>
         ${compact ? '' : html`<dl class="plek__feiten">
           <div><dt>Personen</dt><dd>${esc(p.personen)}</dd></div>
