@@ -17,6 +17,7 @@ Vereist: **Node.js 20+**. Voor het opnieuw maken van foto’s: Python 3.11+ met 
 npm install                     # installeert alleen testgereedschap (Playwright, axe)
 npm run dev                     # bouwt de site en start http://localhost:4321 (bouwt opnieuw bij elke wijziging)
 npm run dev:testdata            # idem, met duidelijk gemarkeerde TESTDATA voor de bierkaart
+npm run dev -- --netwerk        # ook te openen op je telefoon (zelfde wifi); zonder dit alleen op deze computer
 ```
 
 De lokale site is **nooit indexeerbaar**: `robots.txt` blokkeert alles, elke pagina heeft `noindex` en de server stuurt `X-Robots-Tag: noindex`.
@@ -56,7 +57,7 @@ Zie **`docs/09-beheerhandleiding.md`**: openingstijden, menukaart, allergenen, e
 ```bash
 npm run test:unit               # eenheidstests (regels van het beheer, openingstijden, Untappd, formulieren)
 npx playwright install chromium firefox webkit   # eenmalig
-npx playwright test             # 240 end-to-end tests in 5 browserprofielen (start zelf een server op :4322)
+npx playwright test             # ruim 600 end-to-end tests in 5 browserprofielen (start zelf een server op :4322)
 ```
 
 ## Preview online (GitHub Pages)

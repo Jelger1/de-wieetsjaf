@@ -116,7 +116,9 @@ De site rekent de eerstvolgende editie zelf uit, bij de bouw én in de browser v
 
 ## Menukaart als pdf
 
-De papieren kaart staat als pdf in `assets/downloads/` en wordt op `/menukaart/` aangeboden (‘De papieren kaart als pdf’). Nieuwe kaart: vervang het bestand, en pas in `data/menukaart.json` → `pdf` het pad, de versie en de grootte aan. Let op: de pdf is een momentopname. De tekstversie op de site (uit `menukaart.json`) is leidend; werk beide tegelijk bij.
+**Staat uit sinds 25-12-2026.** Op de papieren kaart (oktober 2026) spreken de allergenentekens elkaar bij een paar gerechten tegen, zie punt 35 in `10-openstaande-punten.md`. Een gast met een allergie kan daarop vertrouwen, dus de pdf komt pas terug als de keuken hem heeft nagekeken.
+
+Terugzetten: zet de nieuwe pdf in `assets/downloads/` en vul in `data/menukaart.json` → `pdf` het pad (`pad`), de versie en de grootte in. De link ‘De papieren kaart als pdf’ staat dan vanzelf weer op `/menukaart/`. Let op: de pdf is een momentopname. De tekstversie op de site (uit `menukaart.json`) is leidend; werk beide tegelijk bij.
 
 ## Seizoensconcepten en arrangementen — `data/arrangementen.json`
 
