@@ -41,15 +41,26 @@ test('feestdagen: alleen zeggen wat zeker is', () => {
   const op = (iso) => status(tijden, 'zaak', new Date(iso));
   assert.equal(op('2026-12-24T09:00:00Z').tekst, 'Vandaag open tot 13.00 uur, alleen voor cadeaubonnen');
   assert.equal(op('2026-12-24T09:00:00Z').open, null); // openingstijd niet bekend
-  assert.deepEqual([op('2026-12-24T12:00:00Z').open, op('2026-12-24T12:00:00Z').tekst], [false, 'Nu gesloten']); // 13:00
+  assert.deepEqual([op('2026-12-24T12:00:00Z').open, op('2026-12-24T12:00:00Z').tekst], [false, 'Nu gesloten, morgen open voor reserveringen']); // 13:00
   assert.equal(op('2026-12-25T10:00:00Z').tekst, 'Vandaag open voor reserveringen');
-  assert.equal(op('2026-12-31T10:00:00Z').tekst, 'Vandaag gesloten');
+  assert.equal(op('2026-12-31T10:00:00Z').tekst, 'Vandaag gesloten, morgen open vanaf 17.00 uur, met live muziek');
   assert.equal(op('2027-01-01T10:00:00Z').tekst, 'Vandaag open vanaf 17.00 uur, met live muziek');
   assert.match(op('2026-12-27T13:00:00Z').tekst, /^Nu open tot 22\.00 uur$/); // gewone zondag
   assert.deepEqual([[null, '13:00'], ['17:00', null], [null, null], null, ['10:00', '18:00']].map(fmtBereik),
     ['Tot 13.00 uur', 'Vanaf 17.00 uur', 'Open', 'Gesloten', '10.00 – 18.00 uur']);
   assert.deepEqual([[[null, '13:00'], 'alleen voor cadeaubonnen'], [['17:00', null], ''], [[null, null], 'voor reserveringen'], [null, ''], [null, 'vakantie'], [['10:00', '18:00'], '']].map(([t, u]) => fmtOpen(t, u).join('')),
     ['Open tot 13.00 uur, alleen voor cadeaubonnen', 'Open vanaf 17.00 uur', 'Open voor reserveringen', 'Gesloten', 'Gesloten, vakantie', 'Open van 10.00 tot 18.00 uur']);
+});
+
+test('dicht: dan staat erbij wanneer we weer opengaan', () => {
+  const op = (iso, data = tijden) => status(data, 'zaak', new Date(iso)).tekst;
+  assert.equal(op('2027-01-05T22:30:00Z'), 'Nu gesloten, morgen open vanaf 11.00 uur'); // dinsdag 23.30
+  assert.equal(op('2027-01-03T21:30:00Z'), 'Nu gesloten, morgen open vanaf 12.00 uur'); // zondag 22.30, maandag later open
+  assert.equal(op('2026-12-30T22:30:00Z'), 'Nu gesloten, vrijdag open vanaf 17.00 uur, met live muziek'); // oudejaarsdag dicht
+  assert.equal(op('2027-01-05T09:00:00Z'), 'Vandaag open vanaf 11.00 uur'); // voor openingstijd: niets extra
+  // Een week vakantie: niets beloven wat we niet weten
+  const dicht = { ...tijden, afwijkend: Array.from({ length: 9 }, (_, i) => ({ datum: `2027-02-0${i + 1}`, label: 'Vakantie', zaak: null })) };
+  assert.equal(op('2027-02-01T12:00:00Z', dicht), 'Vandaag gesloten');
 });
 
 test('feestdagen: gelijke dagen samen, voorbije dagen weg, alleen volledige tijden naar Google', () => {

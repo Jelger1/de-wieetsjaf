@@ -35,7 +35,8 @@ export function initOpeningsstatus(config) {
       el.textContent = uitleg.charAt(0).toUpperCase() + uitleg.slice(1);
       return;
     }
-    el.textContent = soort === 'zaak' ? (tijden ? fmtBereik(tijden) : 'Vandaag gesloten') : (tijden ? `Keuken ${fmtBereik(tijden)}` : 'Keuken vandaag gesloten');
+    // 'Vandaag' staat er al boven
+    el.textContent = soort === 'zaak' ? fmtBereik(tijden) : tijden ? `Keuken ${fmtBereik(tijden)}` : 'Keuken gesloten';
   });
   // Op een feestdag geldt de gewone tijd niet: dan ook geen '(vandaag)' in de weektabel
   document.querySelectorAll('table[data-tijden] tr[data-dag]').forEach((tr) => {
