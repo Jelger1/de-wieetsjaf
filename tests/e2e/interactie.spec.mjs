@@ -294,6 +294,9 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     const klaar = blok.locator('[data-aanvraag-klaar]');
     await expect(klaar).toBeVisible();
     await expect(klaar).toContainText('Bedankt, Sanne! Je aanvraag is verstuurd.');
+    // De kop is een flexrij: losse tekst ernaast wordt een eigen kolom ('Bedankt', ', Sanne', '! Je aanvraag…'). De zin moet dus in één element staan.
+    const losseTekst = await klaar.locator('.aanvraag-uitslag__kop').evaluate((el) => [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()).length);
+    expect(losseTekst).toBe(0);
     await expect(klaar).toContainText('sanne@voorbeeld.nl');
     await expect(klaar).toContainText('nog geen definitieve reservering');
     await expect(klaar).toBeFocused();
