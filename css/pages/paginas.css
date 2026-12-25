@@ -128,6 +128,9 @@
 .kluis .feiten { border-color: rgb(245 230 197 / 0.5); }
 .bedrijven__paneel { max-width: 52rem; margin-inline: auto; text-align: center; }
 .verenigingen { list-style: none; padding: 0; columns: 2 16rem; column-gap: var(--s-6); }
+.groep-plekken + .groep-zaak { padding-top: 0; }
+.groep-zaak .proza h2 { font-size: var(--fs-h2); margin-top: 0; }
+.zaal-info { padding-top: 0; }
 .verenigingen li { break-inside: avoid; padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
 
 /* Over ons */
@@ -358,9 +361,6 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 @keyframes vink-in { from { opacity: 0; transform: scale(0.4); } }
 @keyframes fout-schud { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
 .kluis-aanvraag__bel { align-self: start; background: var(--c-papier); }
-.kluis-verwijzing__binnen { display: grid; gap: var(--s-5); align-items: center; }
-@media (min-width: 48rem) { .kluis-verwijzing__binnen { grid-template-columns: 1fr auto; gap: var(--s-7); } }
-.kluis-verwijzing p { max-width: 40rem; }
 @media (max-width: 40rem) { .pagina-kluis .kluis__typo { max-width: 13rem; margin-inline: auto; } }
 
 /* High Wine */
@@ -382,8 +382,6 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
    Op de pagina: een brede foto met een knop. De kijker vult het hele scherm: het beeld, een kruisje, zoomknoppen
    en onderin de plekken waar je kunt staan. Toestand via data-staat (laden, fout), data-sleept en data-gebruikt. */
 .rondkijken { margin-top: var(--s-5); }
-.zaal { align-items: start; }
-.zaal + .rondkijken { margin-top: var(--s-7); }
 .rondkijken-sectie__lead { margin-top: var(--s-3); max-width: 44rem; }
 .rondkijken__start { position: relative; display: block; border-radius: var(--r-paneel); overflow: hidden; background: var(--c-bosgroen); }
 .rondkijken__beeld { display: block; aspect-ratio: 4 / 3; }
@@ -441,3 +439,9 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 @media (prefers-reduced-motion: no-preference) { .rondkijker[open] { animation: rondkijker-in var(--duur-scherm) var(--ease-uit); } }
 @keyframes rondkijker-in { from { opacity: 0; } }
 @media print { .rondkijken__knop { display: none; } }
+/* Telefoon: twintig verenigingen als doorlopende tekst in plaats van twintig regels */
+@media (max-width: 40rem) {
+  .verenigingen { columns: auto; line-height: 1.7; }
+  .verenigingen li { display: inline; padding: 0; border: 0; }
+  .verenigingen li:not(:last-child)::after { content: "\2c\20"; } /* komma en spatie, als code: de verkleiner haalt een gewone spatie na een komma weg */
+}

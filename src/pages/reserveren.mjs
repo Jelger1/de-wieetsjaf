@@ -26,7 +26,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
       <ul class="proza">
         <li>Reserveren hoeft niet: ook zonder reservering ben je welkom. Wil je zeker zijn van een tafel, dan raden we het wel aan.</li>
         <li>Allergieën of dieetwensen? Zet ze bij je reservering, dan houden we er rekening mee.</li>
-        <li>Met een grote groep? <a href="/groepen/">Bekijk de mogelijkheden</a>. Voor een vergadering of besloten gezelschap in <a href="/de-kluis/">De Kluis</a> vraag je de ruimte apart aan.</li>
+        <li>Met een grote groep? <a href="/groepen/">Bekijk de mogelijkheden</a>. <a href="/de-zaal/">De zaal</a> en <a href="/de-kluis/">De Kluis</a> vraag je apart aan.</li>
         ${speciaal.length ? `<li>Iets speciaals? Bekijk onze <a href="/arrangementen/">arrangementen</a>: ${opsomming(speciaal.map((x) => `<a href="/arrangementen/${x.id}/">${esc(x.titel)}</a>`))}.</li>` : ''}
         <li>Toch verhinderd of iets wijzigen? Annuleren kan gewoon: bel of mail ons.</li>
       </ul>

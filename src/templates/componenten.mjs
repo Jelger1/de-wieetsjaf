@@ -1,5 +1,5 @@
 // Herbruikbare bouwstenen voor pagina's.
-import { esc, html, fmtPrijs, fmtEuro, datumDelen, fmtDatum, picture, icoon, beeldPad } from '../lib/html.mjs';
+import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -209,3 +209,32 @@ export function naadlogo(klasse = '', { laden = 'lazy' } = {}) {
 
 export function datumBlokTekst(iso) { const d = datumDelen(iso); return `${d.weekdag} ${d.dag} ${d.maand}`; }
 export { fmtEuro, fmtDatum };
+
+/**
+ * De drie plekken voor een groep, met dezelfde regels bij elke plek zodat je kunt vergelijken.
+ * Op /groepen/ met personen, prijs en rolstoel; compact (homepage) alleen foto, naam en één zin.
+ * De ids (#in-de-zaak staat bij de uitleg, #zaal en #kluis hier) zijn oude ankers van /groepen/ en blijven werken.
+ */
+export function groepsplekken(ctx, { compact = false } = {}) {
+  const k = ctx.site.kluis;
+  const plekken = [
+    { id: 'zaak', naam: 'In de zaak', href: compact ? '/groepen/#in-de-zaak' : '#in-de-zaak', beeld: 'interieur-zaal', tekst: 'Samen eten in het restaurant, met gerechten om te delen.', knop: 'Zo werkt het', personen: 'Vanaf 10', prijs: 'Je betaalt wat je eet en drinkt', rolstoel: 'Ja' },
+    { id: 'zaal', naam: 'De zaal', href: '/de-zaal/', beeld: '360-zaal', tekst: 'Een aparte ruimte met eigen bar. Van repetitie tot feest.', knop: 'Bekijk de zaal', personen: 'In overleg', prijs: 'Op aanvraag', rolstoel: 'Ja' },
+    { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap' },
+  ];
+  return html`<ul class="plekken${compact ? ' plekken--compact' : ''}">
+    ${plekken.map((p) => html`<li class="plek"${compact ? '' : ` id="${p.id}"`}>
+      ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: compact ? '(min-width: 48rem) 24rem, 8rem' : '(min-width: 56rem) 24rem, 92vw', ...(compact ? {} : { laden: 'eager' }) })}
+      <div class="plek__tekst">
+        <h3 class="plek__naam"><a href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
+        <p>${esc(p.tekst)}</p>
+        ${compact ? '' : html`<dl class="plek__feiten">
+          <div><dt>Personen</dt><dd>${esc(p.personen)}</dd></div>
+          <div><dt>Prijs</dt><dd>${esc(p.prijs)}</dd></div>
+          <div><dt>Rolstoel</dt><dd>${esc(p.rolstoel)}</dd></div>
+        </dl>
+        <span class="knop${p.id === 'zaak' ? ' knop--rand' : ''} plek__knop" aria-hidden="true">${esc(p.knop)}</span>`}
+      </div>
+    </li>`)}
+  </ul>`;
+}

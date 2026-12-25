@@ -1,4 +1,4 @@
-// Aanvraagformulier (De Kluis en groepen): controleert de velden en verstuurt naar data-endpoint (de Supabase-functie
+// Aanvraagformulier (De Kluis, de zaal en groepen): controleert de velden en verstuurt naar data-endpoint (de Supabase-functie
 // op de echte site, /api/aanvraag lokaal). De server stuurt een mail naar de zaak en een bevestiging naar de gast
 // (Resend; sleutel alleen op de server).
 // Lukt versturen niet, dan staat de aanvraag klaar om te kopiëren of in het mailprogramma te openen.
@@ -197,15 +197,5 @@ document.querySelectorAll('[data-kies-doel]').forEach((link) => {
     if (!form) return;
     form.elements.doel.value = link.dataset.kiesDoel; // zet de juiste keuzeknop aan
     setTimeout(() => form.elements.datum.focus({ preventScroll: true }), 50);
-  });
-});
-
-// 'Vraag de zaal aan': zet de wens vast klaar, zodat in de aanvraag staat dat het om de zaal gaat. Eigen tekst blijft staan.
-document.querySelectorAll('[data-kies-wens]').forEach((link) => {
-  link.addEventListener('click', () => {
-    const veld = document.querySelector(link.getAttribute('href'))?.querySelector('[data-aanvraag]')?.elements.wensen;
-    if (!veld || veld.value.trim()) return;
-    veld.value = link.dataset.kiesWens;
-    veld.dispatchEvent(new Event('input', { bubbles: true }));
   });
 });

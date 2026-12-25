@@ -157,6 +157,58 @@ test.describe('navigatie', () => {
     await expect(knop).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('mobiel menu: wat onder Arrangementen en Groepen valt staat er meteen bij', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.locator('.navknop').click();
+    const sub = page.locator('#navpaneel .navpaneel__sub');
+    await expect(sub.getByRole('link', { name: 'De zaal' })).toBeVisible();
+    await expect(sub.getByRole('link', { name: 'De Kluis' })).toBeVisible();
+    await sub.getByRole('link', { name: 'De zaal' }).click();
+    await expect(page).toHaveURL(/\/de-zaal\/$/);
+    await expect(page.locator('h1')).toHaveText('De zaal');
+    await expect(page.locator('#navpaneel .navpaneel__sub a[aria-current="page"]')).toHaveText('De zaal');
+  });
+
+  test('menu op een breed scherm: lijstje onder Groepen met muis, pijltje en toetsenbord', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'telefoons hebben het menupaneel');
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const groep = page.locator('#hoofdnav [data-submenu]').filter({ hasText: 'De Kluis' });
+    const pijl = groep.getByRole('button');
+    const kluis = groep.getByRole('link', { name: /De Kluis/ });
+    await expect(kluis).toBeHidden();
+    // Muis: aanwijzen opent, weggaan sluit
+    await groep.getByRole('link', { name: 'Groepen' }).hover();
+    await expect(kluis).toBeVisible();
+    await expect(pijl).toHaveAttribute('aria-expanded', 'true');
+    await page.mouse.move(200, 600);
+    await expect(kluis).toBeHidden();
+    // Toetsenbord: pijltje opent, Escape sluit en geeft de focus terug
+    await pijl.focus();
+    await page.keyboard.press('Enter');
+    await expect(kluis).toBeVisible();
+    await groep.getByRole('link', { name: /De zaal/ }).focus();
+    await page.keyboard.press('Escape');
+    await expect(kluis).toBeHidden();
+    await expect(pijl).toBeFocused();
+    // Eén lijstje tegelijk; ergens anders klikken sluit
+    await pijl.click();
+    await expect(kluis).toBeVisible();
+    const ander = page.locator('#hoofdnav [data-submenu]').filter({ hasText: 'High Wine' });
+    await ander.getByRole('button').click();
+    await expect(kluis).toBeHidden();
+    await expect(ander.getByRole('link', { name: /High Wine/ })).toBeVisible();
+    await page.mouse.click(200, 700);
+    await expect(ander.getByRole('link', { name: /High Wine/ })).toBeHidden();
+    // De naam zelf is een gewone link, en een link in het lijstje ook
+    await groep.getByRole('link', { name: 'Groepen' }).hover();
+    await kluis.click();
+    await expect(page).toHaveURL(/\/de-kluis\/$/);
+  });
+
   test('zonder JavaScript is de navigatie zichtbaar', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
@@ -294,6 +346,9 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     const klaar = blok.locator('[data-aanvraag-klaar]');
     await expect(klaar).toBeVisible();
     await expect(klaar).toContainText('Bedankt, Sanne! Je aanvraag is verstuurd.');
+    // De kop is een flexrij: losse tekst ernaast wordt een eigen kolom ('Bedankt', ', Sanne', '! Je aanvraag…'). De zin moet dus in één element staan.
+    const losseTekst = await klaar.locator('.aanvraag-uitslag__kop').evaluate((el) => [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()).length);
+    expect(losseTekst).toBe(0);
     await expect(klaar).toContainText('sanne@voorbeeld.nl');
     await expect(klaar).toContainText('nog geen definitieve reservering');
     await expect(klaar).toBeFocused();
@@ -336,16 +391,27 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.locator('#bedrijven').getByRole('link', { name: 'Vraag de mogelijkheden aan' }).click();
     await expect(page.locator('#aanvragen').getByRole('radio', { name: 'Bedrijfsfeest of kerstborrel' })).toBeChecked();
     await expect(page.locator('#gr-datum')).toBeFocused();
-    // 'Vraag de zaal aan' zet de wens klaar, maar laat eigen tekst staan
-    const wensen = page.locator('#aanvragen textarea[name="wensen"]');
-    const zaal = page.locator('#zaal').getByRole('link', { name: 'Vraag de zaal aan' });
-    await zaal.click();
-    await expect(wensen).toHaveValue('We willen graag de zaal.');
-    await wensen.fill('Met een podium');
-    await zaal.click();
-    await expect(wensen).toHaveValue('Met een podium');
-    await page.goto('/de-kluis/');
-    await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
+    for (const pad of ['/de-kluis/', '/de-zaal/']) {
+      await page.goto(pad);
+      await expect(page.locator('main a[href^="mailto:"]:visible')).toHaveCount(0);
+    }
+  });
+
+  test('aanvraag van de zaal: eigen formulier, met de keuzes voor de zaal', async ({ page }) => {
+    await blokkeerExtern(page);
+    let verstuurd;
+    await page.route('**/api/aanvraag', (r) => { verstuurd = r.request().postDataJSON(); return r.fulfill({ json: { ok: true } }); });
+    await page.goto('/de-zaal/');
+    await page.locator('.paginakop').getByRole('link', { name: 'Vraag de zaal aan' }).click();
+    const blok = page.locator('#aanvragen [data-aanvraag-blok]');
+    await page.fill('#za-datum', '2027-03-02');
+    await page.fill('#za-aantal', '40');
+    await blok.getByRole('radio', { name: 'Repetitie' }).check();
+    await page.fill('#za-naam', 'Koor Voorbeeld');
+    await page.fill('#za-email', 'koor@voorbeeld.nl');
+    await blok.getByRole('button', { name: 'Vraag de zaal aan' }).click();
+    await expect(blok.locator('[data-aanvraag-klaar]')).toBeVisible();
+    expect(verstuurd).toMatchObject({ soort: 'zaal', doel: 'Repetitie', aantal: '40', datum: '2027-03-02' });
   });
 
   test('aanvraag-server: controleert invoer, stelt beide mails op en negeert spam', async ({ request }) => {

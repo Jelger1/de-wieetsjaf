@@ -1,4 +1,4 @@
-// Kern van het aanvraagformulier (De Kluis en groepen).
+// Kern van het aanvraagformulier (De Kluis, de zaal en groepen).
 // Gebruikt door de Supabase-functie supabase/functions/aanvraag (de echte site) en scripts/dev-server.mjs (lokaal: verstuurt niets).
 //
 // Per aanvraag gaan er twee mails via Resend:
@@ -28,8 +28,15 @@ export const SOORTEN = {
     onderwerp: 'Aanvraag De Kluis',
     doelen: ['Vergadering of overleg', 'Proeverij (bier of wijn)', 'Groepsuitje', 'Besloten feest', 'Iets anders'],
     maxPersonen: 25, // eigenaar 15-12-2026: De Kluis is voor 25 personen
-    teVeel: 'De Kluis is voor maximaal 25 personen. Met meer mensen? Kijk bij Groepen of bel ons even.',
+    teVeel: 'De Kluis is voor maximaal 25 personen. Met meer mensen? Kijk bij De zaal of bel ons even.',
     knop: 'Vraag De Kluis aan',
+  },
+  zaal: {
+    naam: 'De zaal',
+    onderwerp: 'Aanvraag De zaal',
+    doelen: ['Feest', 'Repetitie', 'Vergadering of bijeenkomst', 'Iets anders'],
+    maxPersonen: 250, // het echte maximum van de zaal is nog niet bekend; tot dan dezelfde ruime grens als bij groepen
+    knop: 'Vraag de zaal aan',
   },
   groep: {
     naam: 'Met een groep',

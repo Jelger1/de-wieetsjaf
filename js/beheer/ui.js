@@ -1,4 +1,5 @@
 // Kleine bouwstenen voor het beheer: veilig HTML maken, meldingen, bevestigen, uitleg-knopjes (?) en tijden.
+import { staat } from './staat.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -104,7 +105,12 @@ export async function bezig(knop, tekst, werk) {
   const oud = knop.innerHTML;
   knop.disabled = true;
   knop.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${esc(tekst)}`;
-  try { return await werk(); } finally { knop.disabled = false; knop.innerHTML = oud; }
+  const loopt = werk();
+  staat.opslag = loopt;
+  try { return await loopt; } finally {
+    if (staat.opslag === loopt) staat.opslag = null;
+    knop.disabled = false; knop.innerHTML = oud;
+  }
 }
 
 /** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst } */

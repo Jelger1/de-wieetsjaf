@@ -58,3 +58,48 @@ export function initNavigatie() {
   kop.addEventListener('click', (e) => { if (isOpen() && e.target.closest('a')) sluit({ focus: false, animatie: false }); });
   matchMedia('(min-width: 64.0625rem)').addEventListener('change', (e) => { if (e.matches && isOpen()) sluit({ focus: false }); });
 }
+
+/**
+ * Lijstjes onder Arrangementen en Groepen in de kop (breed scherm). Openen met de muis (aanwijzen) of met het pijltje
+ * (klik, tik of toetsenbord); Escape, ergens anders klikken, verder tabben of scrollen sluit. De naam zelf blijft een link.
+ */
+export function initSubmenus() {
+  const groepen = [...document.querySelectorAll('[data-submenu]')];
+  let open = null;
+  let viaMuis = false; // geopend door aanwijzen: gaat ook weer dicht als de muis weggaat
+  let wacht;
+  const zet = (groep, aan) => {
+    groep.classList.toggle('is-open', aan);
+    groep.querySelector('button').setAttribute('aria-expanded', String(aan));
+    open = aan ? groep : null;
+  };
+  const sluit = () => { clearTimeout(wacht); if (open) zet(open, false); };
+  const toon = (groep, muis) => { clearTimeout(wacht); if (open && open !== groep) zet(open, false); viaMuis = muis; zet(groep, true); };
+
+  for (const groep of groepen) {
+    const knop = groep.querySelector('button');
+    knop.addEventListener('click', () => { if (open === groep && !viaMuis) sluit(); else toon(groep, false); });
+    groep.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(wacht);
+      if (open !== groep) wacht = setTimeout(() => toon(groep, true), open ? 0 : 90);
+    });
+    groep.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(wacht);
+      if (open === groep && viaMuis) wacht = setTimeout(sluit, 220);
+    });
+    groep.addEventListener('focusout', (e) => { if (open === groep && e.relatedTarget && !groep.contains(e.relatedTarget)) sluit(); });
+    groep.addEventListener('click', (e) => { if (e.target.closest('.submenu a')) sluit(); });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    const { activeElement } = document;
+    const knop = open.querySelector('button');
+    const terug = open.contains(activeElement);
+    sluit();
+    if (terug) knop.focus();
+  });
+  document.addEventListener('pointerdown', (e) => { if (open && !open.contains(e.target)) sluit(); });
+  addEventListener('scroll', () => { if (open) sluit(); }, { passive: true });
+}

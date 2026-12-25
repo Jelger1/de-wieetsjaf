@@ -1,4 +1,4 @@
-// Aanvraagformulier (De Kluis en groepen). Volgorde: eerst de plannen (datum, tijd, aantal, waarvoor, wensen), dan wie je bent.
+// Aanvraagformulier (De Kluis, de zaal en groepen). Volgorde: eerst de plannen (datum, tijd, aantal, waarvoor, wensen), dan wie je bent.
 // Op de echte site verstuurt het via de Supabase-functie 'aanvraag' (Resend, zie api/lib/aanvraag.mjs); lokaal en in de
 // tests via /api/aanvraag van de dev-server, die niets verstuurt. Lukt versturen niet, dan toont js/modules/aanvraag.js
 // een terugval: mailprogramma openen, de aanvraag kopiëren of bellen.
@@ -15,7 +15,7 @@ export function aanvraagEndpoint(ctx) {
 
 /**
  * @param {object} ctx
- * @param {{ soort: 'kluis'|'groep', id: string, wensenVoorbeeld?: string, standaardDoel?: string }} o
+ * @param {{ soort: 'kluis'|'zaal'|'groep', id: string, wensenVoorbeeld?: string, standaardDoel?: string }} o
  */
 export function aanvraagFormulier(ctx, { soort, id, wensenVoorbeeld = '', standaardDoel = '' }) {
   const s = ctx.site;
@@ -50,7 +50,7 @@ export function aanvraagFormulier(ctx, { soort, id, wensenVoorbeeld = '', standa
   </form>
 
   <div class="aanvraag-uitslag aanvraag-uitslag--klaar" data-aanvraag-klaar role="status" tabindex="-1" hidden>
-    <p class="aanvraag-uitslag__kop"><span class="aanvraag-uitslag__vink" aria-hidden="true"></span>Bedankt<span data-veld="voornaam"></span>! Je aanvraag is verstuurd.</p>
+    <p class="aanvraag-uitslag__kop"><span class="aanvraag-uitslag__vink" aria-hidden="true"></span><span>Bedankt<span data-veld="voornaam"></span>! Je aanvraag is verstuurd.</span></p>
     <p data-bevestiging-ok>We hebben een bevestiging gestuurd naar <strong data-veld="email"></strong>. Zie je niets? Kijk dan even in je spam.</p>
     <p data-bevestiging-mislukt hidden>Je aanvraag is bij ons binnen, maar de bevestiging naar <strong data-veld="email"></strong> kwam niet aan. Klopt dat adres niet? Bel ons dan even op ${tel}.</p>
     <p>Dit is nog geen definitieve reservering. We nemen zo snel mogelijk contact met je op om alles rond te maken.</p>

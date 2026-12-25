@@ -119,6 +119,24 @@
   "fallback": "interieur-tap-400.jpg",
   "ratio": 1.5009
  },
+ "zaal-bar": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 600
+   },
+   {
+    "w": 800,
+    "h": 1000
+   },
+   {
+    "w": 1200,
+    "h": 1500
+   }
+  ],
+  "fallback": "zaal-bar-480.jpg",
+  "ratio": 0.8
+ },
  "interieur-zaal": {
   "varianten": [
    {

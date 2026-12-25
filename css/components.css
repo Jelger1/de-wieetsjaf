@@ -328,3 +328,30 @@ select.invoer { appearance: none; background-image: linear-gradient(45deg, trans
   .feestdagen { padding-block: var(--s-8); }
   .feestdagen__raster { grid-template-columns: 4fr 8fr; gap: var(--s-7); align-items: center; }
 }
+
+/* ------------------------------------- Drie plekken voor een groep (groepsplekken, src/templates/componenten.mjs)
+   De hele kaart is aan te klikken via de link in de naam. */
+.plekken { list-style: none; padding: 0; display: grid; gap: var(--s-6); }
+.plek { position: relative; display: flex; flex-direction: column; }
+.plek__foto { aspect-ratio: 16 / 10; }
+.plek__tekst { display: flex; flex-direction: column; flex: 1; padding-top: var(--s-4); }
+.plek__naam { font-size: var(--fs-h2); color: var(--c-olijf); margin-bottom: var(--s-1); }
+.plek__naam a { color: inherit; text-decoration: none; }
+.plek__naam a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.plek__naam a:focus-visible { outline: none; }
+.plek:focus-within { outline: 3px solid var(--c-focus-licht); outline-offset: 4px; }
+.plek:hover .plek__naam a { text-decoration: underline; text-decoration-color: var(--c-goud); text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+.plek__feiten { margin-block: var(--s-4); border-top: 1px solid var(--c-lijn); }
+.plek__feiten div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
+.plek__feiten dt { font-weight: 700; }
+.plek__knop { align-self: start; margin-top: auto; }
+@media (min-width: 56rem) { .plekken { grid-template-columns: repeat(3, 1fr); } }
+/* Homepage: op de telefoon drie rijen met een kleine foto, op een breed scherm drie kaarten */
+@media (max-width: 47.99rem) {
+  .plekken--compact { gap: 0; border-top: 1px solid var(--c-lijn); }
+  .plekken--compact .plek { flex-direction: row; align-items: center; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); }
+  .plekken--compact .plek__foto { flex: none; width: 7rem; aspect-ratio: 1; }
+  .plekken--compact .plek__tekst { padding-top: 0; }
+  .plekken--compact .plek__naam { font-size: var(--fs-h3); }
+}
+@media (min-width: 48rem) { .plekken--compact { grid-template-columns: repeat(3, 1fr); } .plekken--compact .plek__naam { font-size: var(--fs-h3); } }

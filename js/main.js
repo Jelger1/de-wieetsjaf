@@ -1,7 +1,7 @@
 // Hoofdscript: draait op elke pagina. Alles is progressive enhancement:
 // zonder JavaScript werken links, navigatie en reserveren (via de directe Guestplan-link) gewoon.
 import { leesConfig } from './config.js';
-import { initNavigatie } from './modules/navigatie.js';
+import { initNavigatie, initSubmenus } from './modules/navigatie.js';
 import { initZwevendReserveer } from './modules/zwevend.js';
 import { initKop } from './modules/kop.js';
 import { initReserveren } from './modules/reserveren.js';
@@ -16,6 +16,7 @@ const config = leesConfig();
 herkomst(); // op elke pagina: de eerste pagina van een bezoek weet waar iemand vandaan komt
 
 initNavigatie();
+initSubmenus();
 initKop();
 initZwevendReserveer();
 initReserveren(config);

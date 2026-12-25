@@ -2,34 +2,56 @@
 import { esc, html, icoon, woordmerk } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
+import { periodeTekst } from '../../js/lib/arrangement-regels.js';
 
-// Hoofdmenu: wat bezoekers het vaakst zoeken, plus de twee dingen die alleen Dé Wieëtsjaf heeft.
-// Geen submenu's: alles is met één tik bereikbaar.
-export const NAVIGATIE = [
-  { href: '/menukaart/', label: 'Menukaart' },
-  { href: '/bierkaart/', label: 'Bierkaart' },
-  { href: '/walk-in-fridge/', label: 'Walk-in fridge' },
-  { href: '/agenda/', label: 'Agenda' },
-  { href: '/arrangementen/', label: 'Arrangementen' },
-  { href: '/de-kluis/', label: 'De Kluis' },
-  { href: '/contact/', label: 'Contact' },
-];
-// Tweede lijn: in het mobiele menu en in de voet
-export const NAVIGATIE_EXTRA = [
+// Hoofdmenu: wat bezoekers het vaakst zoeken. Twee onderdelen hebben een lijstje eronder (sub): wat er nu te boeken is
+// en waar je met een groep kunt zitten. De naam zelf is altijd een gewone link naar het overzicht, dus ook zonder
+// JavaScript of met een aanraakscherm is alles te bereiken. In het mobiele menu staan de lijstjes meteen open.
+export function navigatie(ctx) {
+  const nu = ctx.arrangementen.filter((a) => !a.tot || a.tot >= ctx.vandaag).slice(0, 5);
+  return [
+    { href: '/menukaart/', label: 'Menukaart' },
+    { href: '/bierkaart/', label: 'Bierkaart' },
+    { href: '/walk-in-fridge/', label: 'Walk-in fridge' },
+    { href: '/agenda/', label: 'Agenda' },
+    { href: '/arrangementen/', label: 'Arrangementen', sub: [
+      ...nu.map((a) => ({ href: `/arrangementen/${a.id}/`, label: a.titel, uitleg: periodeTekst(a.tot), eind: a.tot })),
+      { href: '/high-wine/', label: 'High Wine', uitleg: 'Wijnen met bijpassende gerechtjes' },
+    ] },
+    { href: '/groepen/', label: 'Groepen', sub: [
+      { href: '/groepen/#in-de-zaak', label: 'In de zaak', uitleg: 'Samen eten vanaf 10 personen' },
+      { href: '/de-zaal/', label: 'De zaal', uitleg: 'Eigen bar, van repetitie tot feest' },
+      { href: '/de-kluis/', label: 'De Kluis', uitleg: `Vergaderen of feest tot ${ctx.site.kluis.maxPersonen} personen` },
+    ] },
+    { href: '/contact/', label: 'Contact' },
+  ];
+}
+/** Tweede lijn, onder in het mobiele menu. Beermonday kan in het beheer worden uitgezet: dan ook geen link. */
+const extraLinks = (ctx) => [
+  { href: '/', label: 'Home' },
   { href: '/over-ons/', label: 'Over ons' },
-  { href: '/groepen/', label: 'Met een groep' },
-  { href: '/high-wine/', label: 'High Wine' },
-  { href: '/agenda/beermonday/', label: 'Beermonday' },
+  ...(ctx.beermonday ? [{ href: '/agenda/beermonday/', label: 'Beermonday' }] : []),
   { href: '/cadeaukaart/', label: 'Cadeaukaart' },
 ];
 
-/** Beermonday kan in het beheer worden uitgezet: dan ook geen link in het menu en de voet */
-const extraLinks = (ctx) => NAVIGATIE_EXTRA.filter((n) => ctx.beermonday || n.href !== '/agenda/beermonday/');
-
-function navLink(item, actief, klasse = '') {
-  const huidig = actief === item.href ? ' aria-current="page"' : (actief?.startsWith(item.href) && item.href !== '/' ? ' aria-current="true"' : '');
-  return `<li><a href="${item.href}"${huidig}${klasse ? ` class="${klasse}"` : ''}>${esc(item.label)}</a></li>`;
+/** 'page' = deze pagina, 'true' = een pagina die hieronder valt (De Kluis hoort bij Groepen) */
+function staat(item, actief) {
+  if (actief === item.href) return ' aria-current="page"';
+  if (item.href === '/' || item.href.includes('#')) return '';
+  return actief?.startsWith(item.href) || item.sub?.some((x) => !x.href.includes('#') && actief?.startsWith(x.href)) ? ' aria-current="true"' : '';
 }
+const navLink = (item, actief) => `<a href="${item.href}"${staat(item, actief)}>${esc(item.label)}</a>`;
+const eind = (item) => (item.eind ? ` data-eind="${esc(item.eind)}"` : '');
+const PIJL = '<svg aria-hidden="true" focusable="false" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 4 4 4-4"/></svg>';
+
+/** Onderdeel in de kop op een breed scherm; een lijstje opent bij aanwijzen of met het pijltje (js/modules/navigatie.js) */
+function kopItem(item, actief) {
+  if (!item.sub) return `<li>${navLink(item, actief)}</li>`;
+  const id = `sub-${item.href.replace(/\W/g, '')}`;
+  return `<li class="hoofdnav__groep" data-submenu>${navLink(item, actief)}<button class="hoofdnav__pijl" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Toon wat er onder ${esc(item.label)} staat">${PIJL}</button>
+        <ul class="submenu" id="${id}">${item.sub.map((x) => `<li${eind(x)}><a href="${x.href}"${staat(x, actief)}><span class="submenu__naam">${esc(x.label)}</span>${x.uitleg ? `<span class="submenu__uitleg">${esc(x.uitleg)}</span>` : ''}</a></li>`).join('')}</ul></li>`;
+}
+const mobielItem = (item, actief, i) => `<li style="--i:${i}">${navLink(item, actief)}${item.sub ? `<ul class="navpaneel__sub">${item.sub.map((x) => `<li${eind(x)}>${navLink(x, actief)}</li>`).join('')}</ul>` : ''}</li>`;
 
 export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'knop', service = null, bron = '', aria = '' } = {}) {
   const g = ctx.integraties.reserveren.guestplan;
@@ -50,7 +72,7 @@ function kop(ctx, actief, anker = null) {
   <div class="container site-kop__binnen">
     <a class="site-kop__logo" href="/" aria-label="Dé Wieëtsjaf, naar de homepage">${woordmerk()}</a>
     <nav class="hoofdnav" id="hoofdnav" aria-label="Hoofdmenu">
-      <ul class="hoofdnav__lijst">${NAVIGATIE.map((n) => navLink(n, actief))}</ul>
+      <ul class="hoofdnav__lijst">${navigatie(ctx).map((n) => kopItem(n, actief))}</ul>
     </nav>
     <div class="site-kop__acties">
       ${vasteReserveerKnop(ctx, anker, { tekst: 'Reserveer', klasse: 'knop knop--reserveer', bron: 'kop' })}
@@ -60,8 +82,8 @@ function kop(ctx, actief, anker = null) {
 </header>
 <div class="navpaneel donker" id="navpaneel" hidden>
   <nav aria-label="Hoofdmenu (mobiel)">
-    <ul class="navpaneel__lijst">${[{ href: '/', label: 'Home' }, ...NAVIGATIE, { href: '/reserveren/', label: 'Reserveren' }].map((n, i) => navLink(n, actief).replace('<li>', `<li style="--i:${i}">`))}</ul>
-    <ul class="navpaneel__extra">${extraLinks(ctx).map((n) => navLink(n, actief))}</ul>
+    <ul class="navpaneel__lijst">${[...navigatie(ctx), { href: '/reserveren/', label: 'Reserveren' }].map((n, i) => mobielItem(n, actief, i))}</ul>
+    <ul class="navpaneel__extra">${extraLinks(ctx).map((n) => `<li>${navLink(n, actief)}</li>`)}</ul>
   </nav>
   <div class="navpaneel__voet">
     <span>${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</span>
@@ -107,25 +129,41 @@ function voet(ctx, pad = '', anker = null) {
         <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}. <a href="/contact/#openingstijden">Alle tijden</a></p>
         ${afwijkingen.length ? `<p class="klein" data-eind="${afwijkingen.at(-1).eind}"><a href="/contact/#feestdagen">${esc(kopAfwijkend(afwijkingen))}</a></p>` : ''}
       </div>
-      <nav aria-label="Ontdek">
-        <h2>Ontdek</h2>
-        <ul>
-          <li><a href="/reserveren/">Reserveren</a></li>
-          <li><a href="/menukaart/">Menukaart</a></li>
-          <li><a href="/bierkaart/">Bierkaart</a></li>
-          <li><a href="/walk-in-fridge/">Walk-in fridge</a></li>
-          ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
-          <li><a href="/high-wine/">High Wine</a></li>
-          <li><a href="/de-kluis/">De Kluis</a></li>
-          <li><a href="/groepen/">Met een groep</a></li>
-          <li><a href="/over-ons/">Over ons</a></li>
-          <li><a href="/over-ons/#wandelen">Wandelen</a></li>
-          <li><a href="/cadeaukaart/">Cadeaukaart</a></li>
-          ${s.nieuwsbrief?.aanmelden ? '<li><a href="/over-ons/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
-          ${s.vacature?.open ? '<li><a href="/werken-bij/">Werken bij</a></li>' : ''}
-          <li><a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a></li>
-          <li><a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></li>
-        </ul>
+      <nav class="site-voet__nav" aria-label="Alle pagina’s">
+        <div>
+          <h2>Eten & drinken</h2>
+          <ul>
+            <li><a href="/reserveren/">Reserveren</a></li>
+            <li><a href="/menukaart/">Menukaart</a></li>
+            <li><a href="/bierkaart/">Bierkaart</a></li>
+            <li><a href="/walk-in-fridge/">Walk-in fridge</a></li>
+            <li><a href="/arrangementen/">Arrangementen</a></li>
+            <li><a href="/high-wine/">High Wine</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Groepen</h2>
+          <ul>
+            <li><a href="/groepen/">Met een groep</a></li>
+            <li><a href="/de-zaal/">De zaal</a></li>
+            <li><a href="/de-kluis/">De Kluis</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Meer</h2>
+          <ul>
+            <li><a href="/agenda/">Agenda</a></li>
+            ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
+            <li><a href="/cadeaukaart/">Cadeaukaart</a></li>
+            <li><a href="/over-ons/">Over ons</a></li>
+            <li><a href="/over-ons/#wandelen">Wandelen</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            ${s.nieuwsbrief?.aanmelden ? '<li><a href="/over-ons/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
+            ${s.vacature?.open ? '<li><a href="/werken-bij/">Werken bij</a></li>' : ''}
+            <li><a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a></li>
+            <li><a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></li>
+          </ul>
+        </div>
       </nav>
     </div>
     <div class="site-voet__onder">

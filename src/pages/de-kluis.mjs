@@ -12,7 +12,7 @@ import { rondkijken } from '../templates/rondkijken.mjs';
 // Lukt dat niet, dan staat de aanvraag klaar om te kopiëren of te mailen. Zonder JavaScript: een mail- en bellink.
 
 export default function deKluis(ctx) {
-  const kruimel = [{ label: 'De Kluis', href: '/de-kluis/' }];
+  const kruimel = [{ label: 'Groepen', href: '/groepen/' }, { label: 'De Kluis', href: '/de-kluis/' }];
   const s = ctx.site;
   const k = s.kluis;
   const inhoud = html`
@@ -83,7 +83,7 @@ ${paginakop(ctx, {
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>
       <p>Tijdens openingstijden denken we graag mee: <a href="tel:${s.telefoon.e164}"><strong>${esc(s.telefoon.weergave)}</strong></a>.</p>
-      <p style="margin-top:var(--s-3)">Met een groep in de zaak zelf, zonder De Kluis? <a href="/groepen/">Dat kan ook</a>.</p>
+      <p style="margin-top:var(--s-3)">Meer ruimte nodig, of een plek zonder trap? Kijk bij <a href="/de-zaal/">de zaal</a>, of eet samen <a href="/groepen/#in-de-zaak">in de zaak</a>.</p>
     </aside>
   </div>
 </section>`;

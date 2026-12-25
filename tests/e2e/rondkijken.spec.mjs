@@ -7,7 +7,7 @@ import { blokkeerExtern, keuzeGemaakt, volgFouten } from './helpers.mjs';
 test.use({ storageState: keuzeGemaakt() });
 
 const { plekken } = JSON.parse(fs.readFileSync('data/rondkijken.json', 'utf8'));
-const PAGINAS = { kluis: '/de-kluis/', fridge: '/walk-in-fridge/', zaal: '/groepen/' };
+const PAGINAS = { kluis: '/de-kluis/', fridge: '/walk-in-fridge/', zaal: '/de-zaal/' };
 const kijkt = async (page) => (await page.locator('.rondkijker').getAttribute('data-kijkt') || '').split(',').map(Number);
 
 /** Houdt bij welke 360°-bestanden er geladen worden. */
@@ -128,7 +128,7 @@ test.describe('Rondkijken (360°)', () => {
   test('zonder WebGL opent de link gewoon de foto', async ({ page }) => {
     await blokkeerExtern(page);
     await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-    await page.goto('/groepen/');
+    await page.goto('/de-zaal/');
     await page.locator('[data-rondkijken]').click();
     await expect(page).toHaveURL(/\/assets\/images\/360-zaal-2400\.webp$/);
   });

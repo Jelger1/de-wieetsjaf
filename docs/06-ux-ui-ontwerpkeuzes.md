@@ -12,17 +12,19 @@ Home
 ├── Bierkaart              (19 tappunten via Untappd, Sanctus, wijn)
 ├── Walk-in fridge         (eigen pagina: zelf je bier kiezen, ruim 200 bieren, 50 wijnen)
 ├── Agenda                 ── /agenda/beermonday/, /agenda/<evenement>/
-├── Arrangementen          ── /arrangementen/alpine-gondel-dining/, /kerstmenu-2026/ … + ‘Steeds terug’
-├── De Kluis               (vergaderen, proeverij, besloten; aanvraagformulier)
+├── Arrangementen ▾        ── wat er nu loopt (gondel, kerstmenu, wildmenu …) + High Wine
+├── Groepen ▾              ── In de zaak (/groepen/#in-de-zaak) · De zaal (/de-zaal/) · De Kluis (/de-kluis/)
 ├── Contact
 ├── Reserveren (knop)
-└── Tweede lijn (mobiel menu + voet): Over ons · Met een groep (/groepen/) · High Wine (/high-wine/) ·
-    Beermonday · Cadeaukaart · Werken bij · Privacy · Cookies · Toegankelijkheid · Voorwaarden
+└── Tweede lijn (mobiel menu + voet): Over ons · Beermonday · Cadeaukaart · Wandelen · Nieuwsbrief · Privacy · Cookies · Toegankelijkheid · Voorwaarden
 ```
 
-Zeven hoofdonderdelen plus een vaste reserveerknop, zonder submenu’s. Wat veranderde ten opzichte van november:
-- **Walk-in fridge** en **De Kluis** zijn hoofdonderdelen: het zijn de twee dingen die alleen Dé Wieëtsjaf heeft, en De Kluis is de zakelijke propositie (vergaderlocatie Kerkrade).
-- **Over ons** en **Groepen** gingen naar de tweede lijn: minder gezocht, en via home, De Kluis en de voet direct bereikbaar.
+Zeven hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er twee een lijstje eronder:
+- **Groepen**: iemand met een gezelschap weet vaak nog niet of het de zaak, de zaal of De Kluis wordt. Daarom staan die drie bij elkaar in het menu, en vergelijkt `/groepen/` ze op personen, prijs en rolstoel. De zaal kreeg een eigen pagina met een eigen aanvraagformulier (stond eerst halverwege `/groepen/`).
+- **Arrangementen**: het lijstje vult zich uit `data/arrangementen.json`, dus een afgelopen menu verdwijnt vanzelf.
+- De naam zelf blijft altijd een gewone link; het pijltje ernaast opent het lijstje (ook met toetsenbord, Escape sluit). Op de telefoon staan de onderdelen meteen open in het menu: geen extra tik.
+- **Walk-in fridge** is een hoofdonderdeel: dat heeft alleen Dé Wieëtsjaf.
+- **Over ons** staat in de tweede lijn: minder gezocht, en via home en de voet direct bereikbaar.
 - **High Wine** kreeg een eigen pagina die zich vult zodra er een editie in de agenda staat.
 
 ## De negen bezoekersvragen
@@ -36,7 +38,7 @@ Zeven hoofdonderdelen plus een vaste reserveerknop, zonder submenu’s. Wat vera
 | Waar? | ‘Vandaag’-band + ‘Route’ in de actiebalk (opent navigatie) |
 | Wat kost het? | Prijzen als tekst bij elk gerecht en arrangement |
 | Evenementen? | ‘Binnenkort’ op home, agenda met datumblokken |
-| Met een groep? | Homepageblok De Kluis, pagina Groepen |
+| Met een groep? | Groepen in het menu (in de zaak, de zaal, De Kluis), homepageblok ‘Met een groep’, pagina Groepen met vergelijking |
 | Contact? | Bellen in de actiebalk, e-mail in de band en de voet |
 
 ## Mobile first

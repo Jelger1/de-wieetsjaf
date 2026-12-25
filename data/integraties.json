@@ -49,7 +49,7 @@
     "domeinen": ["www.wieetsjaf.nl", "wieetsjaf.pages.dev"]
   },
   "aanvraag": {
-    "_uitleg": "Aanvraagformulier De Kluis en groepen. Op de echte site post het naar deze Supabase-functie (supabase/functions/aanvraag, plaatsen met node scripts/beheer/installeer.mjs). Lokaal en in de tests post het naar /api/aanvraag van de dev-server, die niets verstuurt. Waar de aanvragen heen gaan: geheim AANVRAAG_NAAR (tot de livegang het adres van JelgersDesign, daarna info@wieetsjaf.nl).",
+    "_uitleg": "Aanvraagformulier De Kluis, de zaal en groepen. Op de echte site post het naar deze Supabase-functie (supabase/functions/aanvraag, plaatsen met node scripts/beheer/installeer.mjs). Lokaal en in de tests post het naar /api/aanvraag van de dev-server, die niets verstuurt. Waar de aanvragen heen gaan: geheim AANVRAAG_NAAR (tot de livegang het adres van JelgersDesign, daarna info@wieetsjaf.nl).",
     "endpoint": "https://gcrsdtysmrhciwuzruur.supabase.co/functions/v1/aanvraag"
   },
   "nieuwsbrief": {

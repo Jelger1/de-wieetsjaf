@@ -534,6 +534,33 @@ test.describe('beheer', () => {
     }
   });
 
+  test('tijdens het opslaan al verder klikken: opgeslagen, geen waarschuwing en je blijft waar je heen ging', async ({ page }) => {
+    await blokkeerExtern(page);
+    const db = await nepSupabase(page);
+    await inloggen(page);
+    let traag = true;
+    await page.route(/\/rest\/v1\//, async (r) => {
+      if (traag && r.request().method() !== 'GET') await new Promise((k) => setTimeout(k, 700));
+      return r.fallback();
+    });
+    await page.goto('/beheer/#/menukaart/voorgerechten/0');
+    await page.locator('#naam').fill('Proefgerecht');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await page.evaluate(() => { location.hash = '#/openingstijden'; });
+    await expect(page.locator('[name="zaak-di-tot"]')).toBeVisible();
+    expect(JSON.stringify(db.items.find((r) => r.id === 'voorgerechten').data)).toContain('Proefgerecht');
+    await expect(page.getByText('Niet opgeslagen')).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL(/#\/openingstijden$/);
+    // Niet opgeslagen en toch weg: de waarschuwing blijft gewoon werken
+    traag = false;
+    await page.locator('[name="zaak-di-tot"]').fill('23:45');
+    await page.evaluate(() => { location.hash = '#/agenda'; });
+    await expect(page.getByText('Niet opgeslagen')).toBeVisible();
+    await page.getByRole('button', { name: 'Blijven' }).click();
+    await expect(page.locator('[name="zaak-di-tot"]')).toHaveValue('23:45');
+  });
+
   test('team: uitnodigen met controle, rol en toegang alleen voor eigenaren', async ({ page }) => {
     await blokkeerExtern(page);
     const db = await nepSupabase(page);

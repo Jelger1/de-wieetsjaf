@@ -5,7 +5,7 @@ import { esc, $, $$, hulp, melding, bevestig, datumKort, wanneer, vandaagIso, be
 import { TIJDEN_ID, KAARTEN_MET_TIJD, LIMIET_TIJDEN, feestdagVoorstellen, tijdenNaarOpslag, controleerTijden, dagenLos, plusDagen } from '../lib/tijden-regels.js';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, komendeAfwijkingen, kopAfwijkend } from '../modules/tijden.js';
 import { isDatum } from '../lib/agenda-regels.js';
-import { staat } from './staat.js';
+import { staat, terugNaar } from './staat.js';
 
 const fout = (naam) => `<p class="veld__fout" data-fout-voor="${naam}" hidden></p>`;
 const VOORUIT = 30; // zoveel dagen vooraf staat een afwijkende dag op de site (zie komendeAfwijkingen)
@@ -231,7 +231,7 @@ export async function tijdenScherm(vak) {
         naarDeSite(`openingstijden/${TIJDEN_ID}`, res.rij.bijgewerkt_op, 'Openingstijden');
         staat.bewaker = null;
         melding('Opgeslagen. De nieuwe tijden staan binnen ongeveer 10 minuten op de site.');
-        location.hash = '#/';
+        terugNaar('#/');
       } catch (f) { console.error(f); melding(foutTekst(f), { soort: 'fout' }); }
     });
   });

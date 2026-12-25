@@ -48,7 +48,7 @@ ${feest}
       <h2>Reserveren</h2>
       <p class="lead">Een tafel reserveer je het snelst online. Liever bellen? Dat kan natuurlijk ook.</p>
       <div class="knoppen">${reserveerKnop(ctx, { bron: 'contact' })}<a class="knop knop--rand" href="tel:${s.telefoon.e164}">Bel ${esc(s.telefoon.weergave)}</a></div>
-      <p class="klein">Met een groep? <a href="/groepen/">Bekijk de mogelijkheden</a>. Vergaderen in de oude bankkluis? <a href="/de-kluis/">Vraag De Kluis aan</a>.</p>
+      <p class="klein">Met een groep? <a href="/groepen/">Bekijk de mogelijkheden</a>: in de zaak, in <a href="/de-zaal/">de zaal</a> of in <a href="/de-kluis/">De Kluis</a>.</p>
     </div>
   </div>
 </section>`;

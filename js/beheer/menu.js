@@ -5,7 +5,7 @@ import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from
 import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, bezig, toonFouten, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
 import { menuPlek, soortInfo } from './soorten.js';
-import { staat } from './staat.js';
+import { staat, terugNaar } from './staat.js';
 
 const eigenFout = (tekst) => Object.assign(new Error(tekst), { eigen: true });
 const vast = (g) => JSON.stringify(gerechtNaarOpslag(g));
@@ -236,7 +236,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
   const schoon = momentopname();
   staat.bewaker = () => vak.isConnected && momentopname() !== schoon;
   if (nieuw) form.elements.naam.focus({ preventScroll: true });
-  const klaar = (tekst, opties) => { staat.bewaker = null; staat.menuGroep = groepId; melding(tekst, opties); location.hash = '#/menukaart'; };
+  const klaar = (tekst, opties) => { staat.bewaker = null; staat.menuGroep = groepId; melding(tekst, opties); terugNaar('#/menukaart'); };
 
   // ---------- verwijderen
   $('[data-verwijder]', vak)?.addEventListener('click', async (e) => {
@@ -407,7 +407,7 @@ export async function groepFormulier(vak, groepId) {
         staat.bewaker = null;
         staat.menuGroep = groepId;
         melding(`Opgeslagen. ‘${o.titel}’ staat binnen ongeveer 10 minuten bijgewerkt op de site.`);
-        location.hash = '#/menukaart';
+        terugNaar('#/menukaart');
       } catch (f) { meldFout(f); }
     });
   });

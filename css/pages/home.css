@@ -8,6 +8,8 @@
 .held__tekst { display: grid; gap: var(--s-5); justify-items: start; }
 .held .blokkop { font-size: clamp(3rem, 1.6rem + 6vw, 6rem); margin-block: var(--s-1); }
 .held .reeks { color: var(--c-olijf); font-weight: 400; }
+.held .reeks a { color: inherit; text-decoration-color: var(--c-lijn); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.held .reeks a:hover { text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; }
 .held .lead { max-width: 34rem; }
 .held__status { margin-top: calc(var(--s-2) * -1); }
 
@@ -122,16 +124,10 @@
 .seizoen__bergen .bergen { width: 100%; height: clamp(6rem, 10vw, 10rem); display: block; }
 .seizoen__meer { margin-top: var(--s-2); }
 
-/* --- De Kluis: tekst + feiten (er zijn nog geen foto’s van De Kluis) --- */
-.kluisblok { background: var(--c-paneel); }
-.kluisblok__raster { display: grid; gap: var(--s-7); align-items: center; }
-@media (min-width: 64rem) { .kluisblok__raster { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s-9); } }
-.kluisblok .lead { max-width: 34rem; }
-.kluisblok .knoppen { margin-top: var(--s-5); }
-.kluisblok__feiten { display: grid; border-top: 2px solid var(--c-olijf); }
-.kluisblok__feiten div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s-4); align-items: baseline; padding-block: var(--s-4); border-bottom: 1px solid var(--c-lijn); }
-.kluisblok__feiten dt { font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1; color: var(--c-olijf); }
-@media (max-width: 30rem) { .kluisblok__feiten div { grid-template-columns: 1fr; gap: var(--s-1); } }
+/* --- Met een groep: in de zaak, de zaal, De Kluis (groepsplekken) --- */
+.groepenblok { background: var(--c-paneel); }
+.groepenblok__kop { display: grid; gap: var(--s-2); max-width: 38rem; margin-bottom: var(--s-5); }
+.groepenblok__meer { margin-top: var(--s-5); }
 
 /* --- Bezoek --- */
 .bezoek__raster { display: grid; gap: var(--s-7); align-items: start; }

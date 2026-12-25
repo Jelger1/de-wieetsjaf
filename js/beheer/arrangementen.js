@@ -6,7 +6,7 @@ import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restjes, periodeTe
 import { leesPrijs, prijsVeld } from '../lib/menu-regels.js';
 import { maakId } from '../lib/agenda-regels.js';
 import { fotoSrc, fotoVan, kiesFoto } from './foto.js';
-import { staat } from './staat.js';
+import { staat, terugNaar } from './staat.js';
 
 const opSiteUrl = (id) => `${config.basis}/arrangementen/${encodeURIComponent(id)}/`;
 const fout = (naam) => `<p class="veld__fout" data-fout-voor="${naam}" hidden></p>`;
@@ -421,7 +421,7 @@ export async function arrangementFormulier(vak, id, params) {
         staat.bewaker = null;
         melding(opSite ? `Opgeslagen. ‘${data.titel}’ staat binnen ongeveer 10 minuten ${wasOpSite ? 'bijgewerkt ' : ''}op de site.`
           : wasOpSite ? `Opgeslagen als concept. ‘${data.titel}’ verdwijnt binnen ongeveer 10 minuten van de site.` : `Opgeslagen als concept. Alleen het team ziet ‘${data.titel}’.`);
-        location.hash = '#/arrangementen';
+        terugNaar('#/arrangementen');
       } catch (f) { console.error(f); melding(foutTekst(f), { soort: 'fout' }); }
     });
   });

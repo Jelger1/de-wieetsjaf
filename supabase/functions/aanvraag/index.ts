@@ -1,4 +1,4 @@
-// Aanvraagformulier De Kluis en groepen (Supabase Edge Function, openbaar: geen JWT nodig).
+// Aanvraagformulier De Kluis, de zaal en groepen (Supabase Edge Function, openbaar: geen JWT nodig).
 //
 //   POST (JSON, alleen vanaf de eigen site) -> controleren en versturen met api/lib/aanvraag.mjs, dat bij het plaatsen
 //   als ./aanvraag.mjs naast dit bestand komt (scripts/beheer/installeer.mjs). Er gaan twee mails via Resend: de aanvraag

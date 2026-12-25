@@ -5,7 +5,7 @@ import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, s
 import { terugkerendeData } from '../modules/tijden.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../lib/beermonday-regels.js';
 import { fotoSrc, fotoVan, kiesFoto } from './foto.js';
-import { staat } from './staat.js';
+import { staat, terugNaar } from './staat.js';
 
 const eindVan = (rij) => String(rij.data?.eind || rij.data?.start || '').slice(0, 10);
 const opSiteUrl = (id) => `${config.basis}/agenda/${encodeURIComponent(id)}/`;
@@ -491,7 +491,7 @@ export async function agendaFormulier(vak, id, params) {
         melding(opSite
           ? `Opgeslagen. ‘${data.titel}’ staat binnen ongeveer 10 minuten ${wasOpSite ? 'bijgewerkt ' : ''}op de site.`
           : wasOpSite ? `Opgeslagen als concept. ‘${data.titel}’ verdwijnt binnen ongeveer 10 minuten van de site.` : `Opgeslagen als concept. Alleen het team ziet ‘${data.titel}’.`);
-        location.hash = '#/agenda';
+        terugNaar('#/agenda');
       } catch (fout) {
         console.error(fout);
         melding(foutTekst(fout), { soort: 'fout' });

@@ -55,14 +55,14 @@ def kant(pano, naam, n):
     return haal(pano, x, y, z)
 
 
-def gewone_foto(pano, draai, hoogte):
+def gewone_foto(pano, draai, hoogte, maat=FOTO_MAAT, hoek=FOTO_HOEK):
     """Vlakke foto zoals een camera hem zou maken, op dubbele grootte berekend en verkleind."""
-    b, h = (2 * m for m in FOTO_MAAT)
-    f = b / 2 / np.tan(np.radians(FOTO_HOEK / 2))
+    b, h = (2 * m for m in maat)
+    f = b / 2 / np.tan(np.radians(hoek / 2))
     x, y = np.meshgrid(np.arange(b) - b / 2 + 0.5, h / 2 - 0.5 - np.arange(h))
     p, d = np.radians(hoogte), np.radians(draai)
     y2, z2 = y * np.cos(p) + f * np.sin(p), f * np.cos(p) - y * np.sin(p)
-    return kleiner(haal(pano, x * np.cos(d) + z2 * np.sin(d), y2, z2 * np.cos(d) - x * np.sin(d)), *FOTO_MAAT)
+    return kleiner(haal(pano, x * np.cos(d) + z2 * np.sin(d), y2, z2 * np.cos(d) - x * np.sin(d)), *maat)
 
 
 def kleiner(beeld, b, h):
@@ -75,7 +75,14 @@ def bewaar(beeld, pad, **opties):
 
 def main():
     alles = "--alles" in sys.argv
-    plekken = json.loads((PROJECT / "data" / "rondkijken.json").read_text(encoding="utf-8"))["plekken"]
+    instelling = json.loads((PROJECT / "data" / "rondkijken.json").read_text(encoding="utf-8"))
+    plekken = instelling["plekken"]
+    for x in instelling.get("extraFotos", []):   # losse foto's: assets/originals/<id>.jpg
+        doel, bron = FOTO / f"{x['id']}.jpg", BRON / x["bron"]
+        if bron.exists() and (alles or not doel.exists()):
+            pano = cv2.imdecode(np.frombuffer(bron.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
+            bewaar(gewone_foto(pano, x["draai"], x["hoogte"], tuple(x["maat"]), x["hoek"]), doel, quality=88, subsampling=0, optimize=True)
+            print("foto", doel.name)
     oud = json.loads(GEN.read_text(encoding="utf-8")) if GEN.exists() else {"standen": {}, "fotos": {}}
     uit = {"_uitleg": "Gemaakt door scripts/rondkijken.py, niet met de hand aanpassen. 'standen': versie van de bestanden in assets/360 (gaat mee in het adres, zodat browsers na een wijziging de nieuwe halen).",
            "maten": list(MATEN), "klein": KLEIN, "standen": {}, "fotos": {}}

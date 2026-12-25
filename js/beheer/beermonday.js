@@ -6,7 +6,7 @@ import { BEERMONDAY_ID, LIMIET_BM, komendeEdities, beermondayNaarOpslag, control
 import { feestdagenIn, dagenLos } from '../lib/tijden-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
 import { datumVoluit, isDatum } from '../lib/agenda-regels.js';
-import { staat } from './staat.js';
+import { staat, terugNaar } from './staat.js';
 
 const fout = (naam) => `<p class="veld__fout" data-fout-voor="${naam}" hidden></p>`;
 const teller = (naam, max) => `<span class="veld__teller" data-teller="${naam}" data-max="${max}" aria-live="off"></span>`;
@@ -149,7 +149,7 @@ export async function beermondayScherm(vak) {
         naarDeSite(`beermonday/${BEERMONDAY_ID}`, res.rij.bijgewerkt_op, 'Beermonday');
         staat.bewaker = null;
         melding(data.actief ? 'Opgeslagen. Beermonday staat binnen ongeveer 10 minuten bijgewerkt op de site.' : 'Opgeslagen. Beermonday verdwijnt binnen ongeveer 10 minuten van de site.');
-        location.hash = '#/agenda';
+        terugNaar('#/agenda');
       } catch (f) { console.error(f); melding(foutTekst(f), { soort: 'fout' }); }
     });
   });

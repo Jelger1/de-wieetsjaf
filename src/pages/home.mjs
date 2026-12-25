@@ -1,6 +1,6 @@
-import { esc, html, picture, icoon, fmtBedrag } from '../lib/html.mjs';
+import { esc, html, picture, icoon } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, keukenLatereDag, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, keukenLatereDag, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { fmtBereik } from '../../js/modules/tijden.js';
 import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
@@ -9,7 +9,7 @@ import { bierLijstStatisch } from './bierkaart.mjs';
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
 // wat is het en waar (held + vandaag-band) → de actie van dit seizoen (zolang die loopt, bv. de gondels)
 // → wat eet ik (lunch/diner) → wat maakt het anders (fridge, taps) → wat is er te doen (agenda)
-// → met een groep (De Kluis) → hoe kom ik er (bezoek). Na de einddatum verdwijnt het seizoensblok vanzelf.
+// → met een groep (in de zaak, de zaal, De Kluis) → hoe kom ik er (bezoek). Na de einddatum verdwijnt het seizoensblok vanzelf.
 export default function home(ctx) {
   const m = ctx.menu;
   const s = ctx.site;
@@ -37,7 +37,7 @@ export default function home(ctx) {
   <div class="container held__raster">
     <div class="held__tekst">
       <h1 class="blokkop" id="held-titel"><span>Welkom bij</span><span>Dé Wieëtsjaf</span></h1>
-      <ul class="reeks"><li>Lunch</li><li>Diner</li><li>Borrel</li><li>Feestzaal</li></ul>
+      <ul class="reeks"><li><a href="/menukaart/#lunch">Lunch</a></li><li><a href="/menukaart/#diner">Diner</a></li><li><a href="/menukaart/#borrel">Borrel</a></li><li><a href="/de-zaal/">Feestzaal</a></li></ul>
       <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en je bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen.</p>
       <div class="knoppen">
         ${reserveerKnop(ctx, { bron: 'home-held' })}
@@ -158,21 +158,14 @@ ${agenda.length ? html`
   </div>
 </section>` : ''}
 
-<section class="sectie kluisblok" aria-labelledby="kluis-titel" data-meetzone="home-kluis">
-  <div class="container kluisblok__raster">
-    <div class="kluisblok__tekst stapel">
-      <h2 id="kluis-titel">Vergaderen in de <span class="streep">bankkluis</span></h2>
-      <p class="lead">Onder de zaak ligt nog de kluis van de Rabobank. Je zit er met je groep samen aan tafel, beneden en apart van de rest.</p>
-      <div class="knoppen">
-        <a class="knop" href="/de-kluis/#aanvragen" data-meet="kluis_interesse">Vraag De Kluis aan</a>
-        <a class="knop knop--rand" href="/groepen/">Met een groep in de zaak</a>
-      </div>
+<section class="sectie groepenblok" aria-labelledby="groepen-titel" data-meetzone="home-groepen">
+  <div class="container">
+    <div class="groepenblok__kop">
+      <h2 id="groepen-titel">Met een groep</h2>
+      <p class="lead">Een etentje, vergadering, repetitie of feest? Kies waar je wilt zitten.</p>
     </div>
-    <dl class="kluisblok__feiten">
-      <div><dt>Tot ${s.kluis.maxPersonen}</dt><dd>personen samen aan tafel</dd></div>
-      <div><dt>Geen zaalhuur</dt><dd>vanaf ${fmtBedrag(s.kluis.zaalhuurOnder)} aan eten en drinken</dd></div>
-      <div><dt>Scherm & speakers</dt><dd>zelf te bedienen, met wifi en airco</dd></div>
-    </dl>
+    ${groepsplekken(ctx, { compact: true })}
+    <p class="groepenblok__meer"><a class="tekstlink" href="/groepen/">Bekijk en vergelijk</a></p>
   </div>
 </section>
 

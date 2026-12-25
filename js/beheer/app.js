@@ -177,20 +177,20 @@ async function scherm({ focus = false } = {}) {
 addEventListener('opnieuw-laden', () => { if (staat.ik && !staat.bewaker?.()) scherm(); });
 
 // Navigeren, met een vangnet voor niet-opgeslagen wijzigingen
-let huidigeHash = location.hash;
 let terugzetten = false;
 addEventListener('hashchange', async () => {
   if (terugzetten) { terugzetten = false; return; }
+  if (staat.opslag && staat.bewaker?.()) await staat.opslag.catch(() => {}); // er wordt net opgeslagen: eerst afwachten of dat lukt
   if (staat.bewaker?.()) {
     const doorgaan = await bevestig({
       titel: 'Niet opgeslagen',
       tekst: 'Je hebt dingen veranderd die nog niet zijn opgeslagen. Wil je weg zonder op te slaan?',
       ja: 'Weg zonder opslaan', nee: 'Blijven', gevaar: true,
     });
-    if (!doorgaan) { terugzetten = true; location.hash = huidigeHash; return; }
+    if (!doorgaan) { terugzetten = true; location.hash = staat.hash; return; }
   }
   staat.bewaker = null;
-  huidigeHash = location.hash;
+  staat.hash = location.hash;
   if (!staat.ik || route().pad === '/link') start();
   else scherm({ focus: true });
 });

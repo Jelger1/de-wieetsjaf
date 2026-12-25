@@ -2,8 +2,12 @@
 export const staat = {
   ik: null, // rij uit 'beheerders' + email
   bewaker: null, // functie die true geeft als er niet-opgeslagen wijzigingen zijn
+  hash: location.hash, // adres van het scherm dat er nu staat (js/beheer/app.js houdt het bij)
+  opslag: null, // loopt er een opslag, dan de belofte daarvan (bezig() in ui.js)
   melding: '', // melding voor het inlogscherm (bijvoorbeeld na uitloggen)
 };
+/** Na opslaan terug naar het overzicht; ben je intussen zelf al ergens anders heen gegaan, dan blijf je daar. */
+export const terugNaar = (hash) => { if (location.hash === staat.hash) location.hash = hash; };
 export const isEigenaar = () => staat.ik?.rol === 'eigenaar';
 export const voornaam = (naam) => String(naam || '').trim().split(/\s+/)[0] || '';
 export const voorletters = (naam, email = '') => {

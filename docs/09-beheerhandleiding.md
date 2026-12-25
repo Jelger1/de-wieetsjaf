@@ -198,7 +198,7 @@ Staan in `src/pages/*.mjs` (HTML in JavaScript-templates). Juridische teksten st
 
 1. Kopieer bijvoorbeeld `src/pages/cadeaukaart.mjs` naar `src/pages/mijn-pagina.mjs` → URL `/mijn-pagina/`.
 2. Pas titel, omschrijving en inhoud aan.
-3. Wil je hem in het hoofdmenu? Voeg hem toe aan `NAVIGATIE` in `src/templates/layout.mjs`.
+3. Wil je hem in het hoofdmenu? Voeg hem toe in de functie `navigatie()` in `src/templates/layout.mjs`; met `sub: […]` krijgt een onderdeel een lijstje eronder.
 4. De sitemap past zich vanzelf aan.
 
 ## Huisstijl
@@ -207,9 +207,9 @@ Kleuren, lettertypes, ruimtes en vormen staan op één plek: `css/tokens.css`. P
 
 Het **NIX18-logo** is het officiële bestand, omgezet naar SVG en strak bijgesneden: `assets/brand/nix18-wit.svg` (op donkergroen, in de voet), `nix18-grijs.svg` (op licht, naast de slogan op de bierkaart en bij de walk-in fridge) en `nix18-kleur.svg` (oranje/geel, nu niet gebruikt). Verander de kleuren of verhoudingen niet; zet het altijd naast ‘Geniet, maar drink met mate.’
 
-## Aanvragen: De Kluis en groepen
+## Aanvragen: De Kluis, de zaal en groepen
 
-De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via de site zelf; de bezoeker hoeft geen mailprogramma te openen.
+De formulieren op `/de-kluis/#aanvragen`, `/de-zaal/#aanvragen` en `/groepen/#aanvragen` versturen via de site zelf; de bezoeker hoeft geen mailprogramma te openen.
 
 - **Wat er gebeurt:** de browser stuurt de aanvraag naar de Supabase-functie `aanvraag` (`supabase/functions/aanvraag/index.ts`; het adres staat in `data/integraties.json` → `aanvraag.endpoint`). Die controleert de invoer (`api/lib/aanvraag.mjs`) en verstuurt via **Resend** twee mails: de aanvraag naar de zaak (antwoorden gaat direct naar de gast) en een bevestiging naar de gast (‘aanvraag ontvangen, nog geen definitieve reservering’). De vrije tekst van de gast komt niet in de bevestiging.
 - **Keuzes bij ‘Waarvoor?’, het maximum aantal personen (De Kluis: 25) en de knoptekst** staan in `api/lib/aanvraag.mjs` → `SOORTEN`. Na een wijziging daar: `node scripts/beheer/installeer.mjs` draaien, want de functie gebruikt een kopie van dat bestand.
@@ -237,7 +237,7 @@ De formulieren op `/de-kluis/#aanvragen` en `/groepen/#aanvragen` versturen via 
 | `menukaart_pdf`, `bierkaart_embed` | Pdf gedownload / Untappd-kaart geladen |
 | `nieuwsbrief_aanmelding`, `nieuwsbrief_aanmelding_mislukt` | Aanmeldformulier nieuwsbrief verstuurd (de bevestigingsmail is onderweg) / lukte niet (met `status`) |
 | `kluis_interesse` | Klik op ‘Vraag De Kluis aan’ |
-| `aanvraag_verstuurd`, `aanvraag_terugval` | Aanvraag (De Kluis of groep) is verstuurd, met soort en aantal / versturen lukte niet, de gast kreeg de mailknop |
+| `aanvraag_verstuurd`, `aanvraag_terugval` | Aanvraag (De Kluis, de zaal of een groep) is verstuurd, met soort en aantal / versturen lukte niet, de gast kreeg de mailknop |
 | `video_start` | Een video is gestart |
 | `rondkijken_start`, `rondkijken_stand` | Een 360°-foto is geopend (`plek`), of er is een andere plek gekozen (`stand`) |
 | `arrangement_interesse` | Klik naar een arrangement, High Wine of Beermonday |
