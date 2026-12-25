@@ -143,7 +143,7 @@ Naam, adres, telefoon, e-mail, social media, en (nog in te vullen) **statutaire 
 3. Draai `npm run images` (Python + Pillow): dat maakt AVIF- en WebP-versies. Originelen blijven onaangetast.
 4. Gebruik de sleutel in een pagina of in `agenda.json`.
 
-**Foto’s groter laten bekijken.** Zet `data-fotos` op de lijst, gebruik `fotoLink('sleutel', …)` in plaats van `picture('sleutel', …)`, zet één keer `${fotosKijker()}` op de pagina en voeg `'fotos'` toe aan `modules`. Voorbeeld: `src/pages/over-ons.mjs`.
+**Foto’s groter laten bekijken.** Gebruik `fotoLink('sleutel', …)` in plaats van `picture('sleutel', …)`. Meer is niet nodig: de paginaschil (`src/templates/layout.mjs`) ziet dat en zet de kijker en het script erbij. Alle foto’s van een pagina vormen samen één reeks waar je doorheen bladert. Voorbeeld: `src/pages/de-kluis.mjs`.
 
 **Naam van de maker.** `makerLink({ naam, url })` zet de naam neer met een klein logo ervoor. Een nieuw logo: SVG in `assets/brand/` en een regel in `MAKER_LOGOS` (`src/templates/componenten.mjs`). Nu alleen Filmerij, op De Kluis, De zaal, de walk-in fridge en Beermonday.
 
@@ -278,7 +278,7 @@ Als een arrangement of evenement verloopt, wordt de pagina niet meer gebouwd. Wi
 
 ## Nieuwsbrief, cadeaukaart, tracking
 
-- Nieuwsbrief aanmelden: staat aan (`site.json` → `nieuwsbrief.aanmelden`). Het formulier staat op `/over-ons/#nieuwsbrief` en onder de agenda, met een link ‘Nieuwsbrief’ in de voet. Zie hieronder.
+- Nieuwsbrief aanmelden: staat aan (`site.json` → `nieuwsbrief.aanmelden`). Er is één formulier, onder de agenda (`/agenda/#nieuwsbrief`), met een link ‘Nieuwsbrief’ in de voet. Zie hieronder.
 - Cadeaukaart: vul `site.json` → `cadeaukaart.shopUrl`. De knop ‘Bestel een cadeaukaart’ verschijnt dan.
 - Tracking: de Meta Pixel staat aan (met de cookiemelding), zie hieronder. Een ander script: het script toevoegen met `type="text/plain" data-consent="marketing" data-src="…"`. Pas de privacy- en cookiepagina aan.
 

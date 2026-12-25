@@ -30,7 +30,7 @@
 | `/contact/` (titel ‘Informatie’) | Openingstijden, adres, telefoon, e-mail | Goed; menu-item heet ‘Info’ | `/contact/` |
 | `/impressie/` | 30 foto’s + Google Street View-embed (laadt Google zonder toestemming) | Mooie foto’s, slechte opmaak, foto’s zonder alt-tekst | `/over-ons/` (selectie) |
 | `/nieuws/` + 293 berichten (2015–2026) | Mix van gerechten, evenementen, acties, corona-meldingen | Evenementen tussen nieuws, geen agenda | `/agenda/` (+ redirects) |
-| `/nieuwsbrief/` (+ 3 MailPoet-pagina’s) | MailPoet-formulier | Werkt alleen met WordPress | `/over-ons/#nieuwsbrief` (aanbieder kiezen) |
+| `/nieuwsbrief/` (+ 3 MailPoet-pagina’s) | MailPoet-formulier | Werkt alleen met WordPress | `/agenda/#nieuwsbrief` |
 | `/wandelingen/` | Tekst + links Wandelgids en Smart Market | Nuttig, dun | `/over-ons/#wandelen` |
 | `/verenigingen/` | Lijst van ±20 verenigingen + reacties | Waardevol (stamcafé) | `/groepen/#verenigingen` |
 | `/vacatures/` | Eén afbeelding met tekst | Niet leesbaar/doorzoekbaar | `/werken-bij/` als tekst |

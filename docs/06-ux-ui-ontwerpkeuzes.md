@@ -14,10 +14,10 @@ Home
 ├── Agenda                 ── /agenda/beermonday/, /agenda/<evenement>/
 ├── Arrangementen ▾        ── wat er nu loopt (gondel, kerstmenu, wildmenu …) + High Wine
 ├── Groepen ▾              ── In de zaak (/groepen/#in-de-zaak) · De zaal (/de-zaal/) · De Kluis (/de-kluis/)
-├── Over ons               (verhaal, foto's, wandelen, nieuwsbrief)
-├── Contact
+├── Over ons               (verhaal, foto's, wandelen)
+├── Contact                (openingstijden, route, parkeren, bus en trein)
 ├── Reserveren (knop)
-└── Tweede lijn (mobiel menu + voet): Beermonday · Cadeaukaart · Wandelen · Nieuwsbrief · Privacy · Cookies · Toegankelijkheid · Voorwaarden
+└── Tweede lijn (mobiel menu + voet): Beermonday · Cadeaukaart · Wandelen · Nieuwsbrief · Privacy · Cookies · Toegankelijkheid · Voorwaarden loyaltyprogramma
 ```
 
 Acht hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er twee een lijstje eronder:
@@ -102,6 +102,8 @@ Een browser die een overgang niet kent (Firefox), opent de pagina gewoon.
 ## Eén keer zeggen
 
 Bij elk onderdeel één plek die het vertelt; de rest verwijst. Datum en titel van een evenement staan niet meer dubbel, tijden staan op Contact in één tabel met één zin over de keuken, en de vergelijking van de drie groepsplekken staat alleen op `/groepen/`.
+
+In de nakijkronde van 25-12-2026 (avond) gingen er daarom ook af: de lege pagina `/voorwaarden/` (de voet linkt meteen naar de voorwaarden van het loyaltyprogramma), het tweede nieuwsbriefformulier op Over ons (er is er nog één, onder de agenda), het grote Beermondayblok in de agenda (Beermonday staat er gewoon als datum en heeft een eigen pagina), het blok over de tap op de fridge-pagina, ‘Waar groepen De Kluis voor boeken’ op De Kluis en de leeftijdsgrens als losse zin naast het NIX18-logo. Op een telefoon herhaalt de voet het menu niet: alleen wat niet in het menu staat, het adres en de tijden.
 
 ## Toegankelijkheid in het ontwerp
 

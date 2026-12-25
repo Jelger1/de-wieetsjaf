@@ -134,6 +134,8 @@ test('foto’s op elke tekstpagina zijn groter te bekijken', async ({ page }) =>
     await expect(kijker.locator('img').first(), pad).toHaveAttribute('alt', /\w/);
     await page.keyboard.press('Escape');
     await expect(kijker, pad).toHaveCount(0);
+    // De kijker haalt zijn eigen stap uit de geschiedenis (history.back()); pas daarna verder naar de volgende pagina
+    await expect.poll(() => page.evaluate(() => Boolean(history.state?.kijker)), { message: pad }).toBe(false);
     expect(new URL(page.url()).pathname).toBe(pad);
   }
   expect(fouten).toEqual([]);

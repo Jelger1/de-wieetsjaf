@@ -40,13 +40,15 @@ De bouw maakt `dist/_redirects` (Cloudflare Pages/Netlify-formaat) uit:
 | `/chefsmenu-november-2026/` | `/arrangementen/chefsmenu/` |
 | `/impressie/`, `/links/` | `/over-ons/` |
 | `/wandelingen/` | `/over-ons/#wandelen` |
-| `/nieuwsbrief/`, `/nieuwsbrief-bevestiging/` (MailPoet) | `/over-ons/#nieuwsbrief` |
+| `/nieuwsbrief/`, `/nieuwsbrief-bevestiging/` (MailPoet) | `/agenda/#nieuwsbrief` |
 | `/nieuwsbrief-afmelden/`, `/nieuwsbrief-abonnement-beheren/` (MailPoet, staat in oude mails) | `/nieuwsbrief/afmelden/` |
 | `/nieuws/` | `/agenda/` |
 | `/verenigingen/` | `/groepen/#verenigingen` |
 | `/het-jaar-feestelijk-afsluiten/` | `/groepen/` |
 | `/vacatures/` | `/werken-bij/` |
-| `/saldo/`, `/saldo-2/` | `/cadeaukaart/` |
+| `/saldo/`, `/saldo-2/`, `/cadeaubon/`, `/cadeaubonnen/` | `/cadeaukaart/` |
+| `/gratis-parkeren-kerkrade-centrum/` | `/contact/#parkeren` |
+| `/voorwaarden/` (tot 25-12-2026 een pagina met één link) | `/voorwaarden/loyaltyprogramma/` |
 | `/algemene-voorwaarden/` | `/privacy/` |
 | `/loyaltyprogramma-voorwaarden/` | `/voorwaarden/loyaltyprogramma/` |
 | `/beermonday-is-terug/` (+ andere Beermonday-berichten) | `/agenda/beermonday/` |

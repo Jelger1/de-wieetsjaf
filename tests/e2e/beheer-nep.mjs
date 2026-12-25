@@ -32,7 +32,11 @@ export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon
     rijVan('openingstijden', 'openingstijden', { ...tijdenNaarOpslag(lees('data/openingstijden.json')), ...(afwijkend ? { afwijkend } : {}) })],
     log: [],
     verzoeken: [],
+    online: {},
+    /** Doet alsof de site net opnieuw gebouwd is: wat nu in de database staat, staat online. */
+    zetOnline() { db.online = Object.fromEntries(db.items.map((r) => [`${r.soort}/${r.id}`, r.bijgewerkt_op])); },
   };
+  db.zetOnline();
   const filters = (url) => {
     const f = {};
     for (const [k, v] of url.searchParams) if (/^(eq|neq)\./.test(v)) f[k] = v.slice(3);
@@ -46,7 +50,8 @@ export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon
     : json(route, rijen);
   const logRegel = (actie, oud, nieuw) => db.log.unshift({ id: db.log.length + 1, op: nu(), soort: (nieuw || oud).soort, item_id: (nieuw || oud).id, actie, naam, oud: structuredClone(oud), nieuw: structuredClone(nieuw) });
 
-  return page.route(`${SUPABASE}/**`, async (route) => {
+  const status = page.route('**/inhoud-status.json*', (route) => json(route, { bron: 'nep', items: db.online }));
+  const supabase = page.route(`${SUPABASE}/**`, async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     const methode = req.method();
@@ -94,6 +99,7 @@ export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon
     }
     if (p === '/rest/v1/site_log') return json(route, db.log.slice(0, 12));
     return json(route, { message: `niet nagebootst: ${methode} ${p}` }, 404);
-  }).then(() => db);
+  });
+  return Promise.all([status, supabase]).then(() => db);
 }
 
