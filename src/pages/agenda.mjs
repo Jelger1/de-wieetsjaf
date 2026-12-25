@@ -67,7 +67,7 @@ function beermondayVideos(videos) {
       </li>`;
   })}
     </ul>
-    ${gedeeldeMaker ? `<p class="bm-videos__maker">Video's gemaakt door ${makerLink(gedeeldeMaker)}</p>` : ''}
+    ${gedeeldeMaker ? `<p class="bm-videos__maker">Video’s gemaakt door ${makerLink(gedeeldeMaker)}</p>` : ''}
   </div>
   ${spelerSjabloon()}
 </section>`;

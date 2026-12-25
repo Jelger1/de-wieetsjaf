@@ -33,7 +33,7 @@
     -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 21px) no-repeat, url("/assets/brand/scheur-onder.svg") bottom / 100% 22px no-repeat;
     mask: linear-gradient(#000 0 0) top / 100% calc(100% - 21px) no-repeat, url("/assets/brand/scheur-onder.svg") bottom / 100% 22px no-repeat;
   }
-  .held__foto2 img { object-position: 50% 45%; }
+  .held__foto2 img { object-position: 50% 35%; }
   .held .blokkop { grid-area: 1 / 1; align-self: start; z-index: 1; margin-top: var(--s-5); }
   .held__status:not([hidden]) { display: flex; }
   .held .reeks { order: 1; margin-top: calc(-1 * var(--s-3)); }
@@ -42,8 +42,8 @@
   .held__foto { order: 4; aspect-ratio: 3 / 2; margin-top: var(--s-3); }
   .held__logo { left: auto; right: var(--goot); bottom: 0; translate: 0 50%; }
 }
-/* Heel smal: de vier woorden blijven op één regel */
-@media (max-width: 22rem) { .held .reeks, .held .reeks li { column-gap: 0.45rem; } .held .reeks { font-size: 1.0625rem; } }
+/* Heel smal: de titel blijft naast het gezicht en de vier woorden blijven op één regel */
+@media (max-width: 22rem) { .held .blokkop { font-size: 2.4rem; } .held .reeks, .held .reeks li { column-gap: 0.45rem; } .held .reeks { font-size: 1.0625rem; } }
 
 /* --- Vandaag-band --- */
 .vandaag { padding-block: var(--s-6); }
