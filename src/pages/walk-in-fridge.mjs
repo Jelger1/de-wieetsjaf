@@ -51,6 +51,7 @@ ${paginakop(ctx, {
       <div class="fridge-aanbod__kolom">
         <h3>Bier</h3>
         <p>Je vindt er veel trappisten, maar ook frisse witbieren, volle donkere bieren en bittere IPA’s. Nieuwe en seizoensbieren komen er regelmatig bij.</p>
+        <p>Moet je nog rijden? Er zijn ook alcoholvrije bieren. En wil je iets van hier proeven, dan kies je uit tientallen bieren uit Limburg.</p>
       </div>
       <div class="fridge-aanbod__kolom">
         <h3>Wijn</h3>
