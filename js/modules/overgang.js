@@ -1,7 +1,7 @@
-// Van de ene pagina naar de andere. De basis staat in css/layout.css (@view-transition): de kop blijft staan en de
-// rest gaat in een kwart seconde over in de nieuwe pagina. Dit script voegt twee dingen toe:
-//  1. Klik je op een kaart met een foto ([data-overgang]), dan groeit die foto uit tot de grote foto van de volgende
-//     pagina (.vt-beeld). Ga je terug, dan krimpt hij weer naar zijn kaart.
+// Van de ene pagina naar de andere. De basis staat in css/layout.css (@view-transition): de nieuwe pagina schuift als een
+// vel over de vorige, en bij teruggaan weer eraf. Dit script voegt twee dingen toe:
+//  1. Klik je op een kaart met een foto ([data-overgang]), dan reist die foto mee naar de grote foto van de volgende
+//     pagina (.vt-beeld). Ga je terug, dan gaat hij weer naar zijn kaart.
 //  2. Duurt het laden even, dan zie je aan de knop waar je op klikte dat hij bezig is (aria-busy).
 // Kent een browser de overgangen niet, of staat 'minder beweging' aan, dan opent de pagina gewoon.
 import { naarAnderePagina } from '../lib/klik.js';

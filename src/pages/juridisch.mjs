@@ -69,20 +69,20 @@ export function paginas(ctx) {
       body: html`
         <h2>Wat we hebben gedaan</h2>
         <ul>
-          <li>We bouwen volgens de richtlijnen van WCAG 2.2 op niveau AA.</li>
+          <li>We volgen de internationale richtlijnen voor toegankelijke websites (WCAG 2.2, niveau AA).</li>
           <li>Alle informatie staat als echte tekst op de site, ook de menukaart. Geen menukaart als plaatje.</li>
-          <li>Je kunt alles met het toetsenbord bedienen, met een zichtbare focus.</li>
+          <li>Je kunt alles met het toetsenbord bedienen, en je ziet steeds waar je bent.</li>
           <li>Kleurcontrasten zijn gecontroleerd. De tekst blijft leesbaar bij 200% zoom.</li>
           <li>Afbeeldingen hebben een beschrijving. Bewegingen staan uit als je dat in je apparaat hebt ingesteld.</li>
         </ul>
         <h2>Wat nog niet goed werkt</h2>
         <ul>
           <li>Het reserveringsvenster komt van Guestplan. Daar hebben wij geen invloed op. Lukt reserveren niet? Bel ons op <a href="tel:${ctx.site.telefoon.e164}">${esc(ctx.site.telefoon.weergave)}</a>.</li>
-          <li>De officiële bierkaart van Untappd (als die via Untappd wordt getoond) is niet door ons gemaakt.</li>
+          <li>De bierkaart komt van Untappd. Ook daar hebben wij geen invloed op.</li>
         </ul>
         <h2>Iets gevonden?</h2>
         <p>Werkt er iets niet, of is iets moeilijk te gebruiken? Mail naar <a href="mailto:${esc(ctx.site.email)}">${esc(ctx.site.email)}</a>. We reageren zo snel mogelijk.</p>
-        <p class="klein">Technisch getest in november 2026 met geautomatiseerde controles (axe-core) en handmatige toetsenbordtests.</p>`,
+        <p class="klein">Laatst getest in december 2026, met automatische controles en met het toetsenbord.</p>`,
     }),
     prozaPagina(ctx, {
       pad: '/voorwaarden/', titel: 'Voorwaarden',

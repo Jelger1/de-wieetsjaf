@@ -170,6 +170,7 @@
   white-space: nowrap; font-size: var(--fs-h3); color: var(--c-olijf);
   background: var(--c-papier); padding: 0 0.5em; border-radius: var(--r-label);
 }
+.paneel > .paneel__titel + * { margin-top: 0; } /* de titel hangt op de rand en telt niet mee als alinea */
 .paneel__titel--links { left: clamp(1.25rem, 3vw, 2.5rem); transform: translate(0, -55%); }
 
 /* --------------------------------------------- Okerkader (allergenen, extra’s) */

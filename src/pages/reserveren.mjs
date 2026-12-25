@@ -1,5 +1,5 @@
 import { esc, html, picture, opsomming } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd, reserveerKnop, eigenDiensten } from '../templates/layout.mjs';
 import { komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 
 export default function reserveren(ctx) {
@@ -7,7 +7,8 @@ export default function reserveren(ctx) {
   const s = ctx.site;
   const g = ctx.integraties.reserveren.guestplan;
   const max = s.reserveren.onlineMaxPersonen;
-  const speciaal = ctx.arrangementen.filter((x) => !x.tot || x.tot >= ctx.vandaag);
+  // Alleen wat je apart boekt. Het wildmenu bijvoorbeeld hoort bij een gewone tafel.
+  const speciaal = ctx.arrangementen.filter((x) => (!x.tot || x.tot >= ctx.vandaag) && !x.uitverkocht && eigenDiensten(x).length);
   // Zolang er feestdagen of andere afwijkende dagen aankomen: die tijden gaan voor, dus ze staan bovenaan de lijst
   const afwijkend = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
   const naarTijden = (tekst) => `<a href="/contact/#feestdagen">${tekst}</a>`;

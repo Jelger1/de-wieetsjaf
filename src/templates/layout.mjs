@@ -73,6 +73,9 @@ function vasteReserveerKnop(ctx, anker, opts) {
   return `<a class="${opts.klasse}" href="${esc(anker.href)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(tekst)}</a>`;
 }
 
+/** De eigen reserveringen van een arrangement, per optie of per dag. Leeg: je reserveert er gewoon een tafel voor. */
+export const eigenDiensten = (a) => [...(a.opties || []).flatMap((o) => o.diensten || []), ...(a.reserveren?.diensten || [{ service: a.reserveren?.guestplanService }])].filter((d) => d.service);
+
 /** reserveerAnker voor een arrangement of evenement: 'diensten' zijn de reserveringen die op de pagina staan. */
 export function eigenReservering(diensten, tekst) {
   const open = diensten.filter((d) => d.service && !d.uitverkocht);
