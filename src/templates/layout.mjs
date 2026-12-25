@@ -120,7 +120,7 @@ function voet(ctx, pad = '', anker = null, zwevend = true) {
   const s = ctx.site;
   const afwijkingen = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
   const j = s.juridisch;
-  const juridischeRegel = [j.statutaireNaam, j.kvkNummer && `KvK ${j.kvkNummer}`, j.btwId && `btw ${j.btwId}`].filter(Boolean).join(' · ');
+  const juridischeRegel = [`© ${new Date().getFullYear()} ${s.naam}`, j.statutaireNaam, j.kvkNummer && `KvK ${j.kvkNummer}`, j.btwId && `btw ${j.btwId}`].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join(' ');
   return html`
 <footer class="site-voet donker">
   <div class="container">
@@ -184,7 +184,7 @@ function voet(ctx, pad = '', anker = null, zwevend = true) {
       </nav>
     </div>
     <div class="site-voet__onder">
-      <p>© ${new Date().getFullYear()} ${esc(s.naam)}${juridischeRegel ? ` · ${esc(juridischeRegel)}` : ''}</p>
+      <p class="puntregel">${juridischeRegel}</p>
       <ul>
         <li><a href="/privacy/">Privacy</a></li>
         <li><a href="/cookies/">Cookies</a></li>

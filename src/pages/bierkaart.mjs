@@ -52,9 +52,8 @@ export default function bierkaart(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Bierkaart',
-    lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de walk-in fridge liggen er nog eens ${esc(a.bieren)} op fles. ${heeftLijst ? 'Hieronder zie je wat er nu op de kaart staat.' : 'Met de knop hieronder open je de actuele kaart.'}`,
+    lead: `Aan de bar zitten ${a.tappunten} tappunten met wisselende bieren. In de <a href="/walk-in-fridge/">walk-in fridge</a> liggen er nog eens ${esc(a.bieren)} op fles.`,
     kruimel,
-    extra: '<nav aria-label="Op deze pagina"><ul class="springlijst"><li><a href="#actueel">Nu op de kaart</a></li><li><a href="#sanctus">Sanctus, ons eigen bier</a></li><li><a href="#wijn">Wijn</a></li><li><a href="/walk-in-fridge/">De walk-in fridge</a></li></ul></nav>',
   })}
 
 <section class="sectie bierkaart" id="actueel" aria-labelledby="actueel-titel">
@@ -73,12 +72,22 @@ ${paginakop(ctx, {
     </div>
     <div class="bierlijst" data-bierkaart>${heeftLijst ? bierLijstStatisch(ctx) : `<noscript>${bierLijstStatisch(ctx)}</noscript>`}</div>
     <div class="bierembed${heeftLijst ? '"' : ' alleen-js"'} data-bierembed${heeftLijst ? ' hidden' : ''}>
-      <div class="kader">
-        <p>Onze actuele tap- en flessenlijst staat bij Untappd. Met de knop open je hem hier op de pagina. Untappd ziet dan dat iemand de kaart bekijkt. Je kunt hem ook <a href="${esc(b.venueUrl)}" rel="noopener">op de site van Untappd</a> bekijken.</p>
-        <p style="margin-top:var(--s-4)"><button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button></p>
+      <div class="kader bierembed__kader">
+        <button class="knop" type="button" data-bierembed-laad data-meet="bierkaart_embed">Toon de actuele bierkaart</button>
+        <p>Bovenaan de lijst kies je tussen de tap en de fridge. We houden hem bij in Untappd, dus Untappd ziet dat iemand de kaart opent. Je kunt hem ook <a href="${esc(b.venueUrl)}" rel="noopener">op de site van Untappd</a> bekijken.</p>
       </div>
       <div class="bierembed__houder" data-bierembed-houder></div>
     </div>
+    <template id="bierscherm-sjabloon">
+      <dialog class="bierscherm" aria-labelledby="bierscherm-titel">
+        <div class="bierscherm__balk donker">
+          <h2 id="bierscherm-titel">Actuele bierkaart</h2>
+          <button type="button" class="schermknop" data-actie="sluiten" aria-label="Sluiten">${icoon('sluiten')}</button>
+        </div>
+        <div class="bierembed__houder" data-deel="houder"></div>
+        <p class="bierscherm__voet klein">Laadt de kaart niet? <a href="${esc(b.venueUrl)}" rel="noopener">Bekijk hem op Untappd</a>.</p>
+      </dialog>
+    </template>
     ${heeftLijst ? `<noscript><p class="klein" style="margin-top:var(--s-4)">Zonder JavaScript zie je de laatst opgeslagen lijst. De actuele kaart staat ook op <a href="${esc(b.venueUrl)}">Untappd</a>.</p></noscript>` : ''}
   </div>
 </section>
@@ -88,7 +97,7 @@ ${paginakop(ctx, {
     <div class="raster-7-5 raster--boven">
       <div class="stapel">
         <h2 id="sanctus-titel">Sanctus: <span class="accent streep">alleen van de tap</span></h2>
-        <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap.</p>
+        <p class="lead">Onze eigen bieren, gebrouwen door Brouwerij Rolduc in Kerkrade. Ze zijn niet op fles of blik te koop: je drinkt Sanctus alleen hier, van de tap. Ze staan niet altijd alle drie op de tap. In de lijst hierboven zie je welke er nu zijn.</p>
         <div class="sanctus__bieren">${lenzen()}</div>
       </div>
       ${picture('sanctus-tap', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 26rem, 90vw' })}

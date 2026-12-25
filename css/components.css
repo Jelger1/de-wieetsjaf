@@ -73,10 +73,18 @@
 
 /* Scheidingspunt tussen korte gegevens (‘18.00 uur · keuken tot 20.00 uur’) en in reeksen: overal hetzelfde ronde
    puntje dat meeschaalt met de tekst. De bouwstap maakt dit van ‘ · ’ in de HTML; js/lib/punt.js doet het in scripts. */
-.punt, .reeks li + li::before {
+.reeks li + li::before {
   display: inline-block; width: 0.3em; height: 0.3em; flex: none;
   border-radius: 50%; background: currentColor; opacity: 0.55; vertical-align: 0.1em;
 }
+/* In een lopende regel is het puntje gewone inhoud met een getekende achtergrond, geen los blokje: voor en na een blokje
+   mag de browser altijd afbreken, en dan begint er een regel met een puntje. */
+.punt { padding-inline: 0.16em; opacity: 0.55; background: radial-gradient(circle closest-side, currentColor 86%, transparent) 50% 55% / 0.32em 0.32em no-repeat; }
+/* Gegevens naast elkaar met een puntje ertussen, die op een smal scherm onder elkaar komen. Dan vervalt het puntje: aan
+   het begin van een regel valt het in de linkermarge, en die is afgeknipt. */
+.puntregel { display: flex; flex-wrap: wrap; margin-left: -1.1em; clip-path: inset(-0.5em -0.5em -0.5em 0.8em); }
+.puntregel > :not(.sr-only) { padding-left: 1.1em; position: relative; }
+.puntregel > :not(.sr-only)::before { content: ""; position: absolute; left: 0.4em; top: 0.72em; width: 0.3em; height: 0.3em; border-radius: 50%; background: currentColor; opacity: 0.55; }
 
 /* Brede kapitalen-regel (ondertitel social posts). Spaarzaam gebruiken. */
 .ondertitel { font-weight: 700; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.14em; }
@@ -99,7 +107,9 @@
    Mobiel/tablet: foto boven (4:5, vanaf 40rem 5:4), naad horizontaal, tekst gecentreerd.
    Vanaf 60rem: foto links over de volle hoogte, tekst rechts, logo op de verticale naad. */
 .naadblok { position: relative; display: grid; }
-.naadblok__foto { display: block; }
+.naadblok__foto, .naadblok__doel { grid-area: 1 / 1; }
+.naadblok__foto { display: block; overflow: hidden; }
+.naadblok .naadblok__doel { position: relative; }
 .naadblok__foto img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 62%; }
 @media (min-width: 40rem) { .naadblok__foto img { aspect-ratio: 5 / 4; } }
 .naadblok__band { position: relative; display: flex; flex-direction: column; padding-top: calc(clamp(5.5rem, 4rem + 4vw, 7.5rem) / 2 + var(--s-5)); text-align: center; }
@@ -132,7 +142,13 @@
 .kaart:has([aria-busy="true"]) .titellink { color: var(--c-oker-tekst); }
 .kaart .knop { transition: background-color var(--duur), color var(--duur), border-color var(--duur), transform var(--duur-druk) var(--ease-uit); }
 .kaart:active .knop { transform: scale(0.97); }
+/* Een foto die naar een pagina leidt waar ook een knop naartoe gaat: de hele foto is aan te klikken. Voor het toetsenbord
+   en schermlezers is de knop genoeg, dus daar bestaat deze tweede link niet (tabindex, aria-hidden). */
+.fotodoel { position: absolute; inset: 0; z-index: 1; }
+:has(> .fotodoel) .foto { overflow: hidden; }
+:has(> .fotodoel) > picture img { transition: transform 420ms var(--ease-uit); }
 @media (hover: hover) {
+  :has(> .fotodoel:hover) > picture img { transform: scale(1.02); }
   .titellink:hover, .kaart:hover .titellink { color: var(--c-oker-tekst); }
   .donker .titellink:hover { color: var(--c-goud); }
   .kaart:hover .foto img { transform: scale(1.03); }

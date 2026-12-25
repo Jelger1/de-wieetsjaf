@@ -131,8 +131,8 @@ const GEWONE_DATUM = new RegExp(`^((?:(?:(?:maan|dins|woens|donder|vrij|zater|zo
 function agendaMeta(e) {
   const tekst = tijdMetPunt(e.datumTekst || fmtDatum(e.start));
   const [, datum, rest] = GEWONE_DATUM.exec(tekst) || [];
-  const zichtbaar = [datum ? hoofdletter(rest) : tekst, e.prijs].filter(Boolean).map((t) => esc(t)).join(' · ');
-  return `<p class="agenda__meta${zichtbaar ? '' : ' sr-only'}">${datum ? `<span class="sr-only" data-bm="datumtekst">${esc(datum)}, </span>` : ''}${zichtbaar}</p>`;
+  const zichtbaar = [datum ? hoofdletter(rest) : tekst, e.prijs].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join(' ');
+  return `<p class="agenda__meta${zichtbaar ? ' puntregel' : ' sr-only'}">${datum ? `<span class="sr-only" data-bm="datumtekst">${esc(datum)}, </span>` : ''}${zichtbaar}</p>`;
 }
 
 export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {

@@ -21,7 +21,7 @@
 .arr__prijs { font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-olijf); }
 /* Nog geen foto bij een arrangement: een rustig groen vlak met het ronde logo (de titel staat er al naast) */
 .arr__typo { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--c-bosgroen); }
-.arr__typo .naadlogo { width: clamp(7rem, 5rem + 6vw, 10rem); }
+.arr__typo .naadlogo { width: clamp(7rem, 5rem + 6vw, 10rem); pointer-events: none; } /* de tik is voor de kaart eronder */
 @media (max-width: 47.99rem) { .arr__typo { aspect-ratio: 2 / 1; } }
 
 /* Menu van een arrangement: het menu links, rechts de foto met de afspraken en de knoppen eronder.

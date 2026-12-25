@@ -22,11 +22,24 @@
 .donker .bierpreview .bier__naam { color: var(--c-creme); }
 
 .bierembed { margin-top: var(--s-6); display: grid; gap: var(--s-5); }
+.bierembed__kader { display: grid; gap: var(--s-5); justify-items: start; }
+.bierembed__kader p { max-width: var(--max-tekst); }
+@media (min-width: 60rem) { .bierembed__kader { grid-template-columns: auto 1fr; align-items: center; gap: var(--s-7); } }
 .bierembed__houder:not(:empty) { display: grid; }
 .bierembed__houder > * { grid-area: 1 / 1; }
 .bierembed__laadt { padding: var(--s-7) var(--s-5); font-weight: 600; text-align: center; }
 .bierembed__iframe { position: relative; width: 100%; height: min(85vh, 60rem); border: 0; border-radius: var(--r-kader); }
 .bierembed__iframe.is-geladen { background: #fff; }
+/* Telefoon: de lijst schermvullend, met een balk om te sluiten (js/modules/bierkaart.js) */
+.bier-open { overflow: hidden; }
+.bierscherm { width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--c-papier); color: var(--c-inkt); }
+.bierscherm[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.bierscherm__balk { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: max(var(--s-2), env(safe-area-inset-top)) var(--s-3) var(--s-2) var(--goot); }
+.bierscherm__balk h2 { font-size: 1.75rem; padding-top: 0.1em; }
+.bierscherm .bierembed__iframe { height: 100%; border-radius: 0; }
+.bierscherm__voet { padding: var(--s-2) var(--goot) max(var(--s-2), env(safe-area-inset-bottom)); border-top: 1px solid var(--c-lijn); }
+@media (prefers-reduced-motion: no-preference) { .bierscherm[open] { animation: scherm-op var(--duur-scherm) var(--ease-uit); } }
+@keyframes scherm-op { from { transform: translateY(2rem); opacity: 0; } }
 /* NIX18-regel (bierkaart, walk-in fridge): officieel logo (grijze variant) naast de slogan */
 .nix { display: flex; align-items: center; gap: var(--s-3); font-weight: 600; }
 .nix img { height: 1.5rem; width: auto; flex: none; }

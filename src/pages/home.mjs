@@ -62,11 +62,11 @@ export default function home(ctx) {
     <div class="vandaag__blok">
       <h2 class="ondertitel">Adres</h2>
       <p class="vandaag__groot">${esc(s.adres.straat)}</p>
-      <p class="klein">${esc(s.adres.postcode)} ${esc(s.adres.plaats)} · <a href="${esc(s.routeUrl)}" rel="noopener">Route plannen</a></p>
+      <p class="klein puntregel"><span>${esc(s.adres.postcode)} ${esc(s.adres.plaats)}</span> <span><a href="${esc(s.routeUrl)}" rel="noopener">Route plannen</a></span></p>
     </div>
     <div class="vandaag__blok">
       <h2 class="ondertitel">Bellen</h2>
-      <p class="vandaag__groot"><a class="titellink" href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a></p>
+      <p class="vandaag__groot"><a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a></p>
       <p class="klein"><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>
     </div>
   </div>
@@ -76,7 +76,8 @@ ${feestdagen(ctx, { zone: 'home-feestdagen' })}
 
 ${seizoen ? html`
 <section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-overgang data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
-  ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw' })}
+  ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 66vw, 100vw' })}
+  <a class="fotodoel naadblok__doel" href="/arrangementen/${seizoen.id}/" tabindex="-1" aria-hidden="true"></a>
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo')}
     <div class="container container--smal naadblok__tekst">
@@ -124,6 +125,7 @@ ${seizoen ? html`
     <div class="fridgeblok__beelden">
       ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, (min-width: 48rem) 38vw, 80vw' })}
       ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, (min-width: 48rem) 20vw, 40vw' })}
+      <a class="fotodoel" href="/walk-in-fridge/" tabindex="-1" aria-hidden="true"></a>
     </div>
     <div class="fridgeblok__tekst stapel">
       <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>

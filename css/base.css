@@ -3,7 +3,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Een sprong op de pagina zelf gaat vloeiend, maar pas als de pagina er staat (js/main.js). Kom je binnen op
+   /menukaart/#borrel, dan sta je er meteen en raast niet eerst de hele kaart voorbij. */
+@media (prefers-reduced-motion: no-preference) { html.is-geladen { scroll-behavior: smooth; } }
 
 body {
   font-family: var(--f-tekst);

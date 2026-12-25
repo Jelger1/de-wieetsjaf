@@ -14,6 +14,10 @@ import { initBezoekcijfers } from './modules/bezoekcijfers.js';
 
 const config = leesConfig();
 
+// Vloeiend scrollen begint pas als de pagina er staat (css/base.css)
+const geladen = () => setTimeout(() => document.documentElement.classList.add('is-geladen'), 150);
+if (document.readyState === 'complete') geladen(); else addEventListener('load', geladen, { once: true });
+
 herkomst(); // op elke pagina: de eerste pagina van een bezoek weet waar iemand vandaan komt
 
 initNavigatie();
