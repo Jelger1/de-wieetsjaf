@@ -40,11 +40,14 @@ const TYPES = {
   '.mp4': 'video/mp4',
 };
 
+// Bouwen gaat één voor één. Ondertussen wisselen de bestanden in dist/: een verzoek wacht daarom tot de bouw klaar is.
+let laatsteBouw = Promise.resolve();
 function bouw() {
-  return new Promise((resolve) => {
+  laatsteBouw = laatsteBouw.then(() => new Promise((resolve) => {
     const p = spawn(process.execPath, [path.join(ROOT, 'scripts/build.mjs'), ...(testdata ? ['--testdata'] : [])], { stdio: 'inherit' });
     p.on('exit', resolve);
-  });
+  }));
+  return laatsteBouw;
 }
 
 function globaleHeaders() {
@@ -65,7 +68,16 @@ function redirects() {
   return new Map(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((r) => { const [van, naar, code] = r.split(/\s+/); return [van, { naar, code: Number(code) || 301 }]; }));
 }
 
-const server = http.createServer(async (req, res) => {
+/** Een bestand dat net wordt vervangen, mag één pagina missen maar niet de server laten stoppen. */
+const mislukt = (res) => (fout) => {
+  console.log(`  verzoek mislukt: ${fout.message}`);
+  if (!res.headersSent) res.writeHead(503, { 'Retry-After': '1' });
+  res.end();
+};
+const server = http.createServer((req, res) => { antwoord(req, res).catch(mislukt(res)); });
+
+async function antwoord(req, res) {
+  await laatsteBouw;
   const url = new URL(req.url, `http://localhost:${PORT}`);
   let p = decodeURIComponent(url.pathname);
 
@@ -152,13 +164,14 @@ const server = http.createServer(async (req, res) => {
   // Comprimeren zoals een echte host (brotli of gzip) voor tekstbestanden
   const tekst = ['.html', '.css', '.js', '.json', '.svg', '.xml', '.txt', '.webmanifest'].includes(ext);
   const acc = String(req.headers['accept-encoding'] || '');
+  const stroom = () => fs.createReadStream(bestand).on('error', mislukt(res));
   if (tekst && /\bbr\b/.test(acc)) {
     res.writeHead(200, { ...kopjes, 'Content-Encoding': 'br', Vary: 'Accept-Encoding' });
-    return fs.createReadStream(bestand).pipe(zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } })).pipe(res);
+    return stroom().pipe(zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } })).pipe(res);
   }
   if (tekst && /\bgzip\b/.test(acc)) {
     res.writeHead(200, { ...kopjes, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
-    return fs.createReadStream(bestand).pipe(zlib.createGzip({ level: 9 })).pipe(res);
+    return stroom().pipe(zlib.createGzip({ level: 9 })).pipe(res);
   }
   // Video: byte-ranges zoals een echte host (nodig om te spoelen, en voor Safari). Per verzoek hooguit
   // 2 MB, in één keer gelezen: zo blijft er geen bestand open staan terwijl de browser de download
@@ -181,8 +194,8 @@ const server = http.createServer(async (req, res) => {
     return res.end(stuk);
   }
   res.writeHead(200, kopjes);
-  fs.createReadStream(bestand).pipe(res);
-});
+  stroom().pipe(res);
+}
 
 if (!args.has("--geen-bouw")) await bouw();
 // Alleen op deze computer te openen, niet voor anderen op hetzelfde wifi-netwerk. Wil je de site op je telefoon bekijken?

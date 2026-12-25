@@ -14,34 +14,46 @@
 .stapel-l > * + * { margin-top: var(--s-6); }
 
 /* ------------------------------------------ Overgang naar een andere pagina
-   De kop en de actiebalk blijven staan; de rest maakt in een kwart seconde plaats voor de nieuwe pagina, die een klein
-   stukje omhoog schuift. Klik je op een kaart met een foto, dan groeit die uit tot de grote foto van de volgende pagina
-   (.vt-beeld, zie js/modules/overgang.js). Browsers die dit niet kennen (Firefox), openen de pagina gewoon. */
+   Een nieuw vel op tafel. De nieuwe pagina schuift met de gescheurde rand van de menukaart over de oude, die iets
+   omhoog gaat en donkerder wordt. Ga je terug (.is-terug, gezet door het kleine script in de <head>), dan schuift het
+   vel er weer af en ligt de vorige pagina eronder. De kop en de actiebalk blijven staan.
+   Klik je op een kaart met een foto, dan reist die foto mee naar zijn plek op het nieuwe vel (.vt-beeld, zie
+   js/modules/overgang.js). Browsers die dit niet kennen (Firefox), openen de pagina gewoon. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .site-kop { view-transition-name: kop; }
   .actiebalk { view-transition-name: balk; }
   .navpaneel { view-transition-name: menu; }
   .vt-beeld { view-transition-name: beeld; }
+  .is-terug .vt-beeld { view-transition-name: none; }
 }
-::view-transition { background: var(--c-papier); pointer-events: none; }
-::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease-uit); }
-::view-transition-group(kop) { z-index: 3; animation-duration: 200ms; }
+::view-transition { background: var(--c-bosgroen); pointer-events: none; }
+::view-transition-group(*) { animation-duration: var(--duur-vel); animation-timing-function: var(--ease-vel); }
+::view-transition-group(kop) { z-index: 3; animation-duration: 220ms; animation-timing-function: var(--ease-uit); }
 ::view-transition-group(menu) { z-index: 2; }
 ::view-transition-group(balk) { z-index: 1; }
-::view-transition-old(root) { animation: blad-uit 90ms linear both; }
-::view-transition-new(root), ::view-transition-new(beeld):only-child { animation: blad-in 260ms var(--ease-uit) 40ms both; }
-/* Koos je iets in het mobiele menu, dan trekt dat zich terug in de menuknop; de nieuwe pagina ligt er al onder */
-::view-transition-old(menu):only-child { animation: menu-weg 380ms var(--ease-weg) both; }
+/* De kop en de balk: de oude blijft liggen en de nieuwe komt eroverheen. Safari tekent de nieuwe pas na afloop; zonder
+   deze regels is daar een halve seconde geen kop en geen balk te zien. */
+::view-transition-old(kop), ::view-transition-old(balk) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(kop), ::view-transition-new(balk) { animation: komt-over 200ms ease both; mix-blend-mode: normal; }
+::view-transition-old(root) { animation: vel-onder var(--duur-vel) var(--ease-vel) both; }
+/* De gescheurde rand is een lijn in de stylesheet zelf (scripts/build.mjs): een plaatje kan te laat binnenkomen */
+::view-transition-new(root), .is-terug::view-transition-old(root) { clip-path: var(--vel-rand); }
+::view-transition-new(root), ::view-transition-new(beeld):only-child { animation: vel-op var(--duur-vel) var(--ease-vel) both; }
+.is-terug::view-transition-old(root), .is-terug::view-transition-old(beeld):only-child { z-index: 1; animation: vel-af var(--duur-vel) var(--ease-vel) both; }
+.is-terug::view-transition-new(root) { clip-path: none; animation: vel-vrij var(--duur-vel) var(--ease-vel) both; }
+/* Koos je iets in het mobiele menu, dan ligt het nieuwe vel er al onder als het menu zich terugtrekt in zijn knop */
+::view-transition-old(menu):only-child { animation: menu-weg 400ms var(--ease-weg) both; }
 @keyframes menu-weg { from { clip-path: circle(150vmax at var(--menuknop)); } 25% { clip-path: circle(100vmax at var(--menuknop)); } to { clip-path: circle(0 at var(--menuknop)); } }
 /* De foto: de oude blijft staan tot de nieuwe eroverheen is gekomen, zodat er geen leeg vlak tussen zit */
 ::view-transition-old(beeld), ::view-transition-new(beeld) { width: 100%; height: 100%; object-fit: cover; overflow: clip; mix-blend-mode: normal; }
 ::view-transition-old(beeld) { animation: none; }
-::view-transition-old(beeld):only-child { animation: blad-uit 90ms linear both; }
-::view-transition-new(beeld) { animation: foto-over 180ms ease 110ms both; }
-@keyframes blad-uit { to { opacity: 0; } }
-@keyframes blad-in { from { opacity: 0; transform: translateY(0.75rem); } }
-@keyframes foto-over { from { opacity: 0; } }
+::view-transition-new(beeld) { animation: komt-over 200ms ease 160ms both; }
+@keyframes vel-op { from { transform: translateY(100vh); } }
+@keyframes vel-af { to { transform: translateY(100vh); } }
+@keyframes vel-onder { to { opacity: 0.45; transform: translateY(-7vh); } }
+@keyframes vel-vrij { from { opacity: 0.45; transform: translateY(-7vh); } }
+@keyframes komt-over { from { opacity: 0; } }
 
 /* ------------------------------------------------------------ Kop ------- */
 /* De kop plakt bovenaan. js/modules/kop.js schuift hem weg bij naar beneden scrollen (ease-in, kort)

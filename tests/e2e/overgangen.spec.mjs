@@ -26,6 +26,41 @@ test('van een kaart naar de volgende pagina en weer terug, zonder fouten', async
   expect(fouten).toEqual([]);
 });
 
+test('de volgende pagina schuift als een vel over de vorige, en bij teruggaan er weer af', async ({ page }) => {
+  await blokkeerExtern(page);
+  // Per overgang onthouden wat er beweegt; kan een browser dit niet (Firefox), dan blijft de lijst leeg
+  await page.addInitScript(() => addEventListener('pagereveal', (e) => e.viewTransition?.ready.then(() => {
+    const beweegt = document.documentElement.getAnimations({ subtree: true }).map((a) => `${a.animationName} ${a.effect.pseudoElement}`);
+    const stijl = (deel) => getComputedStyle(document.documentElement, `::view-transition-${deel}`);
+    const vel = document.documentElement.classList.contains('is-terug') ? 'old(root)' : 'new(root)';
+    const lijst = JSON.parse(sessionStorage.getItem('overgangen') || '[]');
+    lijst.push({ beweegt, rand: stijl(vel).clipPath.slice(0, 8), masker: stijl(vel).maskImage, oudeKop: stijl('old(kop)').animationName });
+    sessionStorage.setItem('overgangen', JSON.stringify(lijst));
+  }, () => {})));
+  const overgangen = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('overgangen') || '[]'));
+  await page.goto('/contact/');
+  const kan = await page.evaluate(() => 'onpagereveal' in window && 'CSSViewTransitionRule' in window);
+  await page.locator('.site-kop__logo').click();
+  await expect(page.locator('h1')).toContainText('Wieëtsjaf');
+  await page.waitForLoadState('load');
+  if (!kan) { expect(await overgangen()).toEqual([]); return; }
+  await expect.poll(async () => (await overgangen()).length).toBe(1);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/contact\/$/);
+  await expect.poll(async () => (await overgangen()).length).toBe(2);
+  const [heen, terug] = await overgangen();
+  expect(heen.beweegt).toEqual(expect.arrayContaining(['vel-op ::view-transition-new(root)', 'vel-onder ::view-transition-old(root)']));
+  expect(terug.beweegt).toEqual(expect.arrayContaining(['vel-af ::view-transition-old(root)', 'vel-vrij ::view-transition-new(root)']));
+  for (const o of [heen, terug]) {
+    // De gescheurde rand staat in de stylesheet. Een plaatje komt soms te laat, en dan is het hele vel niet te zien.
+    expect(o.rand).toBe('polygon(');
+    expect(o.masker).toBe('none');
+    // De kop blijft liggen, ook in Safari, dat de nieuwe kop pas na afloop tekent
+    expect(o.oudeKop).toBe('none');
+  }
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('is-terug'))).toBe(false);
+});
+
 test('duurt een pagina even, dan zie je dat aan de link waar je op klikte', async ({ page }) => {
   await blokkeerExtern(page);
   await page.goto('/groepen/');

@@ -71,11 +71,11 @@ Bewuste uitzonderingen, met reden:
 
 ## Bewegen en reageren (UX-ronde 25-12-2026)
 
-De regel: beweging laat zien waar iets vandaan komt of heen gaat, duurt korter dan een halve seconde en houdt je nooit op. Met ‘minder beweging’ op telefoon of computer staat alles stil.
+De regel: beweging laat zien waar iets vandaan komt of heen gaat, duurt hooguit een halve seconde en houdt je nooit op. Met ‘minder beweging’ op telefoon of computer staat alles stil.
 
 | Wat je doet | Wat je ziet | Waar |
 |---|---|---|
-| Naar een andere pagina | De kop blijft staan, de rest maakt in een kwart seconde plaats. Klik je op een kaart met een foto, dan groeit die uit tot de grote foto van de volgende pagina; terug krimpt hij weer naar zijn kaart. | `css/layout.css` (`@view-transition`), `js/modules/overgang.js`. Kaarten: `data-overgang`; de grote foto: klasse `vt-beeld` (hooguit één per pagina) |
+| Naar een andere pagina | De nieuwe pagina schuift als een vel met de gescheurde rand van de menukaart over de vorige, die donkerder wordt. Ga je terug, dan schuift het vel er weer af. De kop en de balk onderin blijven liggen. Klik je op een kaart met een foto, dan reist die foto mee naar zijn plek op het nieuwe vel, en bij teruggaan weer naar zijn kaart. | `css/layout.css` (`@view-transition`), `js/modules/overgang.js`; de richting en de rand komen uit `scripts/build.mjs`. Kaarten: `data-overgang`; de grote foto: `.vt-beeld` |
 | Een link aanwijzen of aantikken | De volgende pagina wordt alvast opgehaald | regels in `scripts/build.mjs` (`vooruit`) |
 | Klikken als het laden even duurt | Na 0,12 s loopt er een lijntje onder in de knop waar je op klikte | `aria-busy`, `css/components.css` |
 | Menu op de telefoon | Groeit als een cirkel uit de menuknop en gaat daar weer in terug. Kies je iets, dan kleurt dat goud en blijft het menu staan tot de nieuwe pagina er is. | `js/modules/navigatie.js` |
