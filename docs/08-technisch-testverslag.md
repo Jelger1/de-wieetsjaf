@@ -122,6 +122,25 @@ Hoogte tot de voet, telefoon (eerst → nu): contact 3450 → 2304, over ons 455
 - Overgangen tussen pagina's werken in Chrome, Edge en Safari. Firefox kent ze nog niet en wisselt gewoon van pagina.
 - 'Minder beweging' op het toestel: dan geen groei-effect en geen overgang.
 
+### Nacontrole op de live site (25-12-2026, middag)
+
+Vier aparte controles (telefoon, computer, teksten, bediening) bekeken www.wieetsjaf.nl met een frisse blik. Daarna is elke vondst nagegaan en tegengesproken. Van de 32 vondsten klopten ze allemaal, geheel of voor een deel. De belangrijkste:
+
+| Gevonden | Wat er nu gebeurt |
+|---|---|
+| In Safari liep het tabblad vast als je op een pagina met een formulier het menu opende en verderging | Het menu ruimt pas op als je terugkomt (`js/modules/navigatie.js`) |
+| Op het kerstmenu, wildmenu en High Wine openden de vaste knoppen een gewone tafel | Ze openen de reservering waar je over leest (`eigenReservering`) |
+| ‘Cookievoorkeuren’ deed niets als je tikte voordat het script er was | De tik wordt onthouden (`js/main.js`); 24 van 24 snelle tikken goed |
+| Zoeken op ‘tosti’, ‘dessert’ of ‘kids’ gaf ‘Geen gerechten gevonden’, en wat er wel was stond buiten beeld | Zoekt ook in de kopjes; het resultaat staat meteen onder het zoekvak |
+| De pdf van de papieren kaart had allergenentekens die elkaar tegenspreken | Link weg tot de keuken de kaart heeft nagekeken (punt 35 in docs/10) |
+| Met de terugknop verliet je bij een grote foto de pagina | De foto sluit en je blijft waar je was |
+| De gouden knop ‘Reserveer’ van de vaste balk leek de verzendknop van het aanvraagformulier | De balk schuift weg zolang het formulier in beeld is |
+| De sprong naar Sanctus op de bierkaart kwam verkeerd uit | Het blok van Untappd staat er meteen en verspringt niet meer |
+
+Na deze ronde: 625 end-to-end tests geslaagd, 0 mislukt, 40 bewust overgeslagen; 84 codetests geslaagd.
+
+De lokale voorbeeldsite is sindsdien alleen op de eigen computer te openen. Met `npm run dev -- --netwerk` ook op een telefoon in hetzelfde netwerk; Windows kan dan om toestemming vragen (firewall).
+
 ## 9. Zelf opnieuw testen
 
 ```bash
