@@ -38,6 +38,9 @@ export function datumDelen(iso) {
   return { jaar: j, maand: MAANDEN[m - 1], maandKort: MAANDEN_KORT[m - 1], dag: d, weekdag: DAGEN[dt.getUTCDay()] };
 }
 export const fmtDatum = (iso) => { const p = datumDelen(iso); return `${p.weekdag} ${p.dag} ${p.maand} ${p.jaar}`; };
+/** Kloktijden overal hetzelfde: 09:00 wordt 09.00 */
+export const tijdMetPunt = (t) => String(t ?? '').replace(/\b([01]?\d|2[0-4]):([0-5]\d)\b/g, '$1.$2');
+export const hoofdletter = (t) => { const s = String(t ?? ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 /** Beeldregister (data/afbeeldingen.json + generated) */
 let REG, GEN;

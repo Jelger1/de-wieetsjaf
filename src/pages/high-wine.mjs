@@ -1,4 +1,4 @@
-import { esc, html, picture } from '../lib/html.mjs';
+import { esc, html, picture, tijdMetPunt } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { agendaRij, evenementJsonLd, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
 
@@ -30,7 +30,7 @@ ${paginakop(ctx, {
     <article class="hw-editie" data-eind="${esc((volgende.eind || volgende.start).slice(0, 10))}">
       <div class="hw-editie__tekst stapel">
         <h3 class="hw-editie__titel">${esc(volgende.titel)}${volgende.ondertitel ? ` <span class="ondertitel">${esc(volgende.ondertitel)}</span>` : ''}</h3>
-        <p class="hw-editie__datum">${esc(volgende.datumTekst)}${volgende.prijs && !volgende.feiten?.some(([k]) => k === 'Prijs') ? ` · ${esc(volgende.prijs)}` : ''}</p>
+        <p class="hw-editie__datum">${esc(tijdMetPunt(volgende.datumTekst))}${volgende.prijs && !volgende.feiten?.some(([k]) => k === 'Prijs') ? ` · ${esc(volgende.prijs)}` : ''}</p>
         <p class="lead">${esc(volgende.omschrijving)}</p>
         <div class="knoppen">${isUitverkocht(volgende) ? uitverkochtLabel() : (volgende.reserveren?.diensten || [{ label: 'Reserveer', service: volgende.reserveren?.guestplanService }]).map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
       </div>

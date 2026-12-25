@@ -166,7 +166,7 @@ ${a.plank ? html`
   <div class="container">
     <h2 id="gs-titel">Zo ziet het eruit</h2>
     ${(a.verhaal || []).map((p) => `<p class="lead gondel-sfeer__lead">${esc(p)}</p>`)}
-    <div class="gondel-galerij">${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[0]].filter(Boolean).map((k) => picture(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
+    <div class="gondel-galerij">${[a.afbeeldingen[3], a.afbeeldingen[4], a.afbeeldingen[5]].filter(Boolean).map((k) => picture(k, { klasse: 'foto foto--23', sizes: '(min-width: 56rem) 22rem, 45vw' }))}</div>
     <div class="knoppen" style="margin-top:var(--s-7)">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Vragen? Bel ${esc(ctx.site.telefoon.weergave)}</a></div>
   </div>
 </section>` : html`

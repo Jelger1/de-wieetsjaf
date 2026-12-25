@@ -25,7 +25,7 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
   if (!nieuwsbriefAan(ctx)) {
     return `
 <section class="sectie${donker ? ' donker' : ''} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
-  <div class="container container--smal stapel">
+  <div class="container stapel">
     <h2 id="${v('titel')}">Als eerste weten wat er speelt?</h2>
     <p class="lead">Nieuws over ${ctx.beermonday ? 'Beermonday, ' : ''}nieuwe menu’s en evenementen delen we op Instagram en Facebook.</p>
     <div class="knoppen"><a class="knop" href="${esc(s.social.instagram)}" rel="noopener">Volg ons op Instagram</a><a class="knop knop--rand" href="${esc(s.social.facebook)}" rel="noopener">Facebook</a></div>
@@ -35,9 +35,12 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
   const mail = `mailto:${s.email}?subject=${encodeURIComponent('Aanmelden nieuwsbrief')}`;
   return `
 <section class="sectie${donker ? ' donker' : ' vlak nieuwsbrief--licht'} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
-  <div class="container container--smal stapel" data-nb-blok>
-    ${kop}
-    <p class="lead">${esc(lead)}</p>
+  <div class="container nieuwsbrief__raster" data-nb-blok>
+    <div class="stapel">
+      ${kop}
+      <p class="lead">${esc(lead)}</p>
+    </div>
+    <div class="nieuwsbrief__form">
     <form class="nb-form alleen-js" data-nb-aanmelden data-endpoint="${esc(nieuwsbriefEndpoint(ctx))}" novalidate>
       <div class="nb-form__velden">
         <div class="veld"><label for="${v('email')}">E-mailadres</label><input class="invoer" id="${v('email')}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></div>
@@ -55,6 +58,7 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
     </div>
     <noscript><p>Aanmelden kan ook per mail: stuur een mailtje naar <a href="${esc(mail)}">${esc(s.email)}</a>.</p></noscript>
     <p class="klein nb-social">Liever via social media? Volg ons op ${social}.</p>
+    </div>
   </div>
 </section>`;
 }

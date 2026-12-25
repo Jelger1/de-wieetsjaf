@@ -28,7 +28,7 @@ function vul(el, t, iso) {
   zet(el, 'maandlang', p.maand);
   zet(el, 'weekdag', p.wd);
   zet(el, 'datum', `${p.wd} ${p.d} ${p.maand}`);
-  zet(el, 'datumtekst', `${p.wd} ${p.d} ${p.maand} ${p.j}, vanaf ${t.tijd.replace(':', '.')} uur`);
+  zet(el, 'datumtekst', `${p.wd} ${p.d} ${p.maand} ${p.j}, `); // alleen voor schermlezers; de tijd staat er los achter
   zet(el, 'brouwerij', brouwerij ? `: ${brouwerij}` : '');
   zet(el, 'brouwerijnaam', brouwerij || 'Brouwerij volgt');
 }

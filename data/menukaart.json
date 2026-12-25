@@ -232,9 +232,7 @@
     "items": [
       {
         "id": "ube-latte",
-        "label": "Aan de bar",
         "titel": "Ube latte",
-        "vraag": "Al eens een ube latte geprobeerd?",
         "tekst": "Deze paarse latte heeft de smaak van ube, een paarse yam uit de Filipijnen. Mooi om te zien, en romig, zachtzoet en nét even anders dan je gewend bent. Voor zover wij weten schenkt niemand anders in de wijde omgeving hem.",
         "prijs": null,
         "afbeelding": "ube-latte"

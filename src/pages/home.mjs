@@ -1,4 +1,4 @@
-import { esc, html, picture, icoon } from '../lib/html.mjs';
+import { esc, html, picture, icoon, hoofdletter } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
 import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
@@ -25,7 +25,6 @@ export default function home(ctx) {
   const lunch = kies(['Limburgs zuurvlees', 'De Wieëtsjaf burger'], ['classics']);
   const diner = kies(['Gebakken eend', 'Gestoomde zeewolf', 'Gnocchi ricotta & spinazie'], ['specials', 'vis', 'vegetarisch', 'vlees']);
   const plankje = m.kaarten.flatMap((k) => k.groepen).find((g) => g.id === 'lunchplankje');
-  const hoofdletter = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${ctx.tijden.kaarten[id] ? `<span class="kaartkop__tijd">${fmtBereik(ctx.tijden.kaarten[id])}</span>` : ''}</p>
         <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}</h3>`;
   const agenda = komendeEvenementen(ctx, { max: 4 });

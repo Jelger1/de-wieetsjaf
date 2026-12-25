@@ -1,11 +1,14 @@
-import { esc, html, picture, icoon, fmtEuro } from '../lib/html.mjs';
+import { esc, html, picture, icoon, fmtEuro, slug } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
 import { gerechtenLijst, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
 import { menuJsonLd } from '../templates/seo.mjs';
 
 const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails', kids: null, desserts: 'gerecht-dessert' };
 
-function groep(menu, g) {
+/* 'Desserts' onder 'Desserts', of 'Voor de kids' onder 'Kids': dan is de groepstitel alleen nog voor schermlezers */
+const zelfdeTitel = (g, k) => k.groepen.length === 1 && slug(g.titel).replace(/^voor-de-/, '') === slug(k.titel);
+
+function groep(menu, g, k) {
   const opties = { allergenen: menu.allergenen.geverifieerd === true };
   const bron = g.ref ? menu.kaarten.flatMap((k) => k.groepen).find((x) => x.id === g.ref) : g;
   const items = bron?.items || [];
@@ -21,7 +24,7 @@ function groep(menu, g) {
     </section>`;
   }
   return html`<section class="menugroep" data-veg-groep="${g.id === 'vegetarisch'}">
-    <h3 class="label" id="g-${g.id}">${esc(g.titel)}</h3>
+    <h3 class="${zelfdeTitel(g, k) ? 'sr-only' : 'label'}" id="g-${g.id}">${esc(g.titel)}</h3>
     ${g.intro ? `<p class="menugroep__intro">${esc(g.intro)}</p>` : ''}
     ${gerechtenLijst(items, opties)}
     ${g.noot ? `<p class="menugroep__noot">${esc(g.noot)}</p>` : ''}
@@ -78,7 +81,7 @@ ${paginakop(ctx, {
       <h2 class="kaartkop" id="k-${k.id}"><span class="kaartkop__woord">${esc(k.titel)}</span>${k.tijden ? `<span class="kaartkop__tijd">${esc(k.tijden)}</span>` : ''}</h2>
       ${BEELD[k.id] ? picture(BEELD[k.id], { klasse: 'foto foto--45 menudeel__foto geen-print', sizes: '(min-width: 64rem) 14rem, 40vw' }) : ''}
     </header>
-    <div class="menudeel__groepen">${k.groepen.map((g) => groep(m, g))}</div>
+    <div class="menudeel__groepen">${k.groepen.map((g) => groep(m, g, k))}</div>
   </section>`)}
 
   <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
@@ -87,11 +90,7 @@ ${paginakop(ctx, {
   <section class="paneel menu-uitgelicht geen-print" id="${esc(u.id)}" aria-labelledby="u-${esc(u.id)}">
     <h2 class="paneel__titel paneel__titel--links" id="u-${esc(u.id)}">${esc(u.titel)}${u.prijs != null ? ` <span class="menu-uitgelicht__prijs">${fmtEuro(u.prijs)}</span>` : ''}</h2>
     ${u.afbeelding ? picture(u.afbeelding, { klasse: 'foto foto--45 menu-uitgelicht__foto', sizes: '(min-width: 40rem) 13rem, 60vw' }) : ''}
-    <div class="menu-uitgelicht__tekst">
-      ${u.label ? `<p class="label">${esc(u.label)}</p>` : ''}
-      ${u.vraag ? `<p class="menu-uitgelicht__vraag">${esc(u.vraag)}</p>` : ''}
-      <p>${esc(u.tekst)}</p>
-    </div>
+    <p class="menu-uitgelicht__tekst">${esc(u.tekst)}</p>
   </section>`)}
 
   <section class="menu-onder" aria-label="Goed om te weten">

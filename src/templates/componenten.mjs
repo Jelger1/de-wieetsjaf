@@ -1,5 +1,5 @@
 // Herbruikbare bouwstenen voor pagina's.
-import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad } from '../lib/html.mjs';
+import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad, tijdMetPunt, hoofdletter } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -120,18 +120,33 @@ export function komendeEvenementen(ctx, { max = 20 } = {}) {
 
 export function evenementLink(e) { return e.link && e.soort === 'terugkerend' ? e.link : `/agenda/${e.id}/`; }
 
+/* De datum staat groot links in de rij. De regel onder de titel herhaalt hem daarom niet, maar zegt alleen hoe laat
+   en wat het kost. Voor schermlezers staat de volledige datum er wel: het blok links is voor hen verborgen.
+   Een datum met extra uitleg ('Zaterdagavond 6 of zondagmiddag 7 maart 2027') blijft gewoon staan. */
+const MND = 'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december';
+const GEWONE_DATUM = new RegExp(`^((?:(?:(?:maan|dins|woens|donder|vrij|zater|zon)dag|\\d{1,2}|&|en|t/m|${MND})\\s+)+\\d{4})(?:,\\s*(\\S.*))?$`, 'i');
+function agendaMeta(e) {
+  const tekst = tijdMetPunt(e.datumTekst || fmtDatum(e.start));
+  const [, datum, rest] = GEWONE_DATUM.exec(tekst) || [];
+  const zichtbaar = [datum ? hoofdletter(rest) : tekst, e.prijs].filter(Boolean).map((t) => esc(t)).join(' · ');
+  return `<p class="agenda__meta${zichtbaar ? '' : ' sr-only'}">${datum ? `<span class="sr-only" data-bm="datumtekst">${esc(datum)}, </span>` : ''}${zichtbaar}</p>`;
+}
+
 export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
   const d = datumDelen(e.start);
   const eindDelen = e.eind && !e.eindOnbekend && e.eind.slice(0, 10) !== e.start.slice(0, 10) ? datumDelen(e.eind) : null;
   const dagTekst = eindDelen ? `${d.dag}–${eindDelen.dag}` : String(d.dag);
+  const maandTekst = eindDelen && eindDelen.maandKort !== d.maandKort ? `${d.maandKort}–${eindDelen.maandKort}` : d.maandKort;
+  const dagen = eindDelen ? (Date.parse(e.eind.slice(0, 10)) - Date.parse(e.start.slice(0, 10))) / 864e5 : 0;
+  const weekdagTekst = eindDelen ? `${d.weekdag.slice(0, 2)} ${dagen === 1 ? 'en' : 't/m'} ${eindDelen.weekdag.slice(0, 2)}` : d.weekdag;
   const eindIso = (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10);
   // Terugkerende evenementen (Beermonday) werkt de browser bij als de bouw ouder is dan de eerstvolgende editie (js/modules/agenda.js)
   const bm = e.soort === 'terugkerend' ? ` data-terugkerend="${esc(e.id)}"` : '';
   return html`<li class="agenda__item${e.soort === 'terugkerend' ? ' agenda__item--vast' : ''}" data-start="${esc(e.start.slice(0, 10))}" data-eind="${eindIso}"${bm}>
-    <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}" data-bm="dag">${dagTekst}</span><span class="datumblok__maand" data-bm="maand">${d.maandKort}</span><span class="datumblok__wd" data-bm="weekdag">${d.weekdag}</span></p>
+    <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}" data-bm="dag">${dagTekst}</span><span class="datumblok__maand" data-bm="maand">${maandTekst}</span><span class="datumblok__wd" data-bm="weekdag">${weekdagTekst}</span></p>
     <div class="agenda__tekst">
       <${kop}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
-      <p class="agenda__meta"><span data-bm="datumtekst">${esc(e.datumTekst || fmtDatum(e.start))}</span>${e.prijs ? ` · ${esc(e.prijs)}` : ''}</p>
+      ${agendaMeta(e)}
       ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p></details>` : ''}
     </div>
     ${knop && (e.reserveren?.verplicht || isUitverkocht(e)) ? `<div class="agenda__actie">${isUitverkocht(e) ? uitverkochtLabel() : reserveerLink(ctx, e)}</div>` : ''}

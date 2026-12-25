@@ -1,4 +1,4 @@
-import { esc, html, picture, fmtDatum, datumDelen, icoon } from '../lib/html.mjs';
+import { esc, html, picture, fmtDatum, datumDelen, icoon, tijdMetPunt } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving } from '../templates/layout.mjs';
 import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
@@ -132,9 +132,9 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: 'Elke eerste maandag van de maand 
 <section class="sectie bm-volgende" aria-labelledby="bm-volgende-titel" data-meetzone="beermonday">
   <div class="container bm-volgende__raster">
     <div class="bm-volgende__blok donker" data-terugkerend="beermonday" data-eind="${eerste}">
-      <h2 class="ondertitel" id="bm-volgende-titel">Eerstvolgende Beermonday</h2>
-      <p class="bm-volgende__datum"><span data-bm="weekdag">${d.weekdag}</span> <span class="bm-volgende__dag" data-bm="dag">${d.dag}</span> <span data-bm="maandlang">${d.maand}</span></p>
-      <p class="bm-volgende__tijd">Vanaf ${tijd} uur</p>
+      <h2 class="kop-3" id="bm-volgende-titel">Volgende Beermonday</h2>
+      <p class="bm-volgende__datum"><span data-bm="dag">${d.dag}</span> <span data-bm="maandlang">${d.maand}</span></p>
+      <p class="bm-volgende__tijd"><span data-bm="weekdag">${d.weekdag}</span>, vanaf ${tijd} uur</p>
       <p class="bm-volgende__brouwerij"><span class="sr-only">Brouwerij: </span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[eerste] || 'Brouwerij volgt')}</span></p>
     </div>
     <div class="proza stapel">
@@ -179,7 +179,7 @@ ${beermondayVideos(bm.videos)}
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(e.bevestigd ? [evenementJsonLd(ctx, e)] : [])],
         ogType: 'article',
         inhoud: html`
-${paginakop(ctx, { titel: esc(e.titel), lead: esc(e.datumTekst || fmtDatum(e.start)), kruimel })}
+${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fmtDatum(e.start))), kruimel })}
 <section class="sectie">
   <div class="container raster-7-5">
     <div class="proza stapel">
