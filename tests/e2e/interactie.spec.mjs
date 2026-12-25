@@ -1,7 +1,7 @@
 // Interactie: navigatie, reserveren (Guestplan nagebootst; er wordt NOOIT echt gereserveerd), menukaart, bierkaart.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { blokkeerExtern, volgFouten, keuzeGemaakt } from './helpers.mjs';
+import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina } from './helpers.mjs';
 
 // De cookiemelding is al beantwoord, zodat hij de pagina niet afdekt.
 test.use({ storageState: keuzeGemaakt() });
@@ -171,6 +171,30 @@ test.describe('navigatie', () => {
     await expect(page.locator('#navpaneel .navpaneel__sub a[aria-current="page"]')).toHaveText('De zaal');
   });
 
+  test('mobiel menu: blijft staan tot de nieuwe pagina er is, en snel dicht en weer open gaat goed', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const [knop, paneel] = [page.locator('.navknop'), page.locator('#navpaneel')];
+    await knop.click();
+    await expect(paneel).toBeVisible();
+    // Dicht, en meteen weer open: het menu mag daarna niet alsnog verdwijnen
+    await page.evaluate(() => { const k = document.querySelector('.navknop'); k.click(); setTimeout(() => k.click(), 80); });
+    await page.waitForTimeout(700);
+    await expect(paneel).toBeVisible();
+    await expect(knop).toHaveAttribute('aria-expanded', 'true');
+    // De volgende pagina laat even op zich wachten: het menu blijft staan, met je keuze gemarkeerd
+    const tussentijd = await klikOpTragePagina(page, paneel.getByRole('link', { name: 'Contact', exact: true }), '/contact/');
+    expect(tussentijd).toMatchObject({ bezig: 'true', zichtbaar: true });
+    expect(tussentijd.klasse).toContain('is-gekozen');
+    await expect(paneel).toBeHidden();
+    // Een sprong op dezelfde pagina sluit het menu wel
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(paneel).toBeHidden();
+    await expect(knop).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('menu op een breed scherm: lijstje onder Groepen met muis, pijltje en toetsenbord', async ({ page, isMobile }) => {
     test.skip(isMobile, 'telefoons hebben het menupaneel');
     await blokkeerExtern(page);
@@ -311,23 +335,36 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.goto('/de-kluis/#aanvragen');
     const blok = page.locator('#aanvragen [data-aanvraag-blok]');
     const verstuur = blok.getByRole('button', { name: 'Vraag De Kluis aan' });
-    const fout = blok.locator('[data-aanvraag-fout]');
-    // Eerst de plannen, dan wie je bent: het eerste lege veld is de datum
+    // Twee groepen: eerst de plannen, dan je gegevens
+    await expect(blok.getByRole('group', { name: 'Je plannen' }).getByLabel('Datum')).toBeVisible();
+    await expect(blok.getByRole('group', { name: 'Je gegevens' }).getByLabel('Naam')).toBeVisible();
+    // Bij elk leeg veld staat één melding, bij het veld zelf; het eerste is de datum
     await verstuur.click();
-    await expect(fout).toContainText('Vul nog in: datum, aantal personen, waarvoor je komt, naam, e-mail.');
+    await expect(page.locator('#kl-datum-fout')).toHaveText('Kies een datum.');
+    await expect(page.locator('#kl-aantal-fout')).toHaveText('Vul in met hoeveel jullie komen.');
+    await expect(page.locator('#kl-doel-fout')).toHaveText('Kies waarvoor je komt.');
+    await expect(page.locator('#kl-naam-fout')).toHaveText('Vul je naam in.');
+    await expect(page.locator('#kl-email-fout')).toHaveText('Vul je e-mailadres in.');
+    await expect(page.locator('#kl-tijd-fout')).toBeHidden(); // optioneel
     await expect(page.locator('#kl-datum')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#kl-datum')).toHaveAccessibleDescription('Kies een datum.');
     await expect(page.locator('#kl-datum')).toBeFocused();
+    await expect(page.locator('#kl-datum')).toBeInViewport();
     await expect(blok.locator('fieldset.aanvraag__doel')).toHaveAttribute('aria-invalid', 'true');
     // Geen keuze vooraf ingevuld
     await expect(blok.getByRole('radio', { checked: true })).toHaveCount(0);
     // De Kluis is voor maximaal 25 personen
+    // (dat hoor je zodra je verdergaat naar het volgende veld)
     await page.fill('#kl-aantal', '30');
-    await verstuur.click();
-    await expect(fout).toContainText('De Kluis is voor maximaal 25 personen');
+    await expect(page.locator('#kl-aantal-fout')).toBeHidden();
+    await page.locator('#kl-wensen').focus();
+    await expect(page.locator('#kl-aantal-fout')).toContainText('De Kluis is voor maximaal 25 personen');
     await page.fill('#kl-datum', '2027-03-10');
+    await expect(page.locator('#kl-datum-fout')).toBeHidden();
     await page.fill('#kl-aantal', '14');
     await blok.getByRole('radio', { name: 'Proeverij (bier of wijn)' }).check();
     await expect(blok.locator('fieldset.aanvraag__doel')).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#kl-doel-fout')).toBeHidden();
     // Het wensenvak begint klein en groeit mee
     const wensen = page.locator('#kl-wensen');
     const hoogteLeeg = (await wensen.boundingBox()).height;
@@ -353,6 +390,45 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect(klaar).toContainText('nog geen definitieve reservering');
     await expect(klaar).toBeFocused();
     await expect(blok.locator('form')).toBeHidden();
+  });
+
+  test('aanvraag: een fout e-mailadres hoor je bij het veld, en de klik op de knop komt altijd aan', async ({ page, isMobile }) => {
+    await blokkeerExtern(page);
+    await page.goto('/de-zaal/#aanvragen');
+    const blok = page.locator('#aanvragen [data-aanvraag-blok]');
+    const [email, fout] = [page.locator('#za-email'), page.locator('#za-email-fout')];
+    // Een leeg veld verlaten geeft nog geen melding: je bent nog bezig
+    await page.locator('#za-naam').focus();
+    await email.focus();
+    await expect(page.locator('#za-naam-fout')).toBeHidden();
+    await email.fill('koor@voorbeeld');
+    await page.locator('#za-telefoon').focus();
+    await expect(fout).toHaveText('Dit e-mailadres klopt niet. Kijk het even na.');
+    await email.fill('koor@voorbeeld.nl');
+    await expect(fout).toBeHidden();
+    // Vanuit een fout veld meteen op de knop: er mag niets verschuiven tussen indrukken en loslaten
+    if (!isMobile) {
+      await email.fill('koor@');
+      const knop = blok.getByRole('button', { name: 'Vraag de zaal aan' });
+      await knop.scrollIntoViewIfNeeded();
+      const vak = await knop.boundingBox();
+      await page.mouse.move(vak.x + 20, vak.y + 20);
+      await page.mouse.down();
+      expect(Math.abs((await knop.boundingBox()).y - vak.y)).toBeLessThan(3); // hij veert alleen een fractie in
+      await page.mouse.up();
+      await expect(fout).toContainText('klopt niet');
+      await expect(page.locator('#za-datum')).toBeFocused();
+    }
+    // Zegt de server dat er iets niet klopt, dan staat ook dat bij het veld
+    await page.route('**/api/aanvraag', (r) => r.fulfill({ status: 422, json: { ok: false, fouten: { datum: 'Zo ver vooruit plannen we nog niet. Bel ons even.' } } }));
+    await page.fill('#za-datum', '2030-03-02');
+    await page.fill('#za-aantal', '40');
+    await blok.getByRole('radio', { name: 'Feest' }).check();
+    await page.fill('#za-naam', 'Koor Voorbeeld');
+    await email.fill('koor@voorbeeld.nl');
+    await blok.getByRole('button', { name: 'Vraag de zaal aan' }).click();
+    await expect(page.locator('#za-datum-fout')).toHaveText('Zo ver vooruit plannen we nog niet. Bel ons even.');
+    await expect(blok.locator('form')).toBeVisible();
   });
 
   test('aanvraag: lukt versturen niet, dan staat de aanvraag klaar om te kopiëren of te mailen', async ({ page }) => {

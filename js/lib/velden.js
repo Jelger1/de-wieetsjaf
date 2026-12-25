@@ -50,10 +50,13 @@ export function bewaakVelden(form, knop) {
 
   // Klik je op de verstuurknop, dan nu nog geen melding: die zou de knop onder je vinger vandaan schuiven, en versturen
   // kijkt alles na.
-  let gedrukt = 0;
-  knop.addEventListener('pointerdown', () => { gedrukt = Date.now(); });
+  let gedrukt = false;
+  knop.addEventListener('pointerdown', () => { gedrukt = true; });
+  knop.addEventListener('click', () => { gedrukt = false; });
+  // Losgelaten naast de knop; even wachten, want op een telefoon verlies je het veld pas ná het loslaten
+  for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, () => { if (gedrukt) setTimeout(() => { gedrukt = false; }, 300); });
   form.addEventListener('focusout', ({ target: veld }) => {
-    if (!velden.includes(veld) || veld.type === 'radio' || !veld.value || Date.now() - gedrukt < 600) return;
+    if (!velden.includes(veld) || veld.type === 'radio' || !veld.value || gedrukt) return;
     const melding = foutVan(veld);
     if (melding) zet(veld, melding);
   });
