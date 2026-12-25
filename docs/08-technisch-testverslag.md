@@ -129,7 +129,7 @@ Vier aparte controles (telefoon, computer, teksten, bediening) bekeken www.wieet
 | Gevonden | Wat er nu gebeurt |
 |---|---|
 | In Safari liep het tabblad vast als je op een pagina met een formulier het menu opende en verderging | Het menu ruimt pas op als je terugkomt (`js/modules/navigatie.js`) |
-| Op het kerstmenu, wildmenu en High Wine openden de vaste knoppen een gewone tafel | Ze openen de reservering waar je over leest (`eigenReservering`) |
+| Op het kerstmenu en High Wine openden de vaste knoppen een gewone tafel | Ze openen de reservering waar je over leest (`eigenReservering`). Het wildmenu heeft geen eigen reservering in Guestplan; daar openen alle knoppen gewoon een tafel |
 | ‘Cookievoorkeuren’ deed niets als je tikte voordat het script er was | De tik wordt onthouden (`js/main.js`); 24 van 24 snelle tikken goed |
 | Zoeken op ‘tosti’, ‘dessert’ of ‘kids’ gaf ‘Geen gerechten gevonden’, en wat er wel was stond buiten beeld | Zoekt ook in de kopjes; het resultaat staat meteen onder het zoekvak |
 | De pdf van de papieren kaart had allergenentekens die elkaar tegenspreken | Link weg tot de keuken de kaart heeft nagekeken (punt 35 in docs/10) |
@@ -148,6 +148,10 @@ Vier aparte controles (telefoon, computer, teksten, bediening) bekeken www.wieet
 Na deze ronde: 646 end-to-end tests geslaagd in vijf browsers, 0 mislukt, 44 bewust overgeslagen; 84 codetests geslaagd. (In de volledige ronde zakte eerst één nieuwe test in Firefox, door een fout in de test zelf: twee vloeiende scrollstappen haalden elkaar in. Verbeterd en daarna vijf keer achter elkaar goed in elke browser.)
 
 Niet getest: een echte telefoon of tablet, een echte printer en het venster van Guestplan zelf.
+
+Live sinds 25-12-2026, 16.33 uur (commit 5853fe9). Daarna nagelopen op www.wieetsjaf.nl: 27 pagina's op telefoon en computer zonder fouten; Safari 12 van 12 keer goed bij formulierpagina → menu → Contact; zoeken op ‘vegetarisch’ 17 gerechten; printen 3 vellen; de pdf van de papieren kaart verwijst naar `/menukaart/`; de lijst van Untappd laadt in Chrome, Safari en Firefox.
+
+Snelheid (Lighthouse, telefoon, homepage): 86 tot 88. De versie van die ochtend haalde op hetzelfde moment 87 tot 93, dus geen verschil door deze ronde. Het cijfer hangt sterk af van hoe snel de laptop op dat moment rekent (`benchmarkIndex` 2600 tegen 4460 bij de eerdere 99). Vergelijk daarom altijd om en om met een oudere versie; elke publicatie houdt een eigen adres (`cf pages projects deployments list --project-name wieetsjaf`). Werkelijke laadtijd van het grootste beeld: 0,35 tot 0,55 seconde.
 
 De lokale voorbeeldsite is sindsdien alleen op de eigen computer te openen. Met `npm run dev -- --netwerk` ook op een telefoon in hetzelfde netwerk; Windows kan dan om toestemming vragen (firewall).
 

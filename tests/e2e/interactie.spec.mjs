@@ -903,7 +903,10 @@ test('Gondelpagina: twee opties (Bites & Drinks en het menu), elk met eigen prij
   await expect(bd).toContainText('€ 25 tegoed voor drankjes');
   await expect(bd).not.toContainText('p.p.');
   await expect(bd).toContainText('2 tot 6 personen');
-  await expect(page.locator('.gondel-plank')).toContainText('€ 25 voor de hele gondel, niet per persoon');
+  // De plank zit bij de € 50 in: geen los bedrag erbij, want dan lijkt het alsof je € 75 betaalt (zin akkoord 25-12-2026)
+  await expect(page.locator('.gondel-plank')).toContainText('voor de hele gondel, niet per persoon');
+  await expect(page.locator('.gondel-plank')).toContainText('zit hij bij de € 50 in');
+  await expect(page.locator('.gondel-plank')).not.toContainText('€ 25');
   await expect(bd).toContainText('Geen verplicht diner');
   await expect(menu).toContainText('€ 49,50 p.p.');
   await expect(menu).toContainText('€ 100 aanbetaling');
