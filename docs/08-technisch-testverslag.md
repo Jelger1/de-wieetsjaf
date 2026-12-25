@@ -175,6 +175,12 @@ De hele site is nog twee keer met een frisse blik nagelopen (telefoon, computer,
 
 Ook weg: de zwevende reserveerknop op de computer. De kop met het menu en ‘Reserveer’ blijft daar nu staan.
 
+**Uitslag:** 90 unittests goed. Van de 810 browsertests (vijf browsers, telefoon en computer) zijn er 747 goed en 63 bewust overgeslagen, omdat ze maar voor één browser of schermmaat gelden. Drie van die 747 bleven in de volledige ronde in Firefox hangen bij het sluiten van het testvenster, nadat de controle zelf al goed was. Los herhaald, elk tien keer: 30 van 30 goed.
+
+Ook nagerekend met de tijden uit het beheer: wat er van 25 december tot en met 2 januari op elk moment van de dag onder de eerste foto staat. Op 25 en 26 december is dat ‘Vandaag open voor reserveringen’, op oudejaarsdag ‘Vandaag gesloten, morgen open vanaf 17.00 uur, met live muziek’.
+
+Live gezet op 25-12-2026, rond 23.50 uur.
+
 ## 9. Zelf opnieuw testen
 
 ```bash
