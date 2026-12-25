@@ -136,8 +136,18 @@ Vier aparte controles (telefoon, computer, teksten, bediening) bekeken www.wieet
 | Met de terugknop verliet je bij een grote foto de pagina | De foto sluit en je blijft waar je was |
 | De gouden knop ‘Reserveer’ van de vaste balk leek de verzendknop van het aanvraagformulier | De balk schuift weg zolang het formulier in beeld is |
 | De sprong naar Sanctus op de bierkaart kwam verkeerd uit | Het blok van Untappd staat er meteen en verspringt niet meer |
+| Op tablets (768 tot 895 px) vulde een staande foto het hele scherm | Foto en tekst naast elkaar vanaf 768 px; de pagina's zijn daar tot 40% korter |
+| ‘Deze kaart printen’ gaf 12 vellen in één kolom, met het zoekvak erbij | 3 vellen in twee kolommen; elke prijs staat gegarandeerd bij zijn eigen gerecht |
+| Op de telefoon stond de cookievraag voor de knop ‘Ja, meld me af’ van de nieuwsbrief | De vraag komt niet op de nieuwsbriefpagina's; op de volgende pagina wel |
+| Oude afmeldlinks (`/nieuwsbrief-afmelden/`) kwamen uit bij het áánmeldformulier | Ze gaan naar `/nieuwsbrief/afmelden/`, met uitleg als de code niet meer werkt |
+| Zoeken op ‘vegetarisch’ gaf 3 gerechten, het vinkje 17 | Beide geven 17 |
+| Een link naar een evenement dat voorbij is, gaf ‘pagina niet gevonden’ | Tijdelijke doorverwijzing (302) naar de agenda, net als bij arrangementen |
+| In Safari schoof de pagina 64 px op als je het menu sloot | De pagina blijft staan |
+| Drie foto's hadden een zwarte rand onderin (zat in het origineel) | Uitsnede in `data/afbeeldingen.json` |
 
-Na deze ronde: 625 end-to-end tests geslaagd, 0 mislukt, 40 bewust overgeslagen; 84 codetests geslaagd.
+Na deze ronde: 646 end-to-end tests geslaagd in vijf browsers, 0 mislukt, 44 bewust overgeslagen; 84 codetests geslaagd. (In de volledige ronde zakte eerst één nieuwe test in Firefox, door een fout in de test zelf: twee vloeiende scrollstappen haalden elkaar in. Verbeterd en daarna vijf keer achter elkaar goed in elke browser.)
+
+Niet getest: een echte telefoon of tablet, een echte printer en het venster van Guestplan zelf.
 
 De lokale voorbeeldsite is sindsdien alleen op de eigen computer te openen. Met `npm run dev -- --netwerk` ook op een telefoon in hetzelfde netwerk; Windows kan dan om toestemming vragen (firewall).
 

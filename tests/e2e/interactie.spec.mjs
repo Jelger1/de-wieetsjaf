@@ -262,10 +262,12 @@ test.describe('navigatie', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await blokkeerExtern(page);
     await page.goto('/groepen/');
-    await page.evaluate(() => scrollTo(0, 1000));
-    await page.waitForTimeout(150);
-    await page.evaluate(() => scrollTo(0, 900)); // bewust omhoog: de kop met de menuknop komt terug
+    // 'instant': de site scrolt zelf vloeiend, en dan halen de twee stappen elkaar in (Firefox)
+    const naar = (y) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
     const knop = page.locator('.navknop');
+    await naar(1000);
+    await expect(knop).not.toBeInViewport();
+    await naar(900); // bewust omhoog: de kop met de menuknop komt terug
     await expect(knop).toBeInViewport();
     const stand = await page.evaluate(() => scrollY);
     for (let i = 0; i < 2; i += 1) { // Safari schoof bij elke keer sluiten 64 px op

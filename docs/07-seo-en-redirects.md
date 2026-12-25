@@ -28,7 +28,8 @@ Overal dezelfde naam, hetzelfde adres en telefoonnummer, uit één bron (`data/s
 De bouw maakt `dist/_redirects` (Cloudflare Pages/Netlify-formaat) uit:
 1. `data/redirects.json`: alle oude **pagina’s** met de hand gekoppeld (tabel hieronder);
 2. `data/redirects-berichten.json`: alle **283 overige oude berichten**, automatisch ingedeeld op trefwoorden door `scripts/redirects-berichten.mjs` (bron: `docs/bronnen/oude-post-sitemap.xml`);
-3. archieven: `/category/*` en `/tag/*` → `/agenda/`, `/author/*` en `/feed/*` → `/`.
+3. archieven: `/category/*` en `/tag/*` → `/agenda/`, `/author/*` en `/feed/*` → `/`;
+4. automatisch, en tijdelijk (302): een arrangement of evenement dat voorbij is of van de site is gehaald → `/arrangementen/` of `/agenda/`.
 
 | Oud | Nieuw |
 |---|---|
@@ -39,7 +40,8 @@ De bouw maakt `dist/_redirects` (Cloudflare Pages/Netlify-formaat) uit:
 | `/chefsmenu-november-2026/` | `/arrangementen/chefsmenu/` |
 | `/impressie/`, `/links/` | `/over-ons/` |
 | `/wandelingen/` | `/over-ons/#wandelen` |
-| `/nieuwsbrief/` (+ 3 MailPoet-pagina’s) | `/over-ons/#nieuwsbrief` |
+| `/nieuwsbrief/`, `/nieuwsbrief-bevestiging/` (MailPoet) | `/over-ons/#nieuwsbrief` |
+| `/nieuwsbrief-afmelden/`, `/nieuwsbrief-abonnement-beheren/` (MailPoet, staat in oude mails) | `/nieuwsbrief/afmelden/` |
 | `/nieuws/` | `/agenda/` |
 | `/verenigingen/` | `/groepen/#verenigingen` |
 | `/het-jaar-feestelijk-afsluiten/` | `/groepen/` |

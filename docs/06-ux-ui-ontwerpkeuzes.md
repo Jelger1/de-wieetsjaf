@@ -47,8 +47,9 @@ Acht hoofdonderdelen plus een vaste reserveerknop. Sinds 25-12-2026 hebben er tw
 
 - **Actiebalk** onderaan (Bel · Route · Reserveer, 64 px hoog, rekening houdend met de iPhone-balk). De body krijgt evenveel ruimte onderaan, zodat de balk nooit inhoud afdekt.
 - Menu als volledig paneel met grote Bebas-links, focusval, Escape en `inert` op de achtergrond.
-- Menukaart: sticky sprongnavigatie (Lunch · Diner · Borrel · Kids · Desserts · Allergenen), zoeken en een filter op vegetarisch. Je zoekt in de gerechten én in de kopjes (‘tosti’, ‘vis’, ‘dessert’); accenten en apostrofs maken niet uit. Tijdens het zoeken gaan foto’s, uitleg en lege onderdelen weg, zodat het resultaat meteen in beeld staat.
-- Getest op 320, 375, 390, 430, 768, 1024, 1440 en 1920 px zonder horizontale overflow.
+- Menukaart: sticky sprongnavigatie (Lunch · Diner · Borrel · Kids · Desserts · Allergenen), zoeken en een filter op vegetarisch. Je zoekt in de gerechten én in de kopjes (‘tosti’, ‘vis’, ‘dessert’); accenten en apostrofs maken niet uit. ‘Vegetarisch’ of ‘vega’ typen geeft hetzelfde als het vinkje. Tijdens het zoeken gaan foto’s, uitleg en lege onderdelen weg, zodat het resultaat meteen in beeld staat.
+- Tablet (vanaf 768 px): foto en tekst staan naast elkaar, net als op de computer. Eerst was dat pas vanaf 896 px, en vulde een staande foto op een iPad het hele scherm. Tussen 768 en 1024 px is de ruimte tussen de kolommen kleiner.
+- Getest op 320, 375, 390, 430, 768, 820, 1024, 1440 en 1920 px zonder horizontale overflow.
 
 ## Compositie per pagina (geen template)
 
