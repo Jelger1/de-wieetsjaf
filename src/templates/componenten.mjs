@@ -130,7 +130,7 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
   return html`<li class="agenda__item${e.soort === 'terugkerend' ? ' agenda__item--vast' : ''}" data-start="${esc(e.start.slice(0, 10))}" data-eind="${eindIso}"${bm}>
     <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}" data-bm="dag">${dagTekst}</span><span class="datumblok__maand" data-bm="maand">${d.maandKort}</span><span class="datumblok__wd" data-bm="weekdag">${d.weekdag}</span></p>
     <div class="agenda__tekst">
-      <${kop}><a href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
+      <${kop}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
       <p class="agenda__meta"><span data-bm="datumtekst">${esc(e.datumTekst || fmtDatum(e.start))}</span>${e.prijs ? ` · ${esc(e.prijs)}` : ''}</p>
       ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(e.kort)}</p></details>` : ''}
     </div>
@@ -207,6 +207,17 @@ export function naadlogo(klasse = '', { laden = 'lazy' } = {}) {
   return `<img class="naadlogo ${klasse}" src="/assets/images/logo-rond-128.png" srcset="/assets/images/logo-rond-128.webp 128w, /assets/images/logo-rond-256.webp 256w" sizes="7.5rem" width="128" height="128" alt="" loading="${laden}">`;
 }
 
+/** Logo's van makers (op naam). Zo staat het logo er overal waar iemand als maker genoemd wordt. */
+const MAKER_LOGOS = { Filmerij: '/assets/brand/filmerij.svg' };
+
+/** Naam van een maker (foto's, video's) met een klein logo ervoor; een link als er een website bij staat. */
+export function makerLink({ naam, url }) {
+  const logo = MAKER_LOGOS[naam] ? `<img src="${MAKER_LOGOS[naam]}" width="20" height="20" alt="" loading="lazy">` : '';
+  return url
+    ? `<a class="maker" href="${esc(url)}" target="_blank" rel="noopener">${logo}${esc(naam)}<span class="sr-only"> (opent in een nieuw tabblad)</span></a>`
+    : `<span class="maker">${logo}${esc(naam)}</span>`;
+}
+
 export function datumBlokTekst(iso) { const d = datumDelen(iso); return `${d.weekdag} ${d.dag} ${d.maand}`; }
 export { fmtEuro, fmtDatum };
 
@@ -223,10 +234,10 @@ export function groepsplekken(ctx, { compact = false } = {}) {
     { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap' },
   ];
   return html`<ul class="plekken${compact ? ' plekken--compact' : ''}">
-    ${plekken.map((p) => html`<li class="plek"${compact ? '' : ` id="${p.id}"`}>
+    ${plekken.map((p) => html`<li class="plek kaart" data-overgang${compact ? '' : ` id="${p.id}"`}>
       ${picture(p.beeld, { klasse: 'foto plek__foto', sizes: compact ? '(min-width: 48rem) 24rem, 8rem' : '(min-width: 56rem) 24rem, 92vw', ...(compact ? {} : { laden: 'eager' }) })}
       <div class="plek__tekst">
-        <h3 class="plek__naam"><a href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
+        <h3 class="plek__naam"><a class="titellink" href="${p.href}"${p.id === 'kluis' ? ' data-meet="kluis_interesse"' : ''}>${esc(p.naam)}</a></h3>
         <p>${esc(p.tekst)}</p>
         ${compact ? '' : html`<dl class="plek__feiten">
           <div><dt>Personen</dt><dd>${esc(p.personen)}</dd></div>

@@ -5,9 +5,10 @@ import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
 
 const actueel = (ctx, a) => !a.tot || a.tot >= ctx.vandaag;
 
-function gangenLijst(m) {
+/** Het menu op een kaart. Heet het menu precies zoals de pagina, dan staat die naam er niet nog een keer boven. */
+function gangenLijst(m, paginaTitel) {
   return html`<section class="gangen" aria-label="${esc(m.titel)}">
-    <h3 class="gangen__titel">${esc(m.titel)}</h3>
+    ${m.titel === paginaTitel ? '' : `<h2 class="gangen__titel">${esc(m.titel)}</h2>`}
     ${m.prijs != null || m.noot ? `<p class="gangen__prijs">${m.prijs != null ? `<strong>${fmtEuro(m.prijs)} p.p.</strong>` : ''}${m.prijs != null && m.noot ? ' · ' : ''}${m.noot ? esc(m.noot) : ''}</p>` : ''}
     <ol class="gangen__lijst">${m.gangen.map(([label, titel, oms]) => `<li>${label ? `<span class="gangen__label">${esc(label)}</span>` : ''}<span class="gangen__naam">${esc(titel)}</span>${oms ? `<span class="gangen__oms">${esc(oms)}</span>` : ''}</li>`)}</ol>
   </section>`;
@@ -23,9 +24,9 @@ function gangenLijst(m) {
 function heldMedia(ctx, a) {
   const foto = a.held?.afbeelding || a.afbeeldingen[0];
   const fotoHtml = picture(foto, { klasse: 'held-media__foto', sizes: '(min-width: 60rem) 46vw, 100vw', laden: 'eager', prioriteit: true });
-  if (!a.held?.video) return `<div class="naadblok__foto held-media">${fotoHtml}</div>`;
+  if (!a.held?.video) return `<div class="naadblok__foto held-media vt-beeld">${fotoHtml}</div>`;
   const v = `/assets/video/${a.held.video}`;
-  return html`<div class="naadblok__foto held-media" data-held-video>
+  return html`<div class="naadblok__foto held-media vt-beeld" data-held-video>
     ${fotoHtml}
     <video class="held-media__video" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"
       data-src-webm="${v}.webm?v=${ctx.versie}" data-src-mp4="${v}.mp4?v=${ctx.versie}"></video>
@@ -72,14 +73,14 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
 <section class="sectie">
   <div class="container arr-lijst">
     ${lijst.map((a, i) => html`
-    <article class="arr ${i % 2 ? 'arr--om' : ''}" data-eind="${esc(a.tot || '9999-12-31')}">
-      ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--43 arr__foto', sizes: '(min-width: 56rem) 34rem, 100vw', ...(i === 0 ? { laden: 'eager', prioriteit: true } : {}) }) : `<div class="arr__typo" aria-hidden="true"><span>${esc(a.titel)}</span></div>`}
+    <article class="arr kaart ${i % 2 ? 'arr--om' : ''}" data-overgang data-eind="${esc(a.tot || '9999-12-31')}">
+      ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--43 arr__foto', sizes: '(min-width: 56rem) 34rem, 100vw', ...(i === 0 ? { laden: 'eager', prioriteit: true } : {}) }) : `<div class="arr__typo">${naadlogo()}</div>`}
       <div class="arr__tekst stapel">
-        <h2><a href="/arrangementen/${a.id}/">${esc(a.titel)}</a></h2>
+        <h2><a class="titellink" href="/arrangementen/${a.id}/">${esc(a.titel)}</a></h2>
         <p>${esc(a.kort)}</p>
         ${a.prijs ? `<p class="arr__prijs">${esc(a.prijs)}</p>` : ''}
         <div class="knoppen">
-          <a class="knop" href="/arrangementen/${a.id}/">Bekijk ${a.menus?.length ? 'het menu' : 'alle details'}</a>${a.uitverkocht ? uitverkochtLabel() : ''}
+          <span class="knop" aria-hidden="true">Bekijk ${a.menus?.length ? 'het menu' : 'alle details'}</span>${a.uitverkocht ? uitverkochtLabel() : ''}
         </div>
       </div>
     </article>`)}
@@ -92,7 +93,6 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: 'Speciale menu’s en uitjes, v
     <ul class="arr-vast__lijst">
       ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a><span>Elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop.</span></li>' : ''}
       <li><a href="/high-wine/">High Wine</a><span>Een reeks wijnen met bijpassende gerechtjes, op vaste data. Reserveren verplicht.</span></li>
-      <li><a href="/de-kluis/">De Kluis</a><span>Vergaderen of een besloten gezelschap in de oude bankkluis, op aanvraag.</span></li>
     </ul>
   </div>
 </section>`;
@@ -118,7 +118,9 @@ export function paginas(ctx) {
       : (diensten
       ? diensten.map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `arr-${a.id}-${i}` })).join('')
       : reserveerKnop(ctx, { tekst: 'Reserveer', service: a.reserveren?.guestplanService, bron: `arr-${a.id}` }));
-    const feiten = a.feiten?.length ? `<dl class="feiten">${a.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+    // Op de gondelpagina staat het aantal personen al bij elke keuze; dan niet nog een keer in de lijst
+    const regels = (a.feiten || []).filter(([k]) => !(isGondel && a.opties?.length && k === 'Gezelschap'));
+    const feiten = regels.length ? `<dl class="feiten">${regels.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
     const inhoud = html`
 ${isGondel ? html`
 <section class="gondel-held naadblok donker">
@@ -169,14 +171,15 @@ ${a.plank ? html`
   </div>
 </section>` : html`
 <section class="sectie">
-  ${a.tekst ? `<div class="container" style="margin-bottom:var(--s-7)"><div class="proza stapel">${a.tekst.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>` : ''}
-  ${a.menus?.length ? `<div class="container arr-menus">
-    ${a.menus.map(gangenLijst).join('')}
-  </div>` : ''}
-  <div class="container"${a.tekst || a.menus?.length ? ' style="margin-top:var(--s-7)"' : ''}>
-    ${feiten ? `<div style="max-width:var(--max-tekst);margin-bottom:var(--s-6)">${feiten}</div>` : ''}
-    <div class="knoppen">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
-    <p class="klein" style="margin-top:var(--s-4)">Allergieën of dieetwensen? Geef ze door bij je reservering.</p>
+  <div class="container arr-detail${a.menus?.length > 1 ? ' arr-detail--breed' : ''}">
+    ${a.menus?.length ? `<div class="arr-menus">${a.menus.map((m) => gangenLijst(m, a.titel)).join('')}</div>` : ''}
+    ${a.afbeeldingen?.[0] ? picture(a.afbeeldingen[0], { klasse: 'foto foto--45 arr-detail__foto vt-beeld', sizes: '(min-width: 56rem) 28rem, 92vw', laden: 'eager', prioriteit: true }) : ''}
+    <div class="arr-detail__info stapel">
+      ${a.tekst ? a.tekst.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join('') : ''}
+      ${feiten}
+      <div class="knoppen">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
+      ${verlopen ? '' : '<p class="klein">Allergieën of dieetwensen? Geef ze door bij je reservering.</p>'}
+    </div>
   </div>
 </section>`}`;
 

@@ -11,26 +11,21 @@ export default function reserveren(ctx) {
 ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aantal personen in ons reserveringssysteem. Voor lunch, diner of een borrel.', kruimel })}
 
 <section class="sectie reserveren">
-  <div class="container raster-7-5">
+  <div class="container raster-7-5 raster--boven">
     <div class="stapel">
       <div class="reserveren__actie">
-        ${reserveerKnop(ctx, { tekst: 'Open de reserveringen', klasse: 'knop knop--groot', bron: 'reserveerpagina' })}
-        <p class="klein">Het reserveringsvenster opent op deze pagina. Werkt dat niet, dan ga je naar <a href="${esc(g.directeLink)}" rel="noopener">de reserveringspagina van Guestplan</a>.</p>
-        <p class="klein reserveren__max">Online reserveren kan tot en met ${max} personen. Met meer personen? Bel <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>
+        ${reserveerKnop(ctx, { tekst: 'Kies een dag en tijd', klasse: 'knop knop--groot', bron: 'reserveerpagina' })}
+        <p>Voor 1 tot en met ${max} personen. Zijn jullie met meer, of bel je liever? Bel <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>
       </div>
-      <div class="kader">
-        <p class="kader__kop">Liever bellen?</p>
-        <p>Bel ons op <a href="tel:${s.telefoon.e164}"><strong>${esc(s.telefoon.weergave)}</strong></a>. Tijdens openingstijden helpen we je graag verder.</p>
-      </div>
-      <h2 class="kop-3" style="margin-top:var(--s-6)">Goed om te weten</h2>
-      <ul class="proza">
-        <li>Reserveren hoeft niet: ook zonder reservering ben je welkom. Wil je zeker zijn van een tafel, dan raden we het wel aan.</li>
+      <h2 class="kop-3 reserveren__kop">Goed om te weten</h2>
+      <ul class="puntenlijst">
+        <li>Zonder reservering ben je ook welkom. Wil je zeker zijn van een tafel? Reserveer dan.</li>
         <li>Allergieën of dieetwensen? Zet ze bij je reservering, dan houden we er rekening mee.</li>
-        <li>Met een grote groep? <a href="/groepen/">Bekijk de mogelijkheden</a>. <a href="/de-zaal/">De zaal</a> en <a href="/de-kluis/">De Kluis</a> vraag je apart aan.</li>
-        ${speciaal.length ? `<li>Iets speciaals? Bekijk onze <a href="/arrangementen/">arrangementen</a>: ${opsomming(speciaal.map((x) => `<a href="/arrangementen/${x.id}/">${esc(x.titel)}</a>`))}.</li>` : ''}
-        <li>Toch verhinderd of iets wijzigen? Annuleren kan gewoon: bel of mail ons.</li>
+        <li>Verhinderd of iets wijzigen? Bel of mail ons, annuleren kan gewoon.</li>
+        ${speciaal.length ? `<li>Een arrangement reserveer je op zijn eigen pagina: ${opsomming(speciaal.map((x) => `<a href="/arrangementen/${x.id}/">${esc(x.titel)}</a>`))}.</li>` : ''}
+        <li>Met een groep, of een eigen ruimte? <a href="/groepen/">Bekijk de mogelijkheden</a>.</li>
       </ul>
-      <p class="klein">Reserveren verloopt via Guestplan. In onze <a href="/privacy/">privacyverklaring</a> lees je wat er met je gegevens gebeurt.</p>
+      <p class="klein">Reserveren loopt via Guestplan. Opent het venster niet? Ga dan naar <a href="${esc(g.directeLink)}" rel="noopener">de reserveringspagina van Guestplan</a>. In onze <a href="/privacy/">privacyverklaring</a> lees je wat er met je gegevens gebeurt.</p>
     </div>
     ${picture('interieur-zaal', { klasse: 'foto foto--43', sizes: '(min-width: 56rem) 28rem, 90vw', laden: 'eager', prioriteit: true })}
   </div>

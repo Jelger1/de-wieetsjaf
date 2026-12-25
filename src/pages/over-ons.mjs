@@ -1,5 +1,5 @@
 import { esc, html, picture } from '../lib/html.mjs';
-import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
+import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
 export default function overOns(ctx) {
@@ -38,7 +38,7 @@ ${paginakop(ctx, {
       <li>${picture('interieur-tap', { klasse: 'foto foto--43', sizes: '(min-width: 64rem) 24rem, 50vw' })}</li>
       <li>${picture('cocktails', { klasse: 'foto foto--23', sizes: '(min-width: 64rem) 16rem, 50vw' })}</li>
     </ul>
-    <p class="klein" style="margin-top:var(--s-4)">Liever virtueel rondkijken? <a href="${esc(s.kaartUrl)}" rel="noopener">Bekijk de zaak op Google Maps</a>.</p>
+    <p style="margin-top:var(--s-4)">Zelf rondkijken? Dat kan in <a href="/walk-in-fridge/#rondkijken">de walk-in fridge</a>, <a href="/de-zaal/">de zaal</a> en <a href="/de-kluis/">De Kluis</a>.</p>
   </div>
 </section>
 
@@ -60,18 +60,12 @@ ${paginakop(ctx, {
 
 ${nieuwsbriefBlok(ctx, { id: 'nb', donker: true })}
 
-<section class="sectie">
-  <div class="container raster-2">
-    ${s.vacature?.open ? `<div class="stapel">
-      <h2 class="kop-3">Werken bij Dé Wieëtsjaf</h2>
-      <p>Enthousiast over speciaalbier en gastvrijheid? <a href="/werken-bij/">Bekijk de vacature</a>.</p>
-    </div>` : ''}
-    <div class="stapel">
-      <h2 class="kop-3">Kom langs</h2>
-      <div class="knoppen">${reserveerKnop(ctx, { bron: 'over-ons' })}<a class="knop knop--rand" href="/contact/">Contact & route</a></div>
-    </div>
+${s.vacature?.open ? `<section class="sectie">
+  <div class="container stapel">
+    <h2 class="kop-3">Werken bij Dé Wieëtsjaf</h2>
+    <p>Enthousiast over speciaalbier en gastvrijheid? <a href="/werken-bij/">Bekijk de vacature</a>.</p>
   </div>
-</section>`;
+</section>` : ''}`;
 
   return pagina(ctx, {
     pad: '/over-ons/',

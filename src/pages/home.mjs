@@ -1,6 +1,6 @@
 import { esc, html, picture, icoon } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
-import { gerecht, zoekGerecht, tijdenTabel, keukenSamenvatting, keukenLatereDag, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
+import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { fmtBereik } from '../../js/modules/tijden.js';
 import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
@@ -9,7 +9,8 @@ import { bierLijstStatisch } from './bierkaart.mjs';
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
 // wat is het en waar (held + vandaag-band) → de actie van dit seizoen (zolang die loopt, bv. de gondels)
 // → wat eet ik (lunch/diner) → wat maakt het anders (fridge, taps) → wat is er te doen (agenda)
-// → met een groep (in de zaak, de zaal, De Kluis) → hoe kom ik er (bezoek). Na de einddatum verdwijnt het seizoensblok vanzelf.
+// → met een groep (in de zaak, de zaal, De Kluis). Adres, route, telefoon en tijden staan in de vandaag-band en in de voet,
+// dus niet nog een keer in een eigen blok. Na de einddatum verdwijnt het seizoensblok vanzelf.
 export default function home(ctx) {
   const m = ctx.menu;
   const s = ctx.site;
@@ -57,7 +58,7 @@ export default function home(ctx) {
   <div class="container vandaag__raster">
     <div class="vandaag__blok">
       <h2 class="ondertitel">Vandaag</h2>
-      <p class="vandaag__groot" data-vandaag="zaak"><a href="/contact/#openingstijden">Openingstijden</a></p>
+      <p class="vandaag__groot" data-vandaag="zaak"><a class="titellink" href="/contact/#openingstijden">Openingstijden</a></p>
       <p class="klein" data-vandaag="keuken">${keukenSamenvatting(ctx.tijden)}</p>
     </div>
     <div class="vandaag__blok">
@@ -67,7 +68,7 @@ export default function home(ctx) {
     </div>
     <div class="vandaag__blok">
       <h2 class="ondertitel">Bellen</h2>
-      <p class="vandaag__groot"><a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a></p>
+      <p class="vandaag__groot"><a class="titellink" href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a></p>
       <p class="klein"><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>
     </div>
   </div>
@@ -76,7 +77,7 @@ export default function home(ctx) {
 ${feestdagen(ctx, { zone: 'home-feestdagen' })}
 
 ${seizoen ? html`
-<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
+<section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-overgang data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
   ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 46vw, 100vw' })}
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo')}
@@ -121,15 +122,15 @@ ${seizoen ? html`
 </section>
 
 <section class="sectie fridgeblok donker" aria-labelledby="fridge-titel" data-meetzone="home-fridge">
-  <div class="container fridgeblok__raster">
+  <div class="container fridgeblok__raster" data-overgang>
     <div class="fridgeblok__beelden">
       ${picture('team-fridge', { klasse: 'foto foto--45 foto--scheur fridgeblok__groot', sizes: '(min-width: 64rem) 26rem, 80vw' })}
       ${picture('fridge-wijnkist', { klasse: 'foto foto--45 fridgeblok__klein', sizes: '(min-width: 64rem) 13rem, 40vw' })}
     </div>
     <div class="fridgeblok__tekst stapel">
       <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>
-      <p class="lead">Midden in de zaak staat onze walk-in fridge: een koelcel vol speciaalbier en wijn waar je gewoon naar binnen loopt. Er liggen ${esc(a.bieren)} bieren, met veel trappisten, en ${esc(a.wijnen)} wijnen.</p>
-      <p>Kijk rond, pak een fles die je nog niet kent, of vraag een van ons om een tip. Gekozen? Zet de fles neer en laat het ons weten: we brengen hem naar je tafel en regelen de rest.</p>
+      <p class="lead">Midden in de zaak staat onze walk-in fridge: een koelcel vol wijn en speciaalbier, met veel trappisten. Je loopt er gewoon naar binnen.</p>
+      <p>Kijk rond, pak een fles die je nog niet kent, of vraag een van ons om een tip. Wij brengen hem naar je tafel.</p>
       <div class="knoppen">
         <a class="knop" href="/walk-in-fridge/">Zo werkt de walk-in fridge</a>
       </div>
@@ -158,7 +159,7 @@ ${agenda.length ? html`
   </div>
 </section>` : ''}
 
-<section class="sectie groepenblok" aria-labelledby="groepen-titel" data-meetzone="home-groepen">
+<section class="sectie vlak groepenblok" aria-labelledby="groepen-titel" data-meetzone="home-groepen">
   <div class="container">
     <div class="groepenblok__kop">
       <h2 id="groepen-titel">Met een groep</h2>
@@ -166,24 +167,6 @@ ${agenda.length ? html`
     </div>
     ${groepsplekken(ctx, { compact: true })}
     <p class="groepenblok__meer"><a class="tekstlink" href="/groepen/">Bekijk en vergelijk</a></p>
-  </div>
-</section>
-
-<section class="sectie bezoek" aria-labelledby="bezoek-titel" data-meetzone="home-bezoek">
-  <div class="container bezoek__raster">
-    <div class="bezoek__tekst stapel">
-      <h2 id="bezoek-titel">Aan de Markt in Kerkrade</h2>
-      <address class="bezoek__adres">${esc(s.adres.straat)}<br>${esc(s.adres.postcode)} ${esc(s.adres.plaats)}</address>
-      <div class="knoppen">
-        <a class="knop" href="${esc(s.routeUrl)}" rel="noopener">${icoon('route')}Route plannen</a>
-        <a class="knop knop--rand" href="tel:${s.telefoon.e164}">${icoon('telefoon')}${esc(s.telefoon.weergave)}</a>
-      </div>
-    </div>
-    <div class="bezoek__tijden">
-      ${tijdenTabel(ctx.tijden, 'zaak', { caption: 'Openingstijden' })}
-      <p class="klein" style="margin-top:var(--s-3)">${keukenSamenvatting(ctx.tijden)}.${keukenLatereDag(ctx.tijden) ? ` ${hoofdletter(keukenLatereDag(ctx.tijden))}.` : ''}</p>
-    </div>
-    ${picture('gondel-04', { klasse: 'foto foto--45 bezoek__foto', sizes: '(min-width: 64rem) 22rem, 90vw' })}
   </div>
 </section>`;
 

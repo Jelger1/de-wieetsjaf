@@ -6,7 +6,10 @@
 .sectie--krap { padding-block: calc(var(--sectie) * 0.6); }
 .sectie--compact { padding-block: calc(var(--sectie) * 0.75); }
 /* Direct na een paginakop (met lijn eronder) is minder lucht nodig */
-.paginakop + .sectie:not(.donker) { padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+.paginakop + .sectie:not(.donker) { padding-top: clamp(2rem, 1.3rem + 2.6vw, 3.75rem); }
+/* Twee stukken op dezelfde ondergrond na elkaar: één keer lucht ertussen in plaats van twee keer.
+   .vlak = een stuk met een eigen kleur (beige paneel); dat houdt net als .donker zijn eigen lucht. */
+:is(.sectie, .sectie--krap):not(.donker, .vlak) + :is(.sectie, .sectie--krap):not(.donker, .vlak) { padding-top: 0; }
 .stapel > * + * { margin-top: var(--s-4); }
 .stapel-l > * + * { margin-top: var(--s-6); }
 
@@ -224,13 +227,16 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .raster-5-7 { display: grid; gap: var(--s-7); }
 @media (min-width: 56rem) { .raster-5-7 { grid-template-columns: 5fr 7fr; align-items: center; } }
 
+.raster--boven { align-items: start !important; }
+
 /* Paginakop (subpagina's) */
-.paginakop { padding-block: var(--s-8) var(--s-7); border-bottom: 1px solid var(--c-lijn); }
-.paginakop__inhoud { display: grid; gap: var(--s-5); }
+.paginakop { padding-block: clamp(1.25rem, 0.4rem + 3.4vw, 3.5rem) clamp(2rem, 1.4rem + 2.2vw, 3rem); border-bottom: 1px solid var(--c-lijn); }
+.paginakop__inhoud { display: grid; gap: clamp(1rem, 0.8rem + 0.8vw, 1.5rem); }
 .paginakop h1 { max-width: 16ch; }
 .paginakop--lang h1 { max-width: 22ch; } /* titel met een lang woord: nooit midden in het woord afbreken */
 .paginakop .lead { max-width: var(--max-tekst); }
-.kruimel { font-size: var(--fs-sm); margin-bottom: var(--s-4); }
+.kruimel { font-size: var(--fs-sm); }
+.paginakop .kruimel { margin-bottom: clamp(0rem, -0.5rem + 1.6vw, 1rem); }
 .kruimel ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); }
 .kruimel li + li::before { content: "/"; margin-right: var(--s-2); color: var(--c-lijn); }
 .kruimel a { color: var(--c-olijf); }

@@ -1,15 +1,16 @@
 // Rondkijken in een 360°-foto: een gewone, brede foto met een knop. De kijker (js/modules/rondkijken.js) laadt
 // pas na een klik. Plekken, standpunten en kijkrichting: data/rondkijken.json. Beelden: scripts/rondkijken.py.
 import { esc, html, picture, icoon, beeldPad, leesJson } from '../lib/html.mjs';
+import { makerLink } from './componenten.mjs';
 
 let data;
 const lees = () => (data ??= { ...leesJson('data/rondkijken.json'), gemaakt: leesJson('data/rondkijken.generated.json') });
 
 /**
  * De foto met knop, plus het sjabloon van de kijker. Eén keer per pagina gebruiken, met modules: ['rondkijken'].
- * opties: { laden, prioriteit } gaan door naar picture().
+ * opties: { laden, prioriteit } gaan door naar picture(). overgang: de foto waar een aangeklikte kaart in overgaat (js/modules/overgang.js).
  */
-export function rondkijken(plek, opties = {}) {
+export function rondkijken(plek, { overgang = false, ...opties } = {}) {
   const { plekken, maker, gemaakt } = lees();
   const p = plekken[plek];
   const instelling = {
@@ -17,11 +18,11 @@ export function rondkijken(plek, opties = {}) {
     standen: p.standen.map((s) => ({ id: s.id, naam: s.naam, draai: s.draai, hoogte: s.hoogte, versie: gemaakt.standen[s.id] })),
   };
   return html`<figure class="rondkijken">
-    <a class="rondkijken__start" href="${beeldPad(`360-${plek}`)}" data-rondkijken="${esc(JSON.stringify(instelling))}">
+    <a class="rondkijken__start${overgang ? ' vt-beeld' : ''}" href="${beeldPad(`360-${plek}`)}" data-rondkijken="${esc(JSON.stringify(instelling))}">
       ${picture(`360-${plek}`, { klasse: 'foto rondkijken__beeld', sizes: '(min-width: 76rem) 72rem, (min-width: 40rem) 94vw, 125vw', ...opties })}
       <span class="knop knop--goud rondkijken__knop">${icoon('rondkijken')}Kijk rond</span>
     </a>
-    <figcaption class="bijschrift">360°-foto: <a href="${esc(maker.url)}" rel="noopener">${esc(maker.naam)}</a></figcaption>
+    <figcaption class="bijschrift">360°-foto: ${makerLink(maker)}</figcaption>
   </figure>
   <template id="rondkijker-sjabloon">
     <dialog class="rondkijker donker" aria-labelledby="rondkijker-naam">

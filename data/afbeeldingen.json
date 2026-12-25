@@ -8,6 +8,7 @@
     "interieur-bar":    { "bron": "wieetsjaf.nl/images/Impressie-05.jpg", "alt": "De bar met groene toog, zwart-witte tegelvloer en flessen tot aan het plafond", "breedtes": [400, 800] },
     "interieur-tap":    { "bron": "wieetsjaf.nl/images/Impressie-06.jpg", "alt": "Tapinstallatie en barkrukken aan de groene bar", "breedtes": [400, 800] },
     "zaal-bar":         { "bron": "./assets/originals/zaal-bar.jpg", "alt": "De bar van de zaal met krukken ervoor, hanglampen en een bakstenen muur met het logo van Wieëtsjaf", "breedtes": [480, 800, 1200] },
+    "kluis-tafel":      { "bron": "./assets/originals/kluis-tafel.jpg", "alt": "Een lange houten tafel met zwarte stoelen in De Kluis, met spotjes aan het plafond en een scherm aan de muur", "breedtes": [480, 800, 1200] },
     "interieur-zaal":   { "bron": "wieetsjaf.nl/images/Impressie-08.jpg", "alt": "Het restaurant met lange bakstenen wand, cognackleurige stoelen en hanglampen", "breedtes": [400, 800] },
     "interieur-muur":   { "bron": "wieetsjaf.nl/images/Impressie-09.jpg", "alt": "Het restaurant met een wandtekening van Kerkrade en de Abdij Rolduc", "breedtes": [400, 800] },
     "interieur-tafel":  { "bron": "wieetsjaf.nl/images/Impressie-10.jpg", "alt": "Lange tafel in het restaurant met de muurschildering ‘Kerkrade’", "breedtes": [400, 800] },

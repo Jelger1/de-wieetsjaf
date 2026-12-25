@@ -34,7 +34,7 @@ export function nieuwsbriefBlok(ctx, { id, donker = false, lead = `Hoor als eers
   }
   const mail = `mailto:${s.email}?subject=${encodeURIComponent('Aanmelden nieuwsbrief')}`;
   return `
-<section class="sectie${donker ? ' donker' : ' nieuwsbrief--licht'} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
+<section class="sectie${donker ? ' donker' : ' vlak nieuwsbrief--licht'} nieuwsbrief" id="nieuwsbrief" aria-labelledby="${v('titel')}">
   <div class="container container--smal stapel" data-nb-blok>
     ${kop}
     <p class="lead">${esc(lead)}</p>

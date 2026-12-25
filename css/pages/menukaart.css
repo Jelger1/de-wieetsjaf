@@ -26,6 +26,9 @@
 @media (min-width: 64rem) {
   .menudeel__groepen { display: block; columns: 2; column-gap: var(--s-8); }
   .menudeel__groepen > .menugroep { break-inside: avoid; margin-bottom: var(--s-7); }
+  .menudeel__groepen:has(> .menugroep:only-child) { columns: auto; }
+  .menudeel__groepen > .menugroep:only-child .gerechten { display: block; columns: 2; column-gap: var(--s-8); }
+  .menudeel__groepen > .menugroep:only-child .gerecht { break-inside: avoid; margin-bottom: var(--s-4); }
 }
 .menugroep { display: grid; gap: var(--s-4); align-content: start; }
 .menugroep > .label { justify-self: start; }

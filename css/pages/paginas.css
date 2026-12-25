@@ -6,6 +6,7 @@
 .datalijst li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid rgb(245 230 197 / 0.25); }
 .datalijst li span:first-child { font-weight: 700; }
 .datalijst li span:first-child::first-letter { text-transform: uppercase; }
+.proza .datalijst { padding-left: 0; }
 .datalijst--licht { border-color: var(--c-lijn); }
 .datalijst--licht li { border-color: var(--c-lijn); }
 .beermonday-blok .ondertitel { color: var(--c-salie); }
@@ -17,21 +18,26 @@
   .arr { grid-template-columns: 1.1fr 1fr; gap: var(--s-8); }
   .arr--om > :first-child { order: 2; }
 }
-.arr h2 a { text-decoration: none; }
-.arr h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--c-goud); }
 .arr__prijs { font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-olijf); }
-.arr__typo {
-  aspect-ratio: 4 / 3; display: grid; place-items: center; padding: var(--s-6);
-  background: var(--c-bosgroen); color: var(--c-creme); border-radius: 0;
-  font-family: var(--f-display); font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem); line-height: 0.95; text-align: center;
-}
-.arr__typo span { text-decoration: underline var(--c-goud); text-decoration-thickness: var(--lijn-dik); text-underline-offset: 0.08em; text-decoration-skip-ink: none; }
+/* Nog geen foto bij een arrangement: een rustig groen vlak met het ronde logo (de titel staat er al naast) */
+.arr__typo { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--c-bosgroen); }
+.arr__typo .naadlogo { width: clamp(7rem, 5rem + 6vw, 10rem); }
+@media (max-width: 55.99rem) { .arr__typo { aspect-ratio: 2 / 1; } }
 
-.arr-menus { display: grid; gap: var(--s-8); }
-@media (min-width: 64rem) { .arr-menus { grid-template-columns: 1fr 1fr; } }
+/* Menu van een arrangement: het menu links, rechts de foto met de afspraken en de knoppen eronder.
+   Bij twee menu's staan die naast elkaar en komt de rest eronder. */
+.arr-detail { display: grid; gap: var(--s-6) var(--s-8); align-items: start; }
+.arr-menus { display: grid; gap: var(--s-6); }
+.arr-detail__foto { aspect-ratio: 3 / 2; }
+@media (min-width: 56rem) {
+  .arr-detail { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; }
+  .arr-detail:not(.arr-detail--breed) > .arr-menus { grid-row: 1 / -1; }
+  .arr-detail__foto { aspect-ratio: 4 / 5; }
+  .arr-detail--breed > .arr-menus { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+}
 .gangen { text-align: center; padding: var(--s-7) var(--s-5); border: 2px solid var(--c-goud); border-radius: var(--r-kader); background: #f6f3ec; }
-.gangen__titel { font-size: var(--fs-h2); }
-.gangen__prijs { margin-top: var(--s-2); color: var(--c-oker-tekst); font-weight: 600; }
+.gangen__titel { font-size: var(--fs-h2); margin-bottom: var(--s-2); }
+.gangen__prijs { color: var(--c-oker-tekst); font-weight: 600; }
 .gangen__lijst { list-style: none; padding: 0; margin-top: var(--s-6); display: grid; gap: var(--s-5); border-top: 1px solid var(--c-goud); padding-top: var(--s-6); }
 .gangen__label { display: block; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--c-oker-tekst); }
 .gangen__naam { display: block; font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-olijf); line-height: 1.05; margin-top: 0.15rem; }
@@ -104,33 +110,20 @@
 .gondel-optie__punten li:first-child { font-weight: 700; }
 .gondel-optie__actie { margin-top: auto; padding-top: var(--s-4); display: grid; gap: var(--s-3); }
 .gondel-wisselen { max-width: 46rem; margin: var(--s-7) auto 0; display: grid; gap: var(--s-2); }
-.gondel-kies + .sectie:not(.donker) { padding-top: 0; }
 
 /* Wat ligt er op de Alpenplank? (donker) · Goed om te weten · Zo ziet het eruit */
 .gondel-plank__prijs { color: var(--c-goud); font-weight: 700; }
-.gondel-feiten + .gondel-sfeer { padding-top: 0; }
 .gondel-sfeer__lead { max-width: var(--max-tekst); margin-top: var(--s-4); }
 .gondel-galerij { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); margin-top: var(--s-7); }
 @media (max-width: 40rem) { .gondel-galerij { grid-template-columns: 1fr 1fr; } .gondel-galerij > :last-child { display: none; } }
 
 /* Groepen & De Kluis */
 .kluis__raster { display: grid; gap: var(--s-7); }
-@media (min-width: 64rem) { .kluis__raster { grid-template-columns: 0.8fr 1.2fr; gap: var(--s-8); align-items: start; } .kluis__typo { position: sticky; top: calc(var(--s-6) + var(--kop-offset, 0px)); transition: top var(--duur-scherm) var(--ease-uit); } }
-.kluis__typo {
-  display: grid; place-content: center; aspect-ratio: 1; max-width: 26rem; width: 100%;
-  border: var(--lijn-dik) solid var(--c-goud); border-radius: 50%;
-  font-family: var(--f-display); text-align: center; line-height: 0.85; color: var(--c-creme);
-  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 18px, rgb(208 165 80 / 0.12) 18px 19px);
-}
-.kluis__typo span:first-child { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); color: var(--c-goud); }
-.kluis__typo span:last-child { font-size: clamp(4.5rem, 3rem + 6vw, 8rem); }
-.kluis__ideeen { padding-left: 1.2rem; display: grid; gap: var(--s-2); }
+@media (min-width: 56rem) { .kluis__raster { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; } }
+@media (max-width: 55.99rem) { .kluis__foto { order: 1; } }
 .kluis .feiten { border-color: rgb(245 230 197 / 0.5); }
-.bedrijven__paneel { max-width: 52rem; margin-inline: auto; text-align: center; }
 .verenigingen { list-style: none; padding: 0; columns: 2 16rem; column-gap: var(--s-6); }
-.groep-plekken + .groep-zaak { padding-top: 0; }
 .groep-zaak .proza h2 { font-size: var(--fs-h2); margin-top: 0; }
-.zaal-info { padding-top: 0; }
 .verenigingen li { break-inside: avoid; padding-block: var(--s-2); border-bottom: 1px solid var(--c-lijn); }
 
 /* Over ons */
@@ -158,17 +151,20 @@
 
 /* Contact */
 .contact__raster { display: grid; gap: var(--s-7); }
-@media (min-width: 64rem) { .contact__raster { grid-template-columns: 1fr 1fr 1.1fr; gap: var(--s-7); } }
+@media (min-width: 48rem) { .contact__raster { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .contact__raster { grid-template-columns: 1.1fr 1.1fr 1fr; gap: var(--s-8); } }
+@media (min-width: 48rem) and (max-width: 63.99rem) { .contact__foto { grid-column: 1 / -1; aspect-ratio: 16 / 9; } }
+@media (max-width: 47.99rem) { .contact__foto { aspect-ratio: 1; } .contact__foto img { object-position: 50% 30%; } }
+.stapel > .contact__kop2 { margin-top: var(--s-7); }
 .contact__adres { font-style: normal; font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.1; color: var(--c-olijf); }
 .contact__groot { font-family: var(--f-display); font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.6rem); line-height: 1.05; }
-.contact__groot a { text-decoration: none; font-weight: 400; color: var(--c-bosgroen); }
-.contact__groot a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.contact__groot a { font-weight: 400; color: var(--c-bosgroen); }
 .contact__groot--mail { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); overflow-wrap: anywhere; }
-.contact .tijden + .tijden { margin-top: var(--s-5); }
 
 /* Reserveren */
 .reserveren__actie { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-6); background: var(--c-bosgroen); color: var(--c-creme); }
 .reserveren__actie a:not(.knop) { color: var(--c-creme); }
+.stapel > .reserveren__kop { margin-top: var(--s-6); }
 .knop--groot { min-height: 56px; font-size: 1.125rem; padding-inline: 1.8rem; background: var(--c-goud); border-color: var(--c-goud); color: var(--c-bosgroen); }
 .knop--groot:hover { background: var(--c-creme); border-color: var(--c-creme); }
 
@@ -361,7 +357,6 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 @keyframes vink-in { from { opacity: 0; transform: scale(0.4); } }
 @keyframes fout-schud { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
 .kluis-aanvraag__bel { align-self: start; background: var(--c-papier); }
-@media (max-width: 40rem) { .pagina-kluis .kluis__typo { max-width: 13rem; margin-inline: auto; } }
 
 /* High Wine */
 .highwine__raster { display: grid; gap: var(--s-7); align-items: start; }

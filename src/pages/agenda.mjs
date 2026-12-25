@@ -1,6 +1,6 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving } from '../templates/layout.mjs';
-import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel } from '../templates/componenten.mjs';
+import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
@@ -28,7 +28,6 @@ ${bm ? html`
   <div class="container raster-7-5">
     <div class="stapel">
       <h2 id="bm-titel"><span class="accent streep">Beermonday</span></h2>
-      <p class="ondertitel">Elke eerste maandag van de maand · vanaf ${bm.tijd.replace(':', '.')} uur</p>
       <p class="lead">${esc(bm.omschrijving)}</p>
       <p><a class="knop" href="/agenda/beermonday/">Meer over Beermonday</a></p>
     </div>
@@ -60,9 +59,6 @@ function beermondayVideos(videos) {
   if (!videos?.length) return '';
   const duurTekst = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   // Maker van de video's: één regel onder het overzicht als het voor alle video's dezelfde is, anders per video
-  const makerLink = (m) => (m.url
-    ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.naam)}<span class="sr-only"> (opent in een nieuw tabblad)</span></a>`
-    : esc(m.naam));
   const makers = new Set(videos.map((v) => v.maker?.naam ?? ''));
   const gedeeldeMaker = makers.size === 1 && videos[0].maker ? videos[0].maker : null;
   return html`
@@ -132,22 +128,20 @@ export function paginas(ctx) {
         omschrijving: `Beermonday bij Dé Wieëtsjaf in Kerkrade: elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop vanaf ${tijd} uur, met 2 proefglazen.`,
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(bm.bevestigd ? [evenementJsonLd(ctx, volgende)] : [])],
         inhoud: html`
-${paginakop(ctx, { titel: 'Beermonday', lead: `Elke eerste maandag van de maand, vanaf ${tijd} uur. Een brouwerij komt langs en vertelt over haar bieren, en jij proeft mee.`, kruimel })}
+${paginakop(ctx, { titel: 'Beermonday', lead: 'Elke eerste maandag van de maand komt er een brouwerij langs. Die vertelt over haar bieren, en jij proeft mee.', kruimel })}
 <section class="sectie bm-volgende" aria-labelledby="bm-volgende-titel" data-meetzone="beermonday">
   <div class="container bm-volgende__raster">
     <div class="bm-volgende__blok donker" data-terugkerend="beermonday" data-eind="${eerste}">
       <h2 class="ondertitel" id="bm-volgende-titel">Eerstvolgende Beermonday</h2>
       <p class="bm-volgende__datum"><span data-bm="weekdag">${d.weekdag}</span> <span class="bm-volgende__dag" data-bm="dag">${d.dag}</span> <span data-bm="maandlang">${d.maand}</span></p>
-      <p class="bm-volgende__tijd">Vanaf ${tijd} uur · vrije inloop${bm.gratis ? ' · gratis proefglazen' : ''}</p>
+      <p class="bm-volgende__tijd">Vanaf ${tijd} uur</p>
       <p class="bm-volgende__brouwerij"><span class="sr-only">Brouwerij: </span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[eerste] || 'Brouwerij volgt')}</span></p>
     </div>
     <div class="proza stapel">
       <dl class="feiten">
-        <div><dt>Wanneer</dt><dd>Elke eerste maandag van de maand, vanaf ${tijd} uur</dd></div>
-        <div><dt>Aanmelden</dt><dd>Hoeft niet: het is vrije inloop</dd></div>
+        <div><dt>Aanmelden</dt><dd>Hoeft niet, je loopt gewoon binnen</dd></div>
         <div><dt>Je krijgt</dt><dd>2 proefglazen${bm.gratis ? ', gratis' : ''}</dd></div>
         <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke, maken we vooraf bekend op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
-        <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
       ${daarna.length ? html`<h2 class="kop-3">Daarna</h2>
       <ul class="datalijst datalijst--licht" data-terugkerend-lijst="beermonday">${daarna.map((x) => `<li data-datum="${x}"><span data-bm="datum">${esc(fmtDatum(x))}</span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[x] || '')}</span></li>`)}</ul>` : ''}
@@ -192,7 +186,6 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(e.datumTekst || fmtDatum(e.sta
       <p class="lead">${esc(e.omschrijving)}</p>
       <dl class="feiten">
         ${e.feiten ? e.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') : html`
-        <div><dt>Wanneer</dt><dd>${esc(e.datumTekst || fmtDatum(e.start))}</dd></div>
         ${e.prijs ? `<div><dt>Prijs</dt><dd>${esc(e.prijs)}</dd></div>` : ''}
         <div><dt>Reserveren</dt><dd>${uitverkocht ? 'Uitverkocht' : e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
