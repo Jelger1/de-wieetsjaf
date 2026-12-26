@@ -31,7 +31,7 @@
             { "naam": "Runderkroketje", "omschrijving": "Mosterdmayonaise", "toeslag": 0.75 },
             { "naam": "Verse tonijnsalade", "omschrijving": "Paprika, rode ui, kappertjes & rucola" },
             { "naam": "Flammkuchen", "omschrijving": "Zalm, roomkaas, crème fraîche, zoetzure ui & rucola", "toeslag": 0.5 },
-            { "naam": "Mini Pinsa Margarita", "omschrijving": "Mozzarella, tomaat, basilicum & rucola" },
+            { "naam": "Mini pinsa Margherita", "omschrijving": "Mozzarella, tomaat, basilicum & rucola" },
             { "naam": "Mini carpaccio", "omschrijving": "Parmezaanse kaas & truffelmayo" },
             { "naam": "Tramezzino", "omschrijving": "Italiaans witbrood met pittig gehakt uit de oven" },
             { "naam": "Salade Caesar", "omschrijving": "Kip, crème van ansjovis, Parmezaanse kaas & crumble van spek" },
@@ -131,7 +131,7 @@
           "stijl": "uitgelicht",
           "items": [
             { "naam": "Gebakken eend", "omschrijving": "Jus van 5 spices, crème van aardpeer, ketchup van zwarte knoflook & kersen, aardappelrösti, pistache-gremolata", "prijs": 28.5 },
-            { "naam": "Gebakken ossenhaas", "omschrijving": "Rode wijnsaus, crème van knolselderij, lavas, pommes pont neuf & ratatouille", "prijs": 38, "tip": "Onze wijntip: Bodegas Briego Crianza, Spanje" }
+            { "naam": "Gebakken ossenhaas", "omschrijving": "Rodewijnsaus, crème van knolselderij, lavas, pommes pont neuf & ratatouille", "prijs": 38, "tip": "Onze wijntip: Bodegas Briego Crianza, Spanje" }
           ]
         },
         {
@@ -183,7 +183,7 @@
           "id": "sharing",
           "titel": "Sharing = Caring",
           "items": [
-            { "naam": "Gemengde bittergarnituur", "omschrijving": "Verschillende snacks met mayonaise (10 stuks)", "prijs": 9 },
+            { "naam": "Gemengd bittergarnituur", "omschrijving": "Verschillende snacks met mayonaise (10 stuks)", "prijs": 9 },
             { "naam": "Bourgondische bitterballen", "omschrijving": "Met mosterdmayo (10 stuks)", "prijs": 9 },
             { "naam": "Vegetarische bitterballen", "omschrijving": "Met mosterdmayo (10 stuks)", "prijs": 9, "veg": "V" },
             { "naam": "Charcuterieplankje", "omschrijving": "Selectie van ambachtelijke charcuterie", "prijs": 14, "favoriet": true }
@@ -219,8 +219,8 @@
           "items": [
             { "naam": "Kaasplateau", "omschrijving": "4 kazen, afgestemd op het seizoen, met notenbrood, walnoten, appelstroop & vijgenchutney", "prijs": 10.5 },
             { "naam": "Crème brûlée", "omschrijving": "Vanille-ijs, kletskop & tonkaboon", "prijs": 9.5, "favoriet": true },
-            { "naam": "De Wieëtsjaf Sweetest", "omschrijving": "Cremeux van mandarijn, espuma van speculaas, roomijs van speculaas, crumble van yoghurt, gel van gekarameliseerde mandarijn, gelei van yoghurt & mandarijn, tuile, olie van mandarijn", "prijs": 9.5 },
-            { "naam": "Café Poire", "omschrijving": "Mousse van koffie & pecannotenpraline, cremeux van peer, opgeslagen ganache van miso & karamel, compote van peer, gel van peer & rum, koffiecrumble, tuile & confit van peer & krokant van koffie", "prijs": 9.5 },
+            { "naam": "De Wieëtsjaf Sweetest", "omschrijving": "Crémeux van mandarijn, espuma van speculaas, roomijs van speculaas, crumble van yoghurt, gel van gekarameliseerde mandarijn, gelei van yoghurt & mandarijn, tuile, olie van mandarijn", "prijs": 9.5 },
+            { "naam": "Café Poire", "omschrijving": "Mousse van koffie & pecannotenpraline, crémeux van peer, opgeslagen ganache van miso & karamel, compote van peer, gel van peer & rum, koffiecrumble, tuile & confit van peer & krokant van koffie", "prijs": 9.5 },
             { "naam": "Coupe de Wieëtsjaf", "omschrijving": "Diverse soorten ijs met sabayon & crumble", "prijs": 7.5 }
           ]
         }
