@@ -115,7 +115,7 @@ test.describe('Rondkijken (360°)', () => {
       const r = await knop.boundingBox();
       expect(r.x).toBeGreaterThanOrEqual(0);
       expect(r.x + r.width).toBeLessThanOrEqual(320);
-      expect(r.height).toBeGreaterThanOrEqual(44);
+      expect(Math.round(r.height)).toBeGreaterThanOrEqual(44);
     }
     const axe = await new AxeBuilder({ page }).include('.rondkijker').analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);

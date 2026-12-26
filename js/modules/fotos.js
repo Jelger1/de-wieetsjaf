@@ -56,6 +56,7 @@ function toon(links, start) {
     bladen.forEach((b, i) => { b.img.loading = Math.abs(i - nu) < 2 ? 'eager' : 'lazy'; });
   };
   const naar = (i, meteen = false) => {
+    clearTimeout(stil); // anders zet de vorige beweging het nieuwe doel nog terug
     doel = Math.min(links.length - 1, Math.max(0, i));
     strook.scrollTo({ left: doel * strook.clientWidth, behavior: meteen || rustig.matches ? 'instant' : 'smooth' });
   };
@@ -91,7 +92,7 @@ function toon(links, start) {
     naar(stap);
   });
   kijker.addEventListener('cancel', (e) => { e.preventDefault(); sluit(); });
-  const maat = new ResizeObserver(() => naar(nu, true)); // telefoon gedraaid: dezelfde foto blijft staan
+  const maat = new ResizeObserver(() => naar(doel, true)); // telefoon gedraaid: dezelfde foto blijft staan, ook als je net doorbladert
   kijker.addEventListener('close', () => { maat.disconnect(); clearTimeout(stil); opPagina.remove('fotos-open'); kijker.remove(); });
 
   document.body.append(kijker);

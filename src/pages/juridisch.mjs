@@ -4,6 +4,7 @@ import path from 'node:path';
 import { esc, html, root } from '../lib/html.mjs';
 import { md } from '../lib/md.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
+import { verdwaald } from '../templates/kerkraads.mjs';
 
 const lees = (f) => fs.readFileSync(path.join(root, 'data/teksten', f), 'utf8');
 // Tekst die afhangt van een koppeling: <!-- als metaPixel --> … <!-- /als --> staat er alleen als de Meta Pixel aan
@@ -107,7 +108,8 @@ export function paginas(ctx) {
         inhoud: html`<section class="sectie niet-gevonden"><div class="container stapel">
           <p class="kaartkop" aria-hidden="true"><span class="kaartkop__woord">404</span></p>
           <h1>Deze pagina bestaat niet</h1>
-          <p class="lead">Of niet meer. Misschien vind je hier wat je zoekt:</p>
+          ${verdwaald(ctx)}
+          <p class="lead">${verdwaald(ctx) ? '' : 'Of niet meer. '}Misschien vind je hier wat je zoekt:</p>
           <ul class="springlijst">
             <li><a href="/menukaart/">Menukaart</a></li><li><a href="/bierkaart/">Bierkaart</a></li><li><a href="/agenda/">Agenda</a></li>
             <li><a href="/reserveren/">Reserveren</a></li><li><a href="/contact/">Contact & openingstijden</a></li>

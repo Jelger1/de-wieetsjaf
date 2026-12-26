@@ -201,6 +201,20 @@
   "fallback": "interieur-muur-400.jpg",
   "ratio": 1.5009
  },
+ "prinsenmuur": {
+  "varianten": [
+   {
+    "w": 400,
+    "h": 266
+   },
+   {
+    "w": 700,
+    "h": 466
+   }
+  ],
+  "fallback": "prinsenmuur-400.jpg",
+  "ratio": 1.5021
+ },
  "interieur-tafel": {
   "varianten": [
    {

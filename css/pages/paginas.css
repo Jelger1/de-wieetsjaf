@@ -437,10 +437,65 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 .rondkijker__sluit { position: absolute; right: max(var(--s-4), env(safe-area-inset-right)); top: max(var(--s-4), env(safe-area-inset-top)); }
 .rondkijker__zoom { position: absolute; right: max(var(--s-4), env(safe-area-inset-right)); bottom: var(--rand); display: grid; gap: 2px; }
 .rondkijker__hint {
-  position: absolute; left: 50%; bottom: calc(var(--rand) + 4.25rem); translate: -50% 0; padding: 0.45rem 0.85rem; white-space: nowrap;
-  font-weight: 600; pointer-events: none; transition: opacity var(--duur-scherm) var(--ease-uit);
+  position: absolute; left: 50%; bottom: calc(var(--rand) + 4.25rem); translate: -50% 0; padding: 0.45rem 0.85rem;
+  width: max-content; max-width: calc(100% - 2 * (var(--s-4) + 48px + var(--s-2))); text-align: center; text-wrap: balance; font-weight: 600; pointer-events: none; transition: opacity var(--duur-scherm) var(--ease-uit);
 }
+@media (max-width: 22.5rem) { .rondkijker__hint { left: var(--s-4); translate: none; max-width: calc(100% - 3 * var(--s-4) - 48px); } } /* naast de zoomknoppen, anders past de zin niet */
 .rondkijker[data-gebruikt] .rondkijker__hint, .rondkijker[data-staat] .rondkijker__hint { opacity: 0; }
+
+/* Gouden stippen met een verhaal (js/modules/stippen.js, data/stippen.json). Om elke stip zit een donkergroene rand, want
+   de muren van De Kluis zijn zelf bijna goud. Een stip die in beeld komt, golft twee keer; wat je al las, is rustig. */
+.rondkijker__stippen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity var(--duur-scherm) var(--ease-uit); }
+.rondkijker[data-staat] .rondkijker__stippen { opacity: 0; }
+.stip {
+  position: absolute; left: -22px; top: -22px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
+  background: none; color: var(--c-creme); font: 700 1rem/1 var(--f-tekst); cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: opacity var(--duur), visibility var(--duur);
+}
+.stip.is-weg { opacity: 0; visibility: hidden; }
+.stip > * { grid-area: 1 / 1; }
+.stip::before, .stip::after { content: ""; grid-area: 1 / 1; border-radius: 50%; }
+.stip::before {
+  width: 28px; height: 28px; background: radial-gradient(circle, var(--c-goud) 7.5px, var(--c-bosgroen) 8.5px);
+  box-shadow: 0 0 0 2px var(--c-goud), 0 2px 10px rgb(0 0 0 / 0.45); transition: transform var(--duur-scherm) var(--ease-uit), background-color var(--duur);
+}
+.stip::after { width: 28px; height: 28px; border: 2px solid var(--c-goud); opacity: 0; }
+.stip.is-gezien::before { background: radial-gradient(circle, var(--c-goud) 4px, var(--c-bosgroen) 5px); }
+.stip--vraag::before, .stip--vraag.is-gezien::before { background: var(--c-bosgroen); box-shadow: 0 0 0 1.5px var(--c-creme), 0 2px 10px rgb(0 0 0 / 0.45); }
+.stip--vraag > span { z-index: 1; }
+/* Open: alleen nog een ring, zodat je ziet waar het over gaat */
+.stip.is-open::before { background: none; transform: scale(1.7); box-shadow: 0 0 0 1.5px var(--c-goud), 0 0 0 2.5px var(--c-bosgroen); }
+.stip.is-open > span[aria-hidden] { opacity: 0; }
+.stip__naam {
+  position: absolute; bottom: 100%; left: 50%; translate: -50% 0; padding: 0.4rem 0.7rem; white-space: nowrap; font: 600 0.9375rem/1.2 var(--f-tekst);
+  background: rgb(17 39 27 / 0.94); border-radius: var(--r-label); opacity: 0; pointer-events: none; transition: opacity var(--duur);
+}
+.stip[data-rand="links"] .stip__naam { left: 4px; translate: none; }
+.stip[data-rand="rechts"] .stip__naam { left: auto; right: 4px; translate: none; }
+.stip:focus-visible .stip__naam { opacity: 1; }
+.stip.is-open .stip__naam { opacity: 0; }
+
+/* Dezelfde stippen op de foto op de pagina. --b = de breedte van de hele foto (16:9), ook als het kader er een stuk afsnijdt. */
+.rondkijken__stippen { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.rondkijken__stippen .stip { --b: max(100cqw, 177.78cqh); left: calc(50% + var(--x) * var(--b) / 2); top: calc(50% - var(--y) * var(--b) / 2); translate: -50% -50%; touch-action: auto; } /* je kunt erlangs scrollen */
+
+/* Het verhaal bij een stip: een bordje van papier, zoals naast een schilderij. Zolang het open is, zijn de andere knoppen weg. */
+.rondkijker__kaart {
+  position: absolute; left: max(var(--s-4), env(safe-area-inset-left)); bottom: var(--rand); width: min(24rem, calc(100% - 2 * var(--s-4))); max-height: calc(100% - 6rem - var(--rand)); overflow: auto;
+  padding: var(--s-5) var(--s-5) var(--s-4); background: var(--c-papier); color: var(--c-inkt); border-top: 4px solid var(--c-goud); border-radius: var(--r-label); box-shadow: 0 10px 34px rgb(0 0 0 / 0.4);
+}
+.rondkijker__kaart:focus { outline: none; }
+.rondkijker__kaart h3 { padding-right: 3rem; color: var(--c-olijf); font-size: 1.75rem; }
+.rondkijker__kaart p a { color: var(--c-bosgroen); }
+.rondkijker__kaartfoto img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 86%; border-radius: var(--r-label); }
+.rondkijker__kaartdicht { position: absolute; right: 0; top: 0; background: none; color: var(--c-inkt); }
+.rondkijker__kaartvoet { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-4); }
+.rondkijker__kaartvoet p { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rondkijker[data-kaart] :is(.rondkijker__standen, .rondkijker__hint) { display: none; }
+@media (max-width: 48rem) {
+  .rondkijker__kaart { width: auto; right: max(var(--s-4), env(safe-area-inset-right)); padding: var(--s-4); }
+  .rondkijker[data-kaart] .rondkijker__zoom { display: none; }
+}
 
 /* Op een smalle telefoon staan de plekken over de hele breedte en de zoomknoppen erboven */
 .rondkijker__standen { position: absolute; left: 50%; bottom: var(--rand); translate: -50% 0; display: flex; width: max-content; max-width: calc(100% - 2 * var(--s-4)); }
@@ -461,14 +516,21 @@ textarea.aanvraag__wensen { min-height: 4.75rem; overflow-y: auto; }
 @media (hover: hover) {
   .rondkijken__start:hover .rondkijken__knop { background: var(--c-creme); border-color: var(--c-creme); }
   .schermknop:not([aria-disabled="true"]):hover, .rondkijker__standen button:not([aria-pressed="true"]):hover { background: var(--c-creme); color: var(--c-bosgroen); }
+  .rondkijker__kaartdicht:hover { background: var(--c-paneel) !important; }
+  .stip:not(.is-open):hover::before { transform: scale(1.15); }
+  .stip:not(.is-open):hover .stip__naam { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .stip:not(.is-weg, .is-gezien)::after { animation: stip-golf 1.8s var(--ease-uit) 300ms 2; }
   .rondkijker[open]::backdrop { animation: vaag-in var(--duur-scherm) var(--ease-uit); }
   .rondkijker[open] > :not(.rondkijker__foto, .rondkijker__beeld, .rondkijker__laden) { animation: vaag-in var(--duur-scherm) var(--ease-uit) 200ms both; }
+  .rondkijker[open] > .rondkijker__kaart:not([hidden]) { animation: kaart-in var(--duur-scherm) var(--ease-uit); }
   .rondkijker.is-sluiten::backdrop { opacity: 0; transition: opacity 240ms var(--ease-in); }
   .rondkijker.is-sluiten > :not(.rondkijker__foto) { opacity: 0; transition: opacity 120ms ease; animation: none; }
 }
 @keyframes vaag-in { from { opacity: 0; } }
+@keyframes stip-golf { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.1); } }
+@keyframes kaart-in { from { opacity: 0; translate: 0 12px; } }
 
 /* ---------------------------------------------- Foto's groter bekijken (js/modules/fotos.js)
    De bladen staan naast elkaar in een strook die per foto vastklikt; vegen gaat dus vanzelf. */
@@ -497,7 +559,7 @@ li > .fotolink { height: 100%; }
   .fotos.is-sluiten::backdrop { opacity: 0; transition: opacity 260ms var(--ease-in); }
   .fotos.is-sluiten > :not(.fotos__strook) { opacity: 0; transition: opacity 120ms ease; animation: none; }
 }
-@media print { .rondkijken__knop { display: none; } }
+@media print { .rondkijken__knop, .js .alleen-js.rondkijken__stippen, .js .alleen-js[data-stiptekst] { display: none !important; } }
 /* Telefoon: twintig verenigingen als doorlopende tekst in plaats van twintig regels */
 @media (max-width: 40rem) {
   .verenigingen { columns: auto; line-height: 1.7; }
@@ -509,3 +571,48 @@ li > .fotolink { height: 100%; }
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .raster-2, .raster-7-5, .raster-5-7, .arr, .kluis__raster, .bm-volgende__raster, .fridge-intro__raster, .fridge-aanbod__raster, .fridgeblok__raster { column-gap: var(--s-6); }
 }
+
+/* Kerkraadse zinnen op bierviltjes, op een houten bar (src/templates/kerkraads.mjs) */
+.kerkraads .lead { margin-top: var(--s-4); }
+.kerkraads__bar {
+  margin-block: var(--s-6);
+  background: repeating-linear-gradient(0.6deg, rgb(255 220 170 / 0.035) 0 2px, transparent 2px 7px, rgb(0 0 0 / 0.16) 7px 8px, transparent 8px 13px), linear-gradient(#3c2a1d, #2d1f15);
+  box-shadow: inset 0 2px 0 rgb(255 230 190 / 0.1), inset 0 1.2rem 1.6rem -1.2rem rgb(0 0 0 / 0.8), inset 0 -1.2rem 1.6rem -1.2rem rgb(0 0 0 / 0.8);
+}
+.viltjes { display: flex; justify-content: safe center; gap: clamp(0.9rem, 1.4vw, 1.4rem); padding: 2.2rem var(--goot) 2.5rem; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--goot); scrollbar-width: thin; scrollbar-color: var(--c-goud) transparent; }
+@media (pointer: coarse) { .viltjes { scrollbar-width: none; } }
+.viltje {
+  position: relative; flex: 0 0 14.25rem; aspect-ratio: 1; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; padding: 1.5rem 1.35rem 0.7rem; overflow: hidden;
+  background: #efe5cf; color: #17382a; text-align: center; border-radius: 1.15rem; rotate: var(--scheef, -3deg); scroll-snap-align: center; box-shadow: 0 2px 0 #c9bb9c, 0 0.7rem 1.3rem rgb(0 0 0 / 0.55);
+}
+.viltje::before { content: ""; position: absolute; inset: 0.5rem; border: 2px solid currentColor; border-radius: 0.8rem; opacity: 0.45; pointer-events: none; }
+.viltje:nth-child(5n + 2) { --scheef: 2.2deg; }
+.viltje:nth-child(5n + 3) { --scheef: -1.2deg; }
+.viltje:nth-child(5n + 4) { --scheef: 3.4deg; }
+.viltje:nth-child(5n + 5) { --scheef: -2.4deg; }
+.viltje:nth-child(5n + 3)::after { content: ""; position: absolute; left: -2.6rem; bottom: -3.2rem; width: 9.5rem; aspect-ratio: 1; border: 6px solid rgb(116 78 28 / 0.17); border-radius: 50%; pointer-events: none; } /* hier stond net een glas */
+.viltje__zin { align-self: center; font-family: var(--f-display); font-size: 1.95rem; line-height: 1; text-wrap: balance; }
+.viltje__betekenis { font-size: var(--fs-sm); line-height: 1.35; color: #30312c; text-wrap: balance; }
+/* Op een laptop iets kleiner, zodat ze alle vijf naast elkaar passen */
+@media (min-width: 64rem) { .viltje { flex-shrink: 1; min-width: 12.75rem; } }
+@media (min-width: 64rem) and (max-width: 82rem) { .viltje { padding: 1.15rem 1.3rem 0.6rem; } .viltje__zin { font-size: 1.75rem; } }
+.viltje__stuur { position: relative; min-height: 44px; padding: 0 0.8rem; background: none; border: 0; color: inherit; font-size: var(--fs-sm); font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.viltje__stuur:focus-visible { outline-color: var(--c-focus-licht); outline-offset: -6px; }
+@media print {
+  .kerkraads__bar { background: none; box-shadow: none; }
+  .viltjes { flex-wrap: wrap; justify-content: start; overflow: visible; padding-block: 0; }
+  .viltje { flex-basis: 11.5rem; aspect-ratio: auto; padding-bottom: 1.35rem; box-shadow: none; rotate: none; break-inside: avoid; }
+  .viltje:nth-child(5n + 3)::after { content: none; }
+  .js .viltje__stuur { display: none !important; }
+}
+
+/* Zoekveld met een knop ernaast */
+.zoekrij { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); align-items: end; max-width: 27rem; }
+.js .alleen-js.zoekrij { display: grid !important; }
+@media (min-width: 48rem) {
+  .raster-7-5--om { grid-template-columns: 1fr 1fr; }
+  .raster-7-5--om > :last-child { order: -1; }
+}
+
+/* Pagina niet gevonden */
+.verdwaald q { display: block; quotes: none; font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.05; color: var(--c-oker-tekst); }

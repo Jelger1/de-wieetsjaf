@@ -43,6 +43,8 @@ test('pixel laadt pas na toestemming, zonder automatische metingen, en zet meetp
   expect(begin.slice(0, 3)).toEqual([['set', 'autoConfig', false, '123'], ['init', '123'], ['track', 'PageView']]);
   expect(begin).toContainEqual(['track', 'ViewContent', { content_name: 'menukaart', content_category: 'kaart' }]);
   expect(cdn).toBe(1);
+  // Een sprong binnen de pagina, zoals naar Lunch op de menukaart, telt Meta niet als een nieuw bezoek
+  expect(await page.evaluate(() => window.fbq.disablePushState)).toBe(true);
 
   await page.getByRole('link', { name: 'Bel ons' }).click();
   await page.getByRole('link', { name: 'Reserveer', exact: true }).click();

@@ -248,7 +248,8 @@ De formulieren op `/de-kluis/#aanvragen`, `/de-zaal/#aanvragen` en `/groepen/#aa
 | `kluis_interesse` | Klik op ‘Vraag De Kluis aan’ |
 | `aanvraag_verstuurd`, `aanvraag_terugval` | Aanvraag (De Kluis, de zaal of een groep) is verstuurd, met soort en aantal / versturen lukte niet, de gast kreeg de mailknop |
 | `video_start` | Een video is gestart |
-| `rondkijken_start`, `rondkijken_stand` | Een 360°-foto is geopend (`plek`), of er is een andere plek gekozen (`stand`) |
+| `rondkijken_start`, `rondkijken_stand`, `rondkijken_stip` | Een 360°-foto is geopend (`plek`), er is een andere plek gekozen (`stand`), of er is een verhaal gelezen (`stip`) |
+| `prins_gezocht`, `doorgestuurd` | Gezocht op de prinsenmuur (`uitkomst`; de zoekvraag zelf wordt niet bewaard) / op 'Stuur door' getikt (`wat`) |
 | `arrangement_interesse` | Klik naar een arrangement, High Wine of Beermonday |
 
 **Let op:** een klik op reserveren is géén reservering. Een afgeronde reservering komt alleen binnen als de gast in de widget op de site reserveert, niet via de losse Guestplan-pagina (bijvoorbeeld als het venster niet opende) of telefonisch.
@@ -297,7 +298,7 @@ De pixel is ‘Pixel van De Wieetsjaf’ (ID 201717983500126) uit het advertenti
 
 | Gebeurtenis bij Meta | Wanneer |
 |---|---|
-| PageView | Elke pagina |
+| PageView | Elke pagina, één keer. Een sprong binnen de pagina (Lunch, Diner) telt niet mee: `fbq.disablePushState` in `js/meta-pixel.js` |
 | ViewContent (menukaart, bierkaart) | Menukaart- of bierkaartpagina |
 | Contact (bellen, mailen) | Klik op telefoonnummer of e-mailadres |
 | FindLocation | Klik op de routelink |
@@ -323,6 +324,8 @@ Sturen in advertenties: kies als conversie **Schedule** (echte reserveringen). K
 - na een klik op Reserveren ReserveerKlik en ReserveringGeopend (sinds 17-12-2026 heet de klik InitiateCheckout);
 - na intrekken is de cookie weg en stopt de pixel;
 - geen meldingen van de beveiligingsheader (CSP).
+
+Opnieuw gemeten op 26-12-2026, op dezelfde manier: het geboortejaar of de naam die iemand bij de stadsprinsen intypt, gaat niet naar Meta, want het komt nergens in het adres te staan (`js/modules/prinsen.js`).
 
 Vaste test: `tests/e2e/meta-pixel.spec.mjs` (ook met een nagebootst Guestplan-event voor een afgeronde reservering).
 

@@ -1,0 +1,13 @@
+{
+  "_uitleg": "Kerkraadse zinnen op de viltjes (Over ons) en op de pagina 'niet gevonden'. 'live': false = alleen in een proefbouw, nooit online. Neem zinnen letter voor letter over uit het woordenboek en verzin er geen bij. Inspreken komt later (gebruiker, 26-12-2026). Bron: zie 'bron', gelezen op 25-12-2026; het woordenboek mag vrij gebruikt worden.",
+  "live": false,
+  "bron": { "naam": "het Kerkraads woordenboek", "url": "https://dieksiejoneer-kirchroa.nl/" },
+  "zinnen": [
+    { "li": "Jees doe mit?", "nl": "Ga je mee?" },
+    { "li": "Zets diech, of wils te nog jet wase?", "nl": "Ga zitten, of wil je nog iets groeien?" },
+    { "li": "Los ’t diech sjmaache!", "nl": "Smakelijk eten!" },
+    { "li": "Hoeëg here losse jeer óp ziech wade", "nl": "Het chicste bezoek komt altijd te laat" },
+    { "li": "Dat woar inne jemuutlieje oavend", "nl": "Dat was een gezellige avond" }
+  ],
+  "verdwaald": { "li": "Ing kats vingt ziech ummer heem", "nl": "Een kat vindt altijd de weg naar huis" }
+}

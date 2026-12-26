@@ -189,6 +189,8 @@
 .paneel__titel--links { left: clamp(1.25rem, 3vw, 2.5rem); transform: translate(0, -55%); }
 
 /* --------------------------------------------- Okerkader (allergenen, extra’s) */
+/* Alleen in de proefversie: wat hier nog moet komen (src/lib/proef.mjs). Staat nooit in een bouw met --productie. */
+.proefnotitie { padding: 0.6rem 0.8rem; border: 1.5px dashed currentColor; border-radius: var(--r-label); font-size: var(--fs-sm); line-height: 1.45; }
 .kader { border: 2px solid var(--c-goud); border-radius: var(--r-kader); padding: var(--s-5) clamp(1.25rem, 3vw, 2rem); }
 .kader__kop { font-family: var(--f-tekst); font-weight: 700; font-size: var(--fs-h4); color: var(--c-oker-tekst); margin-bottom: var(--s-2); }
 .donker .kader__kop { color: var(--c-goud); }

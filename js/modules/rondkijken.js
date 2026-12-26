@@ -9,12 +9,13 @@
 // richting en zelfde beeldhoek). Bij het sluiten krimpt hij terug naar zijn plek.
 //
 // Bediening: slepen, tikken op een plek (draait ernaartoe), knijpen, scrollen of de knoppen om te zoomen,
-// pijltjestoetsen en +/-. Escape of het kruisje sluit de kijker.
+// pijltjestoetsen en +/-. Escape of het kruisje sluit de kijker. Gouden stippen met een verhaal: js/modules/stippen.js.
 import { meet } from './meten.js';
+import { maakStippen } from './stippen.js';
 import { groei, terugSluit } from '../lib/groei.js';
+import { RAD, camera, kortsteDraai, mik } from '../lib/kijkhoek.js';
 
 const KANTEN = ['rechts', 'links', 'boven', 'onder', 'voor', 'achter']; // volgorde van WebGL: +X -X +Y -Y +Z -Z
-const RAD = Math.PI / 180;
 const ONDERGRENS = -72 * RAD; // daaronder staat in elke foto het statief met het logo van de maker
 const BOVENGRENS = 88 * RAD;
 const ZOOM_MIN = 0.8;
@@ -25,8 +26,11 @@ const rustig = matchMedia('(prefers-reduced-motion: reduce)');
 const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 const zacht = (t) => 1 - (1 - t) ** 3;
 
+/** Zonder kijker opent de link de gewone foto; daar valt niets op te tikken. */
+const zonderStippen = () => { for (const weg of document.querySelectorAll('.rondkijken__stippen, [data-stiptekst]')) weg.remove(); };
+
 for (const link of document.querySelectorAll('a[data-rondkijken]')) {
-  if (!sjabloon || !('WebGL2RenderingContext' in window) || !window.HTMLDialogElement?.prototype.showModal) break;
+  if (!sjabloon || !('WebGL2RenderingContext' in window) || !window.HTMLDialogElement?.prototype.showModal) { zonderStippen(); break; }
   link.setAttribute('role', 'button');
   link.setAttribute('aria-haspopup', 'dialog');
   link.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); link.click(); } });
@@ -35,7 +39,9 @@ for (const link of document.querySelectorAll('a[data-rondkijken]')) {
     // link.href is al een volledig adres, ook als de site in een submap staat
     const map = new URL('../360', link.href).href;
     link.focus({ preventScroll: true }); // Safari doet dit niet bij een klik; zo komt de focus na het sluiten weer hier terug
-    if (openKijker({ ...JSON.parse(link.dataset.rondkijken), map, foto: link.querySelector('img') })) e.preventDefault();
+    const { stip } = e.target.closest('[data-stip]')?.dataset ?? {};
+    if (openKijker({ ...JSON.parse(link.dataset.rondkijken), map, stip, foto: link.querySelector('img') })) e.preventDefault();
+    else zonderStippen(); // WebGL staat uit of is vastgelopen
   });
 }
 
@@ -127,8 +133,8 @@ function maakDoek(canvas, maat, kleineMaat) {
   };
 }
 
-/** Opent de kijker. Geeft false terug als het niet kan; dan opent de link gewoon de foto. */
-function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }) {
+/** Opent de kijker, met stip meteen bij het verhaal van die stip. Geeft false terug als het niet kan; dan opent de link gewoon de foto. */
+function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto, stip }) {
   const kijker = sjabloon.content.firstElementChild.cloneNode(true);
   const vak = kijker.querySelector('[data-deel="beeld"]');
   const groot = kijker.querySelector('[data-deel="foto"]'); // dezelfde foto over het hele scherm
@@ -150,7 +156,7 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
     vak.replaceChildren(canvas);
     return true;
   };
-  const herstel = () => { if (klok.signal.aborted) return; if (zetDoek()) { meetScherm(); toonStand(stand, true); } else kijker.close(); };
+  const herstel = () => { if (klok.signal.aborted) return; if (zetDoek()) { meetScherm(); toonStand(stand, { zelfdeHoek: true }); } else kijker.close(); };
   if (!zetDoek()) return false;
 
   // --- Kijkrichting -----------------------------------------------------------------------------
@@ -158,18 +164,19 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
   let breed = 1, hoog = 1;                    // doek in css-pixels
   let vaartX = 0, vaartY = 0, reis = null;    // uitrollen na het slepen, of een beweging naar een doel
   let stand = 0;
+  let bedekt = 0;                             // zoveel css-pixels onderaan zitten achter het kaartje van een stip
 
   /** Brandpuntsafstand in css-pixels: ongeveer 95 graden beeld in de breedte, op een staande telefoon 88 in de hoogte. */
-  const brandpunt = () => zoom * Math.max(breed / 2 / Math.tan(47.5 * RAD), hoog / 2 / Math.tan(44 * RAD));
+  const brandpunt = (z = zoom) => z * Math.max(breed / 2 / Math.tan(47.5 * RAD), hoog / 2 / Math.tan(44 * RAD));
+  const klemHoogte = (h, z = zoom, achterKaart = bedekt) => {
+    const f = brandpunt(z), onder = Math.atan((hoog / 2 - achterKaart) / f), boven = Math.atan(hoog / 2 / f);
+    return klem(h, Math.min(ONDERGRENS + onder, 0), Math.max(BOVENGRENS - boven, 0));
+  };
   const begrens = () => {
     zoom = klem(zoom, ZOOM_MIN, ZOOM_MAX);
-    const half = Math.atan(hoog / 2 / brandpunt());
-    hoogte = klem(hoogte, Math.min(ONDERGRENS + half, 0), Math.max(BOVENGRENS - half, 0));
+    hoogte = klemHoogte(hoogte);
   };
-  const matrix = () => {
-    const [sd, cd, sh, ch] = [Math.sin(draai), Math.cos(draai), Math.sin(hoogte), Math.cos(hoogte)];
-    return [cd, 0, -sd, -sd * sh, ch, -cd * sh, sd * ch, sh, cd * ch]; // kolommen: rechts, omhoog, vooruit
-  };
+  const matrix = () => camera(draai, hoogte);
   const straal = (m, x, y) => [0, 1, 2].map((i) => m[i] * x + m[i + 3] * y + m[i + 6]);
 
   // --- Beelden laden ----------------------------------------------------------------------------
@@ -221,17 +228,21 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
   const beginBeeld = () => {
     const doel = draai, ver = klem((Math.max(breed, hoog * 16 / 9) / 2 / Math.tan(47.5 * RAD)) / brandpunt(), ZOOM_MIN, ZOOM_MAX);
     zoom = ver;
+    if (stip) return; // je tikte op een stip: van hieruit gaat het beeld meteen daarheen
     reis = { naar: [doel, hoogte, 1], duur: 2200, stap: (t) => {
       const u = klem((t - 0.12) / 0.88, 0, 1);
       return [doel + 9 * RAD * Math.sin(Math.PI * u) ** 2, standen[stand].hoogte * RAD, ver + (1 - ver) * zacht(Math.min(1, u * 1.6))];
     } };
   };
 
-  async function toonStand(i, zelfdeHoek = false, eerste = false) {
+  /** naar: geeft de kijkrichting [draai, hoogte, zoom] als je op een bepaalde plek wilt uitkomen; anders de gewone beginstand. */
+  let mikken = null;
+  async function toonStand(i, { zelfdeHoek = false, eerste = false, naar = null } = {}) {
     ronde?.abort();
     ronde = new AbortController();
     const mijn = ronde;
     stand = i;
+    mikken = naar;
     klaarVoor = -1;
     bezig = new Set();
     reis = null; vaartX = 0; vaartY = 0;
@@ -248,7 +259,7 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
       sinds = [];
       klaarVoor = i;
       if (!zelfdeHoek) {
-        [draai, hoogte, zoom] = [standen[i].draai * RAD, standen[i].hoogte * RAD, 1];
+        [draai, hoogte, zoom, bedekt = 0] = mikken ? mikken() : [standen[i].draai * RAD, standen[i].hoogte * RAD, 1];
         begrens();
         if (eerste) {
           if (await gegroeid && !mijn.signal.aborted) beginBeeld(); // eerst is de foto op zijn plek, dan komt het 360°-beeld eroverheen
@@ -276,7 +287,7 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
     let door = false;
     if (reis) {
       const t = klem((nu - (reis.begin ??= nu)) / reis.duur, 0, 1);
-      [draai, hoogte, zoom] = reis.stap(t);
+      [draai, hoogte, zoom, bedekt = 0] = reis.stap(t);
       if (t < 1) door = true; else reis = null;
     } else if (!vingers.size && Math.hypot(vaartX, vaartY) > 0.00002) {
       draai += vaartX * dt; hoogte += vaartY * dt;
@@ -289,16 +300,17 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
       klaar[k] = sinds[k] === undefined ? 0 : klem((nu - sinds[k]) / 300, 0, 1);
       if (sinds[k] !== undefined && sinds[k] !== Infinity && klaar[k] < 1) door = true;
     }
-    const f = brandpunt();
-    doek.teken(matrix(), breed / 2 / f, hoog / 2 / f, klaar);
+    const f = brandpunt(), m = matrix();
+    doek.teken(m, breed / 2 / f, hoog / 2 / f, klaar);
+    stippen?.teken(m, f, breed, hoog);
     kijker.dataset.kijkt = `${Math.round(((draai / RAD) % 360 + 360) % 360)},${Math.round(hoogte / RAD)}`;
     laadScherp();
     vorige = door ? nu : 0;
     if (door) vraagBeeld();
   }
-  const gaNaar = (d, h, z, duur = 450) => {
+  const gaNaar = (d, h, z, duur = 450, achterKaart = bedekt) => {
     vaartX = 0; vaartY = 0;
-    const van = [draai, hoogte, zoom], naar = [d, h, klem(z, ZOOM_MIN, ZOOM_MAX)];
+    const van = [draai, hoogte, zoom, bedekt], naar = [d, h, klem(z, ZOOM_MIN, ZOOM_MAX), achterKaart];
     reis = { naar, duur: rustig.matches ? 1 : duur, stap: (t) => van.map((v, i) => v + (naar[i] - v) * zacht(t)) };
     vraagBeeld();
   };
@@ -317,15 +329,16 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
   const midden = () => { const v = [...vingers.values()]; return [v.reduce((s, p) => s + p.x, 0) / v.length, v.reduce((s, p) => s + p.y, 0) / v.length]; };
   const afstand = () => { const [a, b] = [...vingers.values()]; return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
 
-  bij(vak, 'pointerdown', (e) => {
+  const neer = (e) => {
     if (e.button !== 0) return;
-    vak.setPointerCapture(e.pointerId);
+    vak.setPointerCapture(e.pointerId); // ook als je op een stip begint: dan kun je vanaf daar gewoon slepen
     vingers.set(e.pointerId, { x: e.clientX, y: e.clientY, tijd: e.timeStamp });
-    begin = vingers.size === 1 ? { x: e.clientX, y: e.clientY, tijd: e.timeStamp } : null;
+    begin = vingers.size === 1 ? { x: e.clientX, y: e.clientY, tijd: e.timeStamp, stip: e.target.closest('.stip') } : null;
     spreiding = afstand();
     reis = null; vaartX = 0; vaartY = 0;
     kijker.dataset.sleept = '';
-  });
+  };
+  bij(vak, 'pointerdown', neer);
   bij(vak, 'pointermove', (e) => {
     const p = vingers.get(e.pointerId);
     if (!p) return;
@@ -355,13 +368,14 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
     spreiding = afstand();
     if (vingers.size) return;
     delete kijker.dataset.sleept;
-    if (e.type === 'pointerup' && begin && e.timeStamp - begin.tijd < 400) {
+    if (e.type === 'pointerup' && begin && (begin.stip || e.timeStamp - begin.tijd < 400)) { // een stip is een knop: die mag je ook langer indrukken
+      gebruikt();
+      if (begin.stip) { stippen.open(begin.stip); return; }
+      if (stippen?.dicht()) return; // tik naast het kaartje: alleen het kaartje gaat dicht
       // Tik zonder slepen: draai naar die plek (ook voor wie niet kan slepen)
       const r = vak.getBoundingClientRect(), f = brandpunt();
       const [x, y, z] = straal(matrix(), (e.clientX - r.left - breed / 2) / f, (hoog / 2 - (e.clientY - r.top)) / f);
-      const verschil = Math.atan2(x, z) - draai;
-      gebruikt();
-      gaNaar(draai + Math.atan2(Math.sin(verschil), Math.cos(verschil)), Math.atan2(y, Math.hypot(x, z)), zoom, 500);
+      gaNaar(kortsteDraai(draai, Math.atan2(x, z)), Math.atan2(y, Math.hypot(x, z)), zoom, 500);
       return;
     }
     if (rustig.matches || e.type !== 'pointerup' || e.timeStamp - p.tijd > 60) { vaartX = 0; vaartY = 0; }
@@ -369,14 +383,46 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
   };
   bij(vak, 'pointerup', los);
   bij(vak, 'pointercancel', los);
-  bij(vak, 'wheel', (e) => {
+  const wiel = (e) => {
     e.preventDefault();
     gebruikt();
     reis = null;
     zoom *= Math.exp(-klem(e.deltaY * (e.deltaMode ? 30 : 1), -120, 120) * (e.ctrlKey ? 0.01 : 0.0018));
     begrens();
     vraagBeeld();
-  }, { passive: false });
+  };
+  bij(vak, 'wheel', wiel, { passive: false });
+
+  // --- Gouden stippen ---------------------------------------------------------------------------
+  /** Draait en zoomt naar een stip, zo dat je hem midden in het stuk beeld ziet dat het kaartje vrijlaat. */
+  const opStip = ([d, h, z], kaart) => {
+    const v = vak.getBoundingClientRect(), k = kaart.getBoundingClientRect();
+    const onderin = k.width > v.width * 0.6;
+    const x = onderin ? 0 : (k.right - v.left) / 2;
+    const y = onderin ? (hoog - (k.top - v.top) - 64) / 2 : 0; // 64 = de balk met de naam en het kruisje bovenin
+    const achterKaart = onderin ? v.bottom - k.top : 0;
+    const [a, b] = mik(d * RAD, h * RAD, x, y, brandpunt(z), (t) => klemHoogte(t, z, achterKaart));
+    return [kortsteDraai(draai, a), b, z, achterKaart];
+  };
+  const stippen = maakStippen(kijker, {
+    /** Brengt je naar een stip. Is hij vanaf hier niet te zien, dan ga je eerst ergens anders staan. */
+    breng(plekken, kaart) {
+      gebruikt();
+      const hier = plekken[standen[stand].id];
+      if (hier && klaarVoor !== stand) { mikken = () => opStip(hier, kaart); return; } // het beeld is nog onderweg: kijk er straks meteen heen
+      if (hier) { const [d, h, z, achterKaart] = opStip(hier, kaart); gaNaar(d, h, z, Math.min(500 + 300 * Math.abs(d - draai), 1200), achterKaart); return; }
+      const i = standen.findIndex((s) => plekken[s.id]);
+      toonStand(i, { naar: () => opStip(plekken[standen[i].id], kaart) });
+    },
+    dicht() { gaNaar(draai, hoogte, Math.min(zoom, 1), 450, 0); },
+    plek: () => standen[stand].id,
+    meet: (id) => meet('rondkijken_stip', { plek, stip: id }),
+  });
+  if (stippen) {
+    bij(stippen.laag, 'pointerdown', neer);
+    bij(stippen.laag, 'wheel', wiel, { passive: false });
+  }
+
   bij(kijker, 'keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const doel = reis?.naar ?? [draai, hoogte, zoom], stap = 20 * RAD / zoom;
@@ -390,12 +436,19 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
     gaNaar(doel[0] + wat[0], doel[1] + wat[1], doel[2] * wat[2]);
   });
   bij(kijker, 'click', (e) => {
+    const naar = e.target.closest('a[href]');
+    if (naar && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+      e.preventDefault();
+      location.replace(naar.href); // in plaats van de stap van de kijker: 'terug' brengt je dan weer op deze pagina
+      return;
+    }
     const knop = e.target.closest('button');
     if (!knop) return;
     const { actie } = knop.dataset;
+    if (stippen?.klik(knop)) return;
     if (actie === 'sluiten') sluit();
     else if (actie === 'in' || actie === 'uit') { gebruikt(); gaNaar(draai, hoogte, (reis?.naar[2] ?? zoom) * (actie === 'in' ? 1.4 : 1 / 1.4)); }
-    else if (actie === 'opnieuw') toonStand(stand);
+    else if (actie === 'opnieuw') toonStand(stand, { naar: mikken });
     else if (knop.dataset.stand && Number(knop.dataset.stand) !== stand) {
       toonStand(Number(knop.dataset.stand));
       meet('rondkijken_stand', { plek, stand: standen[stand].id });
@@ -412,7 +465,7 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
     await groei(groot, foto, { terug: true });
     kijker.close();
   }
-  bij(kijker, 'cancel', (e) => { e.preventDefault(); sluit(); });
+  bij(kijker, 'cancel', (e) => { e.preventDefault(); if (!stippen?.dicht()) sluit(); }); // Escape: eerst het kaartje dicht, dan de kijker
   bij(kijker, 'close', () => {
     klok.abort();
     ronde?.abort();
@@ -434,7 +487,7 @@ function openKijker({ plek, naam, map, maten, klein: kleineMaat, standen, foto }
   kijkt.observe(vak);
   klok.signal.addEventListener('abort', () => kijkt.disconnect());
   // De foto is alleen voor het openen en sluiten; daarna kijk je naar het 360°-beeld
-  toonStand(0, false, true).then(() => setTimeout(() => { if (!kijker.classList.contains('is-sluiten')) groot.hidden = true; }, 400));
+  toonStand(0, { eerste: true }).then(() => { if (stip && klaarVoor === 0) stippen?.openId(stip); return new Promise((k) => setTimeout(k, 400)); }).then(() => { if (!kijker.classList.contains('is-sluiten')) groot.hidden = true; });
   meet('rondkijken_start', { plek });
   return true;
 }

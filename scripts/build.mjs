@@ -13,6 +13,7 @@ import { nuInKerkrade, fmtBereik, terugkerendeData } from '../js/modules/tijden.
 import { groepNaarSite } from '../js/lib/menu-regels.js';
 import { samenvoegen, uitBestand } from '../js/lib/arrangement-regels.js';
 import { MAKER } from '../src/templates/layout.mjs';
+import { metPrinsen } from '../src/lib/proef.mjs';
 
 const args = new Set(process.argv.slice(2));
 const productie = args.has('--productie') || process.env.SITE_ENV === 'productie';
@@ -27,6 +28,9 @@ const t0 = Date.now();
 
 // ------------------------------------------------------------ Context
 const site = leesJson('data/site.json');
+// Een proefbouw laat ook zien wat nog niet live mag (src/lib/proef.mjs). Is er een adres opgegeven, dan komt de bouw online:
+// dan alleen als er ook om gevraagd is (PROEF=1, zie scripts/cloudflare-test.mjs).
+const proef = !productie && (!process.env.SITE_URL || process.env.PROEF === '1');
 const basisUrl = (process.env.SITE_URL || (productie ? site.url : 'http://localhost:4321')).replace(/\/$/, '');
 const integraties = leesJson('data/integraties.json');
 // Meta Pixel: alleen samen met de cookiemelding (het script laadt pas na toestemming, zie js/meta-pixel.js).
@@ -144,7 +148,7 @@ const css = minify(cssBron);
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
-const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, testmodus, versie, inlineScript, vooruit, metaPixel };
+const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, proef, testmodus, versie, inlineScript, vooruit, metaPixel };
 
 // ------------------------------------------------------------- Uitvoer
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -172,6 +176,8 @@ schrijf('inhoud-status.json', JSON.stringify(inhoud
   : { bron: 'bestand', vingerafdruk: null, gebouwd: new Date().toISOString(), items: {} }));
 kopieerMap('assets/brand', 'assets/brand');
 if (fs.existsSync(path.join(root, 'assets/og'))) kopieerMap('assets/og', 'assets/og');
+// Staat de prinsenmuur uit (data/prinsen.json), dan zijn de portretten ook niet meer via hun eigen adres te openen
+if (!metPrinsen(ctx)) for (const p of ['assets/images/prinsen', 'assets/og/og-prinsen.jpg']) fs.rmSync(path.join(DIST, p), { recursive: true, force: true });
 // Downloads. Een papieren kaart die niet (meer) op /menukaart/ staat, is ook via zijn oude adres niet te openen: daar
 // kunnen prijzen of allergenen op staan die niet kloppen. Dat adres gaat naar de menukaart (zie de redirects hieronder).
 const oudePdfs = [];

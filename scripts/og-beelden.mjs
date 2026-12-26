@@ -1,4 +1,5 @@
 // Maakt de deelafbeeldingen (Open Graph, 1200 × 630) in de huisstijl: node scripts/og-beelden.mjs
+// Eén tegelijk kan ook: node scripts/og-beelden.mjs og-prinsen.jpg
 // Vereist: npm run images (voor de foto's) en Playwright (Chromium).
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -16,11 +17,13 @@ const BEELDEN = [
   { uit: 'og-gondel.jpg', foto: 'assets/images/gondel-proost-1200.webp', kop: 'Borrelen of dineren in een gondel', sub: 'Al vanaf 2 personen' },
   { uit: 'og-bierkaart.jpg', foto: 'assets/images/sanctus-tap-800.webp', kop: 'Bierkaart', sub: '200+ speciaalbieren · Sanctus van de tap' },
   { uit: 'og-menukaart.jpg', foto: 'assets/images/gerechten-tafel-600.webp', kop: 'Menukaart', sub: 'Lunch · Diner · Borrel' },
+  { uit: 'og-prinsen.jpg', foto: 'assets/images/prinsenmuur-700.webp', kop: 'Wie was prins in jouw geboortejaar?', sub: 'Stadsprinsen van Kerkrade' },
 ];
+const alleen = process.argv.slice(2);
 
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-for (const o of BEELDEN) {
+for (const o of BEELDEN.filter(({ uit }) => !alleen.length || alleen.includes(uit))) {
   await p.setContent(`<!doctype html><html><head><style>
     @font-face{font-family:B;src:url(data:font/woff2;base64,${bebas})}
     @font-face{font-family:H;src:url(data:font/woff2;base64,${hanken});font-weight:300 700}
