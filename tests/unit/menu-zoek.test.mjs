@@ -20,7 +20,7 @@ test('zoeken: woorden die gasten gebruiken maar die niet op de kaart staan', () 
   assert.ok(p('visgerecht', 'Focaccia gerookte zalm'));
   assert.ok(p('ijs', 'roomijs van speculaas'));
   assert.ok(p('borrelplank', 'Charcuterieplankje'));
-  assert.ok(p('borrelplank', 'Gemengde bittergarnituur'));
+  assert.ok(p('borrelplank', 'Gemengd bittergarnituur'));
 });
 
 test('zoeken: korte woorden passen alleen aan het begin van een woord', () => {

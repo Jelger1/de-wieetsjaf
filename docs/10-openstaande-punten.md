@@ -97,7 +97,7 @@ Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
 
 | # | Wat | Wie |
 |---|---|---|
-| 55 | **Teksten in het beheer** die beter kunnen (voorstel ligt klaar, alleen met akkoord aanpassen): ‘Al gereserveerd?’ bij de gondel (eerst boeken, dan pas annuleren), ‘vol is vol’ weg bij de uitverkochte ontbijten, spelling op de menukaart (Margherita, Rodewijnsaus, Crémeux), de brouwerij van Beermonday 4 januari | Opdrachtgever |
+| 55 | ~~**Teksten in het beheer**~~ ✔ met akkoord aangepast op 26-12-2026: ‘Al gereserveerd?’ bij de gondel (eerst boeken, dan pas annuleren), ‘vol is vol’ weg bij de twee uitverkochte ontbijten, spelling op de menukaart (Margherita, Gemengd bittergarnituur, Rodewijnsaus, Crémeux). **Nog open:** de brouwerij van Beermonday 4 januari (vraag 12 aan Micha) | Micha |
 | 56 | **Wildmenu** (tot en met 30 december): wat kost het per persoon, en bestel je het gewoon aan tafel? Er staat nu geen prijs bij | Micha |
 | 57 | **Keukentijden:** desserts staan tot 21.00 uur op de kaart en de keuken sluit om 20.00 uur. Klopt dat allebei? Geldt 20.00 uur ook voor eten in de gondel? | Micha |
 | 58 | **Parkeren op Contact** komt van de website van de gemeente (december 2026): eerste uur gratis, betaald van maandag tot en met zaterdag van 9.00 tot 19.00 uur. Eén keer laten nakijken, en daarna elk jaar | Micha |

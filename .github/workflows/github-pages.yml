@@ -48,9 +48,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          # Alles wat scripts/inhoud-ophalen.mjs nodig heeft (bewaakt door tests/unit/publiceren.test.mjs)
           sparse-checkout: |
             scripts
-            js/lib
+            js
             data
       - uses: actions/setup-node@v5
         with:
@@ -61,7 +62,9 @@ jobs:
           if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "0 4 * * *" ]; then
             echo "nodig=true" >> "$GITHUB_OUTPUT"
           else
-            node scripts/inhoud-ophalen.mjs --vergelijk "$SITE_URL" || echo "nodig=false" >> "$GITHUB_OUTPUT"
+            # Beheer even niet bereikbaar? Dan volgt de volgende ronde. Gaat er iets anders mis, dan wordt deze taak rood en stuurt
+            # GitHub een mail: een fout mag nooit stilletjes 'niets veranderd' betekenen.
+            node scripts/inhoud-ophalen.mjs --vergelijk "$SITE_URL" https://www.wieetsjaf.nl
           fi
 
   bouwen:

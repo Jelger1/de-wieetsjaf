@@ -96,7 +96,7 @@
       "tijd": "09:00",
       "datumTekst": "Zondag 24 januari 2027, aanvang 09:00 uur",
       "kort": "Samen ontbijten en bijkletsen in aanloop naar carnaval. € 15,11 p.p. (excl. drankjes).",
-      "omschrijving": "Het jaarlijkse Dameszietsong-ontbijt: samen ontbijten en bijkletsen in aanloop naar carnaval. Reserveren is verplicht en vol is vol.",
+      "omschrijving": "Het jaarlijkse Dameszietsong-ontbijt: samen ontbijten en bijkletsen in aanloop naar carnaval.",
       "prijs": "€ 15,11 p.p. (excl. drankjes)",
       "prijsWaarde": 15.11,
       "reserveren": {
@@ -117,7 +117,7 @@
       "tijd": "09:00",
       "datumTekst": "Zondag 31 januari 2027, aanvang 09:00 uur",
       "kort": "Het jaarlijkse ontbijt voor de heren, in aanloop naar carnaval. € 15,11 p.p. (excl. drankjes).",
-      "omschrijving": "Het jaarlijkse Herrezietsong-ontbijt: samen ontbijten en alvast in de stemming komen voor carnaval. Reserveren is verplicht en vol is vol.",
+      "omschrijving": "Het jaarlijkse Herrezietsong-ontbijt: samen ontbijten en alvast in de stemming komen voor carnaval.",
       "prijs": "€ 15,11 p.p. (excl. drankjes)",
       "prijsWaarde": 15.11,
       "reserveren": {
