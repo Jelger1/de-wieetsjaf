@@ -103,6 +103,18 @@ for (const rustig of [false, true]) {
   });
 }
 
+test('foto’s: wie doorbladert terwijl het scherm van maat verandert, komt toch bij de volgende foto', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/over-ons/');
+  await page.locator('[data-fotos] [data-foto]').nth(1).click();
+  const kijker = page.getByRole('dialog', { name: 'Foto’s' }), { width, height } = page.viewportSize();
+  await kijker.getByRole('button', { name: 'Volgende foto' }).click();
+  await page.setViewportSize({ width: width - 40, height });
+  await expect(kijker.locator('[data-deel="teller"]')).toHaveText(/^3 van/);
+  await page.setViewportSize({ width, height });
+  await expect(kijker.locator('[data-deel="teller"]')).toHaveText(/^3 van/);
+});
+
 test('de terugknop sluit een grote foto en houdt je op de pagina; daarna ga je gewoon een pagina terug', async ({ page }) => {
   await blokkeerExtern(page);
   const pad = () => new URL(page.url()).pathname;
