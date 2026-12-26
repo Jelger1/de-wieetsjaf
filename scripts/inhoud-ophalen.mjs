@@ -4,8 +4,9 @@
 //   node scripts/inhoud-ophalen.mjs                    ophalen naar .cache/inhoud/; bij een storing stoppen (exit 1),
 //                                                      zodat er nooit een site met een verouderde agenda online komt
 //   node scripts/inhoud-ophalen.mjs --als-het-kan      lokaal: bij een storing een melding en verder met data/*.json
-//   node scripts/inhoud-ophalen.mjs --vergelijk <url>  alleen kijken of de inhoud verschilt van wat online staat
-//                                                      (<url>/inhoud-status.json); schrijft nodig=true|false naar $GITHUB_OUTPUT
+//   node scripts/inhoud-ophalen.mjs --vergelijk <url> [<url>]  alleen kijken of de inhoud verschilt van wat online staat
+//                                                      (<url>/inhoud-status.json); schrijft nodig=true|false naar $GITHUB_OUTPUT.
+//                                                      Is het beheer even niet bereikbaar: nodig=false. Een echte fout: exit 1
 //
 // Daarna: node scripts/build.mjs --inhoud   (bouwt met deze inhoud in plaats van data/agenda.json, arrangementen.json, menukaart.json en openingstijden.json)
 import fs from 'node:fs';
@@ -17,12 +18,14 @@ import { tijdenNaarSite, TIJDEN_ID } from '../js/lib/tijden-regels.js';
 import { groepNaarSite } from '../js/lib/menu-regels.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../js/lib/beermonday-regels.js';
 import { arrNaarSite } from '../js/lib/arrangement-regels.js';
+import { moetBouwen } from './vergelijk.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UIT = path.join(ROOT, '.cache/inhoud');
 const args = process.argv.slice(2);
 const alsHetKan = args.includes('--als-het-kan');
-const vergelijkUrl = args.includes('--vergelijk') ? args[args.indexOf('--vergelijk') + 1] : null;
+const vergelijkUrls = args.includes('--vergelijk') ? args.slice(args.indexOf('--vergelijk') + 1).filter((a) => a.startsWith('http')) : [];
+const nodigIs = (nodig) => { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `nodig=${nodig}\n`); };
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/supabase.json'), 'utf8'));
 const kop = { apikey: config.publishableKey, Authorization: `Bearer ${config.publishableKey}` };
 
@@ -30,9 +33,21 @@ export const vingerafdruk = (rijen) => crypto.createHash('sha1')
   .update(rijen.map((r) => `${r.soort}/${r.id}@${r.bijgewerkt_op}`).sort().join('\n')).digest('hex').slice(0, 16);
 
 async function haal(pad) {
-  const r = await fetch(`${config.url}/rest/v1/${pad}`, { headers: kop, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status} bij ${pad.split('?')[0]}: ${(await r.text()).slice(0, 200)}`);
+  let r;
+  try {
+    r = await fetch(`${config.url}/rest/v1/${pad}`, { headers: kop, signal: AbortSignal.timeout(20_000) });
+  } catch (fout) { throw Object.assign(new Error(`niet bereikbaar (${fout.message})`), { storing: true }); }
+  if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status} bij ${pad.split('?')[0]}: ${(await r.text()).slice(0, 200)}`), { storing: r.status >= 500 || r.status === 429 });
   return r.json();
+}
+
+/** De vingerafdruk van wat online staat; '' als die er (nog) niet is, null als het adres even niet te bereiken is. */
+async function opDeSite(url) {
+  try {
+    const r = await fetch(`${url.replace(/\/$/, '')}/inhoud-status.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15_000) });
+    if (r.status === 404) return '';
+    return r.ok ? (await r.json()).vingerafdruk || '' : null;
+  } catch { return null; }
 }
 
 async function download(url, doel) {
@@ -77,15 +92,11 @@ async function hoofd() {
   const rijen = await haal('site_items?select=soort,id,data,bijgewerkt_op&op_site=eq.true&order=id');
   const afdruk = vingerafdruk(rijen);
 
-  if (vergelijkUrl) {
-    let online = null;
-    try {
-      const r = await fetch(`${vergelijkUrl.replace(/\/$/, '')}/inhoud-status.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15_000) });
-      if (r.ok) online = (await r.json()).vingerafdruk;
-    } catch { /* online nog geen status: dan bouwen */ }
-    const nodig = online !== afdruk;
-    console.log(`Inhoud ${nodig ? 'gewijzigd' : 'ongewijzigd'} (online ${online || 'onbekend'}, beheer ${afdruk})`);
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `nodig=${nodig}\n`);
+  if (vergelijkUrls.length) {
+    const online = await Promise.all(vergelijkUrls.map(opDeSite));
+    const nodig = moetBouwen(online, afdruk);
+    console.log(`Inhoud ${nodig ? 'gewijzigd' : 'ongewijzigd'} (beheer ${afdruk}; ${vergelijkUrls.map((u, i) => `${new URL(u).host} ${online[i] ?? 'onbereikbaar'}`).join(', ')})`);
+    nodigIs(nodig);
     return;
   }
 
@@ -138,7 +149,10 @@ async function hoofd() {
 try {
   await hoofd();
 } catch (fout) {
-  if (alsHetKan) {
+  if (vergelijkUrls.length && fout.storing) {
+    console.log(`Beheer: ${fout.message}. Over tien minuten opnieuw.`);
+    nodigIs(false);
+  } else if (alsHetKan) {
     console.warn(`Inhoud uit het beheer niet opgehaald (${fout.message}); de bouw gebruikt de bestanden in data/.`);
   } else {
     console.error(`Inhoud uit het beheer niet opgehaald: ${fout.message}`);
