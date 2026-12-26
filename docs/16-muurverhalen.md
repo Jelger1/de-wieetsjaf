@@ -54,6 +54,7 @@ Afgevallen: het hek van De Kluis als uitnodiging (26-12-2026, geen goed idee gev
   tabblad (`wieetsjaf-prins`), en de muur haalt het daar meteen weg. Na herladen staat dezelfde prins er weer.
 - **Doorsturen:** de link is `/prinsen/#zoek=1983`. Wie hem opent, ziet die prins, en daarna is het jaar uit het adres.
 - **Zonder JavaScript** hangt de hele muur er gewoon, met jaar en naam.
+- **Waar een lijst precies hangt,** zegt de site niet (gebruiker, 26-12-2026): verhangt de zaak er een, dan klopt de pagina nog steeds.
 
 ## Bijhouden
 
