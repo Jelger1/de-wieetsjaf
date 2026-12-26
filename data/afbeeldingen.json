@@ -12,6 +12,7 @@
     "kluis-hek":        { "bron": "./assets/originals/kluis-hek.jpg", "alt": "Het tralie-hek van De Kluis staat open, met daarachter de groen verlichte trap naar boven", "breedtes": [480, 800, 1200] },
     "interieur-zaal":   { "bron": "wieetsjaf.nl/images/Impressie-08.jpg", "alt": "Het restaurant met lange bakstenen wand, cognackleurige stoelen en hanglampen", "breedtes": [400, 800] },
     "interieur-muur":   { "bron": "wieetsjaf.nl/images/Impressie-09.jpg", "alt": "Het restaurant met een wandtekening van Kerkrade en de Abdij Rolduc", "breedtes": [400, 800] },
+    "prinsenmuur":      { "bron": "wieetsjaf.nl/images/Impressie-11-700x466.jpg", "alt": "Rijen ingelijste zwart-witportretten van stadsprinsen aan een verlichte muur, met een scherm ertussen en groene fauteuils ervoor", "breedtes": [400, 700] },
     "interieur-tafel":  { "bron": "wieetsjaf.nl/images/Impressie-10.jpg", "alt": "Lange tafel in het restaurant met de muurschildering ‘Kerkrade’", "breedtes": [400, 800] },
     "team-tap":         { "bron": "wieetsjaf.nl/images/IMG_9322.jpg", "alt": "Barman in groen schort tapt een speciaalbier", "breedtes": [300, 600] },
     "team-wijnwand":    { "bron": "wieetsjaf.nl/images/IMG_9323.jpg", "uitsnede": { "y1": 0.97 }, "alt": "Medewerker met een glas wijn voor de wijnwand met houten kisten", "breedtes": [300, 600] },

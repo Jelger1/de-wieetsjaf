@@ -27,7 +27,7 @@ ${paginakop(ctx, {
 <section class="sectie rondkijken-sectie" aria-labelledby="rondkijken-titel">
   <div class="container">
     <h2 id="rondkijken-titel">Kijk rond in De Kluis</h2>
-    ${rondkijken('kluis', { laden: 'eager', prioriteit: true, overgang: true })}
+    ${rondkijken(ctx, 'kluis', { laden: 'eager', prioriteit: true, overgang: true })}
   </div>
 </section>
 

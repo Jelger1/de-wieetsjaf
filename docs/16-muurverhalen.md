@@ -1,0 +1,94 @@
+# Verhalen aan de muur
+
+| Onderdeel | Waar | Gegevens | Stand |
+|---|---|---|---|
+| De prinsen aan de muur | `/prinsen/`, zoekveld op Over ons | `data/prinsen.json`, `assets/images/prinsen/` | **Live sinds 26-12-2026** |
+| Kerkraads op viltjes | Over ons, pagina 'niet gevonden' | `data/kerkraads.json` | Proef. Klaar om live te gaan zodra de opdrachtgever ja zegt. Inspreken komt later (26-12-2026) |
+| Gouden stippen met een verhaal | 360°-foto van De Kluis en van de fridge | `data/stippen.json` | Proef. Wacht op de antwoorden van Micha (zie 'Vragenlijst') |
+
+**Live zetten:** zet in het databestand `"live": true`. Een stip met alleen een vraag en geen tekst blijft dan nog steeds weg, en
+de gestippelde vakjes met vragen staan nooit online. Haal beantwoorde vragen (`"vraag"`) wel weg uit het bestand.
+
+**Wat nog niet live is,** staat alleen in een proefbouw: op deze computer (`npm run dev`, dan `/over-ons/#kerkraads`, `/de-kluis/`
+en `/walk-in-fridge/`), of voor op een telefoon op een eigen adres met `node scripts/cloudflare-test.mjs`
+(https://proef.wieetsjaf.pages.dev, niet vindbaar in Google; wie het adres kent, kan het wel zien). Op de echte site en op de openbare
+testadressen (GitHub Pages en wieetsjaf.pages.dev) komt het niet. Dat bewaakt `tests/unit/proef.test.mjs`. De scripts en de opmaak
+gaan altijd mee: zet daar dus geen namen in.
+
+## De portretten van de prinsen
+
+Alle 80 prinsen hebben een portret. De opdrachtgever gaf op 26-12-2026 akkoord om ze online te zetten. Het contact met KVV loopt via Micha.
+
+- **Waar ze vandaan komen:** 73 van het prinsenoverzicht van KVV 1936 (`kvv1936.nl/wp-content/uploads/prinsen/<jaar>.jpg`). Van 1993, 1994,
+  1995, 1997, 1998, 1999 en 2001 staat daar geen foto. Die komen uit KVV's eigen carnavalskrant van dat jaar, de
+  [Vasteloavendstsiedónk](https://kvv1936.nl/vasteloavends-tsiedonk/): de voorpagina, en bij 1997 en 1998 bladzijde 21. Bij alle zeven
+  staat de naam van de prins op dezelfde bladzijde; nagekeken op 26-12-2026.
+- **Fotografen,** zoals de kranten ze noemen: Jo Pöttgens (bij de foto's van 1995, 1997, 1999 en 2001 met naam), en in het colofon ook
+  Theo Gijzen (1993 tot en met 1995 en 1998) en John Paffen (1998). Ze staan onderaan `/prinsen/` (`bron.krant` in `data/prinsen.json`).
+- **Bestanden:** in `assets/images/prinsen/` staat per prins een groot portret, `<jaar>.webp`. `python scripts/prinsen.py` maakt daaruit
+  `muur.webp` (alle kleine portretten in één bestand, zwart-wit) en `portretten.json`.
+- De foto's zijn alleen bijgesneden, rechtgezet, verkleind en zwart-wit gemaakt. Gezichten mooier maken met AI doen we niet.
+- Wie geen foto heeft, krijgt vanzelf een getekende prins in zijn lijst.
+
+## Vragenlijst voor Micha
+
+`Ideeën website/Voor Micha/Vragen voor Micha.pdf`, gemaakt op 26-12-2026. Micha stuurt per nummer een antwoord via WhatsApp. De
+nummers horen bij deze stippen in `data/stippen.json`: 1 `regiment`, 2 `gedicht`, 3 `kist`, 4 `oorkonde`, 5 `vat-in-de-gang`,
+6 `tekening`, 7 `groepsfoto`, 8 `vat` (fridge), 9 `cuvee` (en op welke plank de flessen liggen). Daarna: 10 de zaal (personen en
+huur), 11 een menu na het wildmenu, 12 de brouwerij van Beermonday op 4 januari.
+
+## Wat nog mooier kan
+
+- **De zinnen horen.** Iemand uit Kerkrade spreekt ze in (telefoon is goed genoeg). Dan komt er op elk viltje een knop. Geen
+  computerstem.
+- **Een plek op de homepage** in de carnavalstijd (carnaval is in 2027 van 7 tot en met 9 februari). Je komt nu bij de prinsenmuur via Over ons.
+- **Zoeken op etiket** in de bierkaart: later, daarvoor is de leessleutel van Untappd nodig.
+
+Afgevallen: het hek van De Kluis als uitnodiging (26-12-2026, geen goed idee gevonden).
+
+## Zo werkt de prinsenmuur
+
+- **Zoeken:** op jaar (`1983`, `83`, `23-04-1983`) of op naam. Accenten, leestekens, f of v, c of k en ij of y maken niet uit.
+- **Wat iemand typt, blijft in zijn browser.** Vaak is het zijn geboortejaar, en alles wat in het adres staat, gaat na 'Accepteren'
+  mee naar Meta. Daarom komt het nergens in het adres te staan. Van Over ons naar de muur gaat het mee in de sessieopslag van het
+  tabblad (`wieetsjaf-prins`), en de muur haalt het daar meteen weg. Na herladen staat dezelfde prins er weer.
+- **Doorsturen:** de link is `/prinsen/#zoek=1983`. Wie hem opent, ziet die prins, en daarna is het jaar uit het adres.
+- **Zonder JavaScript** hangt de hele muur er gewoon, met jaar en naam.
+
+## Bijhouden
+
+- **Nieuwe stadsprins:** wordt uitgeroepen op zondag 3 januari 2027.
+  1. Zet onderaan `data/prinsen.json` een regel erbij, bijvoorbeeld `["2027", "Naam"]`. De plek aan de muur volgt vanzelf: drie
+     onder elkaar, daarna een rij naar links. `kolommenRechts` is het aantal rijen rechts van het scherm.
+  2. Draai `python scripts/prinsen.py 2027 "C:/map/foto.jpg"` met een foto die op de site mag. Zonder foto staat er een getekende prins.
+     Is de uitsnede niet mooi, geef dan zelf links, boven en breedte in pixels mee (zie de uitleg bovenin het script).
+- **Kerkraadse zin:** letter voor letter uit het woordenboek overnemen. Verzin er geen bij, en geen zinnen over (veel) drinken.
+- **Stip:** in `data/stippen.json` staat per standpunt `[draai, hoogte, zoom]` in graden; draai 0 is het midden van de panoramafoto.
+  De tests lopen alle stippen langs en kijken of ze niet achter het verhaal verdwijnen.
+- **Hangt er iets anders?** De foto's zijn van juni 2025. Verhuist er iets of gaat het weg, haal dan de stip weg.
+- **Iemand wil er liever niet bij staan:** maak de naam leeg in `data/prinsen.json`, bijvoorbeeld `["1983", ""]`, en laat het jaar
+  staan. Gooi ook `assets/images/prinsen/1983.webp` weg en draai `python scripts/prinsen.py`. Op de muur staat dan 'Naam weggelaten'
+  met een getekende prins, en doorsturen kan niet meer. Een test geeft een fout als de foto er nog staat. In de geschiedenis van de
+  GitHub-repository blijft de foto bestaan; wil iemand hem daar ook weg, dan moet die geschiedenis worden opgeschoond.
+
+## Waar komen de feiten vandaan
+
+Gelezen op 25 en 26 december 2026.
+
+- Namen en jaren van de prinsen: [overzicht van KVV 1936](https://kvv1936.nl/prinse-uverzicht/). 80 prinsen; geen prins in 1940 tot
+  en met 1945 en in 2021 en 2022. Op 26 december alle 80 vergeleken met de zes pagina's van dat overzicht. Namen staan zoals KVV
+  ze schrijft: 1994 is Jos Quaedflieg met een f, zo staat het ook in hun krant van dat jaar. KVV zet een kruisje achter wie is
+  overleden; dat nemen we niet over, want dan moet iemand het bijhouden. De volgorde aan de muur is afgelezen van de foto van de zaak (maart 2023, 77 lijsten); dat 2024, 2025 en 2026 er zo
+  bij hangen, klopt (gebruiker, 26-12-2026).
+- 36er Regiment: [KVV 1936](https://kvv1936.nl/kommissiejoen/36er-regiment/).
+- Alaaf betekent 'leve': [Kerkraads woordenboek, letter A](https://dieksiejoneer-kirchroa.nl/a-dialect/).
+- Kerkraadse zinnen en hun betekenis: letter voor letter uit het [Kerkraads woordenboek](https://dieksiejoneer-kirchroa.nl/),
+  te vinden bij de letters H, J, S en W (daar staat ook `wieëtsjaf`: café, met de klemtoon op wieët). Vrij te gebruiken volgens hun
+  colofon; laat het ze weten als de zinnen live gaan.
+- Brouwerij Rolduc: [hun eigen site](https://www.brouwerij-rolduc.nl/) (brouwen binnen de muren van de abdij, honing van de kloosterbijen in
+  Rolducker Zwaere). De stip staat bij de flessen met hetzelfde etiket als hun Abdijbier Dubbel.
+- World Cooperage: [hun eigen site](https://www.worldcooperage.com/?p=16). Het merk is afgelezen van het deksel op de foto.
+- Kompel komt uit Maasmechelen, de namen staan op jullie eigen bierkaart. Tynt Meadow:
+  [het weiland waar de monniken in 1835 begonnen](https://en.wikipedia.org/wiki/Tynt_Meadow). D'r Joep:
+  [gemeente Kerkrade](https://en.kerkrade.nl/dr-joep).
+- De stations op de kist (Brest en Frankfurt aan de Oder): afgelezen van de foto.

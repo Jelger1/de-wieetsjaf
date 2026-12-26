@@ -1,0 +1,159 @@
+/* De stadsprinsen aan de muur (/prinsen/, src/pages/prinsen.mjs). Nagebouwd zoals de muur er hangt: drie rijen zwarte lijsten met
+   een wit passe-partout, warm licht uit spots in een zwart plafond, de tv ertussen en een houten lambrisering eronder. */
+.portret { --b: 3.5rem; --groter: 1; position: relative; display: block; width: var(--b); color: inherit; text-decoration: none; } /* --b: breedte van de lijst */
+.portret__lijst {
+  position: relative; display: block; padding: calc(var(--b) * 0.045); background: #fbf7ee; border: calc(var(--b) * 0.055) solid #1d1a17; border-radius: 1px;
+  box-shadow: 0 calc(var(--b) * 0.05) calc(var(--b) * 0.13) rgb(40 26 8 / 0.5); transform: scale(var(--groter)); transition: transform var(--duur) var(--ease-uit);
+}
+.portret__foto { position: relative; display: block; overflow: hidden; aspect-ratio: 120 / 162; background: #e9e1d0; }
+/* Alle kleine portretten staan in één beeld (--vakken naast elkaar, --rijen onder elkaar); --x en --y wijzen het goede vakje aan */
+.portret__foto.met-foto {
+  background: var(--portretten) calc(100% * var(--x) / (var(--vakken) - 1)) calc(100% * var(--y) / (var(--rijen) - 1)) / calc(100% * var(--vakken)) calc(100% * var(--rijen)) no-repeat #2b2620;
+}
+.met-foto .portret__prins { display: none; }
+.portret__prins { position: absolute; left: 6%; bottom: 0; width: 88%; height: 72%; color: #a99d87; }
+.portret__scherp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: portret-scherp var(--duur-scherm) both; }
+.portret__scherp[hidden] { display: none; }
+@keyframes portret-scherp { from { opacity: 0; } }
+/* Het messing plaatje met het jaar, onder de lijst */
+.portret__jaar {
+  position: absolute; left: 50%; top: calc(100% + var(--b) * 0.055 + 0.25rem); transform: translateX(-50%); padding: 0.12em 0.4em 0; border-radius: 1px;
+  background: linear-gradient(#ecd08c, #c29a4b); box-shadow: 0 1px 2px rgb(40 26 8 / 0.45); color: #2a1c08;
+  font-family: var(--f-display); font-size: max(0.75rem, var(--b) * 0.24); line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* — Zoeken en de grote lijst — */
+.paginakop--prinsen { padding-block: clamp(1rem, 0.4rem + 2vw, 2rem) var(--s-6); border-bottom: 0; } /* krap: de muur moet meteen te zien zijn */
+.prinszoek { max-width: 24rem; }
+.js .prinskaart { display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3) var(--s-4); align-items: center; max-width: 27rem; scroll-margin-top: 1.5rem; }
+.prinskaart .portret { --b: 7rem; margin-bottom: 1.7rem; }
+.prinskaart .portret__jaar { font-size: 1.25rem; }
+.prinskaart__naam { font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1; color: var(--c-bosgroen); margin-bottom: 0.35rem; text-wrap: balance; }
+.prinskaart__tekst p:not(.prinskaart__naam) { line-height: 1.35; margin: 0.15rem 0 0; }
+/* Altijd één rij knoppen: zo verspringt de muur niet bij het zoeken */
+.prinskaart__knoppen { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; }
+.prinskaart__knoppen .knop { white-space: nowrap; }
+.prinskaart__knoppen [data-kaart="stuur"] { padding-inline: 0.9rem; }
+.prinskaart__blader { display: flex; align-items: center; gap: var(--s-1); font-weight: 700; font-size: var(--fs-sm); white-space: nowrap; }
+.prinskaart__blader span { min-width: 4.4em; text-align: center; }
+.prinskaart__blader[hidden], .prinskaart__knoppen .knop[hidden] { display: none; }
+@media (max-width: 21.5rem) {
+  .prinskaart__knoppen { gap: var(--s-2); }
+  .prinskaart__knoppen .schermknop { width: 44px; }
+  .prinskaart__knoppen [data-kaart="stuur"] { padding-inline: 0.5rem; }
+}
+@media (min-width: 64rem) {
+  .paginakop--prinsen .paginakop__inhoud { grid-template-columns: minmax(0, 1fr) 33rem; column-gap: var(--s-7); }
+  .paginakop--prinsen .paginakop__inhoud > * { grid-column: 1; }
+  .paginakop--prinsen .prinskaart { grid-area: 1 / 2 / 5 / 3 !important; align-self: end; grid-template-rows: 1fr auto; max-width: none; column-gap: var(--s-5); }
+  .prinskaart .portret { --b: 12rem; grid-row: 1 / 3; margin-bottom: 2.4rem; }
+  .prinskaart .portret__jaar { font-size: 1.75rem; }
+  .prinskaart__tekst { align-self: end; }
+  .prinskaart__knoppen { grid-column: 2; justify-content: flex-start; }
+  .prinskaart__naam { font-size: 2.75rem; }
+}
+@media (min-width: 80rem) {
+  .paginakop--prinsen .paginakop__inhoud { grid-template-columns: minmax(0, 1fr) 37rem; }
+  .prinskaart .portret { --b: 15.5rem; }
+}
+
+/* — De muur — */
+.prinsenmuur { position: relative; background: #171411; }
+.prinsenmuur__verder { top: var(--s-3); }
+.prinsenmuur__verder:not(:focus) { clip-path: inset(50%); }
+.prinsenmuur__schuif { overflow-x: auto; overscroll-behavior-x: contain; }
+/* Vegen of een schuifbalk: met een vinger veeg je, met een muis heb je de balk nodig om bij de oudste prinsen te komen */
+.prinsenmuur__schuif { scrollbar-width: thin; scrollbar-color: var(--c-goud) transparent; }
+@media (pointer: coarse) { .prinsenmuur__schuif { scrollbar-width: none; } }
+.prinsenmuur__wand {
+  --lijst: 3.9rem; --tussen: 0.6rem; --boven: 2.4rem; --plafond: 1.9rem; --hout: 3.25rem; --spot: 13rem;
+  --onder: calc(max(0.75rem, var(--lijst) * 0.24) * 1.32 + 0.65rem); /* ruimte voor het plaatje onder elke lijst */
+  position: relative; isolation: isolate; width: max-content; min-width: 100%;
+  padding: calc(var(--plafond) + var(--boven)) var(--goot) calc(var(--hout) + var(--onder) + 0.6rem);
+  display: grid; justify-content: center; gap: var(--onder) var(--tussen);
+  grid-template: repeat(3, auto) / repeat(var(--kolommen), var(--lijst));
+  background:
+    /* rail met spots in het zwarte plafond */
+    radial-gradient(circle at 50% 100%, #fff4d6 0 3px, rgb(255 226 160 / 0.5) 4px, transparent 13px) 0 0 / var(--spot) var(--plafond) repeat-x,
+    linear-gradient(#171411, #171411) 0 0 / 100% var(--plafond) no-repeat,
+    /* houten lambrisering */
+    linear-gradient(rgb(0 0 0 / 0.55), transparent 0.5rem) 0 100% / 100% var(--hout) no-repeat,
+    repeating-linear-gradient(#4a3626 0 1rem, #3b2a1d 1rem calc(1rem + 1px)) 0 100% / 100% var(--hout) no-repeat,
+    /* het licht van de spots op de muur */
+    radial-gradient(ellipse 60% 95% at 50% 8%, #fff3d8, rgb(255 243 216 / 0) 100%) 0 0 / var(--spot) 100% repeat-x,
+    #cdbd9f;
+}
+/* Tijdens het zoeken gaat het licht uit, behalve boven wie je zoekt */
+.prinsenmuur__wand::before { content: ""; position: absolute; z-index: 1; inset: 0; background: rgb(18 12 6 / 0.72); opacity: 0; pointer-events: none; transition: opacity var(--duur-scherm); }
+.prinsenmuur__wand.zoekt::before { opacity: 1; }
+.prinsenmuur__lijsten { display: contents; list-style: none; }
+.prinsenmuur__lijsten li { position: relative; scroll-margin: 40vh 45vw; }
+.prinsenmuur .portret { --b: var(--lijst); }
+.prinsenmuur .portret__lijst { pointer-events: none; } /* de lijst groeit, maar pakt de aanwijzer niet af van zijn buren */
+.prinsenmuur .portret::before { content: ""; position: absolute; inset: 0 0 calc(-1 * var(--onder)); } /* tikken op het plaatje met het jaar telt ook */
+.prinsenmuur__lijsten li:has(.raak) { z-index: 2; }
+.prinsenmuur .raak .portret__lijst { box-shadow: 0 0 0 1px rgb(255 236 190 / 0.7), 0 0 calc(var(--b) * 0.5) rgb(255 214 130 / 0.75); }
+.prinsenmuur .portret[aria-current="true"] { --groter: 1.3; }
+.prinsenmuur [aria-current="true"] .portret__lijst { box-shadow: 0 0 0 2px var(--c-goud), 0 0 calc(var(--b) * 0.9) rgb(255 214 130 / 0.95); }
+.prinsenmuur__lijsten li:has([aria-current="true"]) { z-index: 3; }
+/* De lichtkegel, van het plafond tot op de lijst */
+.met-spot .prinsenmuur__lijsten li:has(.raak)::before {
+  content: ""; position: absolute; z-index: -1; left: -55%; right: -55%; bottom: -6%; pointer-events: none;
+  top: calc((var(--rij) - 1) * (-100% - var(--onder)) - var(--boven) - 0.2rem);
+  background: linear-gradient(rgb(255 236 190 / 0.75), rgb(255 226 160 / 0.12)); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
+}
+/* De naam, bij aanwijzen en met het toetsenbord: boven de lijst, ook als die groter wordt. Zonder JavaScript ook na een tik (:target) */
+.prinsenmuur .portret__naam {
+  position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 0.5rem + (var(--groter) - 1) * var(--b) * 0.64); transform: translate(-50%, 4px); padding: 0.3rem 0.6rem; border-radius: var(--r-label);
+  background: var(--c-bosgroen); color: var(--c-creme); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--duur), transform var(--duur);
+}
+.aan-de-linkerrand .portret__naam { left: 0; transform: translate(0, 4px); }
+.aan-de-rechterrand .portret__naam { left: auto; right: 0; transform: translate(0, 4px); }
+.prinsenmuur li:focus-within, html:not(.js) .prinsenmuur li:target { z-index: 5; }
+.prinsenmuur .portret:focus-visible { --groter: 1.4; outline: none; }
+.prinsenmuur .portret:focus-visible .portret__lijst { outline: calc(3px / var(--groter)) solid var(--c-goud); outline-offset: calc(2px / var(--groter)); }
+.portret:focus-visible .portret__naam, html:not(.js) li:target .portret__naam { opacity: 1; transform: translate(-50%, 0); }
+html:not(.js) .aan-de-rechterrand:target .portret__naam, html:not(.js) .aan-de-linkerrand:target .portret__naam { transform: none; }
+@media (hover: hover) {
+  .prinsenmuur li:hover { z-index: 6; }
+  .prinsenmuur .portret:hover { --groter: 1.4; }
+  .prinsenmuur .portret:hover .portret__naam { opacity: 1; transform: translate(-50%, 0); }
+}
+.aan-de-linkerrand .portret:is(:hover, :focus-visible) .portret__naam, .aan-de-rechterrand .portret:is(:hover, :focus-visible) .portret__naam { transform: none; }
+.prinsenmuur__tv {
+  align-self: center; aspect-ratio: 16 / 10; border: 5px solid #0f0e0d; border-radius: 3px; box-shadow: 0 0 2rem rgb(255 140 40 / 0.35);
+  background:
+    radial-gradient(ellipse 16% 52% at 33% 100%, #ffe9a8 20%, rgb(255 170 60 / 0.85) 55%, transparent),
+    radial-gradient(ellipse 20% 74% at 52% 100%, #ffedb8 18%, rgb(255 160 50 / 0.85) 52%, transparent),
+    radial-gradient(ellipse 15% 46% at 72% 100%, #ffe9a8 20%, rgb(255 150 45 / 0.85) 55%, transparent),
+    radial-gradient(ellipse 60% 60% at 50% 105%, #d9480f, #2a0f05);
+}
+/* Vanaf hier past de hele muur in één keer op het scherm. De lijsten zijn dan klein: wie er een aanwijst, ziet hem ruim twee keer zo groot */
+@media (min-width: 75rem) {
+  .prinsenmuur__schuif { overflow: visible; }
+  .prinsenmuur__wand { --tussen: 0.45vw; --lijst: calc((100vw - 2 * var(--goot) - (var(--kolommen) - 1) * var(--tussen) - 1.1rem) / var(--kolommen)); --spot: calc((100vw - 1.1rem) / 7); --boven: 2.9rem; --hout: 4rem; width: auto; }
+  .prinsenmuur .portret[aria-current="true"] { --groter: 1.6; }
+  .prinsenmuur .portret:is(:hover, :focus-visible) { --groter: 2.3; }
+}
+/* Op een heel breed scherm groeit een lijst aan de rand naar binnen, anders steekt hij uit het beeld */
+@media (min-width: 160rem) {
+  .aan-de-linkerrand .portret__lijst { transform-origin: 0 50%; }
+  .aan-de-rechterrand .portret__lijst { transform-origin: 100% 50%; }
+}
+
+/* Op papier: een gewone lijst met jaar en naam */
+@media print {
+  .js .prinskaart, .js .prinszoek, .prinsenmuur__verder, .prinsenmuur__tv { display: none !important; }
+  .prinsenmuur, .prinsenmuur__wand { background: none; }
+  .prinsenmuur__schuif { overflow: visible; }
+  .prinsenmuur__wand { display: block; width: auto; min-width: 0; padding-block: 0; }
+  .prinsenmuur__wand::before, .prinsenmuur__lijsten li::before, .prinsenmuur .portret::before { content: none !important; }
+  .prinsenmuur__lijsten { display: block; columns: 3; margin: 0; padding: 0; }
+  .prinsenmuur__lijsten li { break-inside: avoid; }
+  .prinsenmuur .portret { display: flex; align-items: baseline; gap: 0.6em; width: auto; }
+  .prinsenmuur .portret .portret__lijst { padding: 0; background: none; border: 0; box-shadow: none; transform: none; }
+  .prinsenmuur .portret__foto { display: none; }
+  .prinsenmuur .portret__jaar { position: static; transform: none; padding: 0; background: none; box-shadow: none; font-size: 1.1rem; }
+  .prinsenmuur .sr-only { all: unset !important; }
+  .prinsenmuur .portret .portret__naam { position: static; padding: 0; background: none; color: #000; white-space: normal; opacity: 1; transform: none; }
+}

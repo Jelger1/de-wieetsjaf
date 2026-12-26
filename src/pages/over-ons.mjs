@@ -1,6 +1,8 @@
-import { esc, html, beeldRatio } from '../lib/html.mjs';
+import { esc, html, icoon, beeldRatio } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
+import { viltjes } from '../templates/kerkraads.mjs';
+import { metPrinsen } from '../lib/proef.mjs';
 
 // Twee rijen van drie: liggend, staand, liggend en daaronder staand, liggend, staand. Zo past elke foto in zijn eigen vorm.
 const GALERIJ = ['interieur-zaal', 'team-wijnwand', 'interieur-muur', 'lunchplank', 'interieur-tap', 'cocktails'];
@@ -29,6 +31,24 @@ ${paginakop(ctx, {
     </div>
   </div>
 </section>
+
+${viltjes(ctx)}
+
+${metPrinsen(ctx) ? html`<section class="sectie" id="prinsen" aria-labelledby="prinsen-titel">
+  <div class="container raster-7-5 raster-7-5--om">
+    <div class="stapel">
+      <h2 id="prinsen-titel">Wie was carnavalsprins in jouw geboortejaar?</h2>
+      <p>De stadsprinsen van Kerkrade hangen bij ons aan de muur. Het oudste portret is van 1937.</p>
+      <form class="zoekrij alleen-js" action="/prinsen/" data-naar-muur>
+        <div class="veld"><label for="prins-over">Typ je geboortejaar of een naam</label>
+          <div class="zoekveld">${icoon('zoek')}<input class="invoer" id="prins-over" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" required></div></div>
+        <button class="knop" type="submit">Zoek</button>
+      </form>
+      <p><a class="tekstlink" href="/prinsen/">Bekijk alle stadsprinsen</a></p>
+    </div>
+    ${fotoLink('prinsenmuur', { klasse: 'foto foto--32', sizes: '(min-width: 48rem) 40rem, 100vw' })}
+  </div>
+</section>` : ''}
 
 <section class="sectie--krap impressie" aria-labelledby="imp-titel">
   <div class="container">
@@ -69,6 +89,7 @@ ${s.vacature?.open ? `<section class="sectie">
     omschrijving: `Sinds 2008 aan de Markt in Kerkrade, nu in het oude Rabobank-gebouw: restaurant, café, De Kluis en een walk-in fridge met ${s.aanbod.bieren} bieren.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
+    modules: [viltjes(ctx) && 'delen', metPrinsen(ctx) && 'prinsen'].filter(Boolean),
     bodyKlasse: 'pagina-over',
   });
 }

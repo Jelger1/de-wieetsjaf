@@ -22,7 +22,7 @@ function draai(cmd, args, env = {}) {
 }
 
 draai('node', ['scripts/inhoud-ophalen.mjs']);
-draai('node', ['scripts/build.mjs', '--inhoud'], { SITE_URL: ADRES, TZ: 'Europe/Amsterdam' });
+draai('node', ['scripts/build.mjs', '--inhoud'], { SITE_URL: ADRES, PROEF: '1', TZ: 'Europe/Amsterdam' });
 fs.rmSync(UIT, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'dist'), UIT, { recursive: true });
 draai('node', ['scripts/build.mjs']); // dist/ weer zoals lokaal

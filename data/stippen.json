@@ -1,0 +1,161 @@
+{
+  "_uitleg": "Gouden stippen in de 360°-foto's van data/rondkijken.json: tik erop en je leest het verhaal achter wat je ziet. 'live': false = alleen in een proefbouw, nooit online. 'plekken' = per standpunt waar de stip staat: [draai, hoogte, zoom] in graden (draai 0 = midden van de panoramafoto). De volgorde is die van 'Volgende': met de klok mee. 'vraag' = wat Micha nog moet vertellen, alleen te zien in een proefbouw. Een stip zonder 'tekst' heeft alleen een vraag en komt pas op de site als er een tekst is. Bronnen van de feiten: docs/16-muurverhalen.md.",
+  "live": false,
+  "plekken": {
+    "kluis": [
+      {
+        "id": "kvv",
+        "titel": "Schild van de carnavalsvereniging",
+        "tekst": "Alaaf Kirchroa betekent: leve Kerkrade. Het schild is van KVV, de vereniging die elk jaar de stadsprins uitroept. Dat is de carnavalsprins van Kerkrade. De portretten van de prinsen hangen boven, in de zaak.",
+        "link": { "href": "/prinsen/", "tekst": "Zoek een prins op" },
+        "plekken": {
+          "kluis-tafels": [12.5, -0.4, 2.2],
+          "kluis-aan-tafel": [22.7, -1.6, 1.9],
+          "kluis-deur": [-176.6, -0.4, 2.2]
+        }
+      },
+      {
+        "id": "regiment",
+        "titel": "Het 36er Regiment",
+        "tekst": "Dit is de garde van de stadsprins, de carnavalsprins van Kerkrade. Ze gaan met hem mee naar al zijn bezoeken en optredens. De 36 komt van 1936, het jaar waarin carnavalsvereniging KVV is opgericht.",
+        "vraag": "Op het bord staat Verainslokaal. Is De Kluis nog altijd hun vaste plek?",
+        "plekken": {
+          "kluis-tafels": [38, -8, 1.4],
+          "kluis-aan-tafel": [104, -7, 0.9],
+          "kluis-deur": [-157.8, -8, 1.4]
+        }
+      },
+      {
+        "id": "gedicht",
+        "titel": "Tekst in de lijst",
+        "vraag": "Wat staat hier geschreven, en van wie is het?",
+        "plekken": {
+          "kluis-tafels": [107.4, -19, 1.7],
+          "kluis-deur": [-74.2, -21, 1.4]
+        }
+      },
+      {
+        "id": "kist",
+        "titel": "Kist met Russische letters",
+        "tekst": "Er staan twee stations op: Brest, in Belarus, en Frankfurt aan de Oder, in Duitsland. Daartussen ligt heel Polen.",
+        "vraag": "Hoe is deze kist hier gekomen, en wat zat erin?",
+        "plekken": {
+          "kluis-tafels": [107, -34, 1.9],
+          "kluis-aan-tafel": [158.3, -15, 2],
+          "kluis-deur": [-69.5, -55.4, 2.4]
+        }
+      },
+      {
+        "id": "oorkonde",
+        "titel": "Oorkonde",
+        "vraag": "Waarvoor is deze oorkonde, van wie en uit welk jaar?",
+        "plekken": {
+          "kluis-tafels": [127.1, -10.3, 2],
+          "kluis-deur": [-42, -15.1, 1.5]
+        }
+      },
+      {
+        "id": "vat-in-de-gang",
+        "titel": "Beschilderd vat in de gang",
+        "vraag": "Wat is dit, wie heeft het beschilderd en waarom staat het hier?",
+        "plekken": {
+          "kluis-tafels": [160.7, -5.9, 1.8]
+        }
+      },
+      {
+        "id": "lint",
+        "titel": "44 jaar 36er Regiment",
+        "tekst": "Dit vaandel is van het 36er Regiment, de garde van de carnavalsprins. Carnavalsverenigingen vieren om de elf jaar feest, en 44 is vier keer elf.",
+        "plekken": {
+          "kluis-tafels": [-151.7, -4, 2.4],
+          "kluis-aan-tafel": [-167.4, -1.1, 2.6],
+          "kluis-deur": [53.8, -2.6, 2.4]
+        }
+      },
+      {
+        "id": "tekening",
+        "titel": "Tekening van het 36er Regiment",
+        "tekst": "Dit is de garde van de carnavalsprins. Bij hun uniform hoort een zwarte hoed met rood-witte veren. De namen staan erbij.",
+        "vraag": "Wie heeft dit getekend, en in welk jaar?",
+        "plekken": {
+          "kluis-tafels": [-44.1, 1.7, 1.9],
+          "kluis-aan-tafel": [-108.3, 1.2, 1.5],
+          "kluis-deur": [127.6, 1.4, 2]
+        }
+      },
+      {
+        "id": "groepsfoto",
+        "titel": "Foto in de zilveren lijst",
+        "vraag": "Wie staan er op deze foto, waar is hij gemaakt en in welk jaar?",
+        "plekken": {
+          "kluis-tafels": [-29.3, 3.5, 3],
+          "kluis-aan-tafel": [-74.3, 4.8, 2.6],
+          "kluis-deur": [141.6, 3, 3]
+        }
+      }
+    ],
+    "fridge": [
+      {
+        "id": "kompel",
+        "titel": "Kompel betekent mijnwerker",
+        "tekst": "Dit bier komt uit de Belgische mijnstreek. Dat hoor je aan de namen: Bovengronds, of St-Barbara, de beschermheilige van de mijnwerkers. Kerkrade was zelf ook een mijnstad. Op de Markt staat D’r Joep, een mijnwerker van brons.",
+        "plekken": {
+          "fridge": [-51, 0, 2]
+        }
+      },
+      {
+        "id": "tynt-meadow",
+        "titel": "Een trappist uit Engeland",
+        "tekst": "Dit bier heet Tynt Meadow. Monniken van de abdij Mount Saint Bernard brouwen het. Het is genoemd naar het weiland waar de eerste monniken in 1835 gingen wonen.",
+        "plekken": {
+          "fridge": [-43, 7, 2]
+        }
+      },
+      {
+        "id": "vat",
+        "titel": "Het merk op het vat",
+        "tekst": "Op het deksel staat World Cooperage. Dat is een Amerikaans familiebedrijf dat eiken vaten maakt voor wijn.",
+        "vraag": "Welke wijn zat erin, en hoe kwam het vat hier?",
+        "plekken": {
+          "fridge": [-2.7, -50.5, 2.2]
+        }
+      },
+      {
+        "id": "prinsen",
+        "titel": "De stadsprinsen van Kerkrade",
+        "tekst": "Door het glas zie je hun portretten aan de muur. Stadsprinsen zijn de carnavalsprinsen van Kerkrade. Het oudste portret is van 1937.",
+        "link": { "href": "/prinsen/", "tekst": "Zoek een prins op" },
+        "plekken": {
+          "fridge": [47, 3, 2.2]
+        }
+      },
+      {
+        "id": "cuvee",
+        "titel": "Onze eigen wijn",
+        "tekst": "Tussen deze wijnen liggen er ook twee van onszelf: Cuvée Dé Wieëtsjaf, rood en wit. Op de rode staat een vrouw met een hoed, op de witte een man met een stropdas achter de bar.",
+        "beeld": "cuvee",
+        "vraag": "Wie zijn dit, en waar zijn de foto’s gemaakt? En op welke plank liggen ze?",
+        "plekken": {
+          "fridge": [135, -2, 1.3]
+        }
+      },
+      {
+        "id": "rolduc",
+        "titel": "Abdijbier uit Kerkrade",
+        "tekst": "Dit is Abdijbier Dubbel van Brouwerij Rolduc. Ze brouwen binnen de muren van de abdij, hier in Kerkrade. In een ander bier van hen, Rolducker Zwaere, zit honing van de kloosterbijen.",
+        "link": { "href": "/bierkaart/#sanctus", "tekst": "Ze brouwen ook ons eigen bier: Sanctus" },
+        "plekken": {
+          "fridge": [-140.6, -23, 1.7]
+        }
+      },
+      {
+        "id": "krijt",
+        "titel": "Op is op",
+        "tekst": "De prijzen staan met krijt op de plank. Staat er OP = OP bij? Dan zijn dit de laatste flessen.",
+        "plekken": {
+          "fridge": [-95.5, 7.5, 1.6]
+        }
+      }
+    ]
+  }
+}

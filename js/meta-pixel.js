@@ -26,6 +26,7 @@
   fbq.push = fbq;
   fbq.loaded = true;
   fbq.version = '2.0';
+  fbq.disablePushState = true; // elke pagina telt één keer: een sprong binnen de pagina (Lunch, Diner) is geen nieuw bezoek
   fbq.queue = [];
   const laad = document.createElement('script');
   laad.async = true;

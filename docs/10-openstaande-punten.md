@@ -108,3 +108,12 @@ Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
 | 63 | **Loyaltyprogramma:** loopt het nog? Zo ja: hoe word je lid en waar zie je je punten? De voorwaarden staan online, maar nergens staat hoe je meedoet, en er staat ‘Holding De Wieetsjaf bv’ in. Loopt het niet meer, dan kan de pagina weg | Micha |
 | 64 | **Vegetarisch:** welke desserts, extra’s en het desembolletje mogen een V krijgen? En de Mini Pinsa Margherita? Zodra er een V bij staat, verdwijnt de melding op de menukaart vanzelf | Keuken |
 | 65 | **Foto van de zaal in gebruik:** nu staan er twee uitsneden uit de 360°-foto’s van een lege zaal. Een foto met mensen (een koor, een feest) zegt veel meer | JelgersDesign |
+
+## Nieuw uit de verhalen aan de muur (26-12-2026)
+
+| # | Wat | Wie |
+|---|---|---|
+| 66 | **Vragenlijst voor Micha:** negen vragen over wat er in De Kluis en de fridge hangt en staat, en drie over de zaal, een menu na het wildmenu en Beermonday op 4 januari. Pdf: `Ideeën website/Voor Micha/Vragen voor Micha.pdf`; welke vraag bij welke stip hoort, staat in `16-muurverhalen.md`. Daarna mogen de gouden stippen live | Micha |
+| 67 | **Contact met KVV** over de prinsenmuur op de site, met naam en portret. Wil iemand er liever niet bij staan, dan kan dat (zie `16-muurverhalen.md`, 'Bijhouden') | Micha |
+| 68 | **Kerkraadse viltjes op Over ons:** klaar om live te gaan, zonder geluid. Inspreken komt later. Laat het woordenboek weten dat de zinnen erop staan | Opdrachtgever |
+| 69 | **Nieuwe stadsprins** (wordt uitgeroepen op zondag 3 januari 2027): naam en foto erbij zetten, zie `16-muurverhalen.md`, ‘Bijhouden’ | JelgersDesign |
