@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { kaal, plekAanDeMuur, plekInWoorden, zoekPrins } from '../../js/lib/prinsen-zoek.js';
+import { kaal, plekAanDeMuur, zoekPrins } from '../../js/lib/prinsen-zoek.js';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../data/prinsen.json', import.meta.url), 'utf8'));
 const prinsen = data.prinsen.map(([jaren, naam]) => ({ jaren: jaren.split('-').map(Number), naam }));
@@ -87,9 +87,7 @@ test('wie er liever niet bij staat (lege naam), vind je alleen op zijn jaar', ()
 
 test('de plek aan de muur: rechtsboven begint het, naast de tv springt het over', () => {
   const r = data.kolommenRechts;
-  assert.deepEqual(plekAanDeMuur(0, r), { kolom: 1, rij: 1, kant: 'rechts', vanaf: r });
-  assert.deepEqual(plekAanDeMuur(3 * r - 1, r), { kolom: r, rij: 3, kant: 'rechts', vanaf: 1 });
-  assert.deepEqual(plekAanDeMuur(3 * r, r), { kolom: r + 1, rij: 1, kant: 'links', vanaf: 1 });
-  assert.equal(plekInWoorden(3 * r, r), 'In de zaak: bovenste rij, direct links van de tv');
-  assert.equal(plekInWoorden(3 * r + 7, r), 'In de zaak: middelste rij, 3e lijst links van de tv');
+  assert.deepEqual(plekAanDeMuur(0, r), { kolom: 1, rij: 1, kant: 'rechts' });
+  assert.deepEqual(plekAanDeMuur(3 * r - 1, r), { kolom: r, rij: 3, kant: 'rechts' });
+  assert.deepEqual(plekAanDeMuur(3 * r, r), { kolom: r + 1, rij: 1, kant: 'links' });
 });

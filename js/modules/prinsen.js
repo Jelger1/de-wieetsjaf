@@ -1,6 +1,6 @@
 // De prinsen aan de muur (/prinsen/): zoeken op jaar of naam. Het licht gaat uit, behalve boven wie je zoekt.
 // Zonder JavaScript staat de hele muur er gewoon, met het jaar onder elke lijst.
-import { jarenInWoorden, plekInWoorden, zoekPrins } from '../lib/prinsen-zoek.js';
+import { jarenInWoorden, zoekPrins } from '../lib/prinsen-zoek.js';
 import { deel } from './delen.js';
 import { meet } from './meten.js';
 
@@ -24,7 +24,6 @@ function begin() {
   const schuif = document.querySelector('[data-muurschuif]');
   const kaart = document.querySelector('[data-prinskaart]');
   const kaartdeel = (naam) => kaart.querySelector(`[data-kaart="${naam}"]`);
-  const kolommenRechts = Number(muur.dataset.kolommenRechts);
   const lijsten = [...muur.querySelectorAll('.portret')];
   const opLijst = (a) => a.querySelector('.portret__naam').textContent;
   const prinsen = lijsten.map((a) => ({ jaren: a.dataset.jaren.split('-').map(Number), naam: 'zonderNaam' in a.dataset ? '' : opLijst(a) }));
@@ -56,7 +55,6 @@ function begin() {
     kaartdeel('jaar').textContent = prins ? prins.jaren.join('–') : '?';
     kaartdeel('naam').textContent = prins ? opLijst(lijsten[i]) : UITLEG[soort][0];
     kaartdeel('regel').textContent = prins ? `Stadsprins in ${jarenInWoorden(prins.jaren)}` : UITLEG[soort][1];
-    kaartdeel('plek').textContent = prins ? plekInWoorden(i, kolommenRechts) : '';
     kaartdeel('teller').textContent = treffers.length > 1 ? `${nu + 1} van ${treffers.length}` : `${i + 1} van ${prinsen.length}`;
     kaartdeel('hoorbaar').textContent = prins && treffers.length > 1 ? `${nu + 1} van ${treffers.length}` : '';
     kaartdeel('zomaar').hidden = Boolean(prins);

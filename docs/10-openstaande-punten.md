@@ -115,5 +115,5 @@ Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
 |---|---|---|
 | 66 | **Vragenlijst voor Micha:** negen vragen over wat er in De Kluis en de fridge hangt en staat, en drie over de zaal, een menu na het wildmenu en Beermonday op 4 januari. Pdf: `Ideeën website/Voor Micha/Vragen voor Micha.pdf`; welke vraag bij welke stip hoort, staat in `16-muurverhalen.md`. Daarna mogen de gouden stippen live | Micha |
 | 67 | **Contact met KVV** over de prinsenmuur op de site, met naam en portret. Wil iemand er liever niet bij staan, dan kan dat (zie `16-muurverhalen.md`, 'Bijhouden') | Micha |
-| 68 | **Kerkraadse viltjes op Over ons:** klaar om live te gaan, zonder geluid. Inspreken komt later. Laat het woordenboek weten dat de zinnen erop staan | Opdrachtgever |
+| 68 | ~~**Kerkraadse viltjes op Over ons**~~ ✔ live sinds 26-12-2026, zonder geluid. **Nog doen:** de makers van het woordenboek een berichtje sturen (in hun colofon staat dat ze dat netjes vinden). Inspreken komt later | Opdrachtgever |
 | 69 | **Nieuwe stadsprins** (wordt uitgeroepen op zondag 3 januari 2027): naam en foto erbij zetten, zie `16-muurverhalen.md`, ‘Bijhouden’ | JelgersDesign |

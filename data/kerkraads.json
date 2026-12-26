@@ -1,6 +1,6 @@
 {
-  "_uitleg": "Kerkraadse zinnen op de viltjes (Over ons) en op de pagina 'niet gevonden'. 'live': false = alleen in een proefbouw, nooit online. Neem zinnen letter voor letter over uit het woordenboek en verzin er geen bij. Inspreken komt later (gebruiker, 26-12-2026). Bron: zie 'bron', gelezen op 25-12-2026; het woordenboek mag vrij gebruikt worden.",
-  "live": false,
+  "_uitleg": "Kerkraadse zinnen op de viltjes (Over ons) en op de pagina 'niet gevonden'. Live sinds 26-12-2026, met akkoord van de opdrachtgever; 'live': false haalt ze weer van de site. Neem zinnen letter voor letter over uit het woordenboek en verzin er geen bij. Inspreken komt later (gebruiker, 26-12-2026). Bron: zie 'bron', nagelezen op 26-12-2026. Volgens hun colofon mag iedereen het woordenboek gebruiken, en vinden de makers het netjes als je het even vraagt.",
+  "live": true,
   "bron": { "naam": "het Kerkraads woordenboek", "url": "https://dieksiejoneer-kirchroa.nl/" },
   "zinnen": [
     { "li": "Jees doe mit?", "nl": "Ga je mee?" },

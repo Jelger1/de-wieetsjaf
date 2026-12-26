@@ -62,7 +62,6 @@ ${paginakop(ctx, {
         <div aria-live="polite">
           <p class="prinskaart__naam" data-kaart="naam">Wie hangt hier?</p>
           <p data-kaart="regel">Je kunt ook op een lijst aan de muur tikken.</p>
-          <p data-kaart="plek"></p>
           <p class="sr-only" data-kaart="hoorbaar"></p>
         </div>
       </div>
@@ -80,7 +79,7 @@ ${paginakop(ctx, {
 <section class="prinsenmuur" aria-label="De muur">
   <a class="skiplink prinsenmuur__verder" href="#na-de-muur">Sla de muur over</a>
   <div class="prinsenmuur__schuif" data-muurschuif>
-    <div class="prinsenmuur__wand" data-muur data-kolommen-rechts="${kolommenRechts}" style="${beeld}--kolommen:${kolommen}">
+    <div class="prinsenmuur__wand" data-muur style="${beeld}--kolommen:${kolommen}">
       <ol class="prinsenmuur__lijsten">
         ${lijst.map(portret)}
       </ol>

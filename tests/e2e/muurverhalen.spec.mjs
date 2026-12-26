@@ -38,7 +38,7 @@ test.describe('De prinsen aan de muur', () => {
     await expect(kaart(page)).toContainText('Stadsprins in 1983');
     await expect(muur.locator('.raak')).toHaveCount(1);
     await expect(muur.locator('[aria-current="true"]')).toContainText('1983');
-    await expect(kaart(page)).toContainText(/In de zaak: \S+ rij, .* van de tv/);
+    await expect(page.locator('main')).not.toContainText(/van de tv/); // waar een lijst precies hangt, zegt de site niet: dan hoeft niemand dat bij te houden
     if (isMobile) await veld(page).press('Enter'); // het toetsenbord gaat weg en de lijst met de muur eronder komt in beeld
     await expect(muur.locator('[aria-current="true"]')).toBeInViewport({ ratio: 0.9 });
     await expect(page).toHaveURL(/\/prinsen\/$/); // het jaar komt niet in het adres: dat gaat na 'Accepteren' mee naar Meta

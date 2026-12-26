@@ -3,14 +3,13 @@
 | Onderdeel | Waar | Gegevens | Stand |
 |---|---|---|---|
 | De prinsen aan de muur | `/prinsen/`, zoekveld op Over ons | `data/prinsen.json`, `assets/images/prinsen/` | **Live sinds 26-12-2026** |
-| Kerkraads op viltjes | Over ons, pagina 'niet gevonden' | `data/kerkraads.json` | Proef. Klaar om live te gaan zodra de opdrachtgever ja zegt. Inspreken komt later (26-12-2026) |
+| Kerkraads op viltjes | Over ons, pagina 'niet gevonden' | `data/kerkraads.json` | **Live sinds 26-12-2026.** Inspreken komt later |
 | Gouden stippen met een verhaal | 360°-foto van De Kluis en van de fridge | `data/stippen.json` | Proef. Wacht op de antwoorden van Micha (zie 'Vragenlijst') |
 
 **Live zetten:** zet in het databestand `"live": true`. Een stip met alleen een vraag en geen tekst blijft dan nog steeds weg, en
 de gestippelde vakjes met vragen staan nooit online. Haal beantwoorde vragen (`"vraag"`) wel weg uit het bestand.
 
-**Wat nog niet live is,** staat alleen in een proefbouw: op deze computer (`npm run dev`, dan `/over-ons/#kerkraads`, `/de-kluis/`
-en `/walk-in-fridge/`), of voor op een telefoon op een eigen adres met `node scripts/cloudflare-test.mjs`
+**Wat nog niet live is,** staat alleen in een proefbouw: op deze computer (`npm run dev`, dan `/de-kluis/` en `/walk-in-fridge/`), of voor op een telefoon op een eigen adres met `node scripts/cloudflare-test.mjs`
 (https://proef.wieetsjaf.pages.dev, niet vindbaar in Google; wie het adres kent, kan het wel zien). Op de echte site en op de openbare
 testadressen (GitHub Pages en wieetsjaf.pages.dev) komt het niet. Dat bewaakt `tests/unit/proef.test.mjs`. De scripts en de opmaak
 gaan altijd mee: zet daar dus geen namen in.
@@ -54,6 +53,7 @@ Afgevallen: het hek van De Kluis als uitnodiging (26-12-2026, geen goed idee gev
   tabblad (`wieetsjaf-prins`), en de muur haalt het daar meteen weg. Na herladen staat dezelfde prins er weer.
 - **Doorsturen:** de link is `/prinsen/#zoek=1983`. Wie hem opent, ziet die prins, en daarna is het jaar uit het adres.
 - **Zonder JavaScript** hangt de hele muur er gewoon, met jaar en naam.
+- **Waar een lijst precies hangt,** zegt de site niet (gebruiker, 26-12-2026): verhangt de zaak er een, dan klopt de pagina nog steeds.
 
 ## Bijhouden
 
@@ -83,8 +83,9 @@ Gelezen op 25 en 26 december 2026.
 - 36er Regiment: [KVV 1936](https://kvv1936.nl/kommissiejoen/36er-regiment/).
 - Alaaf betekent 'leve': [Kerkraads woordenboek, letter A](https://dieksiejoneer-kirchroa.nl/a-dialect/).
 - Kerkraadse zinnen en hun betekenis: letter voor letter uit het [Kerkraads woordenboek](https://dieksiejoneer-kirchroa.nl/),
-  te vinden bij de letters H, J, S en W (daar staat ook `wieëtsjaf`: café, met de klemtoon op wieët). Vrij te gebruiken volgens hun
-  colofon; laat het ze weten als de zinnen live gaan.
+  te vinden bij de letters H, J, S en W (daar staat ook `wieëtsjaf`: café, met de klemtoon op wieët). Op 26 december alle zinnen
+  opnieuw letter voor letter vergeleken. Volgens hun [colofon](https://dieksiejoneer-kirchroa.nl/colofon/) mag iedereen alles gebruiken,
+  maar vinden de makers het netjes als je het even vraagt.
 - Brouwerij Rolduc: [hun eigen site](https://www.brouwerij-rolduc.nl/) (brouwen binnen de muren van de abdij, honing van de kloosterbijen in
   Rolducker Zwaere). De stip staat bij de flessen met hetzelfde etiket als hun Abdijbier Dubbel.
 - World Cooperage: [hun eigen site](https://www.worldcooperage.com/?p=16). Het merk is afgelezen van het deksel op de foto.

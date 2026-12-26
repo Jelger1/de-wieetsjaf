@@ -49,17 +49,10 @@ export function zoekPrins(prinsen, vraag) {
   return { soort: treffers.length ? 'raak' : 'geen', treffers };
 }
 
-/** Waar hangt nummer i? De eerste hangt rechtsboven; elke rij van drie gaat naar beneden, daarna een rij naar links. */
+/** Waar komt nummer i op de pagina? De eerste hangt rechtsboven; elke rij van drie gaat naar beneden, daarna een rij naar links. */
 export function plekAanDeMuur(i, kolommenRechts) {
   const kolom = Math.floor(i / 3) + 1, rechts = kolom <= kolommenRechts;
-  const vanaf = rechts ? kolommenRechts + 1 - kolom : kolom - kolommenRechts;
-  return { kolom, rij: (i % 3) + 1, kant: rechts ? 'rechts' : 'links', vanaf };
-}
-
-/** Dezelfde plek in woorden: 'In de zaak: middelste rij, 3e lijst links van de tv' */
-export function plekInWoorden(i, kolommenRechts) {
-  const { rij, kant, vanaf } = plekAanDeMuur(i, kolommenRechts);
-  return `In de zaak: ${['bovenste', 'middelste', 'onderste'][rij - 1]} rij, ${vanaf === 1 ? 'direct' : `${vanaf}e lijst`} ${kant} van de tv`;
+  return { kolom, rij: (i % 3) + 1, kant: rechts ? 'rechts' : 'links' };
 }
 
 /** '1983' of '1953 en 1954' */
