@@ -293,8 +293,8 @@ export async function gerechtFormulier(vak, groepId, sub) {
           res = await wijzigGroep(h, zet(false));
         }
         naarDeSite(`menukaart/${groepId}`, res.rij.bijgewerkt_op, info.naam);
-        if (!nieuw && !plankje) await ookElders(alle, groepId, g, o);
-        klaar(o.verborgen ? `Opgeslagen. ‘${o.naam}’ staat niet op de site tot je het weer aanzet.` : `Opgeslagen. ‘${o.naam}’ staat binnen ongeveer 10 minuten ${nieuw ? '' : 'bijgewerkt '}op de site.`);
+        const ookWeg = !nieuw && !plankje ? await ookElders(alle, groepId, g, o) : [];
+        klaar(o.verborgen ? `Opgeslagen. ‘${o.naam}’ staat bij ${[info.naam, ...ookWeg].join(' en ')} niet op de site tot je het weer aanzet.` : `Opgeslagen. ‘${o.naam}’ staat binnen ongeveer 10 minuten ${nieuw ? '' : 'bijgewerkt '}op de site.`);
       } catch (f) { meldFout(f); }
     });
   });
@@ -302,13 +302,19 @@ export async function gerechtFormulier(vak, groepId, sub) {
 
 /**
  * Zuurvlees, saté, spareribs en de burger staan bij Lunch én Diner. Gaat zo'n gerecht even van de kaart (of er weer op),
- * of verandert de prijs? Dan vragen of dat daar ook moet; alleen als het daar nog op de oude stand staat.
+ * of verandert de prijs, naam of tekst? Dan vragen of dat daar ook moet; alleen als het daar nog op de oude stand staat.
+ * De naam komt als laatste: daaraan herkennen we het gerecht op de andere kaart. Geeft de groepen waar het ook van de kaart ging.
  */
 async function ookElders(alle, groepId, oud, nieuw) {
   const naam = `‘${esc(oud.naam)}’`;
   const weg = Boolean(nieuw.verborgen);
+  const ookWeg = [];
+  const andereNaam = oud.naam !== nieuw.naam;
+  const zelfdeTekst = (a, b) => (a.omschrijving || '') === (b.omschrijving || '');
+  const andereTekst = (x) => !zelfdeTekst(oud, nieuw) && zelfdeTekst(x, oud); // daar al een eigen tekst? Die blijft staan
   const vragen = [
     Boolean(oud.verborgen) !== weg && {
+      weg,
       geldt: (x) => Boolean(x.verborgen) !== weg,
       titel: weg ? 'Daar ook van de kaart?' : 'Daar ook weer op de kaart?',
       tekst: (waar) => (weg ? `${naam} staat ook bij <strong>${waar}</strong>. Daar ook tijdelijk van de kaart halen?` : `${naam} is ook bij <strong>${waar}</strong> tijdelijk van de kaart. Daar ook weer aanzetten?`),
@@ -320,13 +326,23 @@ async function ookElders(alle, groepId, oud, nieuw) {
       tekst: (waar) => `${naam} staat ook bij <strong>${waar}</strong>, nog met de oude prijs (${esc(prijsTekst(oud)) || 'geen prijs'}). Daar ook ${esc(prijsTekst(nieuw)) || 'geen prijs'} van maken?`,
       maak: ({ prijs, prijzen, ...rest }) => ({ ...rest, ...(nieuw.prijzen ? { prijzen: nieuw.prijzen } : { prijs: nieuw.prijs ?? null }) }),
     },
+    (andereNaam || !zelfdeTekst(oud, nieuw)) && {
+      geldt: (x) => (andereNaam && x.naam !== nieuw.naam) || andereTekst(x),
+      titel: 'Daar ook aanpassen?',
+      tekst: (waar, elders) => {
+        const wat = [andereNaam && 'naam', elders.some(({ x }) => andereTekst(x)) && 'tekst'].filter(Boolean).join(' en ');
+        return `${naam} staat ook bij <strong>${waar}</strong>, nog met de oude ${wat}. ${wat === 'naam' ? `Daar ook ‘${esc(nieuw.naam)}’ van maken?` : `Daar ook de nieuwe ${wat} zetten?`}`;
+      },
+      // Ingevulde allergenen gelden alleen voor het gerecht zoals het was (zie lees() hierboven)
+      maak: ({ allergenen, ...x }) => ({ ...x, naam: nieuw.naam, ...(andereTekst(x) ? { omschrijving: nieuw.omschrijving } : {}) }),
+    },
   ].filter(Boolean);
   for (const v of vragen) {
     const elders = alle.filter((r) => r.id !== groepId && !menuPlek(r.id)?.groep.plankje)
       .flatMap((r) => r.data.items.filter((x) => zelfdeGerecht(x.naam, oud.naam) && v.geldt(x)).map((x) => ({ r, x })));
     if (!elders.length) continue;
     const waar = elders.map(({ r }) => esc(soortInfo('menukaart', r.id, r.data).naam)).join(' en ');
-    if (!(await bevestig({ titel: v.titel, tekst: v.tekst(waar), ja: 'Ja, daar ook', nee: 'Nee, alleen hier' }))) continue;
+    if (!(await bevestig({ titel: v.titel, tekst: v.tekst(waar, elders), ja: 'Ja, daar ook', nee: 'Nee, alleen hier' }))) continue;
     for (const { r, x } of elders) {
       const groepnaam = soortInfo('menukaart', r.id, r.data).naam;
       const res = await wijzigGroep(r, (d) => {
@@ -336,8 +352,10 @@ async function ookElders(alle, groepId, oud, nieuw) {
       if (!res.rij) { melding(`Bij ${groepnaam} is niets aangepast: iemand anders was daar net bezig.`, { soort: 'fout' }); continue; }
       naarDeSite(`menukaart/${r.id}`, res.rij.bijgewerkt_op, groepnaam);
       Object.assign(r, res.rij); // een tweede vraag gaat verder met de nieuwste stand
+      if (v.weg) ookWeg.push(groepnaam);
     }
   }
+  return ookWeg;
 }
 
 // ----------------------------------------------------------------------------- groep: volgorde, titel en tekst

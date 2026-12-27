@@ -1,6 +1,7 @@
 // Herbruikbare bouwstenen voor pagina's.
 import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad, tijdMetPunt, hoofdletter } from '../lib/html.mjs';
 import { normaliseer } from '../../js/lib/menu-zoek.js';
+import { dagUitverkocht } from '../../js/lib/agenda-regels.js';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -190,7 +191,7 @@ function reserveerLink(ctx, e) {
   const g = ctx.integraties.reserveren.guestplan;
   const diensten = e.reserveren?.diensten;
   if (diensten?.length > 1) {
-    return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(`${d.kort || d.label}: uitverkocht`) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(dagKnop(d))}<span class="sr-only">: ${esc(e.titel)}</span></a>`).join('');
+    return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(dagUitverkocht(d)) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(dagKnop(d))}<span class="sr-only">: ${esc(e.titel)}</span></a>`).join('');
   }
   const service = e.reserveren?.guestplanService;
   const href = service ? g.serviceLink.replace('{service}', service).replace('{accessKey}', g.accessKey) : g.directeLink;
@@ -203,17 +204,20 @@ export function evenementJsonLd(ctx, e) {
     address: { '@type': 'PostalAddress', streetAddress: ctx.site.adres.straat, postalCode: ctx.site.adres.postcode, addressLocality: ctx.site.adres.plaats, addressCountry: 'NL' },
   };
   const tijd = (iso) => (iso.length > 10 ? `${iso}:00${offsetAmsterdam(iso)}` : iso);
+  // Kies je tussen losse dagen (High Wine: zaterdagavond of zondagmiddag), dan alleen de datums. Met tijden erbij leest
+  // Google het als één evenement dat van zaterdagavond tot zondagmiddag doorgaat.
+  const losseDagen = (e.reserveren?.diensten?.length || 0) > 1 && String(e.eind || '').slice(0, 10) > e.start.slice(0, 10);
   // Alleen een datum, maar wel een aanvangstijd bekend (zoals bij het kerstdiner)? Dan die tijd erbij.
-  const begin = e.start.length === 10 && /^\d{2}:\d{2}$/.test(e.tijd || '') ? `${e.start}T${e.tijd}` : e.start;
+  const begin = losseDagen ? e.start.slice(0, 10) : e.start.length === 10 && /^\d{2}:\d{2}$/.test(e.tijd || '') ? `${e.start}T${e.tijd}` : e.start;
   const j = {
-    '@context': 'https://schema.org', '@type': 'Event', name: e.titel, description: e.omschrijving || e.kort,
+    '@context': 'https://schema.org', '@type': 'Event', name: e.brouwerij ? `${e.titel}: ${e.brouwerij}` : e.titel, description: e.omschrijving || e.kort,
     startDate: tijd(begin), eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: plaats,
     organizer: { '@type': 'Organization', name: ctx.site.naam, url: ctx.basisUrl },
     url: ctx.basisUrl + evenementLink(e),
     image: [ctx.basisUrl + (e.afbeelding ? beeldPad(e.afbeelding) : '/assets/og/og-standaard.jpg')],
   };
-  if (e.eind && !e.eindOnbekend) j.endDate = tijd(e.eind);
+  if (e.eind && !e.eindOnbekend) j.endDate = tijd(losseDagen ? e.eind.slice(0, 10) : e.eind);
   if (e.gratis) j.isAccessibleForFree = true;
   if (e.prijsWaarde != null) j.offers = { '@type': 'Offer', price: e.prijsWaarde.toFixed(2), priceCurrency: 'EUR', url: ctx.basisUrl + evenementLink(e), availability: `https://schema.org/${isUitverkocht(e) ? 'SoldOut' : 'InStock'}` };
   return j;

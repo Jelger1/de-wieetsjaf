@@ -10,8 +10,9 @@ export const root = ROOT;
 export const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-  // Typografie: '€ 49,50' en '4 p.p.' nooit over twee regels laten breken.
-  .replace(/€ (?=\d)/g, '€ ').replace(/(\d) (p\.p\.)/g, '$1 $2');
+  // Typografie: '€ 49,50', '4 p.p.', het adres en een naam als 'La Dolce Vita' nooit over twee regels laten breken.
+  .replace(/€ (?=\d)/g, '€ ').replace(/(\d) (p\.p\.)/g, '$1 $2')
+  .replace(/\bMarkt 47\b/g, 'Markt 47').replace(/\bLa Dolce Vita\b/g, 'La Dolce Vita');
 
 /** Template-tag die ingevoegde waarden NIET escapet (gebruik esc() expliciet). Voegt arrays samen. */
 export const html = (strings, ...vals) => strings.reduce((out, s, i) => {

@@ -134,8 +134,8 @@ export function controleerArr(d, { vandaag = '', gondel = false } = {}) {
 
 // ----------------------------------------------------------------------------- oude prijzen en datums in de tekst
 const teksten = (d) => [
-  ['Korte tekst', d.kort], ['Uitgebreide tekst', d.tekst], ['Ondertitel', d.ondertitel], ['Prijs', d.prijs],
-  ...lijst(d.menus).flatMap((m) => [[m.titel, m.noot]]),
+  ['Korte tekst', d.kort], ['Uitgebreide tekst', d.tekst], ['Ondertitel', d.ondertitel], ['Prijs in het overzicht', d.prijs],
+  ...lijst(d.menus).flatMap((m) => [[m.titel, m.prijs != null ? bedrag(m.prijs) : ''], [m.titel, m.noot]]),
   ...lijst(d.feiten).map(([k, v]) => [k, v]),
   ...lijst(d.opties).filter((o) => !o.verborgen).flatMap((o) => [[o.titel, o.kort], [o.titel, o.prijs], ...o.punten.map((p) => [o.titel, p])]),
   ['Alpenplank', Object.values(d.plank || {}).join(' ')], ['Al gereserveerd?', lijst(d.wisselen).join(' ')], ['Verhaal', lijst(d.verhaal).join(' ')],
@@ -144,11 +144,18 @@ const bedragenIn = (t) => [...String(t || '').matchAll(/€\s?(\d{1,4}(?:[.,]\d{
 /** Is een prijs of de laatste dag veranderd, maar staat de oude nog ergens in de tekst? Geeft [{ oud, waar }] */
 export function restjes(oud, nieuw) {
   if (!oud || !nieuw) return [];
-  const prijzen = (d) => [...bedragenIn(d.prijs), ...lijst(d.menus).filter((m) => m.prijs != null).flatMap((m) => bedragenIn(bedrag(m.prijs))), ...lijst(d.opties).flatMap((o) => bedragenIn(o.prijs))];
+  // Wat het echt kost, staat bij de menu's en de keuzes. 'Prijs in het overzicht' is een samenvatting: die telt alleen als
+  // prijs wanneer er geen menu's of keuzes met een prijs zijn. Anders zou een oud bedrag dat daar is blijven staan zichzelf
+  // goedkeuren, en krijg je geen seintje als je alleen de prijs in het blok aanpast.
+  const los = (d) => [...lijst(d.menus).filter((m) => m.prijs != null).flatMap((m) => bedragenIn(bedrag(m.prijs))), ...lijst(d.opties).flatMap((o) => bedragenIn(o.prijs))];
+  const prijzen = (d) => (los(d).length ? los(d) : bedragenIn(d.prijs));
   const nu = new Set(prijzen(nieuw));
+  const weg = new Set(prijzen(oud).filter((p) => !nu.has(p)));
+  // Andersom: alleen de samenvatting kreeg een nieuw bedrag, dat bij geen enkel menu of keuze staat
+  const [overzichtOud, overzichtNieuw] = [bedragenIn(oud.prijs), bedragenIn(nieuw.prijs)];
+  if (overzichtNieuw.some((p) => !nu.has(p) && !overzichtOud.includes(p))) for (const p of overzichtOud) if (!overzichtNieuw.includes(p)) weg.add(p);
   const uit = [];
-  for (const p of new Set(prijzen(oud))) {
-    if (nu.has(p)) continue;
+  for (const p of weg) {
     const waar = [...new Set(teksten(nieuw).filter(([, t]) => bedragenIn(t).includes(p)).map(([w]) => w))];
     if (waar.length) uit.push({ oud: `€ ${p}`, waar });
   }
@@ -178,10 +185,14 @@ export function samenvoegen(bestand, uitBeheer) {
     const vast = bestand.find((b) => b.id === a.id) || {};
     const { afbeelding, ...rest } = a;
     const gondel = a.id === GONDEL_ID;
+    // Staan alle keuzes van de gondels op uitverkocht, dan is het hele arrangement dat: overal 'Uitverkocht' in plaats van
+    // 'Kies en reserveer' (homepage, overzicht, de vaste knoppen en de reserveerpagina)
+    const keuzes = lijst(a.opties).filter((o) => !o.verborgen);
     return {
       ...(gondel ? { held: vast.held, afbeeldingen: vast.afbeeldingen, ...(vast.kop?.join(' ') === a.titel ? { kop: vast.kop } : {}) } : { afbeeldingen: afbeelding ? [afbeelding] : [] }),
       archiveren: gondel,
       ...rest,
+      ...(keuzes.length && keuzes.every((o) => o.uitverkocht) ? { uitverkocht: true } : {}),
     };
   }).sort(opVolgorde);
 }

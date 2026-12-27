@@ -53,7 +53,7 @@
 .uitverkocht {
   display: inline-flex; align-items: center; min-height: 48px; padding-top: 0.15rem;
   font-family: var(--f-display); font-size: 1.5rem; letter-spacing: 0.04em; line-height: 1;
-  color: var(--c-oker-tekst); white-space: nowrap;
+  color: var(--c-oker-tekst);
 }
 .donker .uitverkocht { color: var(--c-goud); }
 .uitverkocht-melding .uitverkocht { font-weight: 400; }

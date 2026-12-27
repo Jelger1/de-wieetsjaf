@@ -43,8 +43,8 @@ test('feestdagen: alleen zeggen wat zeker is', () => {
   assert.equal(op('2026-12-24T09:00:00Z').open, null); // openingstijd niet bekend
   assert.deepEqual([op('2026-12-24T12:00:00Z').open, op('2026-12-24T12:00:00Z').tekst], [false, 'Nu gesloten, morgen open voor reserveringen']); // 13:00
   assert.equal(op('2026-12-25T10:00:00Z').tekst, 'Vandaag open voor reserveringen');
-  assert.equal(op('2026-12-31T10:00:00Z').tekst, 'Vandaag gesloten, morgen open vanaf 17.00 uur, met live muziek van The Miners');
-  assert.equal(op('2027-01-01T10:00:00Z').tekst, 'Vandaag open vanaf 17.00 uur, met live muziek van The Miners');
+  assert.equal(op('2026-12-31T10:00:00Z').tekst, 'Vandaag gesloten, morgen open vanaf 17.00 uur, met live muziek van The Miners vanaf 18.00 uur');
+  assert.equal(op('2027-01-01T10:00:00Z').tekst, 'Vandaag open vanaf 17.00 uur, met live muziek van The Miners vanaf 18.00 uur');
   assert.match(op('2026-12-27T13:00:00Z').tekst, /^Nu open tot 22\.00 uur$/); // gewone zondag
   assert.deepEqual([[null, '13:00'], ['17:00', null], [null, null], null, ['10:00', '18:00']].map(fmtBereik),
     ['Tot 13.00 uur', 'Vanaf 17.00 uur', 'Open', 'Gesloten', '10.00 – 18.00 uur']);
@@ -56,7 +56,7 @@ test('dicht: dan staat erbij wanneer we weer opengaan', () => {
   const op = (iso, data = tijden) => status(data, 'zaak', new Date(iso)).tekst;
   assert.equal(op('2027-01-05T22:30:00Z'), 'Nu gesloten, morgen open vanaf 11.00 uur'); // dinsdag 23.30
   assert.equal(op('2027-01-03T21:30:00Z'), 'Nu gesloten, morgen open vanaf 12.00 uur'); // zondag 22.30, maandag later open
-  assert.equal(op('2026-12-30T22:30:00Z'), 'Nu gesloten, vrijdag open vanaf 17.00 uur, met live muziek van The Miners'); // oudejaarsdag dicht
+  assert.equal(op('2026-12-30T22:30:00Z'), 'Nu gesloten, vrijdag open vanaf 17.00 uur, met live muziek van The Miners vanaf 18.00 uur'); // oudejaarsdag dicht
   // Voor openingstijd: van wanneer tot wanneer
   assert.equal(op('2027-01-05T09:00:00Z'), 'Vandaag open van 11.00 tot 23.00 uur');
   assert.equal(op('2027-01-08T08:00:00Z'), 'Vandaag open van 10.00 uur tot middernacht'); // vrijdag
@@ -82,5 +82,5 @@ test('feestdagen: gelijke dagen samen, voorbije dagen weg, alleen volledige tijd
   assert.deepEqual(komendeAfwijkingen(tijden, '2027-01-02'), []);
   assert.deepEqual(komendeAfwijkingen(tijden, '2026-11-01'), []); // nog te vroeg
   const s = schemaAfwijkend(tijden, '2026-12-24');
-  assert.deepEqual(s.map((x) => [x.validFrom, x.opens, x.closes]), [['2026-12-31', '00:00', '00:00']]);
+  assert.deepEqual(s.map((x) => [x.validFrom, x.opens, x.closes]), [['2026-12-31', '00:00', '00:00'], ['2027-01-01', '17:00', '23:59']]); // alleen een openingstijd: de gewone sluitingstijd (vrijdag middernacht)
 });

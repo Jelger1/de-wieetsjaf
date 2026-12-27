@@ -212,7 +212,7 @@ function tekenStatus() {
   if (!el || el.classList.contains('status--klaar')) return;
   const n = onderweg().length;
   el.hidden = !n;
-  if (n) el.innerHTML = `<span class="status__stip" aria-hidden="true"></span><span>${n === 1 ? '1 wijziging' : `${n} wijzigingen`} onderweg naar de site</span>`;
+  if (n) el.innerHTML = `<span class="status__stip" aria-hidden="true"></span><span>${n}<span class="status__meer"> ${n === 1 ? 'wijziging' : 'wijzigingen'}</span> onderweg<span class="status__meer"> naar de site</span></span>`;
 }
 async function controleerStatus() {
   if (!staat.ik || !onderweg().length) return;
