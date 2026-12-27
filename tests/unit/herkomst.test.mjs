@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bepaalHerkomst, metHerkomst } from '../../js/lib/herkomst-regels.js';
+import { bepaalHerkomst, metHerkomst, naamInRapport } from '../../js/lib/herkomst-regels.js';
 
 const S = 'https://www.wieetsjaf.nl/arrangementen/alpine-gondel-dining/';
 const naam = (q, ref) => bepaalHerkomst(S + q, ref).naam;
@@ -43,6 +43,18 @@ test('vreemde invoer wordt een korte, veilige naam', () => {
 test('een campagnelink gaat voor, een gewone verwijzing niet', () => {
   assert.equal(bepaalHerkomst(`${S}?utm_source=ig`).zeker, true);
   assert.equal(bepaalHerkomst(S, 'https://www.google.nl/').zeker, false);
+});
+
+test('naam in het rapport: alles via de site begint met website, een nieuwsbrief of advertentie houdt zijn eigen naam', () => {
+  assert.equal(naamInRapport(naam('')), 'website');
+  assert.equal(naamInRapport(naam('', 'https://www.google.nl/')), 'website-via-google');
+  assert.equal(naamInRapport(naam('?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=abc')), 'website-via-instagram');
+  assert.equal(naamInRapport(naam('?fbclid=abc')), 'website-via-facebook-of-instagram');
+  assert.equal(naamInRapport(naam('', 'https://www.visitzuidlimburg.nl/eten')), 'website-via-visitzuidlimburg.nl');
+  assert.equal(naamInRapport(naam('?utm_source=newsletter&utm_campaign=2026-12-gondel-bites')), 'nieuwsbrief-2026-12-gondel-bites');
+  assert.equal(naamInRapport(naam('?utm_source=ig&utm_medium=paid&utm_campaign=gondel')), 'instagram-advertentie-gondel');
+  assert.equal(naamInRapport(naam('?gclid=abc')), 'google-advertentie');
+  assert.ok(naamInRapport(naam(`?utm_source=${'a'.repeat(300)}&utm_campaign=${'b'.repeat(300)}`)).length <= 80);
 });
 
 test('metHerkomst: alleen in Guestplan-links, en nooit over een bestaande bron heen', () => {

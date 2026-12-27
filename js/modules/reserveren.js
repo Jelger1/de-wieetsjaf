@@ -7,10 +7,11 @@
 
 import { meet } from './meten.js';
 import { herkomst } from './herkomst.js';
-import { metHerkomst } from '../lib/herkomst-regels.js';
+import { metHerkomst, naamInRapport } from '../lib/herkomst-regels.js';
 
 let laadBelofte = null;
 let laatsteKnop = null;
+const bronnaam = () => naamInRapport(herkomst());
 
 function laadGuestplan(g) {
   if (laadBelofte) return laadBelofte;
@@ -24,7 +25,7 @@ function laadGuestplan(g) {
       locale: g.locale || 'nl',
       color: g.kleur,
       // Guestplan bewaart deze naam bij de reservering (zie docs/05, 'Herkomst')
-      ...(herkomst() ? { referral: herkomst() } : {}),
+      referral: bronnaam(),
     });
     const s = document.createElement('script');
     s.async = true;
@@ -51,15 +52,15 @@ function wachtOpMethode(naam, ms) {
 
 function terugval(link) {
   // Officiële, gehoste reserveringspagina van Guestplan.
-  window.location.assign(metHerkomst(link.href, herkomst()));
+  window.location.assign(metHerkomst(link.href, bronnaam()));
 }
 
 export function initReserveren(config) {
   const g = config?.reserveren?.guestplan;
   if (!g?.accessKey) return;
 
-  // Ook wie de link in een nieuw tabblad opent, houdt zo zijn herkomst
-  if (herkomst()) document.querySelectorAll('a[data-reserveer]').forEach((a) => { a.href = metHerkomst(a.href, herkomst()); });
+  // Ook wie de link in een nieuw tabblad opent of de losse Guestplan-pagina kiest, houdt zo zijn herkomst
+  document.querySelectorAll('a[href*="guestplan."]').forEach((a) => { a.href = metHerkomst(a.href, bronnaam()); });
 
   document.addEventListener('click', async (e) => {
     const link = e.target.closest('a[data-reserveer]');
