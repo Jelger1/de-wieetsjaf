@@ -1,7 +1,7 @@
 // Arrangementen in het beheer: de lijst (op de site / concepten / voorbij) en het formulier. De gondels hebben een eigen
 // indeling (twee keuzes met prijs en reserveerknoppen, de Alpenplank); alle andere arrangementen hebben menu's met gangen.
 import { config, item as haalItem, itemsLijst, itemToevoegen, itemOpslaan, itemVerwijderen, agendaLijst, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
 import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restjes, periodeTekst } from '../lib/arrangement-regels.js';
 import { leesPrijs, prijsVeld } from '../lib/menu-regels.js';
 import { maakId } from '../lib/agenda-regels.js';
@@ -394,7 +394,7 @@ export async function arrangementFormulier(vak, id, params) {
     const vorige = data.uitgelicht && opSite ? alle.filter((r) => r.id !== rij?.id && r.data.uitgelicht) : [];
     const vorigeLoopt = vorige.filter((r) => r.op_site && (!r.data.tot || r.data.tot >= vandaag));
     if (vorigeLoopt.length) waarschuwingen.push(`Op de homepage staat nu ‘${vorigeLoopt[0].data.titel}’ groot. Dit arrangement komt daarvoor in de plaats.`);
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
         let opgeslagen;

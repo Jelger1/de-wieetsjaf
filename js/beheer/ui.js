@@ -53,8 +53,8 @@ export function melding(tekst, { soort = 'ok', actie, duur = 6000, mist = false 
 /** 'Nog niet opgeslagen (zie rood)' hoort bij één formulier: weg zodra je verdergaat of er iets nieuws te melden is */
 export function ruimMist() { for (const el of $$('#meldingen [data-mist]')) el.remove(); }
 
-/** Vraag om bevestiging in een eigen venster. Geeft true/false. */
-export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = false }) {
+/** Vraag om bevestiging in een eigen venster. Geeft true/false. De gouden knop is wat je meestal wilt: `liever` 'ja' of 'nee'. */
+export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = false, liever = 'ja' }) {
   return new Promise((klaar) => {
     const d = document.createElement('dialog');
     d.className = 'venster';
@@ -62,14 +62,20 @@ export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = 
       <h2 class="venster__titel">${esc(titel)}</h2>
       ${tekst ? `<p>${tekst}</p>` : ''}
       <div class="knoppen knoppen--eind">
-        <button class="knop knop--rand" value="nee">${esc(nee)}</button>
-        <button class="knop ${gevaar ? 'knop--gevaar' : ''}" value="ja">${esc(ja)}</button>
+        <button class="knop ${liever === 'nee' ? '' : 'knop--rand'}" value="nee">${esc(nee)}</button>
+        <button class="knop ${gevaar ? 'knop--gevaar' : liever === 'nee' ? 'knop--rand' : ''}" value="ja">${esc(ja)}</button>
       </div></form>`;
     document.body.append(d);
     d.addEventListener('close', () => { klaar(d.returnValue === 'ja'); d.remove(); });
     d.showModal();
-    d.querySelector('[value="ja"]').focus();
+    d.querySelector(`[value="${liever}"]`).focus();
   });
+}
+
+/** Klopt er misschien iets niet? Dan eerst dit venster. Geeft true als er niets te melden is of als je toch wilt opslaan. */
+export async function evenChecken(waarschuwingen) {
+  if (!waarschuwingen.length) return true;
+  return bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen', liever: 'nee' });
 }
 
 /** Algemeen venster met eigen inhoud. Geeft het <dialog>-element terug (sluiten: d.close()). */

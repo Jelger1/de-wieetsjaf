@@ -235,6 +235,7 @@ test.describe('beheer', () => {
     await expect(page.locator('[data-datumregel]')).not.toContainText('aanvang');
     await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
     await expect(page.getByRole('dialog')).toContainText('De Guestplan-code is nog die van het vorige evenement');
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Nog aanpassen' })).toBeFocused(); // Enter zet zo niets verkeerds online
     await page.getByRole('dialog').getByRole('button', { name: 'Nog aanpassen' }).click();
     await page.getByRole('radio', { name: /Gewoon binnenlopen/ }).check();
     await expect(page.locator('#guestplanService')).toBeHidden();

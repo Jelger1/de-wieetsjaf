@@ -1,6 +1,6 @@
 // Agenda in het beheer: de lijst (op de site / concepten / voorbij) en het formulier met voorbeeld, fotokeuze en uitleg.
 import { config, item as haalItem, agendaLijst, agendaToevoegen, agendaOpslaan, agendaVerwijderen, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
 import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, kopieWaarschuwingen, isDatum, dagUitverkocht } from '../lib/agenda-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../lib/beermonday-regels.js';
@@ -476,7 +476,7 @@ export async function agendaFormulier(vak, id, params) {
       melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er mist nog één ding (zie rood).' : `Nog niet opgeslagen: er missen nog ${Object.keys(fouten).length} dingen (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     const { data, notitie } = splitsNotitie(naarOpslag(nu));
     await bezig(knop, 'Opslaan…', async () => {
       try {

@@ -1,7 +1,7 @@
 // Beermonday in het beheer: per editie de brouwerij, en of hij doorgaat, vervalt of naar een andere dag gaat. Plus de
 // begintijd en de tekst. De datums rekent de site zelf uit (elke eerste maandag van de maand).
 import { item, itemOpslaan, naarDeSite, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster } from './ui.js';
 import { BEERMONDAY_ID, LIMIET_BM, komendeEdities, beermondayNaarOpslag, controleerBeermonday, siteVorm } from '../lib/beermonday-regels.js';
 import { feestdagenIn, dagenLos } from '../lib/tijden-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
@@ -136,7 +136,7 @@ export async function beermondayScherm(vak) {
       if (isDatum(op) && dicht.has(op)) waarschuwingen.push(`Op ${datumVoluit(op)} zijn jullie volgens de openingstijden gesloten.`);
     }
     if (!nu.actief && d.actief !== false) waarschuwingen.unshift('Beermonday verdwijnt overal van de site, tot je het weer aanzet.');
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     const data = beermondayNaarOpslag(nu, { vandaag });
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {

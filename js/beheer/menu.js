@@ -2,7 +2,7 @@
 // groep (volgorde, titel en tekst). Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander
 // gerecht aanpassen, zitten elkaar niet in de weg (zie wijzigGroep).
 import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, bezig, toonFouten, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
 import { menuPlek, soortInfo } from './soorten.js';
 import { staat, terugNaar } from './staat.js';
@@ -277,7 +277,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
     }
     if (nieuw && rij.data.items.length >= LIMIET_MENU.items) { melding(`Er passen maximaal ${LIMIET_MENU.items} gerechten in een groep.`, { soort: 'fout' }); return; }
     if (rij.data.items.some((x) => x !== origineel && zelfdeGerecht(x.naam, o.naam))) waarschuwingen.push(`‘${o.naam}’ staat al in deze groep.`);
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
         const zet = (zoekVast) => (d) => {
