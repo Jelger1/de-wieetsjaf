@@ -1,7 +1,8 @@
 // Overgangen tussen pagina's en foto's die groeien vanaf de plek waar je klikt. De beweging zelf kijken we na op beelden
 // (vertraagd opgenomen); hier gaat het erom dat je altijd aankomt waar je heen wilt, ook met 'minder beweging'.
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina } from './helpers.mjs';
+import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina, overDagen } from './helpers.mjs';
 
 test.use({ storageState: keuzeGemaakt() });
 
@@ -163,6 +164,8 @@ test('de volgende pagina wordt alvast opgehaald, maar reserveren, foto’s en he
 });
 
 test('gondel: na een klik op de foto staat hij eerst even stil, daarna begint de video', async ({ page }, info) => {
+  const { tot } = JSON.parse(fs.readFileSync('data/arrangementen.json', 'utf8')).items.find((a) => a.id === 'alpine-gondel-dining');
+  test.skip(Boolean(tot) && tot < overDagen(0), 'de gondels zijn voorbij');
   test.skip(!info.project.name.includes('chromium'), 'alleen Chromium meldt wanneer een video wordt opgehaald');
   await blokkeerExtern(page);
   // Hoeveel tijd zit er tussen 'de pagina is geladen' en het ophalen van de video?

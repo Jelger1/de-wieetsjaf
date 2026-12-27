@@ -291,7 +291,7 @@ ${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="
  * Zoekresultaten tonen ± 60 tekens titel; achter elke titel komt nog ' | Dé Wieëtsjaf' (15 tekens).
  * Past 'titel · toevoeging' niet, dan de terugval (standaard alleen de titel).
  */
-export const passendeTitel = (titel, toevoeging, terugval = titel) => (toevoeging && `${titel} · ${toevoeging}`.length <= 45 ? `${titel} · ${toevoeging}` : terugval);
+export const passendeTitel = (titel, toevoeging, terugval = titel) => (toevoeging && `${titel} · ${toevoeging}`.length <= 46 ? `${titel} · ${toevoeging}` : terugval);
 
 /** Omschrijving voor zoekresultaten (max. ± 155 tekens): de lange versie als die past, anders de korte, anders afgekapt op een heel woord. */
 export function passendeOmschrijving(lang, kort = lang, max = 155) {

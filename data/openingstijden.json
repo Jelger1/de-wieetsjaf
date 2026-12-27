@@ -36,6 +36,6 @@
     { "datum": "2026-12-25", "label": "1e kerstdag", "zaak": [null, null], "toelichting": "voor reserveringen" },
     { "datum": "2026-12-26", "label": "2e kerstdag", "zaak": [null, null], "toelichting": "voor reserveringen" },
     { "datum": "2026-12-31", "label": "Oudejaarsdag", "zaak": null },
-    { "datum": "2027-01-01", "label": "Nieuwjaarsdag", "zaak": ["17:00", null], "toelichting": "met live muziek van The Miners" }
+    { "datum": "2027-01-01", "label": "Nieuwjaarsdag", "zaak": ["17:00", null], "toelichting": "met live muziek van The Miners vanaf 18.00 uur" }
   ]
 }

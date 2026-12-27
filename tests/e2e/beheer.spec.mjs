@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { volgFouten, blokkeerExtern, keuzeGemaakt } from './helpers.mjs';
+import { volgFouten, blokkeerExtern, keuzeGemaakt, overDagen } from './helpers.mjs';
 
 import { nepSupabase, WACHTWOORD } from './beheer-nep.mjs';
 
@@ -119,8 +119,10 @@ test.describe('beheer', () => {
 
   test('nieuw evenement: controle, voorbeeld en opslaan als concept', async ({ page }) => {
     await blokkeerExtern(page);
+    const klok = Date.parse('2026-12-10T10:00:00+01:00');
+    await page.clock.setFixedTime(klok);
     const fouten = volgFouten(page);
-    const db = await nepSupabase(page);
+    const db = await nepSupabase(page, { klok: () => klok });
     await inloggen(page);
     await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Agenda' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
@@ -134,6 +136,10 @@ test.describe('beheer', () => {
     await expect(page.getByText('Kies een datum.')).toBeVisible();
     await expect(page.getByLabel('Titel', { exact: true })).toHaveAttribute('aria-invalid', 'true');
     await expect(page.getByLabel('Titel', { exact: true })).toBeFocused();
+    // Reserveren of binnenlopen staat niet vooraf aangevinkt: anders krijgt een vrije avond ongemerkt een reserveerknop
+    await expect(page.getByRole('radiogroup', { name: 'Reserveren' }).getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(page.getByText('Kies of gasten moeten reserveren of gewoon binnenlopen.')).toBeVisible();
+    await expect(page.locator('.vb .knop')).toHaveCount(0);
 
     await page.getByLabel('Titel', { exact: true }).fill('Kerstborrel');
     await page.getByLabel('Datum', { exact: true }).fill('2027-12-23');
@@ -165,6 +171,61 @@ test.describe('beheer', () => {
     expect(nieuw.data).toMatchObject({ start: '2027-12-23T19:30', gratis: true, prijsWaarde: 0, afbeelding: 'interieur-neon', reserveren: { verplicht: false } });
     expect(Object.keys(nieuw.data).some((k) => k.startsWith('_'))).toBe(false);
     expect(fouten).toEqual([]);
+  });
+
+  test('evenement: één dag uitverkocht in het voorbeeld, en een kopie met ‘Gewoon binnenlopen’ neemt de oude codes niet mee', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    db.items[0].data.reserveren = { verplicht: true, via: 'guestplan', guestplanService: 'abcdefg', diensten: [{ label: 'Reserveer zaterdagavond', service: 'hijklmn' }, { label: 'Reserveer zondagmiddag', service: 'opqrstu', uitverkocht: true }] };
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
+    await expect(page.locator('.formulier .vb .knop')).toHaveText(['Reserveer zaterdagavond']);
+    await expect(page.locator('.formulier .vb')).toContainText('Zondagmiddag: uitverkocht');
+    // Kopie: de keuze en de codes staan er al, met de vraag om ze na te kijken
+    await page.goto('/beheer/#/agenda');
+    await page.locator('.item', { hasText: 'Wine in Bloom' }).getByRole('link', { name: 'Kopiëren' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Kopie van een evenement' })).toBeVisible();
+    await expect(page.getByText('kijk of de tekst en de Guestplan-code nog kloppen')).toBeVisible();
+    await expect(page.locator('#guestplanService')).toHaveValue('abcdefg');
+    const knoppen = page.getByText('Meerdere reserveerknoppen').first(); // 'Meer opties' staat al open omdat hier iets is ingevuld
+    await expect(knoppen).toBeVisible();
+    await page.getByRole('radio', { name: /Gewoon binnenlopen/ }).check();
+    await expect(page.locator('#guestplanService')).toBeHidden();
+    await expect(knoppen).toBeHidden();
+    await expect(page.locator('.formulier .vb .knop')).toHaveCount(0);
+    await page.getByLabel('Titel', { exact: true }).fill('Vrije inloop');
+    await page.getByLabel('Datum', { exact: true }).fill(overDagen(130));
+    await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Vrije inloop’/)).toBeVisible();
+    const kopie = db.items.find((r) => r.data.titel === 'Vrije inloop').data;
+    expect(kopie.reserveren.verplicht).toBe(false);
+    expect(JSON.stringify(kopie.reserveren)).not.toMatch(/abcdefg|hijklmn|opqrstu/);
+    expect(JSON.stringify(db.items[0].data.reserveren)).toContain('abcdefg'); // het oude evenement blijft zoals het was
+    expect(fouten).toEqual([]);
+  });
+
+  // Op een telefoon werd de pagina na het opslaan breder dan het scherm, en zakte de knop Opslaan onder de rand
+  test('telefoon: met een wijziging onderweg past alles in beeld, ook Opslaan en het hele menu', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
+    await page.getByLabel('Titel', { exact: true }).fill('Wine in Bloom!');
+    const opslaan = page.getByRole('button', { name: 'Opslaan', exact: true });
+    await opslaan.click();
+    await expect(page.locator('[data-status]')).toContainText('1 wijziging onderweg naar de site');
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      for (const pad of ['agenda/wine-in-bloom-2027', 'menukaart/voorgerechten/0', 'openingstijden']) {
+        await page.goto(`/beheer/#/${pad}`);
+        await expect(opslaan, `${pad} op ${width}`).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('[data-status]')).toBeInViewport({ ratio: 1 });
+        for (const link of await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${pad} op ${width}`).toBe(0);
+      }
+    }
   });
 
   test('na het opslaan: ‘onderweg’ tot de site bijgewerkt is, daarna ‘staat nu online’', async ({ page }) => {
@@ -250,6 +311,12 @@ test.describe('beheer', () => {
     await expect(uitverkocht).not.toBeChecked();
     await page.getByRole('button', { name: 'Wat doet uitverkocht?' }).first().click();
     await expect(uitleg).toBeHidden();
+    // Hetzelfde vraagteken staat bij allebei de keuzes: de uitleg klapt open waar je tikt, niet bij de andere
+    await page.locator('[data-optie="1"] summary').click();
+    const code = (i) => page.locator(`[data-optie="${i}"]`).getByText('Elk arrangement heeft in Guestplan een eigen');
+    await page.locator('[data-optie="1"]').getByRole('button', { name: 'Waar vind ik de Guestplan-code?' }).click();
+    await expect(code(1)).toBeVisible();
+    await expect(code(0)).toBeHidden();
     // In een kop: gewone letters. In de balk onderaan: het vraagteken blijft op zijn plek
     await page.goto('/beheer/#/beermonday');
     await page.getByRole('button', { name: 'Hoe werkt dit?' }).click();
@@ -286,6 +353,7 @@ test.describe('beheer', () => {
     await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
     await expect(page.getByText('Schrijf de prijs als 16,50.')).toBeVisible();
     await expect(page.locator('#prijs')).toBeFocused();
+    await expect(page.getByText('Nog niet opgeslagen')).toHaveCount(1);
     expect(db.log).toHaveLength(0);
     // Goede prijs, ook bij het andere gerecht
     const rijen = () => db.items.filter((r) => r.soort === 'menukaart' && r.data.items.some((i) => /limburgs zuurvlees/i.test(i.naam)));
@@ -299,6 +367,7 @@ test.describe('beheer', () => {
       await page.getByRole('button', { name: 'Ja, daar ook' }).click();
     }
     await expect(page.getByText(/Opgeslagen\. ‘Limburgs zuurvlees’/)).toBeVisible();
+    await expect(page.getByText('Nog niet opgeslagen')).toHaveCount(0); // niet twee meldingen die elkaar tegenspreken
     expect(prijzen()).toEqual(vooraf.map(() => 23.75));
     await expect(page.locator('[data-status]')).toContainText('onderweg naar de site');
     await expect(page.locator('.label--bezig').first()).toHaveText('Onderweg naar de site');
@@ -323,7 +392,7 @@ test.describe('beheer', () => {
     await opslaan();
     await expect(page.getByRole('heading', { name: 'Daar ook van de kaart?' })).toBeVisible();
     await page.getByRole('button', { name: 'Ja, daar ook' }).click();
-    await expect(page.getByText('staat niet op de site tot je het weer aanzet')).toBeVisible();
+    await expect(page.getByText(/‘Limburgs zuurvlees’ staat bij .+ en .+ niet op de site tot je het weer aanzet/)).toBeVisible();
     expect(stand()).toEqual([`uit ${prijs}`, `uit ${prijs}`]);
     // Weer aan en meteen een nieuwe prijs: twee losse vragen, elk met een eigen antwoord
     await open();
@@ -341,6 +410,45 @@ test.describe('beheer', () => {
     await opslaan();
     await page.getByRole('button', { name: 'Nee, alleen hier' }).click();
     await expect.poll(stand).toEqual(['uit 24.25', `aan ${prijs}`]);
+    await expect(page.getByText(/‘Limburgs zuurvlees’ staat bij [^)]+\(Lunch\) niet op de site tot je het weer aanzet/)).toBeVisible(); // alleen hier, dus zonder 'en … (Diner)'
+    expect(fouten).toEqual([]);
+  });
+
+  test('menukaart: een nieuwe naam of tekst kan ook naar de andere kaart, maar een eigen tekst daar blijft staan', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    const gerecht = (id, naam) => db.items.find((r) => r.soort === 'menukaart' && r.id === id).data.items.find((i) => i.naam === naam);
+    const opslaan = async () => { await page.getByRole('button', { name: 'Opslaan', exact: true }).click(); };
+    const vraag = page.getByRole('dialog');
+    const eigenTekst = gerecht('vlees', 'Limburgs zuurvlees').omschrijving;
+    expect(eigenTekst).not.toBe(gerecht('classics', 'Limburgs zuurvlees').omschrijving);
+    await inloggen(page);
+    // Soep: op allebei de kaarten dezelfde tekst, dus die gaat mee
+    await page.goto('/beheer/#/menukaart');
+    await page.getByRole('link', { name: /^Soep van de chef/ }).first().click();
+    await page.getByLabel(/^Omschrijving/).fill('Elke week een andere soep');
+    await opslaan();
+    await expect(vraag).toContainText('nog met de oude tekst');
+    await vraag.getByRole('button', { name: 'Ja, daar ook' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Soep van de chef’/)).toBeVisible();
+    expect(['lunch-soepen', 'diner-soepen'].map((g) => gerecht(g, 'Soep van de chef').omschrijving)).toEqual(['Elke week een andere soep', 'Elke week een andere soep']);
+    // Zuurvlees: een nieuwe tekst bij de lunch raakt de eigen tekst van het diner niet, dus geen vraag
+    await page.getByRole('link', { name: /^Limburgs zuurvlees/ }).first().click();
+    await page.getByLabel(/^Omschrijving/).fill('Mals stoofvlees, langzaam gegaard');
+    await opslaan();
+    await expect(page.getByText(/Opgeslagen\. ‘Limburgs zuurvlees’/)).toBeVisible();
+    await expect(vraag).toHaveCount(0);
+    expect(gerecht('vlees', 'Limburgs zuurvlees').omschrijving).toBe(eigenTekst);
+    // De naam wel: die hoort op allebei de kaarten hetzelfde te zijn
+    await page.getByRole('link', { name: /^Limburgs zuurvlees/ }).first().click();
+    await page.getByLabel('Naam', { exact: true }).fill('Kerkraads zuurvlees');
+    await opslaan();
+    await expect(vraag).toContainText('Daar ook ‘Kerkraads zuurvlees’ van maken?');
+    await vraag.getByRole('button', { name: 'Ja, daar ook' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Kerkraads zuurvlees’/)).toBeVisible();
+    expect(gerecht('vlees', 'Kerkraads zuurvlees').omschrijving).toBe(eigenTekst);
+    expect(gerecht('vlees', 'Limburgs zuurvlees')).toBeUndefined();
     expect(fouten).toEqual([]);
   });
 
@@ -366,7 +474,7 @@ test.describe('beheer', () => {
     await page.getByRole('link', { name: /^Erwtensoep/ }).click();
     await page.locator('.opslaanbalk').getByRole('checkbox').uncheck();
     await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
-    await expect(page.getByText('staat niet op de site tot je het weer aanzet')).toBeVisible();
+    await expect(page.getByText(/‘Erwtensoep’ staat bij .+ niet op de site tot je het weer aanzet/)).toBeVisible();
     expect(groep().at(-1).verborgen).toBe(true);
     // Verwijderen en terug
     await page.getByRole('link', { name: /^Erwtensoep/ }).click();

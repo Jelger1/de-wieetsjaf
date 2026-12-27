@@ -113,7 +113,7 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="wijn-titel">Wijn</h2>
       <p class="lead">In de walk-in fridge liggen ook ${esc(a.wijnen)} wijnen. Twee daarvan dragen onze eigen naam: de Cuvée Dé Wieëtsjaf in rood (Pinot Noir en Cabernet Sauvignon) en in wit (Chardonnay).</p>
-      <p>Bij een aantal gerechten op de menukaart staat een wijntip, zoals de Bodegas Briego Crianza bij de ossenhaas en de Paparuda Chardonnay Reserva bij de zeewolf. Op vaste data organiseren we een <a href="/high-wine/">High Wine</a>: een reeks wijnen, elk met een bijpassend gerechtje. Koffie, cocktails en de rest van ons drankaanbod staan op de drankenkaart in de zaak.</p>
+      <p>Bij een aantal gerechten op de menukaart staat een wijntip, zoals de Bodegas Briego Crianza bij de ossenhaas en de Paparuda Chardonnay Reserva bij de zeewolf. Op vaste data organiseren we een <a href="/high-wine/">High Wine</a>: 5 wijnen, elk met een bijpassend gerechtje. Koffie, cocktails en de rest van ons drankaanbod staan op de drankenkaart in de zaak.</p>
     </div>
   </div>
 </section>

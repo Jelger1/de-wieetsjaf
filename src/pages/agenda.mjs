@@ -3,6 +3,7 @@ import { fotoLink } from '../templates/fotos.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
 import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, isBinnenlopen, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
+import { dagUitverkocht } from '../../js/lib/agenda-regels.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
 export default function agenda(ctx) {
@@ -102,7 +103,7 @@ export function paginas(ctx) {
     const [eerste, ...daarna] = bmData;
     const d = datumDelen(eerste);
     const tijd = bm.tijd.replace(':', '.');
-    const volgende = { id: bm.id, soort: 'terugkerend', titel: bm.titel, start: `${eerste}T${bm.tijd}`, omschrijving: bm.omschrijving, kort: bm.kort, link: '/agenda/beermonday/', gratis: bm.gratis };
+    const volgende = { id: bm.id, soort: 'terugkerend', titel: bm.titel, start: `${eerste}T${bm.tijd}`, omschrijving: bm.omschrijving, kort: bm.kort, link: '/agenda/beermonday/', gratis: bm.gratis, brouwerij: bm.brouwerijPerDatum?.[eerste] };
     uit.push({
       pad: '/agenda/beermonday/',
       html: pagina(ctx, {
@@ -126,7 +127,7 @@ ${paginakop(ctx, { titel: 'Beermonday', lead: 'Elke eerste maandag van de maand 
       <dl class="feiten">
         <div><dt>Aanmelden</dt><dd>Hoeft niet, je loopt gewoon binnen</dd></div>
         <div><dt>Je krijgt</dt><dd>2 proefglazen${bm.gratis ? ', gratis' : ''}</dd></div>
-        <div><dt>Brouwerij</dt><dd>Elke maand een andere. Welke het is, lees je vooraf op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
+        <div><dt>Brouwerij</dt><dd>Elke maand een andere. Zodra we weten welke, staat het hier en op <a href="${esc(ctx.site.social.instagram)}" rel="noopener">Instagram</a> en <a href="${esc(ctx.site.social.facebook)}" rel="noopener">Facebook</a></dd></div>
       </dl>
       ${daarna.length ? html`<h2 class="kop-3">Daarna</h2>
       <ul class="datalijst datalijst--licht" data-terugkerend-lijst="beermonday">${daarna.map((x) => `<li data-datum="${x}"><span data-bm="datum">${esc(fmtDatum(x))}</span><span data-bm="brouwerijnaam">${esc(bm.brouwerijPerDatum?.[x] || '')}</span></li>`)}</ul>` : ''}
@@ -165,8 +166,8 @@ ${beermondayVideos(bm.videos)}
         omschrijving: passendeOmschrijving(`${e.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, e.kort),
         jsonld: [kruimelJsonLd(ctx, kruimel), ...(e.bevestigd ? [evenementJsonLd(ctx, e)] : [])],
         ogType: 'article',
-        // Uitverkocht: niet ongemerkt een gewone tafel laten boeken, maar terug naar wat er nog wel is
-        reserveerAnker: uitverkocht ? { href: '/agenda/', tekst: 'Bekijk de agenda', kort: 'Agenda' } : eigenReservering(diensten, 'Reserveer dit evenement'),
+        // Uitverkocht of gewoon binnenlopen: niet ongemerkt een gewone tafel laten boeken, maar naar de rest van de agenda
+        reserveerAnker: uitverkocht || binnenlopen ? { href: '/agenda/', tekst: 'Bekijk de agenda', kort: 'Agenda' } : eigenReservering(diensten, 'Reserveer dit evenement'),
         inhoud: html`
 ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fmtDatum(e.start))), kruimel })}
 <section class="sectie">
@@ -182,7 +183,7 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
       ${e.reeks === 'high-wine' ? '<p class="klein">Meer over de opzet: <a href="/high-wine/">High Wine bij Dé Wieëtsjaf</a>.</p>' : ''}
       ${uitverkocht ? `<p class="uitverkocht-melding">${uitverkochtLabel()} Alle plaatsen zijn vergeven.</p>` : ''}
       <div class="knoppen reserveerplek" id="reserveren">
-        ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : binnenlopen ? '<a class="knop" href="/contact/">Route en openingstijden</a>' : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
+        ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : binnenlopen ? '<a class="knop" href="/contact/">Route en openingstijden</a>' : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(dagUitverkocht({ label: d.label })) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
         ${ctx.linkBestaat(e.link) ? `<a class="knop knop--rand" href="${esc(e.link)}">Bekijk het menu</a>` : ''}
         ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>

@@ -35,11 +35,13 @@ document.addEventListener('click', (e) => {
 });
 
 /** Melding onderin (verdwijnt vanzelf). actie: { tekst, doe } voor bijvoorbeeld 'Ongedaan maken'. */
-export function melding(tekst, { soort = 'ok', actie, duur = 6000 } = {}) {
+export function melding(tekst, { soort = 'ok', actie, duur = 6000, mist = false } = {}) {
+  ruimMist();
   let bak = $('#meldingen');
   if (!bak) { bak = document.createElement('div'); bak.id = 'meldingen'; bak.className = 'meldingen'; bak.setAttribute('aria-live', 'polite'); document.body.append(bak); }
   const el = document.createElement('div');
   el.className = `toast toast--${soort}`;
+  if (mist) el.dataset.mist = '';
   el.innerHTML = `<span>${esc(tekst)}</span>${actie ? `<button type="button" class="toast__actie">${esc(actie.tekst)}</button>` : ''}<button type="button" class="toast__sluit" aria-label="Melding sluiten">×</button>`;
   const weg = () => { el.classList.add('is-weg'); setTimeout(() => el.remove(), 250); };
   el.querySelector('.toast__sluit').onclick = weg;
@@ -47,6 +49,9 @@ export function melding(tekst, { soort = 'ok', actie, duur = 6000 } = {}) {
   bak.append(el);
   setTimeout(weg, actie ? Math.max(duur, 12000) : duur);
 }
+
+/** 'Nog niet opgeslagen (zie rood)' hoort bij één formulier: weg zodra je verdergaat of er iets nieuws te melden is */
+export function ruimMist() { for (const el of $$('#meldingen [data-mist]')) el.remove(); }
 
 /** Vraag om bevestiging in een eigen venster. Geeft true/false. */
 export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = false }) {

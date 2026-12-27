@@ -130,7 +130,7 @@ const gangRegel = ([soort, naam, oms] = ['', '', '']) => `<div class="regel rege
     <span class="regel__knoppen"><button class="pijl" type="button" data-omhoog aria-label="Deze gang omhoog">↑</button><button class="pijl" type="button" data-omlaag aria-label="Deze gang omlaag">↓</button>
     <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze gang">Weg</button></span>
   </div>`;
-const reserveerHulp = hulp('Elk arrangement heeft in Guestplan een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>4MgTmJ4</code>.', 'Waar vind ik de Guestplan-code?');
+const reserveerHulp = () => hulp('Elk arrangement heeft in Guestplan een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>4MgTmJ4</code>.', 'Waar vind ik de Guestplan-code?');
 
 export async function arrangementFormulier(vak, id, params) {
   const [alle, agenda] = await Promise.all([itemsLijst('arrangement'), agendaLijst().catch(() => [])]);
@@ -172,14 +172,14 @@ export async function arrangementFormulier(vak, id, params) {
       <summary><span class="afw__datum" data-s-stand></span><span class="afw__naam" data-s-naam></span><span class="afw__tijd" data-s-prijs></span></summary>
       <div class="stapel">
         <label class="schakel"><input type="checkbox" name="optie-${i}-aan" ${o.verborgen ? '' : 'checked'}> Te kiezen op de site ${hulp('Zet dit uit als jullie deze keuze even niet aanbieden. De tekst blijft hier bewaard.', 'Wat doet dit?')}</label>
-        <label class="schakel"><input type="checkbox" name="optie-${i}-uitverkocht" ${o.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Dan staat er ‘Uitverkocht’ in plaats van de reserveerknoppen. Dat geldt voor alle dagen. Is er maar één dag vol? Laat het dan uit: Guestplan laat zelf zien welke dagen nog vrij zijn.', 'Wat doet uitverkocht?')}</label>
+        <label class="schakel"><input type="checkbox" name="optie-${i}-uitverkocht" ${o.uitverkocht ? 'checked' : ''}> <span>Uitverkocht <span class="veld__optie">(alleen deze keuze)</span></span> ${hulp('Dan staat er ‘Uitverkocht’ in plaats van de reserveerknoppen. Dat geldt voor alle dagen. Is er maar één dag vol? Laat het dan uit: Guestplan laat zelf zien welke dagen nog vrij zijn. Zijn allebei de keuzes vol? Zet het dan bij allebei aan.', 'Wat doet uitverkocht?')}</label>
         <div class="rij rij--2">
           <div class="veld"><label for="optie-${i}-titel">Naam</label><input type="text" class="invoer" id="optie-${i}-titel" name="optie-${i}-titel" maxlength="${LIMIET_ARR.titel + 10}" value="${esc(o.titel)}">${fout(`optie-${i}-titel`)}</div>
           <div class="veld"><label for="optie-${i}-prijs">Prijs</label><input type="text" class="invoer" id="optie-${i}-prijs" name="optie-${i}-prijs" maxlength="${LIMIET_ARR.prijs + 10}" value="${esc(o.prijs)}">${fout(`optie-${i}-prijs`)}</div>
         </div>
         <div class="veld"><label for="optie-${i}-kort">Tekst</label><textarea class="invoer invoer--kort" id="optie-${i}-kort" name="optie-${i}-kort" rows="4">${esc(o.kort)}</textarea>${fout(`optie-${i}-kort`)}</div>
         <div class="veld"><label for="optie-${i}-punten">Lijstje met punten</label><textarea class="invoer" id="optie-${i}-punten" name="optie-${i}-punten" rows="6" aria-describedby="optie-${i}-uitleg">${esc((o.punten || []).join('\n'))}</textarea><p class="veld__uitleg" id="optie-${i}-uitleg">Elk punt op een nieuwe regel.</p>${fout(`optie-${i}-punten`)}</div>
-        <div class="veld"><span class="veld__label">Reserveerknoppen ${reserveerHulp}</span><div class="stapel stapel--klein" data-diensten>${(o.diensten || []).map(dienstRegel).join('')}</div>${fout(`optie-${i}-diensten`)}
+        <div class="veld"><span class="veld__label">Reserveerknoppen ${reserveerHulp()}</span><div class="stapel stapel--klein" data-diensten>${(o.diensten || []).map(dienstRegel).join('')}</div>${fout(`optie-${i}-diensten`)}
           <p><button class="knop knop--tekst knop--klein" type="button" data-dienst-erbij>+ Reserveerknop toevoegen</button></p></div>
         <div class="veld"><label for="optie-${i}-label">Label boven de naam ${optie} ${hulp('Een kort woord, zoals ‘Nieuw’. De keuze met een label krijgt een donkere achtergrond en valt zo meer op.', 'Wat doet het label?')}</label><input type="text" class="invoer" id="optie-${i}-label" name="optie-${i}-label" maxlength="20" placeholder="Nieuw" value="${esc(o.label || '')}">${fout(`optie-${i}-label`)}</div>
       </div>
@@ -194,6 +194,7 @@ export async function arrangementFormulier(vak, id, params) {
           ${bron ? '<p>Alle teksten en menu’s staan er al in. Pas de titel en de laatste dag aan, en kijk of de prijzen en de Guestplan-code nog kloppen.</p>' : ''}
           ${voorbij ? '<p class="melding">Dit arrangement is voorbij en niet meer te boeken. Loopt het toch door? Kies dan hieronder een nieuwe laatste dag.</p>' : ''}
         </div>
+        <p class="info"><span aria-hidden="true">ℹ</span><span>Dit verandert alleen de <strong>website</strong>. Een nieuwe prijs, aanbetaling of laatste dag pas je ook aan in Guestplan.</span></p>
         ${bijAgenda.length ? `<p class="info"><span aria-hidden="true">ℹ</span><span>Dit hoort bij ${bijAgenda.map((r) => `<a href="#/agenda/${encodeURIComponent(r.id)}">${esc(r.data.titel)}</a>`).join(' en ')} in de agenda. Verandert de prijs of raakt het uitverkocht? Pas het daar dan ook aan.</span></p>` : ''}
         <fieldset class="blok">
           ${kop('Wat is het?')}
@@ -219,7 +220,7 @@ export async function arrangementFormulier(vak, id, params) {
         </fieldset>
         <fieldset class="blok">
           ${kop('Reserveren')}
-          <div class="veld"><label for="guestplanService">Guestplan-code ${optie} ${reserveerHulp}</label><input type="text" class="invoer invoer--code" id="guestplanService" name="guestplanService" maxlength="12" autocomplete="off" spellcheck="false" placeholder="4MgTmJ4" value="${esc(d.reserveren?.guestplanService || '')}"><p class="veld__uitleg">Leeg gelaten? Dan opent de knop het gewone reserveerscherm.</p>${fout('guestplanService')}</div>
+          <div class="veld"><label for="guestplanService">Guestplan-code ${optie} ${reserveerHulp()}</label><input type="text" class="invoer invoer--code" id="guestplanService" name="guestplanService" maxlength="12" autocomplete="off" spellcheck="false" placeholder="4MgTmJ4" value="${esc(d.reserveren?.guestplanService || '')}"><p class="veld__uitleg">Leeg gelaten? Dan opent de knop het gewone reserveerscherm.</p>${fout('guestplanService')}</div>
           <label class="schakel"><input type="checkbox" name="uitverkocht" ${d.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Dan staat er ‘Uitverkocht’ in plaats van de reserveerknop. Dat geldt voor alle dagen. Is er maar één dag vol? Laat het dan uit: Guestplan laat zelf zien welke dagen nog vrij zijn.', 'Wat doet uitverkocht?')}</label>
           <details class="meer" ${d.reserveren?.diensten?.length ? 'open' : ''}><summary>Meerdere reserveerknoppen</summary><div class="stapel" data-los-diensten>
             <p class="klein">Bijvoorbeeld één knop voor de middag en één voor de avond, elk met een eigen code.</p>
@@ -377,7 +378,7 @@ export async function arrangementFormulier(vak, id, params) {
       const zichtbaar = $$('[data-fout-voor]:not([hidden])', form)[0];
       (eerste || zichtbaar).scrollIntoView({ block: 'center', behavior: 'smooth' });
       eerste?.focus({ preventScroll: true });
-      melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout' });
+      melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
     for (const r of restjes((rij || bron)?.data, data)) waarschuwingen.push(`In de tekst staat nog ‘${r.oud}’, bij: ${r.waar.join(', ')}.`);

@@ -265,7 +265,12 @@ details.blok > summary span { font: 400 var(--fs-sm)/1.3 var(--f-tekst); color: 
 .nav__site a { color: var(--c-olijf); font-weight: 600; }
 button.status { border: 0; cursor: pointer; text-align: left; }
 button.status:hover { background: rgb(245 230 197 / 0.22); }
-@media (max-width: 34rem) { button.status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+/* Telefoon: '1 onderweg' (voor schermlezers staat de hele zin er). De knop mag nooit breder worden dan er plaats is: dan
+   wordt de hele pagina breder dan het scherm en zakt de knop Opslaan uit beeld. */
+@media (max-width: 34rem) {
+  button.status { min-width: 0; white-space: nowrap; }
+  .status__meer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
 .hulp--voorbeeld { cursor: default; vertical-align: middle; }
 .knoppen--tussen { justify-content: space-between; }
 .kaart > p a, .melding a, .paginatitel a:not(.knop) { color: var(--c-bosgroen); font-weight: 700; }
@@ -308,6 +313,9 @@ details.blok > summary::after { margin-left: auto; }
 @media (max-width: 63.99rem) { .alleen-smal { display: inline-flex; } }
 @media (max-width: 40rem) {
   .nav__site { display: none; }
+  /* Alles in beeld, in twee rijen: van een balk die je opzij moet vegen zie je niet dat er nog meer is */
+  .nav ul { flex-wrap: wrap; gap: 0; overflow: visible; padding: 0.2rem 0.5rem 0; }
+  .nav a { padding: 0.65rem 0.5rem 0.55rem; font-size: var(--fs-sm); }
   .opslaanbalk { gap: var(--s-2); }
   .opslaanbalk .schakel { flex-basis: 100%; }
   .opslaanbalk .knop { flex: 1 1 auto; padding-inline: 0.8rem; }

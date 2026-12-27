@@ -2,8 +2,8 @@
 
 Op **/beheer/** past het team van Dé Wieëtsjaf zelf de agenda, Beermonday, de arrangementen (ook de gondels), de menukaart en de openingstijden op de website aan. Er is geen technische kennis nodig. Deel 1 is voor het team, deel 2 is voor wie de website onderhoudt.
 
-- Preview: https://jelger1.github.io/de-wieetsjaf/beheer/
-- Na de livegang: https://www.wieetsjaf.nl/beheer/
+- Adres: https://www.wieetsjaf.nl/beheer/
+- Testkopie (dezelfde inhoud): https://jelger1.github.io/de-wieetsjaf/beheer/
 
 ---
 
@@ -18,7 +18,7 @@ Op **/beheer/** past het team van Dé Wieëtsjaf zelf de agenda, Beermonday, de 
 
 ### Een evenement toevoegen
 1. Klik op **Nieuw evenement**.
-2. Vul in: titel, korte tekst (één of twee zinnen) en de datum. De rest mag leeg blijven.
+2. Vul in: titel, korte tekst (één of twee zinnen) en de datum. Kies ook of gasten moeten reserveren of gewoon binnenlopen. De rest mag leeg blijven.
 3. Ernaast (op je telefoon: met de knop **Voorbeeld**) zie je meteen hoe het eruitziet.
 4. Kies een foto uit onze eigen foto’s, of upload er zelf een.
 5. Klik op **Opslaan en op de site zetten**. Binnen ongeveer 10 minuten staat het op de site. Bovenin zie je zolang *onderweg naar de site*.
@@ -37,7 +37,7 @@ Ga naar **Arrangementen** en klik op **Bewerken**.
 - **Prijs, tekst of laatste dag:** pas ze aan en sla op. Staat de oude prijs of datum nog ergens anders in de tekst, dan zegt het beheer waar.
 - **Menu:** open het menu en pas de gangen aan. Met de pijltjes verander je de volgorde. Een vegetarisch menu is een tweede menu.
 - **Uitverkocht?** Zet *Uitverkocht* alleen aan als álle dagen vol zijn. De reserveerknop verdwijnt dan. Is er maar één dag vol, laat het dan uit: Guestplan laat zelf zien welke dagen nog vrij zijn. Staat het ook in de agenda (zoals het kerstdiner)? Zet het daar ook aan.
-- **De gondels:** Bites & Drinks en het Alpine Shared Menu pas je los van elkaar aan. Bieden jullie er één even niet aan, zet dan *Te kiezen op de site* uit. De foto’s en de video past de beheerder van de website aan.
+- **De gondels:** Bites & Drinks en het Alpine Shared Menu pas je los van elkaar aan. Bieden jullie er één even niet aan, zet dan *Te kiezen op de site* uit. *Uitverkocht* geldt per keuze: zijn ze allebei vol, zet het dan bij allebei aan. Dan staat er overal op de site ‘Uitverkocht’, ook op de homepage. De foto’s en de video past de beheerder van de website aan.
 - **Nieuw arrangement:** klik op **+ Nieuw arrangement**, of op **Kopiëren** bij een arrangement dat erop lijkt.
 - **Guestplan-code:** elk arrangement heeft in Guestplan een eigen service. De code staat in de reserveerlink achter `service=`. Leeg laten mag: dan opent het gewone reserveerscherm.
 - **Groot op de homepage:** bij *Meer opties*. Er staat er altijd één groot; het vorige arrangement maakt vanzelf plaats.
@@ -49,7 +49,7 @@ Na de laatste dag verdwijnt een arrangement vanzelf van de site. In het beheer b
 ### Een prijs of gerecht aanpassen
 1. Ga naar **Menukaart** en klik op het gerecht. Met het zoekveld vind je het snel.
 2. Pas de naam, omschrijving of prijs aan en klik op **Opslaan**.
-3. Staat hetzelfde gerecht ook bij Lunch of Diner, met dezelfde prijs? Dan vraagt het beheer of de nieuwe prijs daar ook moet gelden. Zet je het gerecht van de kaart (of er weer op), dan vraagt het dat ook.
+3. Staat hetzelfde gerecht ook bij Lunch of Diner? Dan vraagt het beheer of de nieuwe prijs, naam of tekst daar ook moet. Heeft het gerecht daar een eigen prijs of tekst, dan blijft die staan. Zet je het gerecht van de kaart (of er weer op), dan vraagt het dat ook.
 
 - **Iets op?** Zet onderaan **Op de kaart** uit. Het gerecht staat dan niet op de site, maar blijft in het beheer bewaard.
 - **Nieuw gerecht:** klik bij de groep op **+ Gerecht**.
@@ -69,9 +69,9 @@ Een feestdag staat vanaf 30 dagen vooraf op de homepage en bij Contact, en verdw
 ### Handig om te weten
 - Een rondje met een **?** geeft uitleg. Klik erop.
 - **Voorbije evenementen** verdwijnen vanzelf van de site. Je hoeft ze niet weg te halen.
-- **Hetzelfde evenement nog een keer?** Klik in de agenda op **Kopiëren** en kies een nieuwe datum.
-- **Uitverkocht?** Open het evenement, zet *Uitverkocht* aan en sla op. De reserveerknop verdwijnt dan.
-- **Per ongeluk iets verwijderd of veranderd?** Op het **Overzicht** staan de laatste wijzigingen. Klik op *Terugzetten*.
+- **Hetzelfde evenement nog een keer?** Klik in de agenda op **Kopiëren**, kies een nieuwe datum en kijk de Guestplan-code na.
+- **Uitverkocht?** Open het evenement, zet *Uitverkocht* aan en sla op. De reserveerknop verdwijnt dan. Is maar één van de twee dagen vol, zoals bij een High Wine? Zet het dan bij *Meer opties* alleen bij die reserveerknop aan.
+- **Per ongeluk iets verwijderd of veranderd?** Op het **Overzicht** staan de laatste wijzigingen. Klik op *Vorige versie terugzetten*.
 - **Werkt iemand anders tegelijk aan hetzelfde evenement?** Dan krijg je bij het opslaan een vraag. Er raakt niets ongemerkt kwijt.
 
 ### Collega’s toevoegen (alleen eigenaren)

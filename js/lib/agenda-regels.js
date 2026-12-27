@@ -75,6 +75,12 @@ export function maakId(titel, datum, bestaand = []) {
   for (let i = 2; ; i++) if (!set.has(`${id}-${i}`)) return `${id}-${i}`;
 }
 
+/** Eén dag of tijd is vol, een andere niet: 'Reserveer zaterdagavond' wordt 'Zaterdagavond: uitverkocht' */
+export function dagUitverkocht({ kort, label } = {}) {
+  const naam = String(kort || String(label || '').replace(/^reserveer\s+/i, '') || label || '').trim();
+  return naam ? `${naam.charAt(0).toUpperCase()}${naam.slice(1)}: uitverkocht` : 'Uitverkocht';
+}
+
 /** Leeg formulier voor een nieuw evenement */
 export function nieuwItem() {
   return {

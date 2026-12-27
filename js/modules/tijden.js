@@ -164,17 +164,19 @@ export function schemaOpeningHours(data) {
 
 /**
  * schema.org-uitzonderingen. Alleen dagen waarvan open én dicht bekend zijn (of de hele dag gesloten): een halve
- * opgave zou Google zelf invullen. Gesloten = 00:00 tot 00:00, zoals Google voorschrijft.
+ * opgave zou Google zelf invullen. Alleen een andere openingstijd ('vanaf 17.00 uur')? Dan geldt de gewone sluitingstijd
+ * van die weekdag. Gesloten = 00:00 tot 00:00, zoals Google voorschrijft.
  */
 export function schemaAfwijkend(data, vandaagIso) {
+  const dicht = (a) => a.zaak[1] || (a.zaak[0] && data.zaak[DAGEN[new Date(`${a.datum}T12:00:00Z`).getUTCDay()]]?.[1]);
   return (data.afwijkend || [])
-    .filter((a) => a.actief !== false && a.datum >= vandaagIso && (!a.zaak || (a.zaak[0] && a.zaak[1])))
+    .filter((a) => a.actief !== false && a.datum >= vandaagIso && (!a.zaak || (a.zaak[0] && dicht(a))))
     .map((a) => ({
       '@type': 'OpeningHoursSpecification',
       validFrom: a.datum,
       validThrough: a.datum,
       opens: a.zaak ? a.zaak[0] : '00:00',
-      closes: a.zaak ? (a.zaak[1] === '00:00' ? '23:59' : a.zaak[1]) : '00:00',
+      closes: a.zaak ? (dicht(a) === '00:00' ? '23:59' : dicht(a)) : '00:00',
     }));
 }
 

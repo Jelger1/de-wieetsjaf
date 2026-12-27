@@ -128,7 +128,7 @@ export async function beermondayScherm(vak) {
     if (Object.keys(fouten).length) {
       (eerste || $('[data-fout-voor]:not([hidden])', form)).scrollIntoView({ block: 'center', behavior: 'smooth' });
       eerste?.focus({ preventScroll: true });
-      melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout' });
+      melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
     for (const x of nu.edities) {

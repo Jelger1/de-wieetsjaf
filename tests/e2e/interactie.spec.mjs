@@ -1,7 +1,7 @@
 // Interactie: navigatie, reserveren (Guestplan nagebootst; er wordt NOOIT echt gereserveerd), menukaart, bierkaart.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina } from './helpers.mjs';
+import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina, overDagen, datumVoluit } from './helpers.mjs';
 
 // De cookiemelding is al beantwoord, zodat hij de pagina niet afdekt.
 test.use({ storageState: keuzeGemaakt() });
@@ -617,7 +617,8 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect(page.locator('#kl-aantal-fout')).toBeHidden();
     await page.locator('#kl-wensen').focus();
     await expect(page.locator('#kl-aantal-fout')).toContainText('De Kluis is voor maximaal 25 personen');
-    await page.fill('#kl-datum', '2027-03-10');
+    const datum = overDagen(75);
+    await page.fill('#kl-datum', datum);
     await expect(page.locator('#kl-datum-fout')).toBeHidden();
     await page.fill('#kl-aantal', '14');
     await blok.getByRole('radio', { name: 'Proeverij (bier of wijn)' }).check();
@@ -634,7 +635,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     const verzoek = page.waitForRequest((r) => r.url().endsWith('/api/aanvraag') && r.method() === 'POST');
     await verstuur.click();
     const body = (await verzoek).postDataJSON();
-    expect(body).toMatchObject({ soort: 'kluis', naam: 'Sanne de Vries', email: 'sanne@voorbeeld.nl', datum: '2027-03-10', aantal: '14', doel: 'Proeverij (bier of wijn)', website: '' });
+    expect(body).toMatchObject({ soort: 'kluis', naam: 'Sanne de Vries', email: 'sanne@voorbeeld.nl', datum, aantal: '14', doel: 'Proeverij (bier of wijn)', website: '' });
     // Invulduur in plaats van een tijdstip: een verkeerd staande klok bij de gast maakt van een aanvraag geen spam
     expect(body.duur).toBeGreaterThanOrEqual(0);
     expect(body).not.toHaveProperty('gestart');
@@ -679,7 +680,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     }
     // Zegt de server dat er iets niet klopt, dan staat ook dat bij het veld
     await page.route('**/api/aanvraag', (r) => r.fulfill({ status: 422, json: { ok: false, fouten: { datum: 'Zo ver vooruit plannen we nog niet. Bel ons even.' } } }));
-    await page.fill('#za-datum', '2030-03-02');
+    await page.fill('#za-datum', overDagen(1200));
     await page.fill('#za-aantal', '40');
     await blok.getByRole('radio', { name: 'Feest' }).check();
     await page.fill('#za-naam', 'Koor Voorbeeld');
@@ -697,7 +698,8 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     const blok = page.locator('#aanvragen [data-aanvraag-blok]');
     await page.fill('#gr-naam', 'Piet Jansen');
     await page.fill('#gr-email', 'piet@voorbeeld.nl');
-    await page.fill('#gr-datum', '2027-02-06');
+    const datum = overDagen(45);
+    await page.fill('#gr-datum', datum);
     await page.fill('#gr-aantal', '16');
     await blok.getByRole('radio', { name: 'Vereniging' }).check();
     await blok.getByRole('button', { name: 'Vraag een plek voor je groep aan' }).click();
@@ -707,7 +709,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await expect(mislukt).toContainText('045 888 85 42');
     const tekst = await mislukt.locator('textarea').inputValue();
     expect(tekst).toContain('Naam: Piet Jansen');
-    expect(tekst).toContain('Datum: zaterdag 6 februari 2027');
+    expect(tekst).toContain(`Datum: ${datumVoluit(datum)}`);
     expect(tekst).toContain('(Vereniging)');
     const mailto = await mislukt.locator('[data-aanvraag-mailto]').getAttribute('href');
     expect(mailto).toMatch(/^mailto:info@wieetsjaf\.nl\?subject=Aanvraag%20groep/);
@@ -739,20 +741,22 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.goto('/de-zaal/');
     await page.locator('.paginakop').getByRole('link', { name: 'Vraag de zaal aan' }).click();
     const blok = page.locator('#aanvragen [data-aanvraag-blok]');
-    await page.fill('#za-datum', '2027-03-02');
+    const datum = overDagen(65);
+    await page.fill('#za-datum', datum);
     await page.fill('#za-aantal', '40');
     await blok.getByRole('radio', { name: 'Repetitie' }).check();
     await page.fill('#za-naam', 'Koor Voorbeeld');
     await page.fill('#za-email', 'koor@voorbeeld.nl');
     await blok.getByRole('button', { name: 'Vraag de zaal aan' }).click();
     await expect(blok.locator('[data-aanvraag-klaar]')).toBeVisible();
-    expect(verstuurd).toMatchObject({ soort: 'zaal', doel: 'Repetitie', aantal: '40', datum: '2027-03-02' });
+    expect(verstuurd).toMatchObject({ soort: 'zaal', doel: 'Repetitie', aantal: '40', datum });
   });
 
   test('aanvraag-server: controleert invoer, stelt beide mails op en negeert spam', async ({ request }) => {
     test.skip(test.info().project.name !== 'chromium', 'servertest: eenmaal is genoeg');
     const post = (data) => request.post('/api/aanvraag', { data });
-    const goed = { soort: 'groep', naam: 'Anouk Bos', email: 'anouk@voorbeeld.nl', datum: '2027-04-01', tijd: '18:30', aantal: '20', doel: 'Bedrijfsfeest of borrel', wensen: 'Één tafel graag <b>XQZ-vrij</b>', website: '' };
+    const datum = overDagen(95);
+    const goed = { soort: 'groep', naam: 'Anouk Bos', email: 'anouk@voorbeeld.nl', datum, tijd: '18:30', aantal: '20', doel: 'Bedrijfsfeest of borrel', wensen: 'Één tafel graag <b>XQZ-vrij</b>', website: '' };
     const fout = await post({ ...goed, email: 'geen-adres', aantal: '0' });
     expect(fout.status()).toBe(422);
     expect(Object.keys((await fout.json()).fouten).sort()).toEqual(['aantal', 'email']);
@@ -763,7 +767,7 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     const { zaak, gast } = j.voorbeeld;
     expect(zaak.to).toEqual(['info@wieetsjaf.nl']);
     expect(zaak.reply_to).toBe('anouk@voorbeeld.nl');
-    expect(zaak.subject).toBe('Aanvraag groep: donderdag 1 april 2027, 20 personen (Anouk Bos)');
+    expect(zaak.subject).toBe(`Aanvraag groep: ${datumVoluit(datum)}, 20 personen (Anouk Bos)`);
     expect(zaak.text).toContain('Één tafel graag <b>XQZ-vrij</b>');
     expect(zaak.html).toContain('Één tafel graag &lt;b&gt;XQZ-vrij&lt;/b&gt;');
     expect(gast.to).toEqual(['anouk@voorbeeld.nl']);
@@ -863,16 +867,22 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
 
   test('Beermonday: de browser rekent de eerstvolgende editie uit, ook als de bouw verouderd is', async ({ page }) => {
     await blokkeerExtern(page);
-    // Stel: de site is begin december gebouwd en een bezoeker kijkt op 10 januari 2027
-    await page.clock.setFixedTime(new Date('2027-01-10T12:00:00+01:00'));
+    // Stel: de site is al even niet opnieuw gebouwd, en een bezoeker kijkt zes dagen na de editie die er als eerste op staat
     await page.goto('/agenda/beermonday/');
+    const gebouwd = await page.locator('[data-terugkerend="beermonday"]').first().getAttribute('data-eind');
+    const [j, m, d] = gebouwd.split('-').map(Number);
+    await page.clock.setFixedTime(new Date(Date.UTC(j, m - 1, d + 6, 11)));
+    const eersteMaandag = (n) => { const x = new Date(Date.UTC(j, m - 1 + n, 1, 12)); x.setUTCDate(1 + ((8 - x.getUTCDay()) % 7)); return x.toISOString().slice(0, 10); };
+    const zonderDag = (iso) => datumVoluit(iso).replace(/^\S+ /, ''); // '1 februari 2027'
+    await page.reload();
     const blok = page.locator('.bm-volgende__blok');
-    await expect(blok.locator('[data-bm="dag"]')).toHaveText('1');
-    await expect(blok.locator('[data-bm="maandlang"]')).toHaveText('februari');
-    await expect(page.locator('[data-terugkerend-lijst] li').first()).toContainText('1 maart 2027');
+    const [dag, maand] = zonderDag(eersteMaandag(1)).split(' ');
+    await expect(blok.locator('[data-bm="dag"]')).toHaveText(dag);
+    await expect(blok.locator('[data-bm="maandlang"]')).toHaveText(maand);
+    await expect(page.locator('[data-terugkerend-lijst] li').first()).toContainText(zonderDag(eersteMaandag(2)));
     await page.goto('/');
     const rij = page.locator('.agenda [data-terugkerend="beermonday"]');
-    await expect(rij.locator('[data-bm="datumtekst"]')).toContainText('1 februari 2027');
+    await expect(rij.locator('[data-bm="datumtekst"]')).toContainText(zonderDag(eersteMaandag(1)));
   });
 
   test('homepage toont hooguit drie agenda-items, niets wat al uitverkocht is, en geen statistiekblok', async ({ page }) => {
@@ -949,6 +959,28 @@ test('evenement zonder reservering: geen reserveerknop, wel dat je gewoon binnen
   await expect(page.locator('main [data-reserveer]')).toHaveCount(0);
   await expect(page.locator('main .feiten')).toContainText('Hoeft niet, je loopt gewoon binnen');
   await expect(page.locator('main').getByRole('link', { name: 'Route en openingstijden' })).toHaveAttribute('href', '/contact/');
+  // De vaste knoppen beloven hier ook geen reservering: anders boek je ongemerkt een gewone tafel
+  for (const sel of ['.site-kop .knop--reserveer', '.actiebalk__reserveer']) {
+    await expect(page.locator(sel)).toHaveAttribute('href', '/agenda/');
+    await expect(page.locator(sel)).toHaveText('Agenda');
+    await expect(page.locator(sel)).not.toHaveAttribute('data-reserveer', /.*/);
+  }
+});
+
+// Zet Micha in het beheer één van de twee dagen op uitverkocht, dan staat er 'Zaterdagavond: uitverkocht' in plaats van een knop
+test('één dag uitverkocht: dat label past ook op een kleine telefoon', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  let gezien = 0;
+  for (const pad of ['/', '/agenda/', '/high-wine/']) {
+    await page.goto(pad);
+    gezien += await page.locator('.agenda__actie a[data-service], .reserveerplek a[data-service]').evaluateAll((knoppen) => {
+      for (const k of knoppen) { const s = document.createElement('span'); s.className = 'uitverkocht'; s.textContent = 'Zaterdagavond 6 maart: uitverkocht'; k.replaceWith(s); }
+      return knoppen.length;
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), pad).toBe(0);
+  }
+  test.skip(!gezien, 'er is nu geen evenement met een eigen reserveerknop');
 });
 
 test('Beermonday: gratis in structured data, en de brouwerij staat erbij zodra die bekend is', async ({ page }) => {
@@ -958,18 +990,28 @@ test('Beermonday: gratis in structured data, en de brouwerij staat erbij zodra d
   const bekend = JSON.parse(fs.readFileSync('data/agenda.json', 'utf8')).terugkerend[0].brouwerijPerDatum[datum];
   await expect(page.locator('.bm-volgende__brouwerij [data-bm]')).toHaveText(bekend || 'Brouwerij volgt');
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
-  expect(ld.find((j) => j['@type'] === 'Event')?.isAccessibleForFree).toBe(true);
+  const event = ld.find((j) => j['@type'] === 'Event');
+  expect(event?.isAccessibleForFree).toBe(true);
+  expect(event?.name).toBe(bekend ? `Beermonday: ${bekend}` : 'Beermonday');
 });
 
+/** Na de laatste dag van de gondels blijft de pagina staan, maar zonder keuzes en reserveerknoppen */
+const gondelLoopt = () => {
+  const { tot } = JSON.parse(fs.readFileSync('data/arrangementen.json', 'utf8')).items.find((a) => a.id === 'alpine-gondel-dining');
+  return !tot || tot >= overDagen(0);
+};
+
 test('uitverkochte evenementen: geen reserveerknop, wel "Uitverkocht", ook voor Google', async ({ page }) => {
+  const vol = komend((e) => e.uitverkocht);
+  test.skip(!vol.length, 'er staat nu geen uitverkocht evenement in data/agenda.json');
   await blokkeerExtern(page);
   await page.goto('/agenda/');
-  for (const titel of ['Dameszietsong-ontbijt', 'Herrezietsong-ontbijt']) {
+  for (const { titel } of vol) {
     const rij = page.locator('.agenda__item', { hasText: titel });
     await expect(rij.locator('.uitverkocht')).toHaveText('Uitverkocht');
     await expect(rij.locator('[data-reserveer]')).toHaveCount(0);
   }
-  await page.goto('/agenda/dameszietsong-ontbijt-2027/');
+  await page.goto(`/agenda/${vol[0].id}/`);
   await expect(page.locator('main [data-reserveer]')).toHaveCount(0);
   await expect(page.locator('main .uitverkocht')).toBeVisible();
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
@@ -998,6 +1040,7 @@ test('Gondelpagina: titel meteen in beeld op de telefoon, video speelt pas na he
 });
 
 test('Gondelpagina: twee opties (Bites & Drinks en het menu), elk met eigen prijs en eigen Guestplan-diensten', async ({ page }) => {
+  test.skip(!gondelLoopt(), 'de gondels zijn voorbij');
   await blokkeerExtern(page);
   await page.goto('/arrangementen/alpine-gondel-dining/');
   const bd = page.locator('#bites-drinks');
@@ -1047,6 +1090,8 @@ test('Op een pagina met een eigen reservering openen de vaste knoppen die, en ge
       for (const sel of vast) await expect(page.locator(sel), `${pad} ${sel}`).toHaveAttribute('href', /^\/(agenda|arrangementen)\/$/);
       continue;
     }
+    // Gewoon binnenlopen: geen reservering, dus ook geen gewone tafel (zie de test 'evenement zonder reservering')
+    if (await page.locator('main .feiten', { hasText: 'je loopt gewoon binnen' }).count()) continue;
     const diensten = await page.locator('#reserveren [data-reserveer]').evaluateAll((a) => a.map((x) => x.dataset.service).filter(Boolean));
     if (diensten.length) eigen++;
     for (const sel of vast) {

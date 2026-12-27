@@ -1,7 +1,7 @@
 // Beheer van de website: opstarten, inloggen, navigeren (#/agenda, #/team …), de balk bovenin en de publicatiestatus.
 import { sb, config, mijnGegevens, werkMijBij, foutTekst, onderweg, controleerOnline } from './api.js';
 import { toonInloggen, toonVergeten, toonLink } from './inloggen.js';
-import { esc, $, $$, melding, bevestig, venster } from './ui.js';
+import { esc, $, $$, melding, ruimMist, bevestig, venster } from './ui.js';
 import { staat, voorletters } from './staat.js';
 import { overzicht, account, hulpScherm, rondleiding } from './schermen.js';
 import { agendaLijstScherm, agendaFormulier } from './agenda.js';
@@ -131,6 +131,7 @@ let schermNummer = 0;
 async function scherm({ focus = false } = {}) {
   const hoofd = $('#hoofd');
   if (!hoofd) return;
+  ruimMist();
   const r = route();
   const [deel, sub, sub2] = r.delen;
   const hier = deel === 'beermonday' ? 'agenda' : deel || 'overzicht'; // Beermonday hoort bij de agenda
@@ -212,7 +213,7 @@ function tekenStatus() {
   if (!el || el.classList.contains('status--klaar')) return;
   const n = onderweg().length;
   el.hidden = !n;
-  if (n) el.innerHTML = `<span class="status__stip" aria-hidden="true"></span><span>${n === 1 ? '1 wijziging' : `${n} wijzigingen`} onderweg naar de site</span>`;
+  if (n) el.innerHTML = `<span class="status__stip" aria-hidden="true"></span><span>${n}<span class="status__meer"> ${n === 1 ? 'wijziging' : 'wijzigingen'}</span> onderweg<span class="status__meer"> naar de site</span></span>`;
 }
 async function controleerStatus() {
   if (!staat.ik || !onderweg().length) return;
