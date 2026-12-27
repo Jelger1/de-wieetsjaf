@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, naarSite, nieuwItem, splitsNotitie, dagUitverkocht } from '../../js/lib/agenda-regels.js';
+import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, kopieWaarschuwingen, naarSite, nieuwItem, splitsNotitie, dagUitverkocht } from '../../js/lib/agenda-regels.js';
 import { agendaRij, dagenTekst, evenementJsonLd, isBinnenlopen } from '../../src/templates/componenten.mjs';
 import { passendeTitel } from '../../src/templates/layout.mjs';
 
@@ -113,6 +113,31 @@ test('agenda: is er nog één eigen reserveerknop over, dan opent die zijn eigen
   assert.deepEqual(code({ guestplanService: 'oudecode' }), ['oudecode']);
   assert.deepEqual(code({ guestplanService: 'oudecode', diensten: [{ label: 'Reserveer zaterdagavond', service: 'abcdefg' }] }), ['abcdefg']);
   assert.deepEqual(code({ diensten: [{ label: 'Reserveer zaterdagavond', service: 'abcdefg' }, { label: 'Reserveer zondagmiddag', service: 'hijklmn' }] }), ['abcdefg', 'hijklmn']);
+  const over = String(agendaRij(ctx, { ...e, reserveren: { verplicht: true, diensten: [{ label: 'Reserveer zondagmiddag', service: 'hijklmn' }] } }));
+  assert.match(over, />Reserveer zondagmiddag</, 'de eigen tekst staat op de knop, zodat je ziet welke dag nog kan');
+});
+
+test('losse dagen met elk een eigen knop: de tijd van de eerste dag staat niet in de datumregel', () => {
+  const twee = [{ label: 'Reserveer zaterdagavond', service: 'EqvgKbP' }, { label: 'Reserveer zondagmiddag', service: '9CeSB8Z' }];
+  const met = (diensten) => naarOpslag({ ...nieuwItem(), titel: 'High Wine', kort: 'K', datum: '2027-11-06', tijd: '20:00', einddatum: '2027-11-07', reserveren: { verplicht: true, diensten } });
+  assert.equal(met(twee).datumTekst, 'Zaterdag 6 & zondag 7 november 2027');
+  assert.equal(met(twee).start, '2027-11-06T20:00');
+  assert.equal(met([]).datumTekst, 'Zaterdag 6 & zondag 7 november 2027, aanvang 20.00 uur');
+  assert.equal(naarFormulier(met(twee)).datumTekst, undefined, 'de automatische regel telt niet als eigen tekst');
+});
+
+test('kopie: waarschuwt voor de oude datum in de tekst en voor de oude Guestplan-code', () => {
+  const oud = { titel: 'Wine in Bloom', kort: 'Vijf wijnen.', start: '2027-03-06T20:00', eind: '2027-03-07T16:00', reserveren: { verplicht: true, guestplanService: 'abcdefg', diensten: [{ label: 'Reserveer zaterdagavond', service: 'EqvgKbP' }, { label: 'Reserveer zondagmiddag', service: '9CeSB8Z' }] } };
+  const kopie = { ...naarFormulier(oud), datum: '2027-11-06', einddatum: '2027-11-07', feiten: [['Zaterdag 6 maart', 'Aanvang 20.00 uur'], ['Zondag 7 maart', 'Aanvang 12.00 uur']] };
+  const w = kopieWaarschuwingen(oud, kopie);
+  assert.equal(w.length, 2);
+  assert.match(w[0], /nog 6 maart en 7 maart/);
+  assert.match(w[1], /Guestplan-code is nog die van het vorige evenement/);
+  // Alles aangepast: niets te melden. 16 maart is een andere dag dan 6 maart, en de losse code telt niet mee naast eigen knoppen
+  assert.deepEqual(kopieWaarschuwingen(oud, { ...kopie, feiten: [['Zaterdag 6 november', 'Bestellen kan vanaf 16 maart']], reserveren: { verplicht: true, guestplanService: 'abcdefg', diensten: [{ label: 'Reserveer zaterdag', service: 'nieuwe1' }] } }), []);
+  // Een jaar later op dezelfde dagen, en gewoon binnenlopen: de tekst klopt en er zijn geen codes
+  assert.deepEqual(kopieWaarschuwingen(oud, { ...kopie, datum: '2028-03-06', einddatum: '2028-03-07', reserveren: { verplicht: false, guestplanService: 'abcdefg' } }), []);
+  assert.deepEqual(kopieWaarschuwingen({ start: '2027-01-01' }, nieuwItem()), []);
 });
 
 test('van twee dagen terug naar één: geen eindtijd die vóór de begintijd ligt', () => {

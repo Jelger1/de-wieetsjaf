@@ -141,11 +141,15 @@ export function toonFouten(form, fouten) {
   return $('[aria-invalid]', form);
 }
 
-/** Ingevuld of gekozen: het rood bij dat vak mag weg. Bij Opslaan wordt alles opnieuw nagekeken. */
-document.addEventListener('input', ({ target: t }) => {
-  const plek = t.form && t.name && $(`[data-fout-voor="${t.name}"]`, t.form);
-  if (!plek || plek.hidden) return;
+/** Ingevuld, gekozen of weggehaald: het rood bij dat vak mag weg. Bij Opslaan wordt alles opnieuw nagekeken. */
+function ruimRood(t) {
+  // Een regel in een lijstje (reserveerknop, prijs, gang) heeft zelf geen naam: daar staat de fouttekst onder het lijstje
+  const lijstje = t.closest('.regel')?.parentElement;
+  const plek = lijstje ? lijstje.nextElementSibling : t.form && t.name && $(`[data-fout-voor="${t.name}"]`, t.form);
+  if (!plek?.matches('[data-fout-voor]') || plek.hidden) return;
   plek.hidden = true;
-  for (const el of $$(`[name="${t.name}"]`, t.form)) el.removeAttribute('aria-invalid');
+  if (t.name) for (const el of $$(`[name="${t.name}"]`, t.form)) el.removeAttribute('aria-invalid');
   ruimMist();
-});
+}
+document.addEventListener('input', (e) => ruimRood(e.target));
+document.addEventListener('click', (e) => { const weg = e.target.closest('[data-weg]'); if (weg) ruimRood(weg); }, true); // vóórdat de regel zelf weg is

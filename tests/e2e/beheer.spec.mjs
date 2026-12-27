@@ -190,6 +190,25 @@ test.describe('beheer', () => {
       await expect(page.locator('[data-dienst]')).toHaveCount(over);
     }
     await expect(losseCode).toBeVisible();
+    // Toch een knop erbij: de losse code wordt de eerste knop. Het rood gaat weg zodra je iets invult of de knop weghaalt.
+    const rijen = page.locator('[data-dienst]'), onderaan = page.getByText('De codes van de reserveerknoppen staan onderaan');
+    const opslaan = page.getByRole('button', { name: 'Opslaan', exact: true });
+    await expect(onderaan).toBeHidden();
+    await page.getByRole('button', { name: '+ Reserveerknop toevoegen' }).click();
+    await expect(rijen).toHaveCount(2);
+    await expect(rijen.first().getByLabel('Guestplan-code')).toHaveValue('abcdefg');
+    await expect(rijen.first().getByLabel('Tekst op de knop')).toBeFocused();
+    await expect(losseCode).toBeHidden();
+    await expect(onderaan).toBeVisible();
+    await opslaan.click();
+    await expect(page.getByText('Geef elke reserveerknop een tekst')).toBeVisible();
+    await rijen.first().getByLabel('Tekst op de knop').fill('Reserveer zaterdag');
+    await expect(page.getByText('Geef elke reserveerknop een tekst')).toBeHidden();
+    await rijen.nth(1).getByLabel('Tekst op de knop').fill('Reserveer zondag');
+    await opslaan.click();
+    await expect(page.getByText('Elke reserveerknop heeft een Guestplan-code nodig')).toBeVisible();
+    await rijen.nth(1).getByRole('button', { name: 'Weg: deze reserveerknop' }).click();
+    await expect(page.getByText('Elke reserveerknop heeft een Guestplan-code nodig')).toBeHidden();
     // In de lijst zie je welke dag vol is, en bij de gondels welke keuze
     db.items.find((r) => r.id === 'alpine-gondel-dining').data.opties[0].uitverkocht = true;
     await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Agenda' }).click();
@@ -205,10 +224,21 @@ test.describe('beheer', () => {
     await expect(page.getByLabel('Datum', { exact: true })).toHaveValue('');
     await expect(page.getByLabel(/^Begintijd/)).toHaveValue('20:00');
     await expect(losseCode).toHaveValue('abcdefg');
+    await expect(onderaan).toBeVisible();
     const knoppen = page.getByText('Meerdere reserveerknoppen').first(); // 'Meer opties' staat al open omdat hier iets is ingevuld
     await expect(knoppen).toBeVisible();
+    // Twee losse dagen: de tijd van de eerste dag hoort niet in de datumregel. En bij het opslaan: het zijn nog de oude codes.
+    await page.getByLabel('Datum', { exact: true }).fill(overDagen(130));
+    await expect(page.locator('[data-datumregel]')).toContainText('aanvang 20.00 uur');
+    await page.getByRole('checkbox', { name: /Duurt meer dan één dag/ }).check();
+    await page.getByLabel('Laatste dag').fill(overDagen(131));
+    await expect(page.locator('[data-datumregel]')).not.toContainText('aanvang');
+    await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
+    await expect(page.getByRole('dialog')).toContainText('De Guestplan-code is nog die van het vorige evenement');
+    await page.getByRole('dialog').getByRole('button', { name: 'Nog aanpassen' }).click();
     await page.getByRole('radio', { name: /Gewoon binnenlopen/ }).check();
     await expect(page.locator('#guestplanService')).toBeHidden();
+    await expect(onderaan).toBeHidden();
     await expect(knoppen).toBeHidden();
     await expect(page.locator('.formulier .vb .knop')).toHaveCount(0);
     await page.getByLabel('Titel', { exact: true }).fill('Vrije inloop');
@@ -795,10 +825,12 @@ test.describe('beheer', () => {
     const losseCode = page.locator('#guestplanService');
     await page.getByText('Meerdere reserveerknoppen').click();
     await page.getByRole('button', { name: '+ Reserveerknop toevoegen' }).click();
-    await expect(losseCode).toBeVisible();
-    await page.locator('[data-dienst] [data-d="label"]').fill('Reserveer voor de avond');
+    await expect(page.locator('[data-dienst] [data-d="service"]').first()).toHaveValue(vooraf.reserveren.guestplanService);
     await expect(losseCode).toBeHidden();
-    await page.locator('[data-dienst] [data-weg]').click();
+    for (const over of [1, 0]) {
+      await page.locator('[data-dienst] [data-weg]').first().click();
+      await expect(page.locator('[data-dienst]')).toHaveCount(over);
+    }
     await expect(losseCode).toBeVisible();
     await page.getByLabel('Titel', { exact: true }).fill('Paasmenu');
     await page.locator('#tot').fill('2027-03-29');

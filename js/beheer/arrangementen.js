@@ -336,7 +336,13 @@ export async function arrangementFormulier(vak, id, params) {
     const t = (sel) => e.target.closest(sel);
     const erbij = (bak, html) => { bak.insertAdjacentHTML('beforeend', html); $('input', bak.lastElementChild).focus(); bijwerken(); };
     if (t('[data-weg]')) { const r = t('.regel'); const bak = r.parentElement; r.remove(); bijwerken(); $('button', bak.parentElement.lastElementChild)?.focus({ preventScroll: true }); }
-    else if (t('[data-dienst-erbij]')) erbij($('[data-diensten]', t('.veld') || t('.stapel')), dienstRegel());
+    else if (t('[data-dienst-erbij]')) {
+      const bak = $('[data-diensten]', t('.veld') || t('.stapel'));
+      const code = !gondel && !bak.children.length && form.elements.guestplanService.value.trim();
+      if (code) bak.insertAdjacentHTML('beforeend', dienstRegel({ service: code })); // de losse code wordt de eerste knop
+      erbij(bak, dienstRegel());
+      $$('[data-d="label"]', bak).find((el) => !el.value).focus();
+    }
     else if (t('[data-feit-erbij]')) erbij($('[data-feiten]', form), feitRegel());
     else if (t('[data-gang-erbij]')) erbij($('[data-gangen]', t('[data-menu]')), gangRegel());
     else if (t('[data-menu-erbij]')) { menus.insertAdjacentHTML('beforeend', menuBlok({}, true)); $('input', menus.lastElementChild).focus(); bijwerken(); }

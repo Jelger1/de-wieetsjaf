@@ -43,6 +43,7 @@ test('controle: gewone arrangementen', () => {
   assert.match(f({ menus: [{ titel: 'Menu', gangen: [['Dessert', '', 'met ijs']] }] }).fouten['menu-0-gangen'], /naam van het gerecht/);
   assert.ok(f({ feiten: [['Aanvang', '']] }).fouten.feiten);
   assert.ok(f({ reserveren: { guestplanService: 'https://guestplan' } }).fouten.guestplanService);
+  assert.equal(f({ reserveren: { guestplanService: 'ab', diensten: [{ label: 'Avond', service: '4MgTmJ4' }] } }).fouten.guestplanService, undefined, 'naast eigen knoppen telt de losse code niet');
   assert.ok(f({ reserveren: { diensten: [{ label: 'Avond', service: '' }] } }).fouten.diensten);
   assert.ok(f({ uitgelicht: true }).fouten.foto);
   assert.ok(f({ afbeelding: 'upload:x.jpg' }).fouten.foto);
