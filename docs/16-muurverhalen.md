@@ -16,7 +16,7 @@ gaan altijd mee: zet daar dus geen namen in.
 
 ## De portretten van de prinsen
 
-Alle 80 prinsen hebben een portret. De opdrachtgever gaf op 26-12-2026 akkoord om ze online te zetten. Het contact met KVV loopt via Micha.
+Alle 80 prinsen hebben een portret. De opdrachtgever gaf op 26-12-2026 akkoord om ze online te zetten. Het contact met KVV is geregeld (opdrachtgever, 27-12-2026).
 
 - **Waar ze vandaan komen:** 73 van het prinsenoverzicht van KVV 1936 (`kvv1936.nl/wp-content/uploads/prinsen/<jaar>.jpg`). Van 1993, 1994,
   1995, 1997, 1998, 1999 en 2001 staat daar geen foto. Die komen uit KVV's eigen carnavalskrant van dat jaar, de
@@ -36,9 +36,10 @@ nummer of letter een antwoord via WhatsApp.
 
 - **Foto's, met een letter** (de stip in `data/stippen.json` staat erachter): A `regiment`, B `gedicht`, C `kist`, D `oorkonde`,
   E `vat-in-de-gang`, F `tekening`, G `groepsfoto`, H `vat` (fridge), I `cuvee` (en op welke plank de flessen liggen).
-- **Vragen, met een nummer:** 1 allergenen op de papieren kaart, 2 wildmenu en een nieuw menu na 30 december, 3 brouwerij van
-  Beermonday op 4 januari, 4 wie er speelt op nieuwjaarsdag, 5 de zaal (personen en huur), 6 Wine in Bloom, 7 loyaltyprogramma,
-  8 vegetarische desserts, 9 drankenkaart en ube latte, 10 map met foto's, 11 KVV over de prinsenmuur, 12 de nieuwe stadsprins.
+- **Vragen, met een nummer:** 1 nieuw menu na 30 december, 2 nieuwe menukaart en allergenen, 3 vegetarische desserts en de mini pinsa,
+  4 drankenkaart en ube latte, 5 inlog van Untappd, 6 de zaal (personen en huur), 7 High Wine annuleren, 8 loyaltyprogramma, 9 map met foto's.
+- **Al beantwoord op 27-12-2026:** Beermonday 4 januari (REX Brewing), nieuwjaarsdag (The Miners, vanaf 18.00 uur), High Wine (5 wijnen,
+  5 gerechten) en KVV. De nieuwe stadsprins komt later (punt 69 in `10-openstaande-punten.md`).
 
 ## Wat nog mooier kan
 
