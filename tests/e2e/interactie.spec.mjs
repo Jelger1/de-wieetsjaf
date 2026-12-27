@@ -72,13 +72,25 @@ test.describe('reserveren', () => {
     expect(await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }, document.cookie]))).not.toContain('geheim123');
   });
 
-  test('herkomst onbekend: niets onthouden en niets meegegeven', async ({ page }) => {
+  test('herkomst via Google: in het rapport staat dat het via de website ging, ook bij de losse Guestplan-link', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.route('https://cdn.guestplan.com/widget.js', (r) => r.fulfill({ contentType: 'text/javascript', body: GUESTPLAN_NEP }));
+    await page.goto('/reserveren/', { referer: 'https://www.google.nl/' });
+    const links = page.locator('main a[href*="guestplan."]');
+    await expect(links.first()).toHaveAttribute('href', /[?&]referral=website-via-google$/);
+    expect((await links.evaluateAll((l) => l.map((a) => new URL(a.href).searchParams.get('referral')))).filter((n) => n !== 'website-via-google')).toEqual([]);
+    await page.locator('main a[data-reserveer]').first().click();
+    await expect.poll(() => page.evaluate(() => window.__gpOpties?.referral)).toBe('website-via-google');
+    expect(await page.evaluate(() => sessionStorage.getItem('wieetsjaf-herkomst'))).toBe('google');
+  });
+
+  test('herkomst onbekend: niets onthouden, Guestplan krijgt alleen de naam ‘website’', async ({ page }) => {
     await blokkeerExtern(page);
     await page.route('https://cdn.guestplan.com/widget.js', (r) => r.fulfill({ contentType: 'text/javascript', body: GUESTPLAN_NEP }));
     await page.goto('/reserveren/');
     await page.locator('main a[data-reserveer]').first().click();
-    await expect.poll(() => page.evaluate(() => Boolean(window.__gpOpties))).toBe(true);
-    expect(await page.evaluate(() => ['referral' in window.__gpOpties, sessionStorage.getItem('wieetsjaf-herkomst')])).toEqual([false, null]);
+    await expect.poll(() => page.evaluate(() => window.__gpOpties?.referral)).toBe('website');
+    expect(await page.evaluate(() => sessionStorage.getItem('wieetsjaf-herkomst'))).toBe(null);
   });
 
   test('zonder JavaScript is reserveren een gewone link', async ({ browser }) => {
