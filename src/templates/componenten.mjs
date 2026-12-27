@@ -179,6 +179,8 @@ export function isUitverkocht(e) {
   const diensten = e.reserveren?.diensten;
   return Boolean(e.uitverkocht || (diensten?.length && diensten.every((d) => d.uitverkocht)));
 }
+/** 'Gewoon binnenlopen' in het beheer: er valt niets te reserveren, dus staat er ook geen reserveerknop */
+export const isBinnenlopen = (e) => !isUitverkocht(e) && e.reserveren?.verplicht === false && ![e.reserveren.guestplanService, ...(e.reserveren.diensten || []).map((d) => d.service)].some(Boolean);
 export const uitverkochtLabel = (tekst = 'Uitverkocht') => `<span class="uitverkocht">${esc(tekst)}</span>`;
 
 /** 'Za 6 maart' op een knop zegt niet wat er gebeurt: 'Reserveer za 6 maart' */

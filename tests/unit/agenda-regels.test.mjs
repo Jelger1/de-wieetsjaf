@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, naarSite, nieuwItem, splitsNotitie } from '../../js/lib/agenda-regels.js';
-import { dagenTekst } from '../../src/templates/componenten.mjs';
+import { dagenTekst, isBinnenlopen } from '../../src/templates/componenten.mjs';
 
 test('datumregel: één dag, twee dagen, meerdere dagen, over maand- en jaargrens', () => {
   assert.equal(maakDatumTekst({ datum: '2027-03-06', tijd: '20:00' }), 'Zaterdag 6 maart 2027, aanvang 20.00 uur');
@@ -100,4 +100,12 @@ test('titel van een evenement noemt alle dagen, niet alleen de eerste', () => {
   assert.equal(dagenTekst({ start: '2027-02-06T20:00', eind: '2027-02-07T01:00' }), 'zaterdag 6 februari'); // na middernacht: dezelfde avond
   assert.equal(dagenTekst({ start: '2027-02-06T20:00', eind: '2027-02-06T23:00' }), 'zaterdag 6 februari');
   assert.equal(dagenTekst({ start: '2027-02-06', eind: '2027-02-08', eindOnbekend: true }), 'zaterdag 6 februari');
+});
+
+test('gewoon binnenlopen: alleen als er echt niets te reserveren valt', () => {
+  const uitBeheer = (reserveren) => naarOpslag({ ...nieuwItem(), titel: 'Live muziek', datum: '2027-01-01', kort: 'Kom langs.', reserveren });
+  assert.equal(isBinnenlopen(uitBeheer({ verplicht: false })), true);
+  assert.equal(isBinnenlopen(uitBeheer({ verplicht: true })), false);
+  assert.equal(isBinnenlopen(uitBeheer({ verplicht: false, guestplanService: 'EqvgKbP' })), false, 'reserveren mag, dus de knop blijft');
+  assert.equal(isBinnenlopen({ ...uitBeheer({ verplicht: false }), uitverkocht: true }), false);
 });

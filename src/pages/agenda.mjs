@@ -1,7 +1,7 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon, tijdMetPunt } from '../lib/html.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
-import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
+import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, isBinnenlopen, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
@@ -155,8 +155,7 @@ ${beermondayVideos(bm.videos)}
     const kruimel = [{ label: 'Agenda', href: '/agenda/' }, { label: e.titel, href: `/agenda/${e.id}/` }];
     const uitverkocht = isUitverkocht(e);
     const diensten = e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }];
-    // 'Gewoon binnenlopen' in het beheer: dan ook geen reserveerknop
-    const binnenlopen = !uitverkocht && e.reserveren?.verplicht === false && !diensten.some((d) => d.service);
+    const binnenlopen = isBinnenlopen(e);
     uit.push({
       pad: `/agenda/${e.id}/`,
       html: pagina(ctx, {
