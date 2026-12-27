@@ -271,11 +271,17 @@ test.describe('beheer', () => {
     const venster = page.getByRole('dialog');
     await page.getByRole('button', { name: 'Opslaan als concept' }).click();
     // Als concept: wel wat er nog in de tekst staat, nog niets over de code
-    await expect(venster).toContainText('In de tekst staat nog ‘2027’. Dat hoort bij de oude datum.');
-    await expect(venster).toContainText('De link gaat nog naar een pagina van 2027: /arrangementen/kerstmenu-2027/');
+    await expect(venster).toContainText(/In de tekst staat nog ‘2027’, bij: [^.]+\. Dat hoort bij de oude datum\./);
+    await expect(venster).toContainText('De extra knop gaat nog naar een pagina van 2027: /arrangementen/kerstmenu-2027/');
     await expect(venster).not.toContainText('Guestplan-code');
     await venster.getByRole('button', { name: 'Toch opslaan' }).click();
     await expect(page.getByText('Opgeslagen als concept. Alleen het team ziet ‘Kerst 2028’.')).toBeVisible();
+    // Het origineel was even van de site en gaat er weer op: de code is van hem, dus geen vraag over zijn eigen kopie
+    db.items.find((r) => r.id === 'wine-in-bloom-2027').op_site = false;
+    await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
+    await page.getByRole('checkbox', { name: /Op de site/ }).check();
+    await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Kerst 2027’/)).toBeVisible();
     // Later op de site zetten: dan alles, ook al weet het beheer niet meer dat het een kopie was
     await page.locator('.item', { hasText: 'Kerst 2028' }).getByRole('link', { name: 'Bewerken' }).click();
     await page.getByRole('checkbox', { name: /Op de site/ }).check();

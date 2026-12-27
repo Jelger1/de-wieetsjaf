@@ -69,7 +69,7 @@ Een feestdag staat vanaf 30 dagen vooraf op de homepage en bij Contact, en verdw
 ### Handig om te weten
 - Een rondje met een **?** geeft uitleg. Klik erop.
 - **Voorbije evenementen** verdwijnen vanzelf van de site. Je hoeft ze niet weg te halen.
-- **Hetzelfde evenement nog een keer?** Klik in de agenda op **Kopiëren**, kies een nieuwe datum en kijk of de tekst en de Guestplan-code nog kloppen. Staat de oude datum of het oude jaar nog in de tekst, klopt een weekdag niet, of is de code nog van een ander evenement? Dan vraagt het beheer dat bij het opslaan. Bewaar je de kopie eerst als concept, dan komt de vraag over de code zodra je hem op de site zet.
+- **Hetzelfde evenement nog een keer?** Klik in de agenda op **Kopiëren**, kies een nieuwe datum en kijk of de tekst en de Guestplan-code nog kloppen. Staat de oude datum of het oude jaar nog in de tekst, klopt een weekdag niet, ben je de tweede dag vergeten, of is de code nog van een ander evenement? Dan vraagt het beheer dat bij het opslaan, en staat erbij in welk vak je moet kijken. Bewaar je de kopie eerst als concept, dan komt de vraag over de code zodra je hem op de site zet.
 - **Uitverkocht?** Open het evenement, zet *Uitverkocht* aan en sla op. De reserveerknop verdwijnt dan. Is maar één van de twee dagen vol, zoals bij een High Wine? Zet het dan bij *Meer opties* alleen bij die reserveerknop aan.
 - **Per ongeluk iets verwijderd of veranderd?** Op het **Overzicht** staan de laatste wijzigingen. Klik op *Vorige versie terugzetten*, of op *Terugzetten* als je iets had verwijderd.
 - **Werkt iemand anders tegelijk aan hetzelfde evenement?** Dan krijg je bij het opslaan een vraag. Er raakt niets ongemerkt kwijt.

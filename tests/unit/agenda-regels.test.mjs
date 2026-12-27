@@ -134,7 +134,7 @@ const schoon = { ...kopie, feiten: [['Zaterdag 6 november', 'Bestellen kan vanaf
 test('kopie: de oude datum in de tekst en de oude Guestplan-codes worden gemeld', () => {
   const w = restanten(kopie, { bron, anderen: [bron] });
   assert.deepEqual(w, [
-    'In de tekst staat nog ‘6 maart’ en ‘7 maart’. Dat hoort bij de oude datum.',
+    'In de tekst staat nog ‘6 maart’ en ‘7 maart’, bij: Eigen ‘in het kort’-lijstje. Dat hoort bij de oude datum.',
     'De Guestplan-codes EqvgKbP en hijklmn zijn van ‘Wine in Bloom’ (6 maart 2027). Wie op de reserveerknop klikt, komt dus daar uit.',
   ]);
   // Alles aangepast: niets te melden. 16 maart is een andere dag dan 6 maart, en de losse code telt niet mee naast eigen knoppen
@@ -143,14 +143,17 @@ test('kopie: de oude datum in de tekst en de oude Guestplan-codes worden gemeld'
   const zonderKnoppen = { ...schoon, reserveren: { verplicht: true, guestplanService: 'abcdefg', diensten: [] } };
   assert.match(restanten(zonderKnoppen, { bron, anderen: [bron] })[0], /^De Guestplan-code abcdefg is van ‘Wine in Bloom’/);
   assert.match(restanten(zonderKnoppen, { oud: naarOpslag(schoon), anderen: [bron], wasOpSite: true })[0], /^De Guestplan-code abcdefg is van/);
-  // Een jaar later op dezelfde dagen, en gewoon binnenlopen: de tekst klopt en er zijn geen codes
-  assert.deepEqual(restanten({ ...kopie, datum: '2028-03-06', einddatum: '2028-03-07', reserveren: { verplicht: false, guestplanService: 'abcdefg' } }, { bron }), []);
+  // Een jaar later op dezelfde dagen, en gewoon binnenlopen: de datum klopt en er zijn geen codes. Alleen de weekdag is anders
+  assert.deepEqual(restanten({ ...kopie, datum: '2028-03-06', einddatum: '2028-03-07', reserveren: { verplicht: false, guestplanService: 'abcdefg' } }, { bron }), [
+    'In de tekst staat ‘zaterdag 6 maart’, maar 6 maart 2028 is een maandag.',
+    'In de tekst staat ‘zondag 7 maart’, maar 7 maart 2028 is een dinsdag.',
+  ]);
   // Zonder begindatum of met een kapotte rij erbij: opslaan mag er nooit op vastlopen
   assert.deepEqual(restanten(nieuwItem(), { bron: { data: { titel: 'X' } }, anderen: [{ data: {} }] }), []);
 });
 
 test('eerst als concept bewaard: de vraag over de code komt pas als hij online gaat, en dan ook zonder dat we de bron nog weten', () => {
-  assert.deepEqual(restanten(kopie, { bron, anderen: [bron], opSite: false }), ['In de tekst staat nog ‘6 maart’ en ‘7 maart’. Dat hoort bij de oude datum.']);
+  assert.deepEqual(restanten(kopie, { bron, anderen: [bron], opSite: false }), ['In de tekst staat nog ‘6 maart’ en ‘7 maart’, bij: Eigen ‘in het kort’-lijstje. Dat hoort bij de oude datum.']);
   const concept = { oud: naarOpslag(kopie), anderen: [bron] };
   assert.equal(restanten(kopie, { ...concept, opSite: false }).length, 0);
   assert.equal(restanten(kopie, concept).length, 2);
@@ -169,29 +172,79 @@ test('eerst als concept bewaard: de vraag over de code komt pas als hij online g
 test('kopie voor volgend jaar: het oude jaar in de tekst, de link naar de oude pagina en de verkeerde weekdag', () => {
   const kerst = { titel: 'Kerst 2026', kort: 'Zes gangen.', omschrijving: 'Schuif aan voor het kerstmenu 2026 op vrijdag 25 & zaterdag 26 december.', start: '2026-12-25T18:00', eind: '2026-12-26', link: '/arrangementen/kerstmenu-2026/', reserveren: { verplicht: true, guestplanService: '4MgTmJ4' } };
   const f = { ...naarFormulier(kerst), titel: 'Kerst 2027', datum: '2027-12-25', einddatum: '2027-12-26', reserveren: { verplicht: true, guestplanService: 'nieuwe1' } };
-  const verwacht = ['In de tekst staat nog ‘2026’. Dat hoort bij de oude datum.', 'De link gaat nog naar een pagina van 2026: /arrangementen/kerstmenu-2026/'];
-  assert.deepEqual(restanten(f, { bron: { data: kerst }, anderen: [{ data: kerst }] }), verwacht);
-  assert.deepEqual(restanten(f, { anderen: [{ data: kerst }] }), verwacht, 'na het bewaren als concept: Kerst 2026 en Kerst 2027 horen bij elkaar');
-  assert.deepEqual(controleer(f).waarschuwingen, [
+  const verwacht = [
+    'In de tekst staat nog ‘2026’, bij: Uitgebreide tekst. Dat hoort bij de oude datum.',
     'In de tekst staat ‘vrijdag 25 december’, maar 25 december 2027 is een zaterdag.',
     'In de tekst staat ‘zaterdag 26 december’, maar 26 december 2027 is een zondag.',
-  ]);
-  assert.deepEqual(controleer(naarFormulier(kerst)).waarschuwingen, []);
+    'De extra knop gaat nog naar een pagina van 2026: /arrangementen/kerstmenu-2026/',
+  ];
+  assert.deepEqual(restanten(f, { bron: { data: kerst }, anderen: [{ data: kerst }] }), verwacht);
+  assert.deepEqual(restanten(f, { anderen: [{ data: kerst }] }), verwacht, 'na het bewaren als concept: Kerst 2026 en Kerst 2027 horen bij elkaar');
+  assert.deepEqual(restanten(naarFormulier(kerst)), []);
+  // De weekdag: één keer vragen is genoeg, en nog één keer als hij op de site komt
+  const later = { ...f, omschrijving: 'Schuif aan op vrijdag 25 december.' };
+  const samen = { oud: naarOpslag(later) };
+  assert.equal(restanten(later, { opSite: false }).length, 1);
+  assert.equal(restanten({ ...later, prijs: '€ 80 p.p.' }, { ...samen, opSite: false }).length, 0);
+  assert.equal(restanten(later, samen).length, 1);
+  assert.equal(restanten({ ...later, prijs: '€ 80 p.p.' }, { ...samen, wasOpSite: true }).length, 0);
+  assert.equal(restanten({ ...later, kort: 'Ook op zaterdag 26 december.' }, { ...samen, wasOpSite: true }).length, 1);
 });
 
 test('drie dagen achter elkaar: ook de middelste dag telt mee, bij het oude en het nieuwe evenement', () => {
   const drie = { titel: 'Volkstoneel', kort: 'Eten voor de voorstelling.', start: '2026-11-26T16:00', eind: '2026-11-28', omschrijving: 'Op 26, 27 en 28 november.' };
   const f = { ...naarFormulier(drie), datum: '2026-11-27', einddatum: '2026-11-29' };
-  assert.deepEqual(restanten(f, { bron: { data: drie } }), ['In de tekst staat nog ‘26 november’. Dat hoort bij de oude datum.']);
+  assert.deepEqual(restanten(f, { bron: { data: drie } }), ['In de tekst staat nog ‘26 november’, bij: Uitgebreide tekst. Dat hoort bij de oude datum.']);
   assert.deepEqual(restanten({ ...f, datum: '2027-11-25', einddatum: '2027-11-27', omschrijving: 'Op 27 november is het vol.' }, { bron: { data: drie } }), []);
-  assert.deepEqual(restanten({ ...f, datum: '2027-02-04', einddatum: '2027-02-06', omschrijving: 'Op 27 november is het vol.' }, { bron: { data: drie } }), ['In de tekst staat nog ‘27 november’. Dat hoort bij de oude datum.']);
+  assert.deepEqual(restanten({ ...f, datum: '2027-02-04', einddatum: '2027-02-06', omschrijving: 'Op 27 november is het vol.' }, { bron: { data: drie } }), ['In de tekst staat nog ‘27 november’, bij: Uitgebreide tekst. Dat hoort bij de oude datum.']);
 });
 
 test('een evenement naar een andere dag verzetten: staat de oude dag nog in de tekst, dan hoor je dat', () => {
   const data = { titel: 'Proefavond', kort: 'Proeven op zaterdag 6 maart.', start: '2027-03-06T20:00', reserveren: { verplicht: true, guestplanService: 'abcdefg' } };
   const samen = { oud: data, wasOpSite: true };
   assert.deepEqual(restanten(naarFormulier(data), samen), []);
-  assert.deepEqual(restanten({ ...naarFormulier(data), datum: '2027-03-13' }, samen), ['In de tekst staat nog ‘6 maart’. Dat hoort bij de oude datum.']);
+  assert.deepEqual(restanten({ ...naarFormulier(data), datum: '2027-03-13' }, samen), ['In de tekst staat nog ‘6 maart’, bij: Korte tekst. Dat hoort bij de oude datum.']);
+});
+
+test('twee dagen gekopieerd of verzet: de vraag of het aantal dagen klopt', () => {
+  const vraag = (a, b) => [`Het aantal dagen is anders: eerst ${a}, nu ${b}. Klopt dat?`];
+  const f = { ...naarFormulier(high), datum: '2027-11-06', reserveren: schoon.reserveren };
+  assert.deepEqual(restanten(f, { bron, anderen: [bron] }), vraag(2, 1), 'kopie met alleen de eerste dag');
+  assert.deepEqual(restanten({ ...f, einddatum: '2027-11-07' }, { bron, anderen: [bron] }), []);
+  assert.deepEqual(restanten({ ...f, einddatum: '2027-11-08' }, { bron, anderen: [bron] }), [], 'zelf een laatste dag gekozen');
+  const samen = { oud: high, wasOpSite: true };
+  assert.deepEqual(restanten({ ...naarFormulier(high), datum: '2027-02-27', einddatum: '2027-03-01' }, samen), [], 'verzet, met een nieuwe laatste dag');
+  assert.deepEqual(restanten({ ...naarFormulier(high), datum: '2027-02-27' }, samen), vraag(2, 9), 'vervroegd, en de laatste dag vergeten');
+  assert.deepEqual(restanten({ ...naarFormulier(high), einddatum: '2027-03-08' }, samen), [], 'bewust een dag langer');
+  assert.deepEqual(restanten({ ...nieuwItem(), titel: 'Wine in Bloom', datum: '2027-11-06', kort: 'Nieuw.' }, { anderen: [bron] }), [], 'geen kopie: niets te vergelijken');
+});
+
+test('het origineel krijgt geen vraag over zijn eigen kopie', () => {
+  const origineel = { id: 'proefavond', aangemaakt_op: '2026-12-16T10:00:00Z', data: { titel: 'Proefavond', kort: 'Proeven.', start: '2027-03-06', reserveren: { verplicht: true, guestplanService: 'abcdefg' } } };
+  const eigenKnoppen = { verplicht: true, guestplanService: 'abcdefg', diensten: [{ label: 'Reserveer', service: 'nieuwe1' }] }; // de oude code zit er nog achter
+  const tweede = { id: 'proefavond-2', aangemaakt_op: '2026-12-27T15:00:00Z', data: { ...origineel.data, start: '2027-06-05', reserveren: eigenKnoppen } };
+  const zet = (r) => [naarFormulier(r.data), { oud: r.data, sinds: r.aangemaakt_op }];
+  const [f, stand] = zet(origineel);
+  assert.deepEqual(restanten(f, { ...stand, anderen: [tweede] }), [], 'het origineel gaat weer online');
+  // De kopie die online gaat met de code van het origineel, wel; en een code die je er net bij typt ook
+  const [k, standK] = zet({ ...tweede, data: { ...tweede.data, reserveren: origineel.data.reserveren } });
+  assert.deepEqual(restanten(k, { ...standK, anderen: [origineel] }), ['De Guestplan-code abcdefg is van ‘Proefavond’ (6 maart 2027). Wie op de reserveerknop klikt, komt dus daar uit.']);
+  assert.match(restanten({ ...f, reserveren: { verplicht: true, guestplanService: 'nieuwe1' } }, { ...stand, wasOpSite: true, anderen: [tweede] }).join(), /nieuwe1 is van ‘Proefavond’ \(5 juni 2027\)/);
+  // Staat de code op twee plekken, dan noemt de vraag de oudste: daar hoort hij thuis
+  const derde = { ...nieuwItem(), titel: 'Iets anders', kort: 'Iets anders.', datum: '2027-09-04', reserveren: { verplicht: true, guestplanService: 'abcdefg' } };
+  assert.match(restanten(derde, { anderen: [tweede, origineel] }).join(), /^De Guestplan-code abcdefg is van ‘Proefavond’ \(6 maart 2027\)/);
+});
+
+test('rond de jaarwisseling staat het oude jaar er soms terecht', () => {
+  const nieuwjaar = { titel: 'Nieuwjaar', kort: 'Muziek.', start: '2027-01-01', reserveren: { verplicht: false } };
+  const f = { ...naarFormulier(nieuwjaar), datum: '2028-01-01' };
+  const met = (omschrijving) => restanten({ ...f, omschrijving }, { bron: { data: nieuwjaar } });
+  assert.deepEqual(met('Op 31 december 2027 zijn we dicht.'), []);
+  assert.match(met('Dat was me wat, in 2027.').join(), /nog ‘2027’, bij: Uitgebreide tekst/);
+  assert.match(met('Vrijdag 1 januari 2027 om 18.00 uur.').join(), /nog ‘2027’/);
+  // Een datum van vóór het oude evenement hoort daar ook bij
+  const november = { titel: 'Proeverij', kort: 'Proeven.', start: '2026-11-28', omschrijving: 'Reserveren kan tot 20 november 2026.', reserveren: { verplicht: false } };
+  assert.match(restanten({ ...naarFormulier(november), datum: '2027-03-06' }, { bron: { data: november } }).join(), /nog ‘2026’/);
 });
 
 test('weekdag bij een datum: het jaar dat erbij staat telt, en anders de dichtstbijzijnde datum', () => {
@@ -201,6 +254,16 @@ test('weekdag bij een datum: het jaar dat erbij staat telt, en anders de dichtst
   assert.deepEqual(verkeerdeDagen('Sinds vrijdag 26 juni 2015. Zaterdag 20.00 uur, zondag 12 tot 16 uur. Zaterdag 6 personen in maart.', '2027-03-06'), []);
   assert.deepEqual(verkeerdeDagen('zondag 31 februari', '2027-03-06'), [], 'een dag die niet bestaat');
   assert.deepEqual(verkeerdeDagen('vrijdag 25 december', ''), []);
+  // Twee weekdagen naast elkaar: welke dag bij welk getal hoort, is niet te zeggen. En een lijstje onder elkaar is geen datum
+  for (const t of ['Zaterdag en zondag 28 en 29 november', 'Vrijdag- en zaterdagavond 27 en 28 november', 'Donderdag t/m zaterdag 26 t/m 28 november', 'Donderdag, vrijdag en zaterdag 26, 27 en 28 november', 'Open van woensdag t/m zondag\n28 november: feest', 'Zondag\n28 november', 'Zondagmenu 28 november ook op zaterdag']) {
+    assert.deepEqual(verkeerdeDagen(t, '2026-11-28'), [], t);
+  }
+  assert.equal(verkeerdeDagen('Zaterdag 28 en zaterdag 29 november', '2026-11-28').length, 1);
+  assert.deepEqual(verkeerdeDagen('Donderdag 31 en vrijdag 1 januari', '2026-12-31'), []);
+  // Ver weg en zonder jaar: het kan ook dit jaar zijn. Vlak bij het evenement niet
+  assert.deepEqual(verkeerdeDagen('De volgende is op zaterdag 9 oktober.', '2027-03-06'), []);
+  assert.equal(verkeerdeDagen('Reserveren kan tot vrijdag 18 december.', '2027-12-25').length, 1);
+  assert.deepEqual(verkeerdeDagen('vrijdag 25 december', '2027-12-25', ['25 december']), [], 'daar is al iets over gezegd');
 });
 
 test('de evenementen die er nu staan, geven geen vals alarm', () => {

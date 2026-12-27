@@ -387,7 +387,7 @@ export async function arrangementFormulier(vak, id, params) {
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
-    waarschuwingen.push(...restantenArr(data, { anderen: alle.filter((r) => r !== rij), bron, oud: rij?.data, opSite, wasOpSite }));
+    waarschuwingen.push(...restantenArr(data, { anderen: alle.filter((r) => r !== rij), bron, oud: rij?.data, sinds: rij?.aangemaakt_op, opSite, wasOpSite }));
     if (gondel && wasOpSite && !opSite) waarschuwingen.unshift('De gondelpagina verdwijnt van de site. Wie dan nog op een advertentie of een link in de nieuwsbrief klikt, komt op het overzicht van de arrangementen.');
     const vorige = data.uitgelicht && opSite ? alle.filter((r) => r.id !== rij?.id && r.data.uitgelicht) : [];
     const vorigeLoopt = vorige.filter((r) => r.op_site && (!r.data.tot || r.data.tot >= vandaag));

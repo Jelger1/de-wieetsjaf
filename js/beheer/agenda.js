@@ -480,7 +480,7 @@ export async function agendaFormulier(vak, id, params) {
       melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${Object.keys(fouten).length} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
-    waarschuwingen.push(...restanten(nu, { anderen: alle.filter((r) => r !== rij), bron, oud: rij?.data, opSite, wasOpSite }));
+    waarschuwingen.push(...restanten(nu, { anderen: alle.filter((r) => r !== rij), bron, oud: rij?.data, sinds: rij?.aangemaakt_op, opSite, wasOpSite }));
     if (!(await evenChecken(waarschuwingen))) return;
     const { data, notitie } = splitsNotitie(naarOpslag(nu));
     await bezig(knop, 'Opslaan…', async () => {
