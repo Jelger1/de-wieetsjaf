@@ -31,10 +31,14 @@ Alle 80 prinsen hebben een portret. De opdrachtgever gaf op 26-12-2026 akkoord o
 
 ## Vragenlijst voor Micha
 
-`Ideeën website/Voor Micha/Vragen voor Micha.pdf`, gemaakt op 26-12-2026. Micha stuurt per nummer een antwoord via WhatsApp. De
-nummers horen bij deze stippen in `data/stippen.json`: 1 `regiment`, 2 `gedicht`, 3 `kist`, 4 `oorkonde`, 5 `vat-in-de-gang`,
-6 `tekening`, 7 `groepsfoto`, 8 `vat` (fridge), 9 `cuvee` (en op welke plank de flessen liggen). Daarna: 10 de zaal (personen en
-huur), 11 een menu na het wildmenu, 12 de brouwerij van Beermonday op 4 januari.
+`Ideeën website/Voor Micha/Vragen voor Micha.pdf`, vernieuwd op 27-12-2026. Dezelfde vragen gaan ook als appje. Micha stuurt per
+nummer of letter een antwoord via WhatsApp.
+
+- **Foto's, met een letter** (de stip in `data/stippen.json` staat erachter): A `regiment`, B `gedicht`, C `kist`, D `oorkonde`,
+  E `vat-in-de-gang`, F `tekening`, G `groepsfoto`, H `vat` (fridge), I `cuvee` (en op welke plank de flessen liggen).
+- **Vragen, met een nummer:** 1 allergenen op de papieren kaart, 2 wildmenu en een nieuw menu na 30 december, 3 brouwerij van
+  Beermonday op 4 januari, 4 wie er speelt op nieuwjaarsdag, 5 de zaal (personen en huur), 6 Wine in Bloom, 7 loyaltyprogramma,
+  8 vegetarische desserts, 9 drankenkaart en ube latte, 10 map met foto's, 11 KVV over de prinsenmuur, 12 de nieuwe stadsprins.
 
 ## Wat nog mooier kan
 
@@ -93,3 +97,6 @@ Gelezen op 25 en 26 december 2026.
   [het weiland waar de monniken in 1835 begonnen](https://en.wikipedia.org/wiki/Tynt_Meadow). D'r Joep:
   [gemeente Kerkrade](https://en.kerkrade.nl/dr-joep).
 - De stations op de kist (Brest en Frankfurt aan de Oder): afgelezen van de foto.
+- Van de opdrachtgever (27-12-2026): het vat in de gang is een ketel of biertank van Brouwerij Rolduc, op de tekening staan mensen
+  van het 36er Regiment, en op de foto in de zilveren lijst staan ze in de bibliotheek van Rolduc. Of de mensen op de eigen
+  wijn bekenden zijn, is niet zeker: waarschijnlijk zijn het zomaar oude foto's.

@@ -1,5 +1,6 @@
 // Beheer (/beheer/): inloggen, rondleiding, agenda toevoegen/bewerken/verwijderen, conflicten, team en de link uit een mail.
 // Supabase wordt hier nagebootst (page.route): de tests raken nooit de echte database, sturen geen mail en publiceren niets.
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { volgFouten, blokkeerExtern, keuzeGemaakt } from './helpers.mjs';
@@ -236,6 +237,9 @@ test.describe('beheer', () => {
     await inloggen(page);
     await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Menukaart' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Menukaart' })).toBeVisible();
+    // De melding over de pdf staat er alleen als de papieren kaart ook echt als pdf op de site staat
+    const { pdf } = JSON.parse(fs.readFileSync('data/menukaart.json', 'utf8'));
+    await expect(page.getByText('pdf van de papieren kaart')).toHaveCount(pdf.pad ? 1 : 0);
     // Zoeken
     await page.getByLabel('Zoek een gerecht').fill('zuurvlees');
     await expect(page.getByText(/^\d+ gerechten gevonden$/)).toBeVisible();

@@ -79,7 +79,7 @@ export async function menuScherm(vak) {
         <div class="knoppen" role="group" aria-label="Ga naar een kaart">${kaarten.map((k) => `<button class="knop knop--klein knop--licht" type="button" data-naar="kaart-${esc(k.id)}">${esc(k.titel)}</button>`).join('')}</div>
         <p class="klein" role="status" data-zoek-teller></p>
       </div>
-      <p class="info"><span aria-hidden="true">ℹ</span><span>Pas je iets aan, dan verdwijnt de link naar de <strong>pdf van de papieren kaart</strong> van de site. Zo zien bezoekers nooit oude prijzen. ${hulp('De pdf is een kopie van de papieren kaart en verandert niet mee. Bezoekers kunnen de kaart op de site nog wel gewoon printen. Is er een nieuwe papieren kaart? Stuur de pdf dan naar de beheerder van de website.', 'Hoe zit het met de pdf?')}</span></p>
+      ${config.menuPdf ? `<p class="info"><span aria-hidden="true">ℹ</span><span>Pas je iets aan, dan verdwijnt de link naar de <strong>pdf van de papieren kaart</strong> van de site. Zo zien bezoekers nooit oude prijzen. ${hulp('De pdf is een kopie van de papieren kaart en verandert niet mee. Bezoekers kunnen de kaart op de site nog wel gewoon printen. Is er een nieuwe papieren kaart? Stuur de pdf dan naar de beheerder van de website.', 'Hoe zit het met de pdf?')}</span></p>` : ''}
       ${kaarten.map((k) => `<section class="stapel" id="kaart-${esc(k.id)}" aria-labelledby="kt-${esc(k.id)}" data-kaart><h2 class="sectiekop" id="kt-${esc(k.id)}">${esc(k.titel)}</h2>${k.groepen.map(groep).join('')}</section>`).join('')}`;
     $('#menu-zoek', vak).addEventListener('input', zoek);
   };

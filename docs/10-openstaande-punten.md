@@ -97,15 +97,15 @@ Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
 
 | # | Wat | Wie |
 |---|---|---|
-| 55 | ~~**Teksten in het beheer**~~ ✔ met akkoord aangepast op 26-12-2026: ‘Al gereserveerd?’ bij de gondel (eerst boeken, dan pas annuleren), ‘vol is vol’ weg bij de twee uitverkochte ontbijten, spelling op de menukaart (Margherita, Gemengd bittergarnituur, Rodewijnsaus, Crémeux). **Nog open:** de brouwerij van Beermonday 4 januari (vraag 12 aan Micha) | Micha |
-| 56 | **Wildmenu** (tot en met 30 december): wat kost het per persoon, en bestel je het gewoon aan tafel? Er staat nu geen prijs bij | Micha |
-| 57 | **Keukentijden:** desserts staan tot 21.00 uur op de kaart en de keuken sluit om 20.00 uur. Klopt dat allebei? Geldt 20.00 uur ook voor eten in de gondel? | Micha |
+| 55 | ~~**Teksten in het beheer**~~ ✔ met akkoord aangepast op 26-12-2026: ‘Al gereserveerd?’ bij de gondel (eerst boeken, dan pas annuleren), ‘vol is vol’ weg bij de twee uitverkochte ontbijten, spelling op de menukaart (Margherita, Gemengd bittergarnituur, Rodewijnsaus, Crémeux). **Nog open:** de brouwerij van Beermonday 4 januari (vraag 3 aan Micha) | Micha |
+| 56 | **Wildmenu** (tot en met 30 december): wat kost het? Er staat nu geen prijs bij. En komt er daarna een nieuw menu? (vraag 2) | Micha |
+| 57 | ~~**Keukentijden**~~ ✔ desserts tot 21.00 uur staat zo op de papieren kaart, en in de gondel begin je tussen 17.00 en 19.00 uur, dus voordat de keuken om 20.00 uur sluit. Hoeft niet gevraagd te worden | Micha |
 | 58 | **Parkeren op Contact** komt van de website van de gemeente (december 2026): eerste uur gratis, betaald van maandag tot en met zaterdag van 9.00 tot 19.00 uur. Eén keer laten nakijken, en daarna elk jaar | Micha |
 | 59 | **Kerstfoto’s vervangen in januari:** Contact (`gondel-04`, met gondels), Over ons (`team-dienblad` en `cocktails`), menukaart (`cocktails`) en Wine in Bloom (`wijn-gerechtjes`, via het beheer). Overal staan kerstboompjes op de achtergrond | JelgersDesign |
-| 60 | **High Wine:** tot wanneer mag je gratis annuleren, en hoe hoog is de aanbetaling? Staat nu nergens | Micha |
+| 60 | **High Wine (Wine in Bloom):** hoeveel wijnen en gerechten krijg je, en tot wanneer mag je gratis annuleren? Staat nu nergens (vraag 6). De aanbetaling is € 25 per persoon, zie punt 30 | Micha |
 | 61 | **Untappd** (in hun eigen beheer): zet ‘Tap bieren’ vooraan, geef de twee tabbladen ‘Beerfridge’ een eigen naam en haal de oude mededeling over WhatsApp weg | Micha |
 | 62 | **Evenement van twee dagen** (Wine in Bloom) staat voor Google als één evenement met een begin en een eind. Later eventueel als twee losse dagen | JelgersDesign |
-| 63 | **Loyaltyprogramma:** loopt het nog? Zo ja: hoe word je lid en waar zie je je punten? De voorwaarden staan online, maar nergens staat hoe je meedoet, en er staat ‘Holding De Wieetsjaf bv’ in. Loopt het niet meer, dan kan de pagina weg | Micha |
+| 63 | **Loyaltyprogramma:** loopt het nog? Zo ja: hoe word je lid en waar zie je je punten? De voorwaarden staan online, maar nergens staat hoe je meedoet, en er staat ‘Holding De Wieetsjaf bv’ in. Loopt het niet meer, dan kan de pagina weg (vraag 7) | Micha |
 | 64 | **Vegetarisch:** welke desserts, extra’s en het desembolletje mogen een V krijgen? En de Mini Pinsa Margherita? Zodra er een V bij staat, verdwijnt de melding op de menukaart vanzelf | Keuken |
 | 65 | **Foto van de zaal in gebruik:** nu staan er twee uitsneden uit de 360°-foto’s van een lege zaal. Een foto met mensen (een koor, een feest) zegt veel meer | JelgersDesign |
 
@@ -113,7 +113,7 @@ Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
 
 | # | Wat | Wie |
 |---|---|---|
-| 66 | **Vragenlijst voor Micha:** negen vragen over wat er in De Kluis en de fridge hangt en staat, en drie over de zaal, een menu na het wildmenu en Beermonday op 4 januari. Pdf: `Ideeën website/Voor Micha/Vragen voor Micha.pdf`; welke vraag bij welke stip hoort, staat in `16-muurverhalen.md`. Daarna mogen de gouden stippen live | Micha |
-| 67 | **Contact met KVV** over de prinsenmuur op de site, met naam en portret. Wil iemand er liever niet bij staan, dan kan dat (zie `16-muurverhalen.md`, 'Bijhouden') | Micha |
+| 66 | **Vragen voor Micha** (27-12-2026): twaalf vragen (1 tot en met 12) en negen foto’s (A tot en met I), als appje en als pdf: `Ideeën website/Voor Micha/Vragen voor Micha.pdf`. Welk nummer en welke letter waarbij hoort, staat in `16-muurverhalen.md`. Na de antwoorden bij de foto’s mogen de gouden stippen live | Micha |
+| 67 | **Contact met KVV** over de prinsenmuur op de site, met naam en portret. Wil iemand er liever niet bij staan, dan kan dat (zie `16-muurverhalen.md`, 'Bijhouden') (vraag 11) | Micha |
 | 68 | ~~**Kerkraadse viltjes op Over ons**~~ ✔ live sinds 26-12-2026, zonder geluid. **Nog doen:** de makers van het woordenboek een berichtje sturen (in hun colofon staat dat ze dat netjes vinden). Inspreken komt later | Opdrachtgever |
 | 69 | **Nieuwe stadsprins** (wordt uitgeroepen op zondag 3 januari 2027): naam en foto erbij zetten, zie `16-muurverhalen.md`, ‘Bijhouden’ | JelgersDesign |

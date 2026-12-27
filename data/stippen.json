@@ -56,8 +56,9 @@
       },
       {
         "id": "vat-in-de-gang",
-        "titel": "Beschilderd vat in de gang",
-        "vraag": "Wat is dit, wie heeft het beschilderd en waarom staat het hier?",
+        "titel": "Een vat van Brouwerij Rolduc",
+        "tekst": "Dit grote, beschilderde vat komt van Brouwerij Rolduc. Hun bier staat ook in onze walk-in fridge.",
+        "vraag": "Is het een ketel of een biertank? Wie heeft het beschilderd, en hoe kwam het hier?",
         "plekken": {
           "kluis-tafels": [160.7, -5.9, 1.8]
         }
@@ -75,7 +76,7 @@
       {
         "id": "tekening",
         "titel": "Tekening van het 36er Regiment",
-        "tekst": "Dit is de garde van de carnavalsprins. Bij hun uniform hoort een zwarte hoed met rood-witte veren. De namen staan erbij.",
+        "tekst": "Dit zijn mensen van het 36er Regiment, de garde van de carnavalsprins. Bij hun uniform hoort een zwarte hoed met rood-witte veren. De namen staan erbij.",
         "vraag": "Wie heeft dit getekend, en in welk jaar?",
         "plekken": {
           "kluis-tafels": [-44.1, 1.7, 1.9],
@@ -85,8 +86,9 @@
       },
       {
         "id": "groepsfoto",
-        "titel": "Foto in de zilveren lijst",
-        "vraag": "Wie staan er op deze foto, waar is hij gemaakt en in welk jaar?",
+        "titel": "Het regiment in Rolduc",
+        "tekst": "Dit zijn mensen van het 36er Regiment, de garde van de carnavalsprins. Ze staan in de bibliotheek van Rolduc, de oude abdij in Kerkrade.",
+        "vraag": "In welk jaar was dat, en waarom waren ze daar?",
         "plekken": {
           "kluis-tafels": [-29.3, 3.5, 3],
           "kluis-aan-tafel": [-74.3, 4.8, 2.6],
@@ -134,7 +136,7 @@
         "titel": "Onze eigen wijn",
         "tekst": "Tussen deze wijnen liggen er ook twee van onszelf: Cuvée Dé Wieëtsjaf, rood en wit. Op de rode staat een vrouw met een hoed, op de witte een man met een stropdas achter de bar.",
         "beeld": "cuvee",
-        "vraag": "Wie zijn dit, en waar zijn de foto’s gemaakt? En op welke plank liggen ze?",
+        "vraag": "Zijn het bekenden, of gewoon oude foto’s? En op welke plank liggen ze?",
         "plekken": {
           "fridge": [135, -2, 1.3]
         }

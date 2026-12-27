@@ -54,7 +54,7 @@ Na de laatste dag verdwijnt een arrangement vanzelf van de site. In het beheer b
 - **Iets op?** Zet onderaan **Op de kaart** uit. Het gerecht staat dan niet op de site, maar blijft in het beheer bewaard.
 - **Nieuw gerecht:** klik bij de groep op **+ Gerecht**.
 - **Volgorde, titel of tekst van een groep**, en de prijs van het lunchplankje: klik op **Volgorde en tekst**.
-- **Pdf van de papieren kaart:** zodra de kaart op de site anders is dan de pdf, verdwijnt de link naar de pdf. Zo ziet niemand oude prijzen. Is er een nieuwe papieren kaart? Stuur de pdf naar de beheerder van de website.
+- **Pdf van de papieren kaart:** zodra de kaart op de site anders is dan de pdf, verdwijnt de link naar de pdf. Zo ziet niemand oude prijzen. Is er een nieuwe papieren kaart? Stuur de pdf naar de beheerder van de website. De melding hierover in het beheer staat er alleen als er ook echt een pdf op de site staat (nu niet: eerst kijkt de keuken de allergenen na).
 - **Allergenen** vul je niet in het beheer in. Op de site staat dat gasten met een allergie het bij het team moeten melden.
 
 ### Openingstijden en feestdagen

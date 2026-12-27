@@ -19,6 +19,7 @@ export default function beheer(ctx) {
     fotos: alleBeelden(),
     // Indeling van de menukaart (welke groep op welke kaart); de gerechten zelf komen uit de database
     menukaart: ctx.menu.kaarten.map((k) => ({ id: k.id, titel: k.titel, groepen: k.groepen.map((g) => ({ id: g.id, titel: g.titel, ...(g.ref ? { ref: g.ref } : {}), ...(g.prijzen ? { plankje: true } : {}) })) })),
+    menuPdf: Boolean(ctx.menu.pdf?.pad), // staat de papieren kaart nu als pdf op de site?
     versie: ctx.versie,
   };
   const v = ctx.versie;
