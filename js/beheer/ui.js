@@ -26,6 +26,10 @@ document.addEventListener('click', (e) => {
   if (!knop) return;
   const tekst = document.getElementById(knop.getAttribute('aria-controls'));
   const open = knop.getAttribute('aria-expanded') !== 'true';
+  // De uitleg komt onder de schakelaar of kop te staan, niet erin. Anders valt hij op een telefoon naast het beeld, krijgt
+  // hij de letters van de kop, en zet een tik op de uitleg de schakelaar om.
+  const ouder = knop.closest('label, legend, h1, h2, h3');
+  if (ouder?.contains(tekst)) ouder.after(tekst);
   knop.setAttribute('aria-expanded', String(open));
   tekst.hidden = !open;
 });

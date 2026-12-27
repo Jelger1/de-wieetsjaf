@@ -172,7 +172,7 @@ export async function arrangementFormulier(vak, id, params) {
       <summary><span class="afw__datum" data-s-stand></span><span class="afw__naam" data-s-naam></span><span class="afw__tijd" data-s-prijs></span></summary>
       <div class="stapel">
         <label class="schakel"><input type="checkbox" name="optie-${i}-aan" ${o.verborgen ? '' : 'checked'}> Te kiezen op de site ${hulp('Zet dit uit als jullie deze keuze even niet aanbieden. De tekst blijft hier bewaard.', 'Wat doet dit?')}</label>
-        <label class="schakel"><input type="checkbox" name="optie-${i}-uitverkocht" ${o.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Dan staat er ‘Uitverkocht’ in plaats van de reserveerknoppen.', 'Wat doet uitverkocht?')}</label>
+        <label class="schakel"><input type="checkbox" name="optie-${i}-uitverkocht" ${o.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Dan staat er ‘Uitverkocht’ in plaats van de reserveerknoppen. Dat geldt voor alle dagen. Is er maar één dag vol? Laat het dan uit: Guestplan laat zelf zien welke dagen nog vrij zijn.', 'Wat doet uitverkocht?')}</label>
         <div class="rij rij--2">
           <div class="veld"><label for="optie-${i}-titel">Naam</label><input type="text" class="invoer" id="optie-${i}-titel" name="optie-${i}-titel" maxlength="${LIMIET_ARR.titel + 10}" value="${esc(o.titel)}">${fout(`optie-${i}-titel`)}</div>
           <div class="veld"><label for="optie-${i}-prijs">Prijs</label><input type="text" class="invoer" id="optie-${i}-prijs" name="optie-${i}-prijs" maxlength="${LIMIET_ARR.prijs + 10}" value="${esc(o.prijs)}">${fout(`optie-${i}-prijs`)}</div>
@@ -220,7 +220,7 @@ export async function arrangementFormulier(vak, id, params) {
         <fieldset class="blok">
           ${kop('Reserveren')}
           <div class="veld"><label for="guestplanService">Guestplan-code ${optie} ${reserveerHulp}</label><input type="text" class="invoer invoer--code" id="guestplanService" name="guestplanService" maxlength="12" autocomplete="off" spellcheck="false" placeholder="4MgTmJ4" value="${esc(d.reserveren?.guestplanService || '')}"><p class="veld__uitleg">Leeg gelaten? Dan opent de knop het gewone reserveerscherm.</p>${fout('guestplanService')}</div>
-          <label class="schakel"><input type="checkbox" name="uitverkocht" ${d.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Dan staat er ‘Uitverkocht’ in plaats van de reserveerknop.', 'Wat doet uitverkocht?')}</label>
+          <label class="schakel"><input type="checkbox" name="uitverkocht" ${d.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Dan staat er ‘Uitverkocht’ in plaats van de reserveerknop. Dat geldt voor alle dagen. Is er maar één dag vol? Laat het dan uit: Guestplan laat zelf zien welke dagen nog vrij zijn.', 'Wat doet uitverkocht?')}</label>
           <details class="meer" ${d.reserveren?.diensten?.length ? 'open' : ''}><summary>Meerdere reserveerknoppen</summary><div class="stapel" data-los-diensten>
             <p class="klein">Bijvoorbeeld één knop voor de middag en één voor de avond, elk met een eigen code.</p>
             <div class="stapel stapel--klein" data-diensten>${(d.reserveren?.diensten || []).map(dienstRegel).join('')}</div>${fout('diensten')}

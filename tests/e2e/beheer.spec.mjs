@@ -230,6 +230,39 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('uitleg bij een schakelaar of kop: eronder, helemaal in beeld, en een tik erop zet niets om', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/arrangementen/alpine-gondel-dining');
+    const inBeeld = async (tekst) => {
+      const vak = await tekst.boundingBox();
+      expect(vak.x).toBeGreaterThanOrEqual(0);
+      expect(vak.x + vak.width).toBeLessThanOrEqual(360);
+      expect(vak.width).toBeGreaterThan(220);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    };
+    const uitverkocht = page.locator('[name="optie-0-uitverkocht"]');
+    await page.getByRole('button', { name: 'Wat doet uitverkocht?' }).first().click();
+    const uitleg = page.getByText('Is er maar één dag vol?').first();
+    await inBeeld(uitleg);
+    await uitleg.click();
+    await expect(uitverkocht).not.toBeChecked();
+    await page.getByRole('button', { name: 'Wat doet uitverkocht?' }).first().click();
+    await expect(uitleg).toBeHidden();
+    // In een kop: gewone letters. In de balk onderaan: het vraagteken blijft op zijn plek
+    await page.goto('/beheer/#/beermonday');
+    await page.getByRole('button', { name: 'Hoe werkt dit?' }).click();
+    const bijKop = page.getByText('Laat het vak leeg');
+    await inBeeld(bijKop);
+    await expect(bijKop).toHaveCSS('font-family', /Hanken/);
+    const vraagteken = page.getByRole('button', { name: 'Wat doet Op de site?' });
+    const voor = await vraagteken.boundingBox();
+    await vraagteken.click();
+    await inBeeld(page.getByText('Zet dit uit als jullie een tijd stoppen met Beermonday'));
+    expect(Math.abs((await vraagteken.boundingBox()).y - voor.y)).toBeLessThan(2);
+  });
+
   test('menukaart: prijs aanpassen bij lunch en diner, foutmeldingen en de site-status', async ({ page }) => {
     await blokkeerExtern(page);
     const fouten = volgFouten(page);
