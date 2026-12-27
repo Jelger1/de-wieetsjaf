@@ -40,11 +40,15 @@ test.describe('reserveren', () => {
     expect(page.url()).toContain('/reserveren/'); // bleef op de pagina
   });
 
-  test('servicecode van het kerstmenu wordt doorgegeven', async ({ page }) => {
+  // Welke knop welke code heeft, staat in de test van de vaste reserveerknoppen. Hier niet van een lopend menu afhankelijk maken:
+  // dat verdwijnt vanzelf na de laatste dag (het kerstmenu op 27-12-2026), en dan valt de test om terwijl de site klopt.
+  test('de servicecode van een knop wordt doorgegeven', async ({ page }) => {
     await blokkeerExtern(page);
     await page.route('https://cdn.guestplan.com/widget.js', (r) => r.fulfill({ contentType: 'text/javascript', body: GUESTPLAN_NEP }));
-    await page.goto('/arrangementen/kerstmenu-2026/');
-    await page.locator('main a[data-reserveer][data-service="4MgTmJ4"]').first().click();
+    await page.goto('/');
+    const knop = page.locator('main a[data-reserveer]').first();
+    await knop.evaluate((a) => { a.dataset.service = '4MgTmJ4'; });
+    await knop.click();
     await expect.poll(() => page.evaluate(() => window.__gpAanroepen?.[0])).toEqual({ serviceCode: '4MgTmJ4' });
   });
 
