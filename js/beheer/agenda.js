@@ -473,6 +473,7 @@ export async function agendaFormulier(vak, id, params) {
     const nu = lees();
     const { fouten, waarschuwingen } = controleer(nu, { vandaag: vandaagIso() });
     if (!gekozen()) fouten.verplicht = 'Kies of gasten moeten reserveren of gewoon binnenlopen.';
+    if (form.elements.meerdaags.checked && !nu.einddatum) fouten.einddatum = 'Vul de laatste dag in, of zet ‘Duurt meer dan één dag’ uit.';
     toonFouten(form, fouten);
     $('[data-waarschuwingen]', vak).innerHTML = '';
     if (Object.keys(fouten).length) {

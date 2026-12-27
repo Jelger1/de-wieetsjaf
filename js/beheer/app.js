@@ -178,17 +178,24 @@ async function scherm({ focus = false } = {}) {
 addEventListener('opnieuw-laden', () => { if (staat.ik && !staat.bewaker?.()) scherm(); });
 
 // Navigeren, met een vangnet voor niet-opgeslagen wijzigingen
-let terugzetten = false;
+let terugzetten = false, vraagt = false;
 addEventListener('hashchange', async () => {
   if (terugzetten) { terugzetten = false; return; }
+  if (vraagt) return; // 'Niet opgeslagen' staat al open: het antwoord geldt voor waar je dan heen wilt
+  for (const d of $$('dialog.venster[open]')) d.close(); // een open venster hoort bij het scherm waar je weggaat
   if (staat.opslag && staat.bewaker?.()) await staat.opslag.catch(() => {}); // er wordt net opgeslagen: eerst afwachten of dat lukt
   if (staat.bewaker?.()) {
+    vraagt = true;
     const doorgaan = await bevestig({
       titel: 'Niet opgeslagen',
       tekst: 'Je hebt dingen veranderd die nog niet zijn opgeslagen. Wil je weg zonder op te slaan?',
       ja: 'Weg zonder opslaan', nee: 'Blijven', gevaar: true,
     });
-    if (!doorgaan) { terugzetten = true; location.hash = staat.hash; return; }
+    vraagt = false;
+    if (!doorgaan) {
+      if (location.hash !== staat.hash) { terugzetten = true; location.hash = staat.hash; }
+      return;
+    }
   }
   staat.bewaker = null;
   staat.hash = location.hash;

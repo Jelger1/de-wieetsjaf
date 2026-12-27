@@ -78,7 +78,9 @@ function toon(links, start) {
     if (plek) links[nu].focus({ preventScroll: true });
   }
 
-  // Veeg je zelf verder, dan telt meteen waar je uitkomt en niet meer de foto van de knop
+  // Veeg je zelf verder, dan telt meteen waar je uitkomt en niet meer de foto van de knop. Ook voor de volgende druk op een
+  // knop: die gaat verder vanaf de foto die je ziet, ook als de strook nog uitrolt.
+  const hier = () => (uiterlijk ? doel : nu);
   for (const soort of ['pointerdown', 'wheel']) strook.addEventListener(soort, () => { uiterlijk = 0; }, { passive: true });
   strook.addEventListener('scroll', () => {
     const i = Math.round(strook.scrollLeft / strook.clientWidth);
@@ -88,12 +90,12 @@ function toon(links, start) {
   }, { passive: true });
   kijker.addEventListener('click', (e) => {
     const actie = e.target.closest('button')?.dataset.actie;
-    if (actie === 'vorige') naar(doel - 1);
-    else if (actie === 'volgende') naar(doel + 1);
+    if (actie === 'vorige') naar(hier() - 1);
+    else if (actie === 'volgende') naar(hier() + 1);
     else if (actie === 'sluiten' || !e.target.closest('.fotos__balk')) sluit();
   });
   kijker.addEventListener('keydown', (e) => {
-    const stap = { ArrowLeft: doel - 1, ArrowRight: doel + 1, Home: 0, End: links.length - 1 }[e.key];
+    const stap = { ArrowLeft: hier() - 1, ArrowRight: hier() + 1, Home: 0, End: links.length - 1 }[e.key];
     if (stap === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
     naar(stap);

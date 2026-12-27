@@ -53,11 +53,21 @@ export function melding(tekst, { soort = 'ok', actie, duur = 6000, mist = false 
 /** 'Nog niet opgeslagen (zie rood)' hoort bij één formulier: weg zodra je verdergaat of er iets nieuws te melden is */
 export function ruimMist() { for (const el of $$('#meldingen [data-mist]')) el.remove(); }
 
+/**
+ * Venster tonen. Het komt vaak precies onder je vinger op: wie op Opslaan dubbel tikt, zou de vraag dan beantwoorden zonder
+ * hem te lezen. Daarom doen de knoppen in het venster het pas na een halve tel (css/beheer.css).
+ */
+function toonVenster(d) {
+  d.classList.add('is-net-open');
+  setTimeout(() => d.classList.remove('is-net-open'), 500);
+  d.showModal();
+}
+
 /** Vraag om bevestiging in een eigen venster. Geeft true/false. De gouden knop is wat je meestal wilt: `liever` 'ja' of 'nee'. */
 export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = false, liever = 'ja' }) {
   return new Promise((klaar) => {
     const d = document.createElement('dialog');
-    d.className = 'venster';
+    d.className = 'venster venster--vraag';
     d.innerHTML = `<form method="dialog" class="venster__binnen">
       <h2 class="venster__titel">${esc(titel)}</h2>
       ${tekst ? `<p>${tekst}</p>` : ''}
@@ -67,7 +77,7 @@ export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = 
       </div></form>`;
     document.body.append(d);
     d.addEventListener('close', () => { klaar(d.returnValue === 'ja'); d.remove(); });
-    d.showModal();
+    toonVenster(d);
     d.querySelector(`[value="${liever}"]`).focus();
   });
 }
@@ -88,7 +98,7 @@ export function venster(inhoud, { klasse = '' } = {}) {
   // Begin bij de kop. Anders springt de browser naar de eerste knop, en die staat bij een lang voorbeeld onderaan
   const kop = $('.venster__titel', d);
   if (kop) { kop.tabIndex = -1; kop.autofocus = true; }
-  d.showModal();
+  toonVenster(d);
   return d;
 }
 

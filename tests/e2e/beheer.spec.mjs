@@ -300,6 +300,75 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('evenement: meer dan één dag zonder laatste dag, en terug in de browser terwijl de vraag openstaat', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    const aantal = db.items.length;
+    await inloggen(page);
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Agenda' }).click();
+    await page.getByRole('link', { name: 'Kopiëren' }).first().click();
+    await page.getByLabel('Titel', { exact: true }).fill('Vraag open');
+    await page.getByLabel('Datum', { exact: true }).fill(overDagen(-30));
+    const opslaan = page.getByRole('button', { name: 'Opslaan en op de site zetten' }), venster = page.getByRole('dialog');
+    // De laatste dag vergeten: niet stilletjes als één dag bewaren
+    await page.getByRole('checkbox', { name: 'Duurt meer dan één dag' }).check();
+    await page.getByLabel('Laatste dag').fill('');
+    await opslaan.click();
+    await expect(page.getByText('Vul de laatste dag in, of zet ‘Duurt meer dan één dag’ uit.')).toBeVisible();
+    await expect(venster).toHaveCount(0);
+    await page.getByRole('checkbox', { name: 'Duurt meer dan één dag' }).uncheck();
+    // Terug terwijl 'Even checken' openstaat: dat venster gaat dicht, er blijft één vraag over
+    for (const antwoord of ['Blijven', 'Weg zonder opslaan']) {
+      await opslaan.click();
+      await expect(venster).toContainText('Deze datum is al voorbij.');
+      await page.goBack();
+      await expect(venster).toHaveCount(1);
+      await expect(venster).toContainText('Niet opgeslagen');
+      await venster.getByRole('button', { name: antwoord }).click();
+      await expect(venster).toHaveCount(0);
+      if (antwoord === 'Blijven') await expect(page.getByLabel('Titel', { exact: true })).toHaveValue('Vraag open');
+    }
+    await expect(page.getByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
+    // En daarna doet het menu het gewoon
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Menukaart' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Menukaart' })).toBeVisible();
+    expect(db.items).toHaveLength(aantal);
+    expect(fouten).toEqual([]);
+  });
+
+  // Op een kleine telefoon komt 'Toch opslaan' precies te staan waar je net op Opslaan tikte
+  test('telefoon: dubbel tikken op Opslaan slaat de vraag niet over', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 360, height: 640 });
+    const db = await nepSupabase(page);
+    const aantal = db.items.length;
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda');
+    await page.getByRole('link', { name: 'Kopiëren' }).first().click();
+    await page.getByLabel('Titel', { exact: true }).fill('Dubbele tik');
+    await page.getByLabel('Datum', { exact: true }).fill(overDagen(-30));
+    await expect(page.getByRole('button', { name: 'Opslaan en op de site zetten' })).toBeInViewport();
+    // Eerste tik op Opslaan, en meteen een tweede op de plek waar de knop van het venster verschijnt
+    for (const waarde of ['ja', 'nee']) {
+      const geraakt = await page.evaluate((w) => {
+        if (!document.querySelector('dialog.venster')) document.querySelector('[data-opslaan]').click();
+        const { x, y, width, height } = document.querySelector(`dialog.venster [value="${w}"]`).getBoundingClientRect();
+        const el = document.elementFromPoint(x + width / 2, y + height / 2);
+        el.click();
+        return el.closest('button')?.value ?? 'geen knop';
+      }, waarde);
+      expect(geraakt).toBe('geen knop');
+    }
+    const venster = page.getByRole('dialog');
+    await expect(venster).toContainText('Deze datum is al voorbij.');
+    expect(db.items).toHaveLength(aantal);
+    // Een halve tel later doet de knop het gewoon
+    await venster.getByRole('button', { name: 'Toch opslaan' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Dubbele tik’/)).toBeVisible();
+    expect(db.items).toHaveLength(aantal + 1);
+  });
+
   // Op een telefoon werd de pagina na het opslaan breder dan het scherm, en zakte de knop Opslaan onder de rand
   test('telefoon: met een wijziging onderweg past alles in beeld, ook Opslaan en het hele menu', async ({ page }) => {
     await blokkeerExtern(page);
