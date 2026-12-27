@@ -271,7 +271,7 @@ test.describe('beheer', () => {
     const venster = page.getByRole('dialog');
     await page.getByRole('button', { name: 'Opslaan als concept' }).click();
     // Als concept: wel wat er nog in de tekst staat, nog niets over de code
-    await expect(venster).toContainText(/In de tekst staat nog ‘2027’, bij: [^.]+\. Dat hoort bij de oude datum\./);
+    await expect(venster).toContainText(/In de tekst staat nog ‘2027’, bij: [^.]+\. Klopt dat nog\?/);
     await expect(venster).toContainText('De extra knop gaat nog naar een pagina van 2027: /arrangementen/kerstmenu-2027/');
     await expect(venster).not.toContainText('Guestplan-code');
     await venster.getByRole('button', { name: 'Toch opslaan' }).click();
@@ -335,6 +335,50 @@ test.describe('beheer', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Menukaart' })).toBeVisible();
     expect(db.items).toHaveLength(aantal);
     expect(fouten).toEqual([]);
+  });
+
+  test('eigen foto uploaden: je ziet meteen welke foto het is, en daarna staat hij bij het evenement', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda');
+    await page.getByRole('link', { name: 'Kopiëren' }).first().click();
+    await page.getByLabel('Titel', { exact: true }).fill('Eigen foto');
+    await page.locator('[data-foto-kies]').click();
+    const venster = page.getByRole('dialog');
+    await venster.getByRole('tab', { name: 'Eigen foto uploaden' }).click();
+    // Een kleine groene foto, in de browser gemaakt. Zonder type: sommige telefoons geven dat niet mee.
+    const foto = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); [c.width, c.height] = [600, 400]; const g = c.getContext('2d'); g.fillStyle = '#176b3a'; g.fillRect(0, 0, 600, 400); return c.toDataURL('image/jpeg').split(',')[1]; }), 'base64');
+    await venster.locator('[data-bestand]').setInputFiles({ name: 'Terras in de zon.JPG', mimeType: '', buffer: foto });
+    await expect(venster.getByText('Terras in de zon.JPG')).toBeVisible();
+    // Het voorbeeld is echt te zien en wordt niet tegengehouden door de beveiligingsregels van de site
+    await expect.poll(() => venster.locator('[data-upload-voorbeeld]').evaluate((el) => new Promise((klaar) => {
+      const img = new Image();
+      img.onload = () => klaar(`${img.naturalWidth}x${img.naturalHeight}`);
+      img.onerror = () => klaar('niet te zien');
+      img.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+    }))).toBe('600x400');
+    await venster.getByRole('button', { name: 'Foto gebruiken' }).click();
+    await expect(venster.getByText('Beschrijf kort wat er op de foto staat.')).toBeVisible();
+    await venster.getByLabel(/^Wat staat er op de foto/).fill('Het terras in de zon');
+    // Per ongeluk terug: na 'Blijven' ga je gewoon verder met dezelfde foto en beschrijving
+    await page.goBack();
+    await expect(venster).toHaveCount(2);
+    await page.getByRole('button', { name: 'Blijven' }).click();
+    await expect(venster).toHaveCount(1);
+    await expect(venster.getByLabel(/^Wat staat er op de foto/)).toHaveValue('Het terras in de zon');
+    await venster.getByRole('button', { name: 'Foto gebruiken' }).click();
+    await expect(venster).toHaveCount(0);
+    expect(db.verzoeken.some((v) => v.pad.startsWith('/storage/v1/object/site-beelden/agenda/eigen-foto'))).toBe(true);
+    // Ga je echt weg, dan blijft het fotovenster niet over het volgende scherm hangen
+    await page.locator('[data-foto-kies]').click();
+    await expect(venster).toHaveCount(1);
+    await page.goBack();
+    await page.getByRole('button', { name: 'Weg zonder opslaan' }).click();
+    await expect(venster).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
+    expect(fouten.filter((f) => !f.includes('Failed to load resource'))).toEqual([]); // de geüploade foto zelf bestaat hier niet echt
   });
 
   // Op een kleine telefoon komt 'Toch opslaan' precies te staan waar je net op Opslaan tikte
@@ -651,6 +695,9 @@ test.describe('beheer', () => {
     await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
     if (vooraf.length > 1 && new Set(vooraf).size === 1) {
       await expect(page.getByRole('heading', { name: 'Daar ook aanpassen?' })).toBeVisible();
+      await page.goBack(); // terug in de browser is geen antwoord: de vraag blijft staan
+      await page.waitForTimeout(600);
+      await expect(page.getByRole('dialog')).toHaveCount(1);
       await page.getByRole('button', { name: 'Ja, daar ook' }).click();
     }
     await expect(page.getByText(/Opgeslagen\. ‘Limburgs zuurvlees’/)).toBeVisible();

@@ -181,23 +181,25 @@ addEventListener('opnieuw-laden', () => { if (staat.ik && !staat.bewaker?.()) sc
 let terugzetten = false, vraagt = false;
 addEventListener('hashchange', async () => {
   if (terugzetten) { terugzetten = false; return; }
-  if (vraagt) return; // 'Niet opgeslagen' staat al open: het antwoord geldt voor waar je dan heen wilt
+  if (vraagt) return; // er staat al een vraag open: het antwoord geldt voor waar je dan heen wilt
   // Een open venster hoort bij het scherm waar je weggaat. De rondleiding niet: die blijft staan tot je hem uit hebt.
-  for (const d of $$('dialog.venster[open]:not(.venster--rondleiding)')) d.close();
-  if (staat.opslag && staat.bewaker?.()) await staat.opslag.catch(() => {}); // er wordt net opgeslagen: eerst afwachten of dat lukt
-  if (staat.bewaker?.()) {
-    vraagt = true;
-    const doorgaan = await bevestig({
+  const sluit = (soort) => { for (const d of $$(`dialog.venster${soort}[open]:not(.venster--rondleiding)`)) d.close(); };
+  let doorgaan;
+  vraagt = true;
+  try {
+    // Er wordt net opgeslagen: eerst afwachten of dat lukt. Een vraag die daarbij hoort (‘Daar ook aanpassen?’) blijft dus staan.
+    if (staat.opslag) { if (staat.bewaker?.()) await staat.opslag.catch(() => {}); } else sluit('.venster--vraag');
+    doorgaan = !staat.bewaker?.() || await bevestig({
       titel: 'Niet opgeslagen',
       tekst: 'Je hebt dingen veranderd die nog niet zijn opgeslagen. Wil je weg zonder op te slaan?',
       ja: 'Weg zonder opslaan', nee: 'Blijven', gevaar: true,
     });
-    vraagt = false;
-    if (!doorgaan) {
-      if (location.hash !== staat.hash) { terugzetten = true; location.hash = staat.hash; }
-      return;
-    }
+  } finally { vraagt = false; }
+  if (!doorgaan) {
+    if (location.hash !== staat.hash) { terugzetten = true; location.hash = staat.hash; }
+    return;
   }
+  if (!staat.opslag) sluit(''); // ‘Kies een foto’ en ‘Voorbeeld’ pas nu: bij ‘Blijven’ ga je daar gewoon verder
   staat.bewaker = null;
   staat.hash = location.hash;
   if (!staat.ik || route().pad === '/link') start();

@@ -128,6 +128,12 @@ test('arrangement verlengd of verplaatst: wat al is bijgewerkt, geeft geen vraag
   assert.deepEqual(restjes(wild, { ...wild, tot: '2027-12-30' }), [{ oud: '2026', waar: ['Wanneer'] }], 'precies een jaar later, tekst vergeten');
 });
 
+test('een lege plek of een prijs als tekst in een ander arrangement houdt het opslaan niet tegen', () => {
+  const nieuw = arrNaarOpslag({ titel: 'Paasmenu', kort: 'Drie gangen.', reserveren: { diensten: [{ label: 'Avond', service: 'zzzzzz1' }] } });
+  const kapot = { data: { titel: 'Paasmenu', kort: 'Oud', menus: [null, { titel: 'Menu', prijs: '45', gangen: [null] }], feiten: [null], opties: [null], reserveren: { diensten: [null, { label: 'x', service: 'zzzzzz1' }] } } };
+  assert.match(restantenArr(nieuw, { anderen: [kapot] }).join(' '), /De Guestplan-code zzzzzz1 is van ‘Paasmenu’/);
+});
+
 test('arrangement: het origineel krijgt geen vraag over zijn eigen kopie', () => {
   const rij = (id, op, data) => ({ id, aangemaakt_op: op, data: { ...basis, ...data, reserveren: { guestplanService: '4MgTmJ4' } } });
   const eerste = rij('menu-2026', '2026-12-16T10:00:00Z', { titel: 'Menu 2026', tot: '2026-12-26' });

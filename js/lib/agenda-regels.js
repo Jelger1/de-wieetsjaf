@@ -220,9 +220,9 @@ export function dubbeleCodes(nu, { rijen, codes, wanneer, stond = [], sinds }) {
 }
 
 // Alle codes die bij een evenement staan, en alleen die waar een bezoeker nu op uitkomt (eigen knoppen gaan voor de losse code)
-const lijst = (x) => (Array.isArray(x) ? x : []);
+const lijst = (x) => (Array.isArray(x) ? x.filter(Boolean) : []); // een lege plek in één rij mag het opslaan van de rest niet tegenhouden
 const alleCodes = (e) => [e.reserveren?.guestplanService, ...lijst(e.reserveren?.diensten).map((d) => d.service)].filter(Boolean);
-const codesNu = ({ reserveren: r } = {}) => (r?.verplicht === false ? [] : lijst(r?.diensten).length ? r.diensten.map((d) => d.service) : [r?.guestplanService]).filter(Boolean);
+const codesNu = ({ reserveren: r } = {}) => (r?.verplicht === false ? [] : lijst(r?.diensten).length ? lijst(r.diensten).map((d) => d.service) : [r?.guestplanService]).filter(Boolean);
 // Alles wat een bezoeker leest, met de naam die het vak in het formulier heeft
 const vakken = (f) => [
   ['Titel', f.titel], ['Korte tekst', f.kort], ['Uitgebreide tekst', f.omschrijving], ['Eigen tekst voor de datum', f.datumTekst], ['Prijs', f.prijs], ['Foto', f.afbeeldingInfo?.alt],
@@ -232,7 +232,7 @@ const vakken = (f) => [
 function dagenVan({ datum, einddatum }) {
   if (!isDatum(datum)) return [];
   const uit = [datum];
-  while (isDatum(einddatum) && uit.at(-1) < einddatum && uit.length < 40) uit.push(new Date(Date.parse(uit.at(-1)) + 864e5).toISOString().slice(0, 10));
+  while (isDatum(einddatum) && uit.at(-1) < einddatum && uit.length < 400) uit.push(new Date(Date.parse(uit.at(-1)) + 864e5).toISOString().slice(0, 10));
   return uit;
 }
 
@@ -249,13 +249,18 @@ export function restanten(f, { anderen = [], bron = null, oud = null, sinds, opS
   const nu = dagenVan(f);
   const jaren = [...new Set(toen.flat().map((x) => x.slice(0, 4)))].filter((j) => !nu.some((x) => x.startsWith(j)));
 
-  const tekst = vakken(f);
+  const tekst = vakken(f).map(([naam, t]) => [naam, t, datumsIn(t).map((x) => x.md)]);
   const nog = new Map(); // wat er nog staat → in welke vakken
-  const kijk = (wat, past) => { const waar = tekst.filter(([, t]) => past(t)).map(([naam]) => naam); if (waar.length) nog.set(wat, waar); };
-  for (const md of new Set(toen.flat().map((x) => x.slice(5)))) if (!nu.some((x) => x.endsWith(md))) kijk(dagMaand(md), (t) => datumsIn(t).some((x) => x.md === md));
+  const kijk = (wat, past) => { const waar = tekst.filter(([, t, dagen]) => past(t, dagen)).map(([naam]) => naam); if (waar.length) nog.set(wat, waar); };
+  for (const md of new Set(toen.flat().map((x) => x.slice(5)))) if (!nu.some((x) => x.endsWith(md))) kijk(dagMaand(md), (t, dagen) => dagen.includes(md));
+  // Drie dagen of langer en een dag opgeschoven: 'vanaf 26 november' klopt niet meer als het nu op de 25e begint
+  const [eerste, laatst] = [nu[0], nu.at(-1)].map((x) => x?.slice(5));
+  if (!nog.size) for (const d of toen.filter((x) => x.length)) for (const [was, wordt] of [[d[0].slice(5), eerste], [d.at(-1).slice(5), laatst]]) {
+    if (was !== eerste && was !== laatst) kijk(dagMaand(was), (t, dagen) => dagen.includes(was) && !dagen.includes(wordt));
+  }
   const laatste = toen.flat().sort().at(-1);
   for (const j of jaren) kijk(j, (t) => heeftOudJaar(t, j, (iso) => iso > laatste && iso < f.datum));
-  if (nog.size) uit.push(`In de tekst staat nog ${opsomming([...nog.keys()].map((x) => `‘${x}’`))}, bij: ${opsomming([...new Set([...nog.values()].flat())])}. Dat hoort bij de oude datum.`);
+  if (nog.size) uit.push(`In de tekst staat nog ${opsomming([...nog.keys()].map((x) => `‘${x}’`))}, bij: ${opsomming([...new Set([...nog.values()].flat())])}. Klopt dat nog?`);
   // Een weekdag waar bij de vorige keer opslaan al naar is gevraagd, telt pas weer als het evenement op de site komt
   const weekdagen = (e, gemeld) => verkeerdeDagen(vakken(e).map(([, t]) => t).join(' | '), e.datum, gemeld);
   const gevraagd = oud && (wasOpSite || !opSite) ? weekdagen(naarFormulier(oud)) : [];

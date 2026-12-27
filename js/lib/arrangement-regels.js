@@ -15,10 +15,10 @@ export const LIMIET_ARR = { titel: 60, ondertitel: 60, kort: 220, tekst: 1500, p
 const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const schoon = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const lang = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-const lijst = (x) => (Array.isArray(x) ? x : []);
+const lijst = (x) => (Array.isArray(x) ? x.filter(Boolean) : []); // een lege plek in één rij mag het opslaan van de rest niet tegenhouden
 /** Eén regel = één punt (tekstvak in het beheer) */
 export const regels = (s) => (Array.isArray(s) ? s : String(s ?? '').split(/\r?\n/)).map(schoon).filter(Boolean);
-const bedrag = (n) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;
+const bedrag = (x) => { const n = Number(x); return `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`; };
 
 /** 'Tot en met 21 januari 2027' */
 export function periodeTekst(tot) {
