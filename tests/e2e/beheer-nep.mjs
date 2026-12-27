@@ -2,6 +2,8 @@
 import fs from 'node:fs';
 import { groepNaarOpslag } from '../../js/lib/menu-regels.js';
 import { tijdenNaarOpslag } from '../../js/lib/tijden-regels.js';
+import { maakDatumTekst } from '../../js/lib/agenda-regels.js';
+import { overDagen } from './helpers.mjs';
 import { beermondayUitBestand } from '../../js/lib/beermonday-regels.js';
 import { uitBestand } from '../../js/lib/arrangement-regels.js';
 
@@ -17,6 +19,7 @@ export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon
     token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(klok() / 1000) + 3600, refresh_token: 'nep-ververs', user: gebruiker,
   });
   const nu = () => new Date(klok()).toISOString();
+  const straks = overDagen(100, klok()); // het evenement in de agenda ligt altijd in de toekomst
   const rijVan = (soort, id, data) => ({ soort, id, op_site: true, notitie: null, aangemaakt_op: '2026-12-01T10:00:00Z', bijgewerkt_op: '2026-12-01T10:00:00.000002+00:00', bijgewerkt_naam: 'systeem', data });
   const db = {
     beheerders: [
@@ -25,7 +28,7 @@ export function nepSupabase(page, { onboardingKlaar = true, naam = 'Test Persoon
     ],
     items: [{
       soort: 'agenda', id: 'wine-in-bloom-2027', op_site: true, notitie: null, aangemaakt_op: '2026-12-01T10:00:00Z', bijgewerkt_op: '2026-12-01T10:00:00.000001+00:00', bijgewerkt_naam: 'Collega',
-      data: { titel: 'Wine in Bloom', start: '2027-03-06T20:00', tijd: '20:00', datumTekst: 'Zaterdag 6 maart 2027, aanvang 20.00 uur', kort: 'Zes wijnen met zes gerechtjes.', omschrijving: 'Zes wijnen met zes gerechtjes.', prijs: '€ 49,50 p.p.', prijsWaarde: 49.5, reserveren: { verplicht: true, via: 'guestplan' }, afbeelding: 'wijn-gerechtjes', reeks: 'high-wine', bevestigd: true },
+      data: { titel: 'Wine in Bloom', start: `${straks}T20:00`, tijd: '20:00', datumTekst: maakDatumTekst({ datum: straks, tijd: '20:00' }), kort: 'Zes wijnen met zes gerechtjes.', omschrijving: 'Zes wijnen met zes gerechtjes.', prijs: '€ 49,50 p.p.', prijsWaarde: 49.5, reserveren: { verplicht: true, via: 'guestplan' }, afbeelding: 'wijn-gerechtjes', reeks: 'high-wine', bevestigd: true },
     }, ...lees('data/menukaart.json').kaarten.flatMap((k) => k.groepen).filter((g) => !g.ref).map((g) => rijVan('menukaart', g.id, groepNaarOpslag(g))),
     rijVan('beermonday', 'beermonday', beermondayUitBestand(lees('data/agenda.json').terugkerend.find((t) => t.id === 'beermonday'))),
     ...lees('data/arrangementen.json').items.map(uitBestand).map(({ id, ...data }) => rijVan('arrangement', id, data)),

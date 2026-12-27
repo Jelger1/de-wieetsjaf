@@ -72,6 +72,36 @@ test('oude prijs of datum die nog in de tekst staat, wordt gevonden', () => {
   assert.deepEqual(restjes({ ...basis, prijs: '€ 50' }, { ...basis, prijs: '€ 60', kort: 'Voor € 500 of € 50,50.' }), []);
 });
 
+test('oude prijs: het overzicht en de keuze zelf worden met elkaar vergeleken, welke van de twee je ook aanpast', () => {
+  const metPrijs = (i, prijs) => ({ ...gondel, opties: gondel.opties.map((o, n) => (n === i ? { ...o, prijs } : o)) });
+  // Alleen de prijs in het blok Bites & Drinks aangepast: het overzicht noemt de oude nog
+  const blok = restjes(gondel, metPrijs(0, '€ 60 voor de hele gondel'));
+  assert.deepEqual(blok.map((r) => r.oud), ['€ 50']);
+  assert.ok(blok[0].waar.includes('Prijs in het overzicht'));
+  // Andersom: alleen het overzicht kreeg een nieuw bedrag, het blok nog niet
+  const overzicht = restjes(gondel, { ...gondel, prijs: gondel.prijs.replace('€ 50', '€ 60') });
+  assert.deepEqual(overzicht.map((r) => r.oud), ['€ 50']);
+  assert.ok(overzicht[0].waar.includes(gondel.opties[0].titel));
+  // Overal hetzelfde nieuwe bedrag: geen melding over de prijs
+  const alles = JSON.parse(JSON.stringify(gondel).replaceAll('€ 50', '€ 60'));
+  assert.deepEqual(restjes(gondel, alles), []);
+  // Twee menu's met dezelfde prijs, waarvan er één duurder wordt: € 44,50 klopt nog, dus geen vals alarm
+  const twee = { ...basis, prijs: 'Vanaf € 44,50 p.p.', menus: [basis.menus[0], { ...basis.menus[0], titel: 'Zalmmenu' }] };
+  assert.deepEqual(restjes(twee, { ...twee, menus: [twee.menus[0], { ...twee.menus[1], prijs: 49.5 }] }), []);
+});
+
+test('gondels: pas als alle keuzes vol zijn, is het hele arrangement uitverkocht', () => {
+  const metVol = (...vol) => samenvoegen(bestand, [arrNaarSite(GONDEL_ID, { ...gondel, opties: gondel.opties.map((o, i) => ({ ...o, uitverkocht: Boolean(vol[i]) })) })])[0];
+  assert.equal(metVol(false, false).uitverkocht, undefined);
+  assert.equal(metVol(true, false).uitverkocht, undefined);
+  assert.equal(metVol(true, true).uitverkocht, true);
+  // Een verborgen keuze telt niet mee: die ziet een gast niet
+  const een = samenvoegen(bestand, [arrNaarSite(GONDEL_ID, { ...gondel, opties: gondel.opties.map((o, i) => (i ? { ...o, verborgen: true } : { ...o, uitverkocht: true })) })])[0];
+  assert.equal(een.uitverkocht, true);
+  // Een gewoon arrangement zonder keuzes blijft zoals het is
+  assert.equal(samenvoegen(bestand, [arrNaarSite('kerstmenu-2026', kerst)])[0].uitverkocht, undefined);
+});
+
 test('naar de site: onbruikbaar wordt geweigerd, vormgeving van de gondels blijft uit het bestand', () => {
   assert.equal(arrNaarSite('Fout Adres', basis), null);
   assert.equal(arrNaarSite('../x', basis), null);

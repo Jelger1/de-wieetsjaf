@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, naarSite, nieuwItem, splitsNotitie } from '../../js/lib/agenda-regels.js';
-import { dagenTekst, isBinnenlopen } from '../../src/templates/componenten.mjs';
+import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, naarSite, nieuwItem, splitsNotitie, dagUitverkocht } from '../../js/lib/agenda-regels.js';
+import { dagenTekst, evenementJsonLd, isBinnenlopen } from '../../src/templates/componenten.mjs';
 
 test('datumregel: één dag, twee dagen, meerdere dagen, over maand- en jaargrens', () => {
   assert.equal(maakDatumTekst({ datum: '2027-03-06', tijd: '20:00' }), 'Zaterdag 6 maart 2027, aanvang 20.00 uur');
@@ -91,6 +91,28 @@ test('controle: extra reserveerknoppen en eigen lijstje', () => {
   assert.equal(goed.fouten.diensten, undefined);
   assert.match(controleer({ ...basis, feiten: [['Wijnen', '']] }).fouten.feiten, /beide vakjes/);
   assert.equal(controleer({ ...basis, feiten: [['', ''], ['Wijnen', '6']] }).fouten.feiten, undefined);
+});
+
+test('één dag uitverkocht: de naam van die dag staat erbij, zonder het woord Reserveer', () => {
+  assert.equal(dagUitverkocht({ label: 'Reserveer zaterdagavond' }), 'Zaterdagavond: uitverkocht');
+  assert.equal(dagUitverkocht({ kort: 'zo 7 maart', label: 'Reserveer zondagmiddag' }), 'Zo 7 maart: uitverkocht');
+  assert.equal(dagUitverkocht({ label: 'Reserveer' }), 'Reserveer: uitverkocht');
+  assert.equal(dagUitverkocht({}), 'Uitverkocht');
+  assert.equal(dagUitverkocht(), 'Uitverkocht');
+});
+
+test('voor Google: losse dagen zijn geen evenement dat de hele nacht doorgaat, en de brouwerij staat in de naam', () => {
+  const ctx = { site: JSON.parse(fs.readFileSync(new URL('../../data/site.json', import.meta.url), 'utf8')), basisUrl: 'https://voorbeeld.nl' };
+  const dag = { id: 'x', titel: 'Proefavond', kort: 'Proeven.', start: '2027-03-06T20:00', eind: '2027-03-07T16:00' };
+  const keuze = { diensten: [{ label: 'Reserveer zaterdagavond', service: 'abcdefg' }, { label: 'Reserveer zondagmiddag', service: 'hijklmn' }] };
+  const kies = evenementJsonLd(ctx, { ...dag, reserveren: keuze });
+  assert.deepEqual([kies.startDate, kies.endDate], ['2027-03-06', '2027-03-07']);
+  // Eén avond met twee tijden, of één evenement van twee dagen: daar kloppen de tijden wel
+  const avond = evenementJsonLd(ctx, { ...dag, eind: '2027-03-06T23:30', reserveren: keuze });
+  assert.deepEqual([avond.startDate, avond.endDate], ['2027-03-06T20:00:00+01:00', '2027-03-06T23:30:00+01:00']);
+  assert.equal(evenementJsonLd(ctx, dag).endDate, '2027-03-07T16:00:00+01:00');
+  assert.equal(evenementJsonLd(ctx, { ...dag, titel: 'Beermonday', brouwerij: 'REX' }).name, 'Beermonday: REX');
+  assert.equal(evenementJsonLd(ctx, { ...dag, titel: 'Beermonday' }).name, 'Beermonday');
 });
 
 test('titel van een evenement noemt alle dagen, niet alleen de eerste', () => {

@@ -6,6 +6,11 @@ export function paginas() {
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 }
 
+/** De datum van over zoveel dagen ('2027-03-10'). Zo klopt een test volgend jaar ook nog. */
+export const overDagen = (n, nu = Date.now()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date(nu + n * 864e5));
+/** 'zaterdag 6 februari 2027' */
+export const datumVoluit = (iso) => new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+
 /** Verzamel console-fouten en paginafouten. */
 export function volgFouten(page) {
   const fouten = [];
