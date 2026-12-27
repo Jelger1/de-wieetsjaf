@@ -1,7 +1,7 @@
 // Beermonday in het beheer: per editie de brouwerij, en of hij doorgaat, vervalt of naar een andere dag gaat. Plus de
 // begintijd en de tekst. De datums rekent de site zelf uit (elke eerste maandag van de maand).
 import { item, itemOpslaan, naarDeSite, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, evenChecken, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, venster } from './ui.js';
 import { BEERMONDAY_ID, LIMIET_BM, komendeEdities, beermondayNaarOpslag, controleerBeermonday, siteVorm } from '../lib/beermonday-regels.js';
 import { feestdagenIn, dagenLos } from '../lib/tijden-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
@@ -124,10 +124,9 @@ export async function beermondayScherm(vak) {
     e.preventDefault();
     const nu = lees();
     const { fouten, waarschuwingen } = controleerBeermonday(nu, { vandaag });
-    const eerste = toonFouten(form, fouten);
+    toonFouten(form, fouten);
     if (Object.keys(fouten).length) {
-      (eerste || $('[data-fout-voor]:not([hidden])', form)).scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
+      naarRood(form);
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }

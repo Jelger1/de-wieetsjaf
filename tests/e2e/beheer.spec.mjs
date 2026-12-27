@@ -276,6 +276,12 @@ test.describe('beheer', () => {
     }
   });
 
+  // Niets ligt eroverheen: niet de kop, niet de balk met Opslaan en niet de melding
+  const vrijInBeeld = (tekst) => expect.poll(() => tekst.evaluate((el) => {
+    const v = el.getBoundingClientRect();
+    return [v.top + 3, v.bottom - 3].every((y) => el.contains(document.elementFromPoint(v.left + 8, y)));
+  })).toBe(true);
+
   // De rode tekst viel achter de knop Opslaan en bleef staan nadat het vak was ingevuld
   test('telefoon: wat er nog mist staat in beeld, het bovenste eerst, en het rood gaat weg zodra je het invult', async ({ page }) => {
     await blokkeerExtern(page);
@@ -286,11 +292,6 @@ test.describe('beheer', () => {
     await page.goto('/beheer/#/agenda/nieuw');
     const opslaan = page.getByRole('button', { name: 'Opslaan en op de site zetten' });
     const melding = page.locator('#meldingen [data-mist]');
-    // Niets ligt eroverheen: niet de kop, niet de balk met Opslaan en niet de melding
-    const vrijInBeeld = (tekst) => expect.poll(() => tekst.evaluate((el) => {
-      const v = el.getBoundingClientRect();
-      return [v.top + 3, v.bottom - 3].every((y) => el.contains(document.elementFromPoint(v.left + 8, y)));
-    })).toBe(true);
     await page.getByLabel('Titel', { exact: true }).fill('Proefavond');
     await opslaan.click();
     await expect(page.getByLabel(/^Korte tekst/)).toBeFocused();
@@ -327,25 +328,74 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
-  // In Safari stond de kop van een blok op de rand, en plakte het eerste vak eraan vast
-  test('formulier: de kop van elk blok staat vrij van de rand en van het eerste vak', async ({ page }) => {
+  test('kleine telefoon: bij openingstijden en lange teksten staat de rode zin in beeld, en een nieuwe dag ook', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    await page.setViewportSize({ width: 375, height: 553 });
+    await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
+    const opslaan = page.getByRole('button', { name: 'Opslaan', exact: true });
+    // Het tekstvak groeit mee en is hier veel hoger dan het scherm
+    await page.locator('#omschrijving').fill('Een lange tekst over wijn en gerechten. '.repeat(52));
+    await opslaan.click();
+    await vrijInBeeld(page.locator('[data-fout-voor="omschrijving"]'));
+    await page.goto('/beheer/#/openingstijden');
+    await page.getByRole('button', { name: 'Weg zonder opslaan' }).click();
+    const vak = (naam) => page.locator(`[name="${naam}"]`);
+    // Alle dagen uit: de zin geldt voor de hele week, en is weg zodra er weer een dag open is
+    for (const dag of ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']) await vak(`zaak-${dag}-aan`).uncheck();
+    await opslaan.click();
+    const allesDicht = page.getByText('Alle dagen staan op gesloten.');
+    await vrijInBeeld(allesDicht);
+    await vak('zaak-wo-aan').check();
+    await expect(allesDicht).toBeHidden();
+    // Een halve tijd: de zin staat bij 'tot', maar gaat ook weg als je 'van' invult
+    await vak('zaak-wo-tot').fill('23:00');
+    await vak('zaak-wo-van').fill('');
+    await opslaan.click();
+    const half = page.getByText('Vul bij woensdag beide tijden in');
+    await vrijInBeeld(half);
+    await vak('zaak-wo-van').fill('12:00');
+    await expect(half).toBeHidden();
+    await expect(page.locator('[aria-invalid]')).toHaveCount(0);
+    // Een nieuwe dag: het vak waar je verder moet, staat niet achter de groene kop
+    await page.getByRole('button', { name: '+ Andere dag' }).click();
+    const nieuw = page.locator('[data-dag]').last();
+    await expect(nieuw.getByLabel('Naam')).toBeFocused();
+    await vrijInBeeld(nieuw.getByLabel('Naam'));
+    expect(fouten).toEqual([]);
+  });
+
+  // In Safari stond de kop van een blok op de rand, en plakte het eerste vak eraan vast. Na open- en dichttikken van de
+  // uitleg bij een kop schoof het onderdeel eronder rechts uit het blok.
+  test('formulier: de kop van elk blok staat vrij van de rand en van het eerste vak, ook na de uitleg', async ({ page }) => {
     await blokkeerExtern(page);
     await nepSupabase(page);
     await inloggen(page);
-    for (const pad of ['agenda/wine-in-bloom-2027', 'beermonday', 'menukaart/voorgerechten/0', 'arrangementen/alpine-gondel-dining']) {
-      await page.goto(`/beheer/#/${pad}`);
-      await expect(page.locator('.opslaanbalk')).toBeVisible();
+    const meet = async (waar) => {
       const ruimte = await page.locator('fieldset.blok:visible').evaluateAll((blokken) => blokken.map((b) => {
         const kop = b.querySelector(':scope > legend');
         const eerste = [...b.children].find((x) => x !== kop && x.offsetHeight);
         const [r, k, e] = [b, kop, eerste].map((x) => x?.getBoundingClientRect());
-        return k && e ? [Math.round(k.top - r.top), Math.round(e.top - k.bottom)] : null;
+        return k && e ? [k.top - r.top, e.top - k.bottom, e.left - r.left, r.right - e.right].map(Math.round) : null;
       }).filter(Boolean));
-      expect(ruimte.length, pad).toBeGreaterThan(0);
-      for (const [boven, onder] of ruimte) {
-        expect(boven, `${pad}: kop vrij van de rand`).toBeGreaterThanOrEqual(12);
-        expect(onder, `${pad}: ruimte onder de kop`).toBeGreaterThanOrEqual(10);
+      expect(ruimte.length, waar).toBeGreaterThan(0);
+      for (const [boven, onder, links, rechts] of ruimte) {
+        expect(boven, `${waar}: kop vrij van de rand`).toBeGreaterThanOrEqual(12);
+        expect(onder, `${waar}: ruimte onder de kop`).toBeGreaterThanOrEqual(10);
+        expect(onder, `${waar}: geen gat onder de kop`).toBeLessThanOrEqual(32);
+        expect(links, `${waar}: links in het blok`).toBeLessThanOrEqual(32);
+        expect(rechts, `${waar}: niet rechts uit het blok`).toBeGreaterThanOrEqual(12);
       }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), waar).toBe(0);
+    };
+    for (const pad of ['agenda/wine-in-bloom-2027', 'beermonday', 'menukaart/voorgerechten/0', 'arrangementen/alpine-gondel-dining', 'arrangementen/kerstmenu-2026', 'openingstijden']) {
+      await page.goto(`/beheer/#/${pad}`);
+      await expect(page.locator('.opslaanbalk')).toBeVisible();
+      await meet(pad);
+      for (const uitleg of await page.locator('fieldset.blok:visible > legend [data-hulp]').all()) { await uitleg.click(); await uitleg.click(); }
+      await meet(`${pad}, na de uitleg`);
     }
   });
 

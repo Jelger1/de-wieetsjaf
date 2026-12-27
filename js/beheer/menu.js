@@ -2,7 +2,7 @@
 // groep (volgorde, titel en tekst). Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander
 // gerecht aanpassen, zitten elkaar niet in de weg (zie wijzigGroep).
 import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
 import { menuPlek, soortInfo } from './soorten.js';
 import { staat, terugNaar } from './staat.js';
@@ -267,11 +267,10 @@ export async function gerechtFormulier(vak, groepId, sub) {
     e.preventDefault();
     const o = lees();
     const { fouten, waarschuwingen } = controleerGerecht(o, { plankje });
-    const eerste = toonFouten(form, fouten);
+    toonFouten(form, fouten);
     const aantal = Object.keys(fouten).length;
     if (aantal) {
-      (eerste || $('[data-fout-voor]:not([hidden])', vak))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
+      naarRood(form);
       melding(aantal === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${aantal} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
@@ -431,8 +430,8 @@ export async function groepFormulier(vak, groepId) {
     e.preventDefault();
     const o = lees();
     const { fouten } = controleerGroep(o);
-    const eerste = toonFouten(form, fouten);
-    if (Object.keys(fouten).length) { eerste?.focus(); melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true }); return; }
+    toonFouten(form, fouten);
+    if (Object.keys(fouten).length) { naarRood(form); melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true }); return; }
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
         // Gerechten altijd uit de nieuwste versie, in de gekozen volgorde (iets nieuws van een collega komt achteraan)

@@ -131,7 +131,7 @@ export async function bezig(knop, tekst, werk) {
   }
 }
 
-/** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst }. Geeft het bovenste rode vak terug. */
+/** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst }. Geeft het bovenste rode vak terug; erheen springen: naarRood(). */
 export function toonFouten(form, fouten) {
   for (const el of $$('[data-fout-voor]', form)) { el.textContent = ''; el.hidden = true; }
   for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
@@ -147,14 +147,30 @@ export function toonFouten(form, fouten) {
   return $('[aria-invalid]', form);
 }
 
+/**
+ * Niet opgeslagen: het bovenste rood in beeld, met de cursor in dat vak. De rode zin zelf telt en niet het vak: een tekstvak
+ * groeit mee en kan hoger zijn dan een telefoonscherm, en van een dag die uit staat is het vak verborgen.
+ */
+export function naarRood(form) {
+  const teZien = (el) => el.getClientRects().length > 0;
+  const zin = $$('[data-fout-voor]:not([hidden])', form).find(teZien);
+  zin?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  if (zin) $$(`[name="${zin.dataset.foutVoor}"]`, form).find(teZien)?.focus({ preventScroll: true });
+}
+
+// Bij een paar staat de fout onder het laatste vak, terwijl je hem soms bij het eerste oplost (of met de schakelaar ervoor)
+const HOORT_BIJ = [[/-(van|aan)$/, '-tot'], [/-kvan$/, '-keuken'], [/-datum$/, '-eind'], [/^datum$/, 'einddatum'], [/^zaak-.+-aan$/, 'zaak'], [/^uitgelicht$/, 'foto'], [/^optie-.+-aan$/, 'opties']];
+
 /** Ingevuld, gekozen of weggehaald: het rood bij dat vak mag weg. Bij Opslaan wordt alles opnieuw nagekeken. */
 function ruimRood(t) {
   // Een regel in een lijstje (reserveerknop, prijs, gang) heeft zelf geen naam: daar staat de fouttekst onder het lijstje
   const lijstje = t.closest('.regel')?.parentElement;
-  const plek = lijstje ? lijstje.nextElementSibling : t.form && t.name && $(`[data-fout-voor="${t.name}"]`, t.form);
-  if (!plek?.matches('[data-fout-voor]') || plek.hidden) return;
-  plek.hidden = true;
-  if (t.name) for (const el of $$(`[name="${t.name}"]`, t.form)) el.removeAttribute('aria-invalid');
+  const namen = t.form && t.name ? [t.name, ...HOORT_BIJ.filter(([deel]) => deel.test(t.name)).map(([deel, naar]) => t.name.replace(deel, naar))] : [];
+  const plekken = lijstje ? [lijstje.nextElementSibling] : namen.map((naam) => $(`[data-fout-voor="${naam}"]`, t.form));
+  const rood = plekken.filter((plek) => plek?.matches('[data-fout-voor]') && !plek.hidden);
+  if (!rood.length) return;
+  for (const plek of rood) plek.hidden = true;
+  for (const naam of namen) for (const el of $$(`[name="${naam}"]`, t.form)) el.removeAttribute('aria-invalid');
   ruimMist();
 }
 document.addEventListener('input', (e) => ruimRood(e.target));

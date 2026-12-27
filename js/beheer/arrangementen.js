@@ -1,7 +1,7 @@
 // Arrangementen in het beheer: de lijst (op de site / concepten / voorbij) en het formulier. De gondels hebben een eigen
 // indeling (twee keuzes met prijs en reserveerknoppen, de Alpenplank); alle andere arrangementen hebben menu's met gangen.
 import { config, item as haalItem, itemsLijst, itemToevoegen, itemOpslaan, itemVerwijderen, agendaLijst, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restjes, periodeTekst } from '../lib/arrangement-regels.js';
 import { leesPrijs, prijsVeld } from '../lib/menu-regels.js';
 import { maakId } from '../lib/agenda-regels.js';
@@ -381,11 +381,9 @@ export async function arrangementFormulier(vak, id, params) {
     const blokken = $$('[data-menu]', form).filter((el) => { const k = el.dataset.menu; return v(`${k}-titel`).trim() || v(`${k}-prijs`).trim() || v(`${k}-noot`).trim() || $$('[data-g]', el).some((x) => x.value.trim()); });
     const { fouten, waarschuwingen } = controleerArr(data, { vandaag, gondel });
     const opScherm = Object.fromEntries(Object.entries(fouten).map(([k, t]) => [k.replace(/^menu-(\d+)-/, (_, i) => `${blokken[Number(i)].dataset.menu}-`), t]));
-    const eerste = toonFouten(form, opScherm);
+    toonFouten(form, opScherm);
     if (Object.keys(opScherm).length) {
-      const zichtbaar = $$('[data-fout-voor]:not([hidden])', form)[0];
-      (eerste || zichtbaar).scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
+      naarRood(form);
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }

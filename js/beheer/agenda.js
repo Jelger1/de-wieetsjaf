@@ -1,6 +1,6 @@
 // Agenda in het beheer: de lijst (op de site / concepten / voorbij) en het formulier met voorbeeld, fotokeuze en uitleg.
 import { config, item as haalItem, agendaLijst, agendaToevoegen, agendaOpslaan, agendaVerwijderen, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, kopieWaarschuwingen, isDatum, dagUitverkocht } from '../lib/agenda-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../lib/beermonday-regels.js';
@@ -468,12 +468,11 @@ export async function agendaFormulier(vak, id, params) {
     const { fouten, waarschuwingen } = controleer(nu, { vandaag: vandaagIso() });
     if (bron) waarschuwingen.push(...kopieWaarschuwingen(bron.data, nu));
     if (!gekozen()) fouten.verplicht = 'Kies of gasten moeten reserveren of gewoon binnenlopen.';
-    const eerste = toonFouten(form, fouten);
+    toonFouten(form, fouten);
     $('[data-waarschuwingen]', vak).innerHTML = '';
     if (Object.keys(fouten).length) {
-      (eerste || $('[data-fout-voor]:not([hidden])', vak))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
-      melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er mist nog één ding (zie rood).' : `Nog niet opgeslagen: er missen nog ${Object.keys(fouten).length} dingen (zie rood).`, { soort: 'fout', mist: true });
+      naarRood(form);
+      melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${Object.keys(fouten).length} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
     if (!(await evenChecken(waarschuwingen))) return;
