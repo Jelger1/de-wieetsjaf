@@ -258,16 +258,20 @@ De formulieren op `/de-kluis/#aanvragen`, `/de-zaal/#aanvragen` en `/groepen/#aa
 Sinds 24-12-2026 aan op www.wieetsjaf.nl: paginaweergaven, bezoeken, verwijzende sites, landen, apparaten en laadtijden. Zonder cookies en zonder opslag in de browser, dus ook van bezoekers die de cookies weigeren. Bekijken: https://dash.cloudflare.com/?to=/:account/web-analytics (account van JelgersDesign). Instellen: `data/integraties.json` → `bezoekcijfers`; code: `js/modules/bezoekcijfers.js`. Bezoekers met een adblocker tellen niet mee. De nieuwsbriefpagina’s achter een persoonlijke link en het beheer meten we niet.
 
 ### Herkomst van reserveringen
-`js/modules/herkomst.js` onthoudt tijdens het bezoek (sessieopslag, weg bij het sluiten van het tabblad) via welke link iemand binnenkwam. Bij een reservering gaat die naam als `referral` mee naar Guestplan.
+`js/modules/herkomst.js` onthoudt tijdens het bezoek (sessieopslag, weg bij het sluiten van het tabblad) via welke link iemand binnenkwam. Bij een reservering gaat die naam als `referral` mee naar Guestplan. Je ziet hem daar in het rapport Reserveringen, bij ‘Reserveringen per bron’ en ‘Gasten per bron’.
 
 | Link of verwijzing | Naam in Guestplan |
 |---|---|
 | `utm_source=ig&utm_medium=paid&utm_campaign=gondel` | `instagram-advertentie-gondel` |
 | `utm_source=nieuwsbrief&utm_medium=email&utm_campaign=2026-12-gondel-bites` | `nieuwsbrief-2026-12-gondel-bites` |
-| Link in de Instagram-bio (Instagram voegt zelf `utm_source=ig` toe) | `instagram` |
-| Alleen `fbclid` (gewone post of advertentie zonder codes) | `instagram`, `facebook` of `facebook-of-instagram` |
-| Google, Bing, Tripadvisor en andere sites | `google`, `bing`, `tripadvisor` of het domein |
-| Rechtstreeks, of herkomst onbekend | leeg |
+| Link in de Instagram-bio (Instagram voegt zelf `utm_source=ig` toe) | `website-via-instagram` |
+| Alleen `fbclid` (gewone post of advertentie zonder codes) | `website-via-instagram`, `website-via-facebook` of `website-via-facebook-of-instagram` |
+| Google, Bing, Tripadvisor en andere sites | `website-via-google`, `website-via-bing`, `website-via-tripadvisor` of `website-via-` met het domein |
+| Rechtstreeks, of herkomst onbekend | `website` |
+
+Twee namen zijn van Guestplan zelf en kunnen wij niet veranderen: `online` (geboekt op een Guestplan-pagina zonder bronnaam, dus via een losse link buiten de site) en `user` (door het personeel ingevoerd).
+
+**Oude namen:** van 24 tot en met 27 december 2026 stonden de sitenamen er nog zonder `website-via-` in: `google` en `bing`. Wie toen rechtstreeks naar de site kwam, telt mee bij `online`, net als alles van vóór 24 december. Die reserveringen houden hun oude naam.
 
 **Meta-advertenties:** laat ze naar een pagina op www.wieetsjaf.nl gaan (niet rechtstreeks naar Guestplan) en vul bij *URL-parameters* in: `utm_source={{site_source_name}}&utm_medium=paid&utm_campaign=gondel` (het laatste deel zelf kiezen). Zonder die codes is een advertentie niet van een gewone post te onderscheiden.
 

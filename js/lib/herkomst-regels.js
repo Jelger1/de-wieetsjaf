@@ -53,6 +53,16 @@ export function bepaalHerkomst(adres, verwijzer = '') {
   return { naam: site, zeker: false };
 }
 
+/**
+ * De naam in het Guestplan-rapport ‘Reserveringen per bron’. Alles via de site begint met ‘website’: bij alleen ‘google’
+ * lijkt het alsof iemand met Google's eigen reserveerknop boekte. Een nieuwsbrief of advertentie houdt de naam van de
+ * campagne; die staat ook in de knoppen van de mail zelf, dus zo blijft één campagne één regel in het rapport.
+ */
+export function naamInRapport(naam) {
+  if (!naam) return 'website';
+  return /^nieuwsbrief(-|$)|-advertentie(-|$)/.test(naam) ? naam : `website-via-${naam}`.slice(0, 80);
+}
+
 /** Zet de herkomst in een directe Guestplan-link; andere links blijven zoals ze zijn. */
 export function metHerkomst(href, naam) {
   if (!naam) return href;
