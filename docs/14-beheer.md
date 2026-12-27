@@ -115,6 +115,8 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 - Uit `data/agenda.json` blijven de video’s en de regel (elke eerste maandag) van Beermonday gelden.
 - Staat een arrangement uit of is het verwijderd, dan stuurt zijn webadres door naar `/arrangementen/` (302). Knoppen en links ernaartoe verdwijnen vanzelf.
 
+**Vragen bij het opslaan.** Wat er na kopiëren of verzetten nog van de vorige keer in staat, zoeken `restanten` (`js/lib/agenda-regels.js`) en `restantenArr` (`js/lib/arrangement-regels.js`). Het zijn vragen, nooit een blokkade: ‘Toch opslaan’ kan altijd. Alle vensters gaan open via `toonVenster` (`js/beheer/ui.js`): de knoppen reageren pas na een halve tel, anders beantwoordt een dubbele tik op Opslaan de vraag ongelezen.
+
 **Lokaal.** `npm run dev` bouwt met de bestanden in `data/` (geen internet nodig). Met de echte inhoud: `node scripts/inhoud-ophalen.mjs --als-het-kan && node scripts/build.mjs --inhoud`. Het beheer werkt lokaal op http://localhost:4321/beheer/ tegen de echte database: let op wat je opslaat.
 
 **Account klaarzetten zonder uitnodiging.** De knop in een uitnodiging werkt een uur. Kiest iemand liever zelf het moment, gebruik dan `eigenaar-toevoegen.mjs --zonder-mail` en stuur de link `/beheer/#/vergeten?email=<adres>`: het adres staat al ingevuld en 'Stuur me de mail' stuurt de wachtwoordlink. Zo werkt de uitlegmail voor Micha (nieuwsbrief/scripts/mail-beheer-uitleg.mjs). De hele route op de echte site nalopen, met een tijdelijk account dat zichzelf opruimt: `node scripts/beheer/proef-inloggen.mjs` (24-12-2026: 9 van 9 goed).
