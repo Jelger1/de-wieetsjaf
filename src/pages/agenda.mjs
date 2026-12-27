@@ -1,7 +1,7 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon, tijdMetPunt } from '../lib/html.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
-import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
+import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, isBinnenlopen, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
 
@@ -155,6 +155,7 @@ ${beermondayVideos(bm.videos)}
     const kruimel = [{ label: 'Agenda', href: '/agenda/' }, { label: e.titel, href: `/agenda/${e.id}/` }];
     const uitverkocht = isUitverkocht(e);
     const diensten = e.reserveren?.diensten || [{ label: 'Reserveer', service: e.reserveren?.guestplanService }];
+    const binnenlopen = isBinnenlopen(e);
     uit.push({
       pad: `/agenda/${e.id}/`,
       html: pagina(ctx, {
@@ -175,13 +176,13 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
       <dl class="feiten">
         ${e.feiten ? e.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') : html`
         ${e.prijs ? `<div><dt>Prijs</dt><dd>${esc(e.prijs)}</dd></div>` : ''}
-        ${uitverkocht ? '' : `<div><dt>Reserveren</dt><dd>${e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}`}
+        ${uitverkocht ? '' : `<div><dt>Reserveren</dt><dd>${binnenlopen ? 'Hoeft niet, je loopt gewoon binnen' : e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}`}
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
       ${e.reeks === 'high-wine' ? '<p class="klein">Meer over de opzet: <a href="/high-wine/">High Wine bij Dé Wieëtsjaf</a>.</p>' : ''}
       ${uitverkocht ? `<p class="uitverkocht-melding">${uitverkochtLabel()} Alle plaatsen zijn vergeven.</p>` : ''}
       <div class="knoppen reserveerplek" id="reserveren">
-        ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
+        ${uitverkocht ? '<a class="knop" href="/agenda/">Bekijk de agenda</a>' : binnenlopen ? '<a class="knop" href="/contact/">Route en openingstijden</a>' : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(`${d.label.replace(/^Reserveer\s*/i, '') || d.kort}: uitverkocht`) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `evenement-${e.id}-${i}` })).join('')}
         ${ctx.linkBestaat(e.link) ? `<a class="knop knop--rand" href="${esc(e.link)}">Bekijk het menu</a>` : ''}
         ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>

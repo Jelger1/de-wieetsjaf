@@ -16,7 +16,9 @@
       "bron": "Voorstel JelgersDesign (nov. 2026) en bericht 'Beermonday is terug' (aug. 2026)",
       "uitzonderingen": [],
       "extraData": [],
-      "brouwerijPerDatum": {},
+      "brouwerijPerDatum": {
+        "2027-01-04": "REX Beer Blending & Bottling uit Valkenburg"
+      },
       "_videos": "Video's van eerdere edities op /agenda/beermonday/. Nieuwste bovenaan. 'bestand' staat in assets/video/ (720p H.264 met faststart, zie docs/09 'Video's'); 'poster' is een sleutel uit data/afbeeldingen.json. De video laadt pas als iemand op het voorplaatje klikt. 'ondertiteld': true als de ondertitels in beeld staan. 'maker': wie de video maakte (naam en website). Hebben alle video's dezelfde maker, dan staat er één regel onder het overzicht, anders staat de maker bij elke video.",
       "videos": [
         { "id": "frontaal", "titel": "Frontaal", "datum": "2025-09-01", "bestand": "/assets/video/beermonday-frontaal.mp4", "poster": "bm-video-frontaal", "duur": 42, "ondertiteld": true, "maker": { "naam": "Filmerij", "url": "https://filmerij.nl/" } },
@@ -87,6 +89,22 @@
       "bevestigd": true
     },
     {
+      "id": "live-muziek-met-the-miners-2027",
+      "titel": "Live muziek met The Miners",
+      "start": "2027-01-01T18:00",
+      "tijd": "18:00",
+      "datumTekst": "Vrijdag 1 januari 2027, vanaf 18.00 uur",
+      "kort": "Live muziek op de eerste avond van het jaar, met nummers van The Cure en Sam Fender. We zijn open vanaf 17.00 uur.",
+      "omschrijving": "Begin het jaar bij ons, met live muziek van The Miners. Verwacht bekende nummers van The Cure en Sam Fender. We zijn open vanaf 17.00 uur, de muziek begint om 18.00 uur. Kom gezellig langs!",
+      "reserveren": {
+        "verplicht": false,
+        "via": "guestplan"
+      },
+      "afbeelding": "interieur-bar",
+      "bron": "Bericht van de zaak op social media (26-12-2026). Guestplan neemt op 31 december en 1 januari geen reserveringen aan (27-12-2026).",
+      "bevestigd": true
+    },
+    {
       "id": "dameszietsong-ontbijt-2027",
       "uitverkocht": true,
       "titel": "Dameszietsong-ontbijt",
@@ -134,11 +152,11 @@
       "titel": "Wine in Bloom",
       "ondertitel": "Spring High Wine",
       "start": "2027-03-06T20:00",
-      "eind": "2027-03-07T15:30",
+      "eind": "2027-03-07T16:00",
       "tijd": "20:00",
       "datumTekst": "Zaterdagavond 6 of zondagmiddag 7 maart 2027",
-      "kort": "De voorjaarseditie van onze High Wine: een reeks wijnen, met bij elke wijn een gerecht uit onze keuken. Kies de zaterdagavond of de zondagmiddag.",
-      "omschrijving": "Wine in Bloom is de voorjaarseditie van onze High Wine. Je proeft een reeks wijnen, met bij elke wijn een gerecht uit onze keuken, afgestemd op de eerste smaken van het voorjaar.",
+      "kort": "De voorjaarseditie van onze High Wine: 5 wijnen, met bij elke wijn een gerechtje uit onze keuken. Kies de zaterdagavond of de zondagmiddag.",
+      "omschrijving": "Wine in Bloom is de voorjaarseditie van onze High Wine. Je proeft 5 wijnen, met bij elke wijn een gerechtje uit onze keuken, afgestemd op de eerste smaken van het voorjaar.",
       "prijs": "€ 65 p.p.",
       "prijsWaarde": 65,
       "feiten": [
@@ -156,7 +174,7 @@
         ],
         [
           "Reserveren",
-          "Verplicht, uiterlijk een week van tevoren. Bij het reserveren betaal je een aanbetaling"
+          "Verplicht, uiterlijk een week van tevoren. Bij het reserveren betaal je € 25 per persoon aanbetaling"
         ],
         [
           "Allergieën",
@@ -181,7 +199,62 @@
         ]
       },
       "afbeelding": "wijn-gerechtjes",
-      "bron": "Bericht Kevin Somers Events (30-11-2026) en Guestplan-diensten EqvgKbP (za, aanvang 20:00-21:00, 180 min, 1-10 p.) en 9CeSB8Z (zo, aanvang 12:00-12:30, 210 min, 1-40 p.), publieke widget-API 1-12-2026. Aanbetaling: zondag EUR 25 p.p.; zaterdag EUR 25 zonder 'per persoon' in Guestplan: te bevestigen.",
+      "bron": "Bericht Kevin Somers Events (12-12-2026) en flyer 'High Wines 2027, de lente-editie': 5 gerechtjes en 5 bijpassende wijnen, onder leiding van onze sommeliers, za 20.00-23.30, zo 12.00-16.00 uur, EUR 65 p.p. Guestplan (openbare reserveerpagina, 27-12-2026): EqvgKbP (za, aanvang 20:00-21:00, 180 min, 1-10 p.) en 9CeSB8Z (zo, aanvang 12:00-12:30, 210 min, 1-40 p.), aanbetaling EUR 25 p.p., uiterlijk 7 dagen vooraf reserveren, wijzigen kan tot 7 dagen vooraf.",
+      "bevestigd": true
+    },
+    {
+      "id": "high-wine-la-dolce-vita-2027",
+      "reeks": "high-wine",
+      "titel": "High Wine La Dolce Vita",
+      "start": "2027-06-05T20:00",
+      "eind": "2027-06-06T16:00",
+      "tijd": "20:00",
+      "datumTekst": "Zaterdagavond 5 of zondagmiddag 6 juni 2027",
+      "kort": "Een High Wine met de smaken van de Middellandse Zee: 5 wijnen, met bij elke wijn een gerechtje. Kies de zaterdagavond of de zondagmiddag.",
+      "omschrijving": "La Dolce Vita is een High Wine met de smaken van de Middellandse Zee. Je proeft 5 mediterrane wijnen, met bij elke wijn een bijpassend gerechtje. Brood met boter en tafelwater horen erbij.",
+      "prijs": "€ 65 p.p.",
+      "prijsWaarde": 65,
+      "feiten": [
+        [
+          "Zaterdag 5 juni",
+          "Aanvang tussen 20.00 en 21.00 uur, ongeveer 3 uur. Tot 10 personen per reservering"
+        ],
+        [
+          "Zondag 6 juni",
+          "Aanvang tussen 12.00 en 12.30 uur, ongeveer 3,5 uur. Ook voor grotere gezelschappen"
+        ],
+        [
+          "Prijs",
+          "€ 65 per persoon"
+        ],
+        [
+          "Reserveren",
+          "Verplicht, uiterlijk een week van tevoren. Bij het reserveren betaal je € 25 per persoon aanbetaling"
+        ],
+        [
+          "Allergieën",
+          "Geef ze door bij je reservering"
+        ]
+      ],
+      "reserveren": {
+        "verplicht": true,
+        "via": "guestplan",
+        "guestplanService": "9z548ww",
+        "diensten": [
+          {
+            "label": "Reserveer zaterdagavond",
+            "kort": "Za 5 juni",
+            "service": "9z548ww"
+          },
+          {
+            "label": "Reserveer zondagmiddag",
+            "kort": "Zo 6 juni",
+            "service": "QtQRRyq"
+          }
+        ]
+      },
+      "afbeelding": "highwine-flessen",
+      "bron": "Bericht Kevin Somers Events (12-12-2026) en flyer 'High Wines 2027, de lente-editie': 5 gerechtjes en 5 bijpassende wijnen, onder leiding van onze sommeliers, za 20.00-23.30, zo 12.00-16.00 uur, EUR 65 p.p. Guestplan (openbare reserveerpagina, 27-12-2026): 9z548ww (za, aanvang 20:00-21:00, 180 min, 1-10 p.) en QtQRRyq (zo, aanvang 12:00-12:30, 210 min, 1-40 p.), aanbetaling EUR 25 p.p., uiterlijk 7 dagen vooraf reserveren, wijzigen kan tot 7 dagen vooraf; inclusief vers brood met boter en tafelwater.",
       "bevestigd": true
     }
   ]

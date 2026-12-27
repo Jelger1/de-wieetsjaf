@@ -36,7 +36,7 @@ Beermonday komt elke eerste maandag vanzelf in de agenda. Ga naar **Agenda** en 
 Ga naar **Arrangementen** en klik op **Bewerken**.
 - **Prijs, tekst of laatste dag:** pas ze aan en sla op. Staat de oude prijs of datum nog ergens anders in de tekst, dan zegt het beheer waar.
 - **Menu:** open het menu en pas de gangen aan. Met de pijltjes verander je de volgorde. Een vegetarisch menu is een tweede menu.
-- **Uitverkocht?** Zet *Uitverkocht* aan. De reserveerknop verdwijnt dan. Staat het ook in de agenda (zoals het kerstdiner)? Zet het daar ook aan.
+- **Uitverkocht?** Zet *Uitverkocht* alleen aan als álle dagen vol zijn. De reserveerknop verdwijnt dan. Is er maar één dag vol, laat het dan uit: Guestplan laat zelf zien welke dagen nog vrij zijn. Staat het ook in de agenda (zoals het kerstdiner)? Zet het daar ook aan.
 - **De gondels:** Bites & Drinks en het Alpine Shared Menu pas je los van elkaar aan. Bieden jullie er één even niet aan, zet dan *Te kiezen op de site* uit. De foto’s en de video past de beheerder van de website aan.
 - **Nieuw arrangement:** klik op **+ Nieuw arrangement**, of op **Kopiëren** bij een arrangement dat erop lijkt.
 - **Guestplan-code:** elk arrangement heeft in Guestplan een eigen service. De code staat in de reserveerlink achter `service=`. Leeg laten mag: dan opent het gewone reserveerscherm.
@@ -49,12 +49,12 @@ Na de laatste dag verdwijnt een arrangement vanzelf van de site. In het beheer b
 ### Een prijs of gerecht aanpassen
 1. Ga naar **Menukaart** en klik op het gerecht. Met het zoekveld vind je het snel.
 2. Pas de naam, omschrijving of prijs aan en klik op **Opslaan**.
-3. Staat hetzelfde gerecht ook bij Lunch of Diner, met dezelfde prijs? Dan vraagt het beheer of de nieuwe prijs daar ook moet gelden.
+3. Staat hetzelfde gerecht ook bij Lunch of Diner, met dezelfde prijs? Dan vraagt het beheer of de nieuwe prijs daar ook moet gelden. Zet je het gerecht van de kaart (of er weer op), dan vraagt het dat ook.
 
 - **Iets op?** Zet onderaan **Op de kaart** uit. Het gerecht staat dan niet op de site, maar blijft in het beheer bewaard.
 - **Nieuw gerecht:** klik bij de groep op **+ Gerecht**.
 - **Volgorde, titel of tekst van een groep**, en de prijs van het lunchplankje: klik op **Volgorde en tekst**.
-- **Pdf van de papieren kaart:** zodra de kaart op de site anders is dan de pdf, verdwijnt de link naar de pdf. Zo ziet niemand oude prijzen. Is er een nieuwe papieren kaart? Stuur de pdf naar de beheerder van de website.
+- **Pdf van de papieren kaart:** zodra de kaart op de site anders is dan de pdf, verdwijnt de link naar de pdf. Zo ziet niemand oude prijzen. Is er een nieuwe papieren kaart? Stuur de pdf naar de beheerder van de website. De melding hierover in het beheer staat er alleen als er ook echt een pdf op de site staat (nu niet: eerst kijkt de keuken de allergenen na).
 - **Allergenen** vul je niet in het beheer in. Op de site staat dat gasten met een allergie het bij het team moeten melden.
 
 ### Openingstijden en feestdagen

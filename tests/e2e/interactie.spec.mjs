@@ -40,11 +40,15 @@ test.describe('reserveren', () => {
     expect(page.url()).toContain('/reserveren/'); // bleef op de pagina
   });
 
-  test('servicecode van het kerstmenu wordt doorgegeven', async ({ page }) => {
+  // Welke knop welke code heeft, staat in de test van de vaste reserveerknoppen. Hier niet van een lopend menu afhankelijk maken:
+  // dat verdwijnt vanzelf na de laatste dag (het kerstmenu op 27-12-2026), en dan valt de test om terwijl de site klopt.
+  test('de servicecode van een knop wordt doorgegeven', async ({ page }) => {
     await blokkeerExtern(page);
     await page.route('https://cdn.guestplan.com/widget.js', (r) => r.fulfill({ contentType: 'text/javascript', body: GUESTPLAN_NEP }));
-    await page.goto('/arrangementen/kerstmenu-2026/');
-    await page.locator('main a[data-reserveer][data-service="4MgTmJ4"]').first().click();
+    await page.goto('/');
+    const knop = page.locator('main a[data-reserveer]').first();
+    await knop.evaluate((a) => { a.dataset.service = '4MgTmJ4'; });
+    await knop.click();
     await expect.poll(() => page.evaluate(() => window.__gpAanroepen?.[0])).toEqual({ serviceCode: '4MgTmJ4' });
   });
 
@@ -912,15 +916,47 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
   });
 });
 
-test('High Wine: volgende editie met beide Guestplan-diensten; Beermonday gratis in structured data', async ({ page }) => {
+/** Evenementen uit data/agenda.json die nog komen, op volgorde (zo hangt een test niet aan één datum) */
+const komend = (kies) => {
+  const vandaag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date());
+  return JSON.parse(fs.readFileSync('data/agenda.json', 'utf8')).evenementen.filter((e) => (e.eind || e.start).slice(0, 10) >= vandaag && kies(e)).sort((a, b) => a.start.localeCompare(b.start));
+};
+
+test('High Wine: elke editie met haar eigen Guestplan-diensten, de eerste groot en de rest onder ‘Daarna’', async ({ page }) => {
+  const [eerste, ...rest] = komend((e) => e.reeks === 'high-wine');
+  test.skip(!eerste, 'er staat nu geen High Wine in data/agenda.json');
   await blokkeerExtern(page);
   await page.goto('/high-wine/');
-  const knoppen = page.locator('.hw-editie a[data-reserveer]');
-  await expect(knoppen).toHaveCount(2);
-  await expect(knoppen.nth(0)).toHaveAttribute('data-service', 'EqvgKbP');
-  await expect(knoppen.nth(1)).toHaveAttribute('data-service', '9CeSB8Z');
-  await expect(knoppen.nth(1)).toHaveAttribute('href', /widget\.guestplan\.com\/\?id=9CeSB8Z0/);
+  const codes = (vak) => vak.locator('a[data-reserveer]').evaluateAll((a) => a.map((x) => [x.dataset.service, new URL(x.href).searchParams.get('id').slice(0, 7)]));
+  const verwacht = (e) => e.reserveren.diensten.map((d) => [d.service, d.service]);
+  await expect(page.getByRole('heading', { level: 2, name: `Volgende editie: ${eerste.titel}` })).toBeVisible();
+  expect(await codes(page.locator('.hw-editie'))).toEqual(verwacht(eerste));
+  const rijen = page.locator('.highwine-data .agenda__item');
+  await expect(rijen).toHaveCount(rest.length);
+  for (const [i, e] of rest.entries()) {
+    await expect(rijen.nth(i).getByRole('heading', { level: 4, name: e.titel })).toHaveCSS('font-family', /Bebas/);
+    expect(await codes(rijen.nth(i))).toEqual(verwacht(e));
+  }
+});
+
+test('evenement zonder reservering: geen reserveerknop, wel dat je gewoon binnenloopt', async ({ page }) => {
+  const [e] = komend((x) => x.reserveren?.verplicht === false && !x.reserveren.guestplanService && !x.feiten);
+  test.skip(!e, 'er staat nu geen evenement zonder reservering in data/agenda.json');
+  await blokkeerExtern(page);
+  await page.goto('/agenda/');
+  await expect(page.locator('.agenda__item', { hasText: e.titel }).locator('[data-reserveer]')).toHaveCount(0);
+  await page.goto(`/agenda/${e.id}/`);
+  await expect(page.locator('main [data-reserveer]')).toHaveCount(0);
+  await expect(page.locator('main .feiten')).toContainText('Hoeft niet, je loopt gewoon binnen');
+  await expect(page.locator('main').getByRole('link', { name: 'Route en openingstijden' })).toHaveAttribute('href', '/contact/');
+});
+
+test('Beermonday: gratis in structured data, en de brouwerij staat erbij zodra die bekend is', async ({ page }) => {
+  await blokkeerExtern(page);
   await page.goto('/agenda/beermonday/');
+  const datum = await page.locator('[data-terugkerend="beermonday"]').getAttribute('data-eind');
+  const bekend = JSON.parse(fs.readFileSync('data/agenda.json', 'utf8')).terugkerend[0].brouwerijPerDatum[datum];
+  await expect(page.locator('.bm-volgende__brouwerij [data-bm]')).toHaveText(bekend || 'Brouwerij volgt');
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
   expect(ld.find((j) => j['@type'] === 'Event')?.isAccessibleForFree).toBe(true);
 });

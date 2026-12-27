@@ -1,5 +1,6 @@
 // Beheer (/beheer/): inloggen, rondleiding, agenda toevoegen/bewerken/verwijderen, conflicten, team en de link uit een mail.
 // Supabase wordt hier nagebootst (page.route): de tests raken nooit de echte database, sturen geen mail en publiceren niets.
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { volgFouten, blokkeerExtern, keuzeGemaakt } from './helpers.mjs';
@@ -229,6 +230,39 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('uitleg bij een schakelaar of kop: eronder, helemaal in beeld, en een tik erop zet niets om', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/arrangementen/alpine-gondel-dining');
+    const inBeeld = async (tekst) => {
+      const vak = await tekst.boundingBox();
+      expect(vak.x).toBeGreaterThanOrEqual(0);
+      expect(vak.x + vak.width).toBeLessThanOrEqual(360);
+      expect(vak.width).toBeGreaterThan(220);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    };
+    const uitverkocht = page.locator('[name="optie-0-uitverkocht"]');
+    await page.getByRole('button', { name: 'Wat doet uitverkocht?' }).first().click();
+    const uitleg = page.getByText('Is er maar één dag vol?').first();
+    await inBeeld(uitleg);
+    await uitleg.click();
+    await expect(uitverkocht).not.toBeChecked();
+    await page.getByRole('button', { name: 'Wat doet uitverkocht?' }).first().click();
+    await expect(uitleg).toBeHidden();
+    // In een kop: gewone letters. In de balk onderaan: het vraagteken blijft op zijn plek
+    await page.goto('/beheer/#/beermonday');
+    await page.getByRole('button', { name: 'Hoe werkt dit?' }).click();
+    const bijKop = page.getByText('Laat het vak leeg');
+    await inBeeld(bijKop);
+    await expect(bijKop).toHaveCSS('font-family', /Hanken/);
+    const vraagteken = page.getByRole('button', { name: 'Wat doet Op de site?' });
+    const voor = await vraagteken.boundingBox();
+    await vraagteken.click();
+    await inBeeld(page.getByText('Zet dit uit als jullie een tijd stoppen met Beermonday'));
+    expect(Math.abs((await vraagteken.boundingBox()).y - voor.y)).toBeLessThan(2);
+  });
+
   test('menukaart: prijs aanpassen bij lunch en diner, foutmeldingen en de site-status', async ({ page }) => {
     await blokkeerExtern(page);
     const fouten = volgFouten(page);
@@ -236,6 +270,9 @@ test.describe('beheer', () => {
     await inloggen(page);
     await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Menukaart' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Menukaart' })).toBeVisible();
+    // De melding over de pdf staat er alleen als de papieren kaart ook echt als pdf op de site staat
+    const { pdf } = JSON.parse(fs.readFileSync('data/menukaart.json', 'utf8'));
+    await expect(page.getByText('pdf van de papieren kaart')).toHaveCount(pdf.pad ? 1 : 0);
     // Zoeken
     await page.getByLabel('Zoek een gerecht').fill('zuurvlees');
     await expect(page.getByText(/^\d+ gerechten gevonden$/)).toBeVisible();
@@ -265,6 +302,45 @@ test.describe('beheer', () => {
     expect(prijzen()).toEqual(vooraf.map(() => 23.75));
     await expect(page.locator('[data-status]')).toContainText('onderweg naar de site');
     await expect(page.locator('.label--bezig').first()).toHaveText('Onderweg naar de site');
+    expect(fouten).toEqual([]);
+  });
+
+  test('menukaart: staat een gerecht bij Lunch én Diner, dan vraagt het beheer of het daar ook van de kaart moet', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    const stand = () => db.items.filter((r) => r.soort === 'menukaart').flatMap((r) => r.data.items.filter((i) => i.naam === 'Limburgs zuurvlees').map((i) => `${i.verborgen ? 'uit' : 'aan'} ${i.prijs}`));
+    const prijs = stand()[0].split(' ')[1];
+    expect(stand()).toEqual([`aan ${prijs}`, `aan ${prijs}`]);
+    const open = () => page.getByRole('link', { name: /^Limburgs zuurvlees/ }).first().click();
+    const opslaan = () => page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    const opDeKaart = page.locator('.opslaanbalk').getByRole('checkbox');
+    await inloggen(page);
+    await page.goto('/beheer/#/menukaart');
+    // Op is op: bij de andere kaart ook
+    await open();
+    await opDeKaart.uncheck();
+    await opslaan();
+    await expect(page.getByRole('heading', { name: 'Daar ook van de kaart?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ja, daar ook' }).click();
+    await expect(page.getByText('staat niet op de site tot je het weer aanzet')).toBeVisible();
+    expect(stand()).toEqual([`uit ${prijs}`, `uit ${prijs}`]);
+    // Weer aan en meteen een nieuwe prijs: twee losse vragen, elk met een eigen antwoord
+    await open();
+    await opDeKaart.check();
+    await page.locator('#prijs').fill('24,25');
+    await opslaan();
+    await expect(page.getByRole('heading', { name: 'Daar ook weer op de kaart?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ja, daar ook' }).click();
+    await expect(page.getByRole('heading', { name: 'Daar ook aanpassen?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Nee, alleen hier' }).click();
+    await expect.poll(stand).toEqual(['aan 24.25', `aan ${prijs}`]);
+    // Alleen hier uit: de andere kaart blijft zoals hij is
+    await open();
+    await opDeKaart.uncheck();
+    await opslaan();
+    await page.getByRole('button', { name: 'Nee, alleen hier' }).click();
+    await expect.poll(stand).toEqual(['uit 24.25', `aan ${prijs}`]);
     expect(fouten).toEqual([]);
   });
 

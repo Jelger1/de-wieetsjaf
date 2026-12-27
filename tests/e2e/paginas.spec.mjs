@@ -55,7 +55,9 @@ test('404-pagina geeft status 404 met eigen opmaak', async ({ page }) => {
 });
 
 test('oude URL’s worden doorgestuurd (301)', async ({ request }) => {
-  for (const [van, naar] of [['/wijnkaart/', '/bierkaart/#wijn'], ['/kerstmenu-2026/', '/arrangementen/kerstmenu-2026/'], ['/saldo-2/', '/cadeaukaart/'], ['/verenigingen/', '/groepen/#verenigingen'], ['/vacatures/', '/werken-bij/'], ['/voorwaarden/', '/voorwaarden/loyaltyprogramma/'], ['/cadeaubon/', '/cadeaukaart/']]) {
+  // Loopt het kerstmenu nog, dan gaat de oude link naar die pagina; is het voorbij, dan naar alle arrangementen
+  const kerst = (await request.get('/arrangementen/kerstmenu-2026/', { maxRedirects: 0 })).status() === 200 ? '/arrangementen/kerstmenu-2026/' : '/arrangementen/';
+  for (const [van, naar] of [['/wijnkaart/', '/bierkaart/#wijn'], ['/kerstmenu-2026/', kerst], ['/saldo-2/', '/cadeaukaart/'], ['/verenigingen/', '/groepen/#verenigingen'], ['/vacatures/', '/werken-bij/'], ['/voorwaarden/', '/voorwaarden/loyaltyprogramma/'], ['/cadeaubon/', '/cadeaukaart/']]) {
     const r = await request.get(van, { maxRedirects: 0 });
     expect(r.status(), van).toBe(301);
     expect(r.headers().location, van).toBe(naar);
