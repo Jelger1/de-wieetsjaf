@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Agenda. Een evenement verdwijnt automatisch van de site zodra 'eind' (of 'start') voorbij is. Datum/tijd als 'JJJJ-MM-DDTHH:MM' (lokale tijd Kerkrade). Laat 'tijd' leeg als de tijd onbekend is: dan toont de site alleen de datum. 'bevestigd': alleen bevestigde evenementen krijgen Google-structured data. 'uitverkocht': true zet 'Uitverkocht' in plaats van de reserveerknop (kan ook per dienst in 'diensten'). 'afbeelding' verwijst naar een sleutel in data/afbeeldingen.json. Let op: de online site haalt de evenementen uit het beheer (/beheer/, Supabase; zie docs/14-beheer.md). Dit lijstje evenementen wordt alleen gebruikt voor de lokale preview en de tests. Beermonday (terugkerend) en de video's staan wél alleen hier. Een nieuwe High Wine? Geef het evenement \"reeks\": \"high-wine\": dan staat het ook groot op /high-wine/ en op de homepage.",
+  "_uitleg": "Agenda. Een evenement verdwijnt automatisch van de site zodra 'eind' (of 'start') voorbij is. Datum/tijd als 'JJJJ-MM-DDTHH:MM' (lokale tijd Kerkrade). Laat 'tijd' leeg als de tijd onbekend is: dan toont de site alleen de datum. 'bevestigd': alleen bevestigde evenementen krijgen Google-structured data. 'uitverkocht': true zet 'Uitverkocht' in plaats van de reserveerknop (kan ook per dienst in 'diensten'). 'afbeelding' verwijst naar een sleutel in data/afbeeldingen.json. Let op: de online site haalt de evenementen uit het beheer (/beheer/, Supabase; zie docs/14-beheer.md). Dit lijstje evenementen wordt alleen gebruikt voor de lokale preview en de tests. Beermonday (terugkerend) en de video's staan wél alleen hier. Een nieuwe High Wine? Geef het evenement \"reeks\": \"high-wine\": dan staat het ook op /high-wine/.",
   "terugkerend": [
     {
       "id": "beermonday",
@@ -94,7 +94,7 @@
       "start": "2027-01-01T18:00",
       "tijd": "18:00",
       "datumTekst": "Vrijdag 1 januari 2027, vanaf 18.00 uur",
-      "kort": "Live muziek op de eerste avond van het jaar, met nummers van The Cure en Sam Fender. We zijn open vanaf 17.00 uur.",
+      "kort": "Live muziek vanaf 18.00 uur, met nummers van The Cure en Sam Fender. We zijn open vanaf 17.00 uur.",
       "omschrijving": "Begin het jaar bij ons, met live muziek van The Miners. Verwacht bekende nummers van The Cure en Sam Fender. We zijn open vanaf 17.00 uur, de muziek begint om 18.00 uur. Kom gezellig langs!",
       "reserveren": {
         "verplicht": false,
