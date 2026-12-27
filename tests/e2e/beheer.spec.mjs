@@ -182,16 +182,64 @@ test.describe('beheer', () => {
     await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
     await expect(page.locator('.formulier .vb .knop')).toHaveText(['Reserveer zaterdagavond']);
     await expect(page.locator('.formulier .vb')).toContainText('Zondagmiddag: uitverkocht');
-    // Kopie: de keuze en de codes staan er al, met de vraag om ze na te kijken
+    // Eigen knoppen gaan voor: de losse code erboven telt dan niet, dus die staat er ook niet
+    const losseCode = page.locator('#guestplanService');
+    await expect(losseCode).toBeHidden();
+    for (const over of [1, 0]) {
+      await page.getByRole('button', { name: 'Weg: deze reserveerknop' }).first().click();
+      await expect(page.locator('[data-dienst]')).toHaveCount(over);
+    }
+    await expect(losseCode).toBeVisible();
+    // Toch een knop erbij: de losse code wordt de eerste knop. Het rood gaat weg zodra je iets invult of de knop weghaalt.
+    const rijen = page.locator('[data-dienst]'), onderaan = page.getByText('De codes van de reserveerknoppen staan onderaan');
+    const opslaan = page.getByRole('button', { name: 'Opslaan', exact: true });
+    await expect(onderaan).toBeHidden();
+    await page.getByRole('button', { name: '+ Reserveerknop toevoegen' }).click();
+    await expect(rijen).toHaveCount(2);
+    await expect(rijen.first().getByLabel('Guestplan-code')).toHaveValue('abcdefg');
+    await expect(rijen.first().getByLabel('Tekst op de knop')).toBeFocused();
+    await expect(losseCode).toBeHidden();
+    await expect(onderaan).toBeVisible();
+    await opslaan.click();
+    await expect(page.getByText('Geef elke reserveerknop een tekst')).toBeVisible();
+    await rijen.first().getByLabel('Tekst op de knop').fill('Reserveer zaterdag');
+    await expect(page.getByText('Geef elke reserveerknop een tekst')).toBeHidden();
+    await rijen.nth(1).getByLabel('Tekst op de knop').fill('Reserveer zondag');
+    await opslaan.click();
+    await expect(page.getByText('Elke reserveerknop heeft een Guestplan-code nodig')).toBeVisible();
+    await rijen.nth(1).getByRole('button', { name: 'Weg: deze reserveerknop' }).click();
+    await expect(page.getByText('Elke reserveerknop heeft een Guestplan-code nodig')).toBeHidden();
+    // In de lijst zie je welke dag vol is, en bij de gondels welke keuze
+    db.items.find((r) => r.id === 'alpine-gondel-dining').data.opties[0].uitverkocht = true;
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Agenda' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Weg zonder opslaan' }).click();
+    await expect(page.locator('.item', { hasText: 'Wine in Bloom' }).locator('.label--uit')).toHaveText(['Zondagmiddag: uitverkocht']);
+    await page.goto('/beheer/#/arrangementen');
+    await expect(page.locator('.item .label--uit')).toHaveText(['Bites & Drinks: uitverkocht']);
+    // Kopie: de keuze, de tijd en de codes staan er al, met de vraag om ze na te kijken
     await page.goto('/beheer/#/agenda');
     await page.locator('.item', { hasText: 'Wine in Bloom' }).getByRole('link', { name: 'Kopiëren' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Kopie van een evenement' })).toBeVisible();
     await expect(page.getByText('kijk of de tekst en de Guestplan-code nog kloppen')).toBeVisible();
-    await expect(page.locator('#guestplanService')).toHaveValue('abcdefg');
+    await expect(page.getByLabel('Datum', { exact: true })).toHaveValue('');
+    await expect(page.getByLabel(/^Begintijd/)).toHaveValue('20:00');
+    await expect(losseCode).toHaveValue('abcdefg');
+    await expect(onderaan).toBeVisible();
     const knoppen = page.getByText('Meerdere reserveerknoppen').first(); // 'Meer opties' staat al open omdat hier iets is ingevuld
     await expect(knoppen).toBeVisible();
+    // Twee losse dagen: de tijd van de eerste dag hoort niet in de datumregel. En bij het opslaan: het zijn nog de oude codes.
+    await page.getByLabel('Datum', { exact: true }).fill(overDagen(130));
+    await expect(page.locator('[data-datumregel]')).toContainText('aanvang 20.00 uur');
+    await page.getByRole('checkbox', { name: /Duurt meer dan één dag/ }).check();
+    await page.getByLabel('Laatste dag').fill(overDagen(131));
+    await expect(page.locator('[data-datumregel]')).not.toContainText('aanvang');
+    await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
+    await expect(page.getByRole('dialog')).toContainText('De Guestplan-code is nog die van het vorige evenement');
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Nog aanpassen' })).toBeFocused(); // Enter zet zo niets verkeerds online
+    await page.getByRole('dialog').getByRole('button', { name: 'Nog aanpassen' }).click();
     await page.getByRole('radio', { name: /Gewoon binnenlopen/ }).check();
     await expect(page.locator('#guestplanService')).toBeHidden();
+    await expect(onderaan).toBeHidden();
     await expect(knoppen).toBeHidden();
     await expect(page.locator('.formulier .vb .knop')).toHaveCount(0);
     await page.getByLabel('Titel', { exact: true }).fill('Vrije inloop');
@@ -225,6 +273,129 @@ test.describe('beheer', () => {
         for (const link of await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${pad} op ${width}`).toBe(0);
       }
+    }
+  });
+
+  // Niets ligt eroverheen: niet de kop, niet de balk met Opslaan en niet de melding
+  const vrijInBeeld = (tekst) => expect.poll(() => tekst.evaluate((el) => {
+    const v = el.getBoundingClientRect();
+    return [v.top + 3, v.bottom - 3].every((y) => el.contains(document.elementFromPoint(v.left + 8, y)));
+  })).toBe(true);
+
+  // De rode tekst viel achter de knop Opslaan en bleef staan nadat het vak was ingevuld
+  test('telefoon: wat er nog mist staat in beeld, het bovenste eerst, en het rood gaat weg zodra je het invult', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda/nieuw');
+    const opslaan = page.getByRole('button', { name: 'Opslaan en op de site zetten' });
+    const melding = page.locator('#meldingen [data-mist]');
+    await page.getByLabel('Titel', { exact: true }).fill('Proefavond');
+    await opslaan.click();
+    await expect(page.getByLabel(/^Korte tekst/)).toBeFocused();
+    await vrijInBeeld(page.locator('[data-fout-voor="kort"]'));
+    await page.getByLabel(/^Korte tekst/).fill('Zes bieren met kleine hapjes.');
+    await expect(page.locator('[data-fout-voor="kort"]')).toBeHidden();
+    await expect(page.getByLabel(/^Korte tekst/)).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(melding).toHaveCount(0);
+    await page.getByLabel('Datum', { exact: true }).fill(overDagen(40));
+    await opslaan.click();
+    const keuze = page.getByText('Kies of gasten moeten reserveren of gewoon binnenlopen.');
+    await expect(melding).toHaveCount(1);
+    await vrijInBeeld(keuze);
+    await page.getByRole('radio', { name: /Gewoon binnenlopen/ }).check();
+    await expect(keuze).toBeHidden();
+    await expect(page.locator('[aria-invalid]')).toHaveCount(0);
+    await expect(melding).toHaveCount(0);
+    // Een fout in een dichtgeklapt blok: dat blok gaat open
+    const meer = page.locator('details.blok');
+    await meer.locator('summary').click();
+    await page.getByLabel(/^Extra knop naar een pagina/).fill('kerstmenu');
+    await meer.locator('summary').click();
+    await expect(meer).not.toHaveAttribute('open');
+    await opslaan.click();
+    await expect(meer).toHaveAttribute('open');
+    await vrijInBeeld(page.locator('[data-fout-voor="link"]'));
+    // Het voorbeeld begint bij de kop, ook als het langer is dan het scherm
+    await page.goto('/beheer/#/arrangementen/alpine-gondel-dining');
+    await page.getByRole('button', { name: 'Weg zonder opslaan' }).click();
+    await page.getByRole('button', { name: 'Voorbeeld', exact: true }).click();
+    const venster = page.getByRole('dialog');
+    await expect(venster.getByRole('heading', { name: 'Voorbeeld' })).toBeInViewport({ ratio: 1 });
+    expect(await venster.evaluate((d) => [d.scrollTop, d.scrollHeight > d.clientHeight])).toEqual([0, true]);
+    expect(fouten).toEqual([]);
+  });
+
+  test('kleine telefoon: bij openingstijden en lange teksten staat de rode zin in beeld, en een nieuwe dag ook', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    await page.setViewportSize({ width: 375, height: 553 });
+    await nepSupabase(page);
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda/wine-in-bloom-2027');
+    const opslaan = page.getByRole('button', { name: 'Opslaan', exact: true });
+    // Het tekstvak groeit mee en is hier veel hoger dan het scherm
+    await page.locator('#omschrijving').fill('Een lange tekst over wijn en gerechten. '.repeat(52));
+    await opslaan.click();
+    await vrijInBeeld(page.locator('[data-fout-voor="omschrijving"]'));
+    await page.goto('/beheer/#/openingstijden');
+    await page.getByRole('button', { name: 'Weg zonder opslaan' }).click();
+    const vak = (naam) => page.locator(`[name="${naam}"]`);
+    // Alle dagen uit: de zin geldt voor de hele week, en is weg zodra er weer een dag open is
+    for (const dag of ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']) await vak(`zaak-${dag}-aan`).uncheck();
+    await opslaan.click();
+    const allesDicht = page.getByText('Alle dagen staan op gesloten.');
+    await vrijInBeeld(allesDicht);
+    await vak('zaak-wo-aan').check();
+    await expect(allesDicht).toBeHidden();
+    // Een halve tijd: de zin staat bij 'tot', maar gaat ook weg als je 'van' invult
+    await vak('zaak-wo-tot').fill('23:00');
+    await vak('zaak-wo-van').fill('');
+    await opslaan.click();
+    const half = page.getByText('Vul bij woensdag beide tijden in');
+    await vrijInBeeld(half);
+    await vak('zaak-wo-van').fill('12:00');
+    await expect(half).toBeHidden();
+    await expect(page.locator('[aria-invalid]')).toHaveCount(0);
+    // Een nieuwe dag: het vak waar je verder moet, staat niet achter de groene kop
+    await page.getByRole('button', { name: '+ Andere dag' }).click();
+    const nieuw = page.locator('[data-dag]').last();
+    await expect(nieuw.getByLabel('Naam')).toBeFocused();
+    await vrijInBeeld(nieuw.getByLabel('Naam'));
+    expect(fouten).toEqual([]);
+  });
+
+  // In Safari stond de kop van een blok op de rand, en plakte het eerste vak eraan vast. Na open- en dichttikken van de
+  // uitleg bij een kop schoof het onderdeel eronder rechts uit het blok.
+  test('formulier: de kop van elk blok staat vrij van de rand en van het eerste vak, ook na de uitleg', async ({ page }) => {
+    await blokkeerExtern(page);
+    await nepSupabase(page);
+    await inloggen(page);
+    const meet = async (waar) => {
+      const ruimte = await page.locator('fieldset.blok:visible').evaluateAll((blokken) => blokken.map((b) => {
+        const kop = b.querySelector(':scope > legend');
+        const eerste = [...b.children].find((x) => x !== kop && x.offsetHeight);
+        const [r, k, e] = [b, kop, eerste].map((x) => x?.getBoundingClientRect());
+        return k && e ? [k.top - r.top, e.top - k.bottom, e.left - r.left, r.right - e.right].map(Math.round) : null;
+      }).filter(Boolean));
+      expect(ruimte.length, waar).toBeGreaterThan(0);
+      for (const [boven, onder, links, rechts] of ruimte) {
+        expect(boven, `${waar}: kop vrij van de rand`).toBeGreaterThanOrEqual(12);
+        expect(onder, `${waar}: ruimte onder de kop`).toBeGreaterThanOrEqual(10);
+        expect(onder, `${waar}: geen gat onder de kop`).toBeLessThanOrEqual(32);
+        expect(links, `${waar}: links in het blok`).toBeLessThanOrEqual(32);
+        expect(rechts, `${waar}: niet rechts uit het blok`).toBeGreaterThanOrEqual(12);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), waar).toBe(0);
+    };
+    for (const pad of ['agenda/wine-in-bloom-2027', 'beermonday', 'menukaart/voorgerechten/0', 'arrangementen/alpine-gondel-dining', 'arrangementen/kerstmenu-2026', 'openingstijden']) {
+      await page.goto(`/beheer/#/${pad}`);
+      await expect(page.locator('.opslaanbalk')).toBeVisible();
+      await meet(pad);
+      for (const uitleg of await page.locator('fieldset.blok:visible > legend [data-hulp]').all()) { await uitleg.click(); await uitleg.click(); }
+      await meet(`${pad}, na de uitleg`);
     }
   });
 
@@ -433,6 +604,14 @@ test.describe('beheer', () => {
     await vraag.getByRole('button', { name: 'Ja, daar ook' }).click();
     await expect(page.getByText(/Opgeslagen\. ‘Soep van de chef’/)).toBeVisible();
     expect(['lunch-soepen', 'diner-soepen'].map((g) => gerecht(g, 'Soep van de chef').omschrijving)).toEqual(['Elke week een andere soep', 'Elke week een andere soep']);
+    // De burger heet bij het diner net anders. Alleen de tekst verandert, dus die naam blijft staan
+    await page.getByRole('link', { name: /^De Wieëtsjaf burger/ }).first().click();
+    await page.getByLabel(/^Omschrijving/).fill('100% Heuvelangus van het Limburgse land');
+    await opslaan();
+    await expect(vraag).toContainText('nog met de oude tekst');
+    await vraag.getByRole('button', { name: 'Ja, daar ook' }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘De Wieëtsjaf burger’/)).toBeVisible();
+    expect(gerecht('vlees', 'Wieëtsjaf burger')?.omschrijving).toBe('100% Heuvelangus van het Limburgse land');
     // Zuurvlees: een nieuwe tekst bij de lunch raakt de eigen tekst van het diner niet, dus geen vraag
     await page.getByRole('link', { name: /^Limburgs zuurvlees/ }).first().click();
     await page.getByLabel(/^Omschrijving/).fill('Mals stoofvlees, langzaam gegaard');
@@ -693,6 +872,17 @@ test.describe('beheer', () => {
     await expect(kerst).toContainText('Uitverkocht');
     await kerst.getByRole('link', { name: 'Kopiëren' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Kopie van een arrangement' })).toBeVisible();
+    // Eigen reserveerknoppen gaan voor: dan staat de losse code er niet
+    const losseCode = page.locator('#guestplanService');
+    await page.getByText('Meerdere reserveerknoppen').click();
+    await page.getByRole('button', { name: '+ Reserveerknop toevoegen' }).click();
+    await expect(page.locator('[data-dienst] [data-d="service"]').first()).toHaveValue(vooraf.reserveren.guestplanService);
+    await expect(losseCode).toBeHidden();
+    for (const over of [1, 0]) {
+      await page.locator('[data-dienst] [data-weg]').first().click();
+      await expect(page.locator('[data-dienst]')).toHaveCount(over);
+    }
+    await expect(losseCode).toBeVisible();
     await page.getByLabel('Titel', { exact: true }).fill('Paasmenu');
     await page.locator('#tot').fill('2027-03-29');
     await page.getByText('Meer opties').click();

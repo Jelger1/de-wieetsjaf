@@ -190,7 +190,7 @@ const dagKnop = (d) => (/^(ma|di|wo|do|vr|za|zo)\b/i.test(d.kort || '') ? `Reser
 function reserveerLink(ctx, e) {
   const g = ctx.integraties.reserveren.guestplan;
   const diensten = e.reserveren?.diensten;
-  if (diensten?.length > 1) {
+  if (diensten?.length) {
     return diensten.map((d) => d.uitverkocht ? uitverkochtLabel(dagUitverkocht(d)) : `<a class="knop knop--rand" href="${esc(g.serviceLink.replace('{service}', d.service).replace('{accessKey}', g.accessKey))}" data-reserveer data-service="${esc(d.service)}" data-bron="agenda-${esc(e.id)}" rel="noopener">${esc(dagKnop(d))}<span class="sr-only">: ${esc(e.titel)}</span></a>`).join('');
   }
   const service = e.reserveren?.guestplanService;

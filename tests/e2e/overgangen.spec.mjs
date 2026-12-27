@@ -116,6 +116,19 @@ test('foto’s: wie doorbladert terwijl het scherm van maat verandert, komt toch
   await expect(kijker.locator('[data-deel="teller"]')).toHaveText(/^3 van/);
 });
 
+test('foto’s: hapert de telefoon net tijdens het bladeren, dan blijft de volgende foto het doel', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/over-ons/');
+  await page.locator('[data-fotos] [data-foto]').nth(1).click();
+  const kijker = page.getByRole('dialog', { name: 'Foto’s' }), { width, height } = page.viewportSize();
+  await expect(kijker.locator('[data-deel="teller"]')).toHaveText(/^2 van/);
+  // Zodra de strook begint te schuiven, staat de pagina een halve seconde stil
+  await kijker.locator('[data-deel="strook"]').evaluate((s) => s.addEventListener('scroll', () => { const t = performance.now(); while (performance.now() - t < 500); }, { once: true }));
+  await kijker.getByRole('button', { name: 'Volgende foto' }).click();
+  await page.setViewportSize({ width: width - 40, height });
+  await expect(kijker.locator('[data-deel="teller"]')).toHaveText(/^3 van/);
+});
+
 test('de terugknop sluit een grote foto en houdt je op de pagina; daarna ga je gewoon een pagina terug', async ({ page }) => {
   await blokkeerExtern(page);
   const pad = () => new URL(page.url()).pathname;

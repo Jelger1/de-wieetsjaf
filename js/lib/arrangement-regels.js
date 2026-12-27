@@ -97,7 +97,7 @@ export function controleerArr(d, { vandaag = '', gondel = false } = {}) {
   if (!d.tot) waarschuwingen.push('Er is geen laatste dag ingevuld. Dit blijft dus op de site staan tot je het er zelf af haalt.');
   else if (vandaag && d.tot < vandaag) waarschuwingen.push('De laatste dag is al voorbij. Dit is dan niet meer te boeken op de site.');
   const dienstenFout = (ds) => (lijst(ds).some((x) => !GUESTPLAN_CODE.test(x.service)) ? `Elke reserveerknop heeft een code nodig. ${CODE_FOUT}` : lijst(ds).some((x) => !x.label) ? 'Geef elke reserveerknop een tekst, zoals ‘Reserveer voor de avond’.' : '');
-  if (d.reserveren?.guestplanService && !GUESTPLAN_CODE.test(d.reserveren.guestplanService)) fouten.guestplanService = CODE_FOUT;
+  if (d.reserveren?.guestplanService && !lijst(d.reserveren.diensten).length && !GUESTPLAN_CODE.test(d.reserveren.guestplanService)) fouten.guestplanService = CODE_FOUT;
   const df = dienstenFout(d.reserveren?.diensten);
   if (df) fouten.diensten = df;
   if (lijst(d.menus).length > LIMIET_ARR.menus) fouten.menus = `Maximaal ${LIMIET_ARR.menus} menu’s.`;

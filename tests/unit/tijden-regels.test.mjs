@@ -42,7 +42,7 @@ test('controle van de vaste week', () => {
   assert.deepEqual(controleerTijden(met((d) => { d.zaak.vr = ['10:00', '00:00']; })).fouten, {}); // middernacht mag
   assert.deepEqual(controleerTijden(met((d) => { d.zaak.vr = ['10:00', '02:00']; })).fouten, {}); // na middernacht ook
   assert.ok(controleerTijden(met((d) => { d.keuken.di = ['11:00', '23:30']; d.zaak.di = ['11:00', '23:00']; })).waarschuwingen[0].includes('dinsdag'));
-  assert.ok(controleerTijden(met((d) => { for (const k of Object.keys(d.zaak)) d.zaak[k] = null; })).fouten['zaak-ma-tot'].includes('Alle dagen'));
+  assert.ok(controleerTijden(met((d) => { for (const k of Object.keys(d.zaak)) d.zaak[k] = null; })).fouten.zaak.includes('Alle dagen'));
   assert.ok(controleerTijden(met((d) => { d.kaarten.lunch = ['11:00', null]; })).fouten['kaarten-lunch-tot']);
 });
 

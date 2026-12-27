@@ -34,12 +34,15 @@ export function datumVoluit(iso) {
 }
 
 /** Datumregel zoals op de site, uit datum, tijd en einddatum.
- *  'Zaterdag 6 maart 2027, aanvang 20.00 uur' · 'Zaterdag 28 & zondag 29 november 2026' · 'Donderdag 26 t/m zaterdag 28 november 2026' */
-export function maakDatumTekst({ datum, tijd, einddatum }) {
+ *  'Zaterdag 6 maart 2027, aanvang 20.00 uur' · 'Zaterdag 28 & zondag 29 november 2026' · 'Donderdag 26 t/m zaterdag 28 november 2026'
+ *  Kies je tussen losse dagen (per dag een eigen reserveerknop, zoals bij een High Wine), dan is de begintijd die van de
+ *  eerste dag. Hij staat er dan niet bij: anders lijkt het alsof de andere dag op dezelfde tijd begint. */
+export function maakDatumTekst({ datum, tijd, einddatum, diensten }) {
   if (!isDatum(datum)) return '';
   const a = delen(datum);
+  const meerDagen = isDatum(einddatum) && einddatum > datum;
   let tekst;
-  if (isDatum(einddatum) && einddatum > datum) {
+  if (meerDagen) {
     const b = delen(einddatum);
     const dagen = Math.round((Date.UTC(b.j, b.m - 1, b.d) - Date.UTC(a.j, a.m - 1, a.d)) / 864e5);
     const tussen = dagen === 1 ? '&' : 't/m';
@@ -47,7 +50,7 @@ export function maakDatumTekst({ datum, tijd, einddatum }) {
     else if (a.m !== b.m) tekst = `${DAGEN[a.wd]} ${a.d} ${MAANDEN[a.m - 1]} ${tussen} ${DAGEN[b.wd]} ${b.d} ${MAANDEN[b.m - 1]} ${b.j}`;
     else tekst = `${DAGEN[a.wd]} ${a.d} ${tussen} ${DAGEN[b.wd]} ${b.d} ${MAANDEN[b.m - 1]} ${b.j}`;
   } else tekst = datumVoluit(datum);
-  if (isTijd(tijd)) tekst += `, aanvang ${tijdTekst(tijd)} uur`;
+  if (isTijd(tijd) && !(meerDagen && diensten?.length > 1)) tekst += `, aanvang ${tijdTekst(tijd)} uur`;
   return hoofdletter(tekst);
 }
 
@@ -102,7 +105,7 @@ export function naarFormulier(data) {
   d.reserveren = { verplicht: true, via: 'guestplan', guestplanService: '', ...(d.reserveren || {}) };
   d.feiten = Array.isArray(d.feiten) ? d.feiten : [];
   // Zelf geschreven datumregel bewaren als die afwijkt van de automatische
-  if (d.datumTekst && d.datumTekst === maakDatumTekst(d)) delete d.datumTekst;
+  if (d.datumTekst && d.datumTekst === maakDatumTekst({ ...d, diensten: d.reserveren.diensten })) delete d.datumTekst;
   return d;
 }
 
@@ -113,14 +116,17 @@ export function naarOpslag(f) {
   const datum = schoon(f.datum);
   const tijd = isTijd(f.tijd) ? f.tijd : '';
   const einddatum = isDatum(f.einddatum) && f.einddatum > datum ? f.einddatum : '';
-  const eindtijd = isTijd(f.eindtijd) ? f.eindtijd : '';
+  // De eindtijd hoort bij de laatste dag. Staat 'Duurt meer dan één dag' uit, dan telt hij alleen als hij na de begintijd ligt.
+  const eindtijd = isTijd(f.eindtijd) && (einddatum || f.eindtijd > tijd) ? f.eindtijd : '';
+  const diensten = (Array.isArray(f.reserveren?.diensten) ? f.reserveren.diensten : []).filter((d) => GUESTPLAN_CODE.test(d.service || ''))
+    .map((d) => ({ label: schoon(d.label) || 'Reserveer', ...(schoon(d.kort) ? { kort: schoon(d.kort) } : {}), service: d.service, ...(d.uitverkocht ? { uitverkocht: true } : {}) }));
   const uit = {
     titel: schoon(f.titel),
     ...(schoon(f.ondertitel) ? { ondertitel: schoon(f.ondertitel) } : {}),
     start: tijd ? `${datum}T${tijd}` : datum,
     ...(einddatum || eindtijd ? { eind: `${einddatum || datum}${eindtijd ? `T${eindtijd}` : ''}` } : {}),
     tijd: tijd || null,
-    datumTekst: schoon(f.datumTekst) || maakDatumTekst({ datum, tijd, einddatum }),
+    datumTekst: schoon(f.datumTekst) || maakDatumTekst({ datum, tijd, einddatum, diensten }),
     kort: schoon(f.kort),
     omschrijving: lang(f.omschrijving) || schoon(f.kort),
     ...(schoon(f.prijs) ? { prijs: schoon(f.prijs) } : {}),
@@ -128,9 +134,7 @@ export function naarOpslag(f) {
       verplicht: f.reserveren?.verplicht !== false,
       via: 'guestplan',
       ...(GUESTPLAN_CODE.test(schoon(f.reserveren?.guestplanService)) ? { guestplanService: schoon(f.reserveren.guestplanService) } : {}),
-      ...(Array.isArray(f.reserveren?.diensten) && f.reserveren.diensten.filter((d) => GUESTPLAN_CODE.test(d.service || '')).length
-        ? { diensten: f.reserveren.diensten.filter((d) => GUESTPLAN_CODE.test(d.service || '')).map((d) => ({ label: schoon(d.label) || 'Reserveer', ...(schoon(d.kort) ? { kort: schoon(d.kort) } : {}), service: d.service, ...(d.uitverkocht ? { uitverkocht: true } : {}) })) }
-        : {}),
+      ...(diensten.length ? { diensten } : {}),
     },
     ...(f.uitverkocht ? { uitverkocht: true } : {}),
     ...(schoon(f.afbeelding) ? { afbeelding: schoon(f.afbeelding) } : {}),
@@ -151,6 +155,21 @@ export function naarOpslag(f) {
 export function splitsNotitie(opslag) {
   const data = Object.fromEntries(Object.entries(opslag).filter(([k]) => !k.startsWith('_')));
   return { data, notitie: opslag._notitie || null };
+}
+
+/** Kopie van een evenement: wat komt er nog van de vorige keer? De oude datum in een tekst, of de oude Guestplan-code. */
+export function kopieWaarschuwingen(oud, f) {
+  const uit = [];
+  const dag = (iso) => { const p = delen(iso); return `${p.d} ${MAANDEN[p.m - 1]}`; };
+  const nieuw = [f.datum, f.einddatum].filter(isDatum).map(dag);
+  const tekst = [f.titel, f.ondertitel, f.kort, f.omschrijving, f.datumTekst, ...(f.feiten || []).flat(), ...(f.reserveren?.diensten || []).map((d) => d.label)].join(' ').toLowerCase();
+  const dagen = [oud?.start, oud?.eind].map((x) => String(x || '').slice(0, 10)).filter(isDatum).map(dag)
+    .filter((d, i, alle) => alle.indexOf(d) === i && !nieuw.includes(d) && new RegExp(`(^|\\D)${d}(?!\\p{L})`, 'u').test(tekst));
+  if (dagen.length) uit.push(`In de tekst staat nog ${dagen.join(' en ')}, de datum van het vorige evenement.`);
+  const codes = (r) => (r?.verplicht === false ? [] : r?.diensten?.length ? r.diensten.map((d) => d.service) : [r?.guestplanService]).filter(Boolean);
+  const oude = codes(oud?.reserveren);
+  if (codes(f.reserveren).some((c) => oude.includes(c))) uit.push('De Guestplan-code is nog die van het vorige evenement. Wie op de reserveerknop klikt, komt dus daar uit.');
+  return uit;
 }
 
 /** Controle van het formulier. Geeft { fouten: {veld: tekst}, waarschuwingen: [tekst] } */
@@ -174,11 +193,11 @@ export function controleer(f, { vandaag } = {}) {
   else if (s(f.kort).length > LIMIET.kortAdvies) waarschuwingen.push(`De korte tekst is ${s(f.kort).length} tekens. Onder de ${LIMIET.kortAdvies} leest het het fijnst.`);
   if (s(f.omschrijving).length > LIMIET.omschrijving) fouten.omschrijving = `Maximaal ${LIMIET.omschrijving} tekens.`;
   if (s(f.prijs).length > LIMIET.prijs) fouten.prijs = `Maximaal ${LIMIET.prijs} tekens.`;
-  const code = s(f.reserveren?.guestplanService);
-  if (code && !GUESTPLAN_CODE.test(code)) fouten.guestplanService = 'Een Guestplan-code bestaat uit 5 tot 12 letters en cijfers, zoals EqvgKbP.';
   const diensten = (Array.isArray(f.reserveren?.diensten) ? f.reserveren.diensten : []).filter((d) => s(d.label) || s(d.service));
-  if (diensten.some((d) => !GUESTPLAN_CODE.test(s(d.service)))) fouten.diensten = 'Elke extra reserveerknop heeft een Guestplan-code nodig (5 tot 12 letters en cijfers), of haal de knop weg.';
-  else if (diensten.some((d) => !s(d.label))) fouten.diensten = 'Geef elke extra reserveerknop een tekst, zoals ‘Reserveer zaterdag’.';
+  const code = diensten.length ? '' : s(f.reserveren?.guestplanService); // eigen knoppen gaan voor: dan telt deze code niet
+  if (code && !GUESTPLAN_CODE.test(code)) fouten.guestplanService = 'Een Guestplan-code bestaat uit 5 tot 12 letters en cijfers, zoals EqvgKbP.';
+  if (diensten.some((d) => !GUESTPLAN_CODE.test(s(d.service)))) fouten.diensten = 'Elke reserveerknop heeft een Guestplan-code nodig (5 tot 12 letters en cijfers), of haal de knop weg.';
+  else if (diensten.some((d) => !s(d.label))) fouten.diensten = 'Geef elke reserveerknop een tekst, zoals ‘Reserveer zaterdag’.';
   if ((Array.isArray(f.feiten) ? f.feiten : []).some(([k, v]) => Boolean(s(k)) !== Boolean(s(v)))) fouten.feiten = 'Vul bij elke regel beide vakjes in, of haal de regel weg.';
   if (s(f.link) && !/^(\/[a-z0-9\-/#]*|https:\/\/\S+)$/i.test(s(f.link))) fouten.link = 'Begin met / (een pagina op deze site) of met https://.';
   if (s(f.afbeelding).startsWith('upload:') && !s(f.afbeeldingInfo?.alt)) fouten.afbeeldingAlt = 'Beschrijf kort wat er op de foto staat.';

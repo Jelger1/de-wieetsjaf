@@ -2,7 +2,7 @@
 // groep (volgorde, titel en tekst). Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander
 // gerecht aanpassen, zitten elkaar niet in de weg (zie wijzigGroep).
 import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, wanneer, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
 import { menuPlek, soortInfo } from './soorten.js';
 import { staat, terugNaar } from './staat.js';
@@ -267,17 +267,16 @@ export async function gerechtFormulier(vak, groepId, sub) {
     e.preventDefault();
     const o = lees();
     const { fouten, waarschuwingen } = controleerGerecht(o, { plankje });
-    const eerste = toonFouten(form, fouten);
+    toonFouten(form, fouten);
     const aantal = Object.keys(fouten).length;
     if (aantal) {
-      (eerste || $('[data-fout-voor]:not([hidden])', vak))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
+      naarRood(form);
       melding(aantal === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${aantal} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
     if (nieuw && rij.data.items.length >= LIMIET_MENU.items) { melding(`Er passen maximaal ${LIMIET_MENU.items} gerechten in een groep.`, { soort: 'fout' }); return; }
     if (rij.data.items.some((x) => x !== origineel && zelfdeGerecht(x.naam, o.naam))) waarschuwingen.push(`‘${o.naam}’ staat al in deze groep.`);
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
         const zet = (zoekVast) => (d) => {
@@ -334,7 +333,7 @@ async function ookElders(alle, groepId, oud, nieuw) {
         return `${naam} staat ook bij <strong>${waar}</strong>, nog met de oude ${wat}. ${wat === 'naam' ? `Daar ook ‘${esc(nieuw.naam)}’ van maken?` : `Daar ook de nieuwe ${wat} zetten?`}`;
       },
       // Ingevulde allergenen gelden alleen voor het gerecht zoals het was (zie lees() hierboven)
-      maak: ({ allergenen, ...x }) => ({ ...x, naam: nieuw.naam, ...(andereTekst(x) ? { omschrijving: nieuw.omschrijving } : {}) }),
+      maak: ({ allergenen, ...x }) => ({ ...x, ...(andereNaam ? { naam: nieuw.naam } : {}), ...(andereTekst(x) ? { omschrijving: nieuw.omschrijving } : {}) }),
     },
   ].filter(Boolean);
   for (const v of vragen) {
@@ -431,8 +430,8 @@ export async function groepFormulier(vak, groepId) {
     e.preventDefault();
     const o = lees();
     const { fouten } = controleerGroep(o);
-    const eerste = toonFouten(form, fouten);
-    if (Object.keys(fouten).length) { eerste?.focus(); melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true }); return; }
+    toonFouten(form, fouten);
+    if (Object.keys(fouten).length) { naarRood(form); melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true }); return; }
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
         // Gerechten altijd uit de nieuwste versie, in de gekozen volgorde (iets nieuws van een collega komt achteraan)
