@@ -53,8 +53,8 @@ export function melding(tekst, { soort = 'ok', actie, duur = 6000, mist = false 
 /** 'Nog niet opgeslagen (zie rood)' hoort bij één formulier: weg zodra je verdergaat of er iets nieuws te melden is */
 export function ruimMist() { for (const el of $$('#meldingen [data-mist]')) el.remove(); }
 
-/** Vraag om bevestiging in een eigen venster. Geeft true/false. */
-export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = false }) {
+/** Vraag om bevestiging in een eigen venster. Geeft true/false. De gouden knop is wat je meestal wilt: `liever` 'ja' of 'nee'. */
+export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = false, liever = 'ja' }) {
   return new Promise((klaar) => {
     const d = document.createElement('dialog');
     d.className = 'venster';
@@ -62,14 +62,20 @@ export function bevestig({ titel, tekst, ja = 'Ja', nee = 'Annuleren', gevaar = 
       <h2 class="venster__titel">${esc(titel)}</h2>
       ${tekst ? `<p>${tekst}</p>` : ''}
       <div class="knoppen knoppen--eind">
-        <button class="knop knop--rand" value="nee">${esc(nee)}</button>
-        <button class="knop ${gevaar ? 'knop--gevaar' : ''}" value="ja">${esc(ja)}</button>
+        <button class="knop ${liever === 'nee' ? '' : 'knop--rand'}" value="nee">${esc(nee)}</button>
+        <button class="knop ${gevaar ? 'knop--gevaar' : liever === 'nee' ? 'knop--rand' : ''}" value="ja">${esc(ja)}</button>
       </div></form>`;
     document.body.append(d);
     d.addEventListener('close', () => { klaar(d.returnValue === 'ja'); d.remove(); });
     d.showModal();
-    d.querySelector('[value="ja"]').focus();
+    d.querySelector(`[value="${liever}"]`).focus();
   });
+}
+
+/** Klopt er misschien iets niet? Dan eerst dit venster. Geeft true als er niets te melden is of als je toch wilt opslaan. */
+export async function evenChecken(waarschuwingen) {
+  if (!waarschuwingen.length) return true;
+  return bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen', liever: 'nee' });
 }
 
 /** Algemeen venster met eigen inhoud. Geeft het <dialog>-element terug (sluiten: d.close()). */
@@ -79,6 +85,9 @@ export function venster(inhoud, { klasse = '' } = {}) {
   d.innerHTML = inhoud;
   document.body.append(d);
   d.addEventListener('close', () => d.remove());
+  // Begin bij de kop. Anders springt de browser naar de eerste knop, en die staat bij een lang voorbeeld onderaan
+  const kop = $('.venster__titel', d);
+  if (kop) { kop.tabIndex = -1; kop.autofocus = true; }
   d.showModal();
   return d;
 }
@@ -122,16 +131,47 @@ export async function bezig(knop, tekst, werk) {
   }
 }
 
-/** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst } */
+/** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst }. Geeft het bovenste rode vak terug; erheen springen: naarRood(). */
 export function toonFouten(form, fouten) {
   for (const el of $$('[data-fout-voor]', form)) { el.textContent = ''; el.hidden = true; }
   for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
-  let eerste = null;
   for (const [veld, tekst] of Object.entries(fouten)) {
     const plek = $(`[data-fout-voor="${veld}"]`, form);
-    if (plek) { plek.textContent = tekst; plek.hidden = false; }
-    const invoer = form.querySelector(`[name="${veld}"]`);
-    if (invoer) { invoer.setAttribute('aria-invalid', 'true'); eerste ??= invoer; }
+    if (plek) {
+      plek.textContent = tekst;
+      plek.hidden = false;
+      for (let el = plek.closest('details'); el; el = el.parentElement.closest('details')) el.open = true; // in een dichtgeklapt blok zie je het niet
+    }
+    form.querySelector(`[name="${veld}"]`)?.setAttribute('aria-invalid', 'true');
   }
-  return eerste;
+  return $('[aria-invalid]', form);
 }
+
+/**
+ * Niet opgeslagen: het bovenste rood in beeld, met de cursor in dat vak. De rode zin zelf telt en niet het vak: een tekstvak
+ * groeit mee en kan hoger zijn dan een telefoonscherm, en van een dag die uit staat is het vak verborgen.
+ */
+export function naarRood(form) {
+  const teZien = (el) => el.getClientRects().length > 0;
+  const zin = $$('[data-fout-voor]:not([hidden])', form).find(teZien);
+  zin?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  if (zin) $$(`[name="${zin.dataset.foutVoor}"]`, form).find(teZien)?.focus({ preventScroll: true });
+}
+
+// Bij een paar staat de fout onder het laatste vak, terwijl je hem soms bij het eerste oplost (of met de schakelaar ervoor)
+const HOORT_BIJ = [[/-(van|aan)$/, '-tot'], [/-kvan$/, '-keuken'], [/-datum$/, '-eind'], [/^datum$/, 'einddatum'], [/^zaak-.+-aan$/, 'zaak'], [/^uitgelicht$/, 'foto'], [/^optie-.+-aan$/, 'opties']];
+
+/** Ingevuld, gekozen of weggehaald: het rood bij dat vak mag weg. Bij Opslaan wordt alles opnieuw nagekeken. */
+function ruimRood(t) {
+  // Een regel in een lijstje (reserveerknop, prijs, gang) heeft zelf geen naam: daar staat de fouttekst onder het lijstje
+  const lijstje = t.closest('.regel')?.parentElement;
+  const namen = t.form && t.name ? [t.name, ...HOORT_BIJ.filter(([deel]) => deel.test(t.name)).map(([deel, naar]) => t.name.replace(deel, naar))] : [];
+  const plekken = lijstje ? [lijstje.nextElementSibling] : namen.map((naam) => $(`[data-fout-voor="${naam}"]`, t.form));
+  const rood = plekken.filter((plek) => plek?.matches('[data-fout-voor]') && !plek.hidden);
+  if (!rood.length) return;
+  for (const plek of rood) plek.hidden = true;
+  for (const naam of namen) for (const el of $$(`[name="${naam}"]`, t.form)) el.removeAttribute('aria-invalid');
+  ruimMist();
+}
+document.addEventListener('input', (e) => ruimRood(e.target));
+document.addEventListener('click', (e) => { const weg = e.target.closest('[data-weg]'); if (weg) ruimRood(weg); }, true); // vóórdat de regel zelf weg is

@@ -1,7 +1,7 @@
 // Beermonday in het beheer: per editie de brouwerij, en of hij doorgaat, vervalt of naar een andere dag gaat. Plus de
 // begintijd en de tekst. De datums rekent de site zelf uit (elke eerste maandag van de maand).
 import { item, itemOpslaan, naarDeSite, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, venster } from './ui.js';
 import { BEERMONDAY_ID, LIMIET_BM, komendeEdities, beermondayNaarOpslag, controleerBeermonday, siteVorm } from '../lib/beermonday-regels.js';
 import { feestdagenIn, dagenLos } from '../lib/tijden-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
@@ -48,7 +48,7 @@ export async function beermondayScherm(vak) {
           <div class="veld"><label for="tijd">Begintijd</label><input type="time" class="invoer invoer--tijd" id="tijd" name="tijd" value="${esc(d.tijd || '')}">${fout('tijd')}</div>
           <div class="veld"><label for="kort">Korte tekst ${hulp('Staat in het overzicht van de agenda en op de homepage, onder ‘Meer info’.', 'Waar staat de korte tekst?')}</label>
             <textarea class="invoer invoer--kort" id="kort" name="kort" rows="3">${esc(d.kort || '')}</textarea>${teller('kort', LIMIET_BM.kort)}${fout('kort')}</div>
-          <div class="veld"><label for="omschrijving">Uitgebreide tekst ${hulp('Staat in het groene Beermonday-blok op de agendapagina, en Google gebruikt hem.', 'Waar staat de uitgebreide tekst?')}</label>
+          <div class="veld"><label for="omschrijving">Uitgebreide tekst ${hulp('Alleen voor Google. Op de site zelf staat deze tekst niet.', 'Waar staat de uitgebreide tekst?')}</label>
             <textarea class="invoer" id="omschrijving" name="omschrijving" rows="5">${esc(d.omschrijving || '')}</textarea>${teller('omschrijving', LIMIET_BM.omschrijving)}${fout('omschrijving')}</div>
         </fieldset>
       </div>
@@ -124,10 +124,9 @@ export async function beermondayScherm(vak) {
     e.preventDefault();
     const nu = lees();
     const { fouten, waarschuwingen } = controleerBeermonday(nu, { vandaag });
-    const eerste = toonFouten(form, fouten);
+    toonFouten(form, fouten);
     if (Object.keys(fouten).length) {
-      (eerste || $('[data-fout-voor]:not([hidden])', form)).scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
+      naarRood(form);
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
@@ -136,7 +135,7 @@ export async function beermondayScherm(vak) {
       if (isDatum(op) && dicht.has(op)) waarschuwingen.push(`Op ${datumVoluit(op)} zijn jullie volgens de openingstijden gesloten.`);
     }
     if (!nu.actief && d.actief !== false) waarschuwingen.unshift('Beermonday verdwijnt overal van de site, tot je het weer aanzet.');
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     const data = beermondayNaarOpslag(nu, { vandaag });
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {

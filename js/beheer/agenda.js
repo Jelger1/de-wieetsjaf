@@ -1,7 +1,7 @@
 // Agenda in het beheer: de lijst (op de site / concepten / voorbij) en het formulier met voorbeeld, fotokeuze en uitleg.
 import { config, item as haalItem, agendaLijst, agendaToevoegen, agendaOpslaan, agendaVerwijderen, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
-import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, isDatum, dagUitverkocht } from '../lib/agenda-regels.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
+import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, kopieWaarschuwingen, isDatum, dagUitverkocht } from '../lib/agenda-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../lib/beermonday-regels.js';
 import { fotoSrc, fotoVan, kiesFoto } from './foto.js';
@@ -107,7 +107,8 @@ function item(r, isVoorbij, bezigNaarSite) {
   const id = encodeURIComponent(r.id);
   const labels = [
     r.op_site ? (bezigNaarSite ? '<span class="label label--bezig">Onderweg naar de site</span>' : '<span class="label label--site">Op de site</span>') : '<span class="label label--concept">Concept</span>',
-    d.uitverkocht ? '<span class="label label--uit">Uitverkocht</span>' : '',
+    d.uitverkocht ? '<span class="label label--uit">Uitverkocht</span>'
+      : (d.reserveren?.diensten || []).filter((x) => x.uitverkocht).map((x) => `<span class="label label--uit">${esc(dagUitverkocht(x))}</span>`).join(''),
     d.reeks === 'high-wine' ? '<span class="label">High Wine</span>' : '',
   ].join('');
   return `<li class="item${r.op_site ? '' : ' item--concept'}${isVoorbij ? ' item--voorbij' : ''}">
@@ -143,7 +144,7 @@ export async function agendaFormulier(vak, id, params) {
   let f;
   if (rij) f = naarFormulier({ ...rij.data, _notitie: rij.notitie || '' });
   else if (bron) {
-    f = { ...naarFormulier(bron.data), datum: '', tijd: '', einddatum: '', eindtijd: '', uitverkocht: false, _notitie: bron.notitie || '' };
+    f = { ...naarFormulier(bron.data), datum: '', einddatum: '', eindtijd: '', uitverkocht: false, _notitie: bron.notitie || '' };
     delete f.datumTekst;
     if (f.reserveren?.diensten) f.reserveren.diensten = f.reserveren.diensten.map((d) => ({ ...d, uitverkocht: false }));
   } else f = nieuwItem();
@@ -211,17 +212,18 @@ export async function agendaFormulier(vak, id, params) {
           </div>
           <div class="veld">
             <span class="veld__label" id="reserveren-label">Reserveren</span>
+            ${fout('verplicht')}
             <div class="keuzes" role="radiogroup" aria-labelledby="reserveren-label">
               <label class="keuze"><input type="radio" name="verplicht" value="ja" ${kiesReserveren ? '' : f.reserveren?.verplicht !== false ? 'checked' : ''}><span><strong>Reserveren is verplicht</strong>Er komt een reserveerknop bij (Guestplan).</span></label>
               <label class="keuze"><input type="radio" name="verplicht" value="nee" ${!kiesReserveren && f.reserveren?.verplicht === false ? 'checked' : ''}><span><strong>Gewoon binnenlopen</strong>Geen reserveerknop.</span></label>
             </div>
-            ${fout('verplicht')}
           </div>
           <div class="veld" data-guestplan>
             <label for="guestplanService">Guestplan-code <span class="veld__optie">(mag leeg)</span> ${hulp('Elk evenement heeft in Guestplan een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>EqvgKbP</code>. Leeg gelaten? Dan opent de knop het gewone reserveerscherm.', 'Waar vind ik de Guestplan-code?')}</label>
             <input type="text" class="invoer invoer--code" id="guestplanService" name="guestplanService" maxlength="12" autocomplete="off" spellcheck="false" placeholder="EqvgKbP" value="${esc(f.reserveren?.guestplanService || '')}">
             ${fout('guestplanService')}
           </div>
+          <p class="klein" data-codes-onderaan hidden>De codes van de reserveerknoppen staan onderaan, bij ‘Meer opties’.</p>
           <label class="schakel"><input type="checkbox" name="uitverkocht" ${f.uitverkocht ? 'checked' : ''}> Uitverkocht ${hulp('Zet dit aan als alle plaatsen weg zijn. Dan staat er ‘Uitverkocht’ in plaats van de reserveerknop.', 'Wat doet uitverkocht?')}</label>
         </fieldset>
 
@@ -255,6 +257,7 @@ export async function agendaFormulier(vak, id, params) {
           </div>
           <div class="veld" data-guestplan>
             <span class="veld__label">Meerdere reserveerknoppen ${hulp('Voor als er meerdere avonden of tijden zijn, elk met een eigen Guestplan-service. Bijvoorbeeld: ‘Reserveer zaterdag’ en ‘Reserveer zondag’. Meestal niet nodig.', 'Wanneer meerdere knoppen?')}</span>
+            <p class="klein">Vul per knop de tekst en de Guestplan-code in.</p>
             <div class="stapel stapel--klein" data-diensten></div>
             ${fout('diensten')}
             <p><button class="knop knop--tekst knop--klein" type="button" data-dienst-erbij>+ Reserveerknop toevoegen</button></p>
@@ -305,7 +308,14 @@ export async function agendaFormulier(vak, id, params) {
     </div>`;
   dienstenBak.innerHTML = (f.reserveren?.diensten || []).map(dienstRegel).join('');
   feitenBak.innerHTML = (f.feiten || []).map(feitRegel).join('');
-  $('[data-dienst-erbij]', vak).addEventListener('click', () => { dienstenBak.insertAdjacentHTML('beforeend', dienstRegel()); $$('[data-dienst]', dienstenBak).at(-1).querySelector('input').focus(); bijwerken(); });
+  $('[data-dienst-erbij]', vak).addEventListener('click', () => {
+    // De losse code van blok 3 wordt de eerste knop: zodra hier knoppen staan, gebruikt de site alleen dit lijstje
+    const code = form.elements.guestplanService.value.trim();
+    if (code && !dienstenBak.children.length) dienstenBak.insertAdjacentHTML('beforeend', dienstRegel({ service: code }));
+    dienstenBak.insertAdjacentHTML('beforeend', dienstRegel());
+    $$('[data-d="label"]', dienstenBak).find((el) => !el.value).focus();
+    bijwerken();
+  });
   $('[data-feit-erbij]', vak).addEventListener('click', () => { feitenBak.insertAdjacentHTML('beforeend', feitRegel()); $$('[data-feit]', feitenBak).at(-1).querySelector('input').focus(); bijwerken(); });
   form.addEventListener('click', (e) => { const w = e.target.closest('[data-weg]'); if (w) { w.closest('.regel').remove(); bijwerken(); } });
 
@@ -344,10 +354,14 @@ export async function agendaFormulier(vak, id, params) {
   const bijwerken = () => {
     const nu = lees();
     const o = naarOpslag(nu);
-    const automatisch = maakDatumTekst({ datum: nu.datum, tijd: nu.tijd, einddatum: nu.einddatum });
+    const automatisch = maakDatumTekst({ datum: nu.datum, tijd: nu.tijd, einddatum: nu.einddatum, diensten: nu.reserveren.diensten });
     $('[data-datumregel]', vak).textContent = (nu.datumTekst.trim() || automatisch) || 'kies eerst een datum';
     $('[data-meerdaags]', vak).hidden = !form.elements.meerdaags.checked;
     for (const el of $$('[data-guestplan]', vak)) el.hidden = gekozen() !== 'ja';
+    // Heeft het evenement eigen reserveerknoppen (bij Meer opties), dan gebruikt de site alleen die codes
+    const eigenKnoppen = nu.reserveren.diensten.length > 0;
+    if (eigenKnoppen) form.elements.guestplanService.closest('.veld').hidden = true;
+    $('[data-codes-onderaan]', vak).hidden = !eigenKnoppen || gekozen() !== 'ja';
     for (const t of $$('[data-teller]', vak)) {
       const n = (form.elements[t.dataset.teller]?.value || '').trim().length;
       const max = Number(t.dataset.max);
@@ -452,16 +466,16 @@ export async function agendaFormulier(vak, id, params) {
     const knop = $('[data-opslaan]', vak);
     const nu = lees();
     const { fouten, waarschuwingen } = controleer(nu, { vandaag: vandaagIso() });
+    if (bron) waarschuwingen.push(...kopieWaarschuwingen(bron.data, nu));
     if (!gekozen()) fouten.verplicht = 'Kies of gasten moeten reserveren of gewoon binnenlopen.';
-    const eerste = toonFouten(form, fouten);
+    toonFouten(form, fouten);
     $('[data-waarschuwingen]', vak).innerHTML = '';
     if (Object.keys(fouten).length) {
-      (eerste || $('[data-fout-voor]:not([hidden])', vak))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
-      melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er mist nog één ding (zie rood).' : `Nog niet opgeslagen: er missen nog ${Object.keys(fouten).length} dingen (zie rood).`, { soort: 'fout', mist: true });
+      naarRood(form);
+      melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${Object.keys(fouten).length} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     const { data, notitie } = splitsNotitie(naarOpslag(nu));
     await bezig(knop, 'Opslaan…', async () => {
       try {

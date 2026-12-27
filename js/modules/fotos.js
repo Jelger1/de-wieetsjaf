@@ -47,7 +47,10 @@ function toon(links, start) {
   const bladen = klein.map(maakBlad);
   strook.append(...bladen.map((b) => b.blad));
   if (links.length < 2) teller.parentElement.remove(); // één foto: niets om te bladeren
-  let nu = start, doel = start, stil; // doel loopt voor op nu als je snel achter elkaar op 'volgende' drukt
+  let nu = start, doel = start, uiterlijk = 0, stil; // doel loopt voor op nu als je snel achter elkaar op 'volgende' drukt
+  // Ligt hij stil, dan telt de foto die in beeld staat. Hapert een drukke telefoon halverwege het bladeren, dan blijft het
+  // doel nog even staan (hooguit een seconde): anders springt hij een foto terug als het scherm net van maat verandert.
+  const rust = () => { if (nu === doel || performance.now() > uiterlijk) doel = nu; else stil = setTimeout(rust, 150); };
 
   const werkBij = () => {
     teller.textContent = `${nu + 1} van ${links.length}`;
@@ -58,7 +61,9 @@ function toon(links, start) {
   const naar = (i, meteen = false) => {
     clearTimeout(stil); // anders zet de vorige beweging het nieuwe doel nog terug
     doel = Math.min(links.length - 1, Math.max(0, i));
-    strook.scrollTo({ left: doel * strook.clientWidth, behavior: meteen || rustig.matches ? 'instant' : 'smooth' });
+    const direct = meteen || rustig.matches;
+    uiterlijk = direct ? 0 : performance.now() + 1000;
+    strook.scrollTo({ left: doel * strook.clientWidth, behavior: direct ? 'instant' : 'smooth' });
   };
   async function sluit() {
     if (kijker.classList.contains('is-sluiten')) return;
@@ -77,7 +82,7 @@ function toon(links, start) {
     const i = Math.round(strook.scrollLeft / strook.clientWidth);
     if (i !== nu) { nu = i; werkBij(); }
     clearTimeout(stil);
-    stil = setTimeout(() => { doel = nu; }, 150);
+    stil = setTimeout(rust, 150);
   }, { passive: true });
   kijker.addEventListener('click', (e) => {
     const actie = e.target.closest('button')?.dataset.actie;

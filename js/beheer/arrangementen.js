@@ -1,7 +1,7 @@
 // Arrangementen in het beheer: de lijst (op de site / concepten / voorbij) en het formulier. De gondels hebben een eigen
 // indeling (twee keuzes met prijs en reserveerknoppen, de Alpenplank); alle andere arrangementen hebben menu's met gangen.
 import { config, item as haalItem, itemsLijst, itemToevoegen, itemOpslaan, itemVerwijderen, agendaLijst, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restjes, periodeTekst } from '../lib/arrangement-regels.js';
 import { leesPrijs, prijsVeld } from '../lib/menu-regels.js';
 import { maakId } from '../lib/agenda-regels.js';
@@ -94,6 +94,7 @@ function rijItem(r, isVoorbij, bezigNaarSite) {
     d.uitgelicht ? '<span class="label">Groot op de homepage</span>' : '',
     d.uitverkocht ? '<span class="label label--uit">Uitverkocht</span>' : '',
     ...uit.map((t) => `<span class="label label--concept">${esc(t)} staat uit</span>`),
+    ...(d.opties || []).filter((o) => o.uitverkocht && !o.verborgen).map((o) => `<span class="label label--uit">${esc(o.titel)}: uitverkocht</span>`),
   ].join('');
   return `<li class="item${r.op_site ? '' : ' item--concept'}${isVoorbij ? ' item--voorbij' : ''}">
     ${totBlok(d.tot)}
@@ -305,6 +306,8 @@ export async function arrangementFormulier(vak, id, params) {
       zetTekst($('[data-s-prijs]', el), o.prijs);
       zetTekst($('[data-s-stand]', el), o.verborgen ? 'Staat uit' : o.uitverkocht ? 'Uitverkocht' : 'Te boeken');
     });
+    // Heeft het arrangement eigen reserveerknoppen, dan gebruikt de site alleen die codes
+    if (!gondel) form.elements.guestplanService.closest('.veld').hidden = Boolean(nu.reserveren.diensten?.length);
     const src = gondel ? fotoVan('gondel-proost')?.src || '' : fotoSrc(foto.afbeelding, foto.info);
     if (!gondel) {
       $('[data-foto-beeld]', vak).style.backgroundImage = src ? `url("${src}")` : '';
@@ -333,7 +336,13 @@ export async function arrangementFormulier(vak, id, params) {
     const t = (sel) => e.target.closest(sel);
     const erbij = (bak, html) => { bak.insertAdjacentHTML('beforeend', html); $('input', bak.lastElementChild).focus(); bijwerken(); };
     if (t('[data-weg]')) { const r = t('.regel'); const bak = r.parentElement; r.remove(); bijwerken(); $('button', bak.parentElement.lastElementChild)?.focus({ preventScroll: true }); }
-    else if (t('[data-dienst-erbij]')) erbij($('[data-diensten]', t('.veld') || t('.stapel')), dienstRegel());
+    else if (t('[data-dienst-erbij]')) {
+      const bak = $('[data-diensten]', t('.veld') || t('.stapel'));
+      const code = !gondel && !bak.children.length && form.elements.guestplanService.value.trim();
+      if (code) bak.insertAdjacentHTML('beforeend', dienstRegel({ service: code })); // de losse code wordt de eerste knop
+      erbij(bak, dienstRegel());
+      $$('[data-d="label"]', bak).find((el) => !el.value).focus();
+    }
     else if (t('[data-feit-erbij]')) erbij($('[data-feiten]', form), feitRegel());
     else if (t('[data-gang-erbij]')) erbij($('[data-gangen]', t('[data-menu]')), gangRegel());
     else if (t('[data-menu-erbij]')) { menus.insertAdjacentHTML('beforeend', menuBlok({}, true)); $('input', menus.lastElementChild).focus(); bijwerken(); }
@@ -372,12 +381,9 @@ export async function arrangementFormulier(vak, id, params) {
     const blokken = $$('[data-menu]', form).filter((el) => { const k = el.dataset.menu; return v(`${k}-titel`).trim() || v(`${k}-prijs`).trim() || v(`${k}-noot`).trim() || $$('[data-g]', el).some((x) => x.value.trim()); });
     const { fouten, waarschuwingen } = controleerArr(data, { vandaag, gondel });
     const opScherm = Object.fromEntries(Object.entries(fouten).map(([k, t]) => [k.replace(/^menu-(\d+)-/, (_, i) => `${blokken[Number(i)].dataset.menu}-`), t]));
-    const eerste = toonFouten(form, opScherm);
+    toonFouten(form, opScherm);
     if (Object.keys(opScherm).length) {
-      for (const p of $$('[data-fout-voor]:not([hidden])', form)) for (let el = p.closest('details'); el; el = el.parentElement.closest('details')) el.open = true;
-      const zichtbaar = $$('[data-fout-voor]:not([hidden])', form)[0];
-      (eerste || zichtbaar).scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
+      naarRood(form);
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
@@ -386,7 +392,7 @@ export async function arrangementFormulier(vak, id, params) {
     const vorige = data.uitgelicht && opSite ? alle.filter((r) => r.id !== rij?.id && r.data.uitgelicht) : [];
     const vorigeLoopt = vorige.filter((r) => r.op_site && (!r.data.tot || r.data.tot >= vandaag));
     if (vorigeLoopt.length) waarschuwingen.push(`Op de homepage staat nu ‘${vorigeLoopt[0].data.titel}’ groot. Dit arrangement komt daarvoor in de plaats.`);
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
         let opgeslagen;

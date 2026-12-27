@@ -188,7 +188,7 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
         ${uitverkocht ? '' : `<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a>`}
       </div>
     </div>
-    ${e.afbeelding ? fotoLink(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' }) : ''}
+    ${e.afbeelding ? fotoLink(e.afbeelding, { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 58rem, 90vw' }) : ''}
   </div>
 </section>`,
       }),

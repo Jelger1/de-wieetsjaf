@@ -77,7 +77,7 @@ export function tijdenNaarOpslag(f, { vandaag = '' } = {}) {
 /** Sluittijd na middernacht mag (tot 06.00 uur); een sluittijd vóór de openingstijd op dezelfde dag niet. */
 const omgedraaid = ([van, tot]) => naarMinuten(tot) <= naarMinuten(van) && naarMinuten(tot) > 6 * 60;
 
-/** Controle van de opslagvorm. fouten: 'zaak-ma-tot', 'kaarten-lunch-tot', 'afwijkend-0-datum' … */
+/** Controle van de opslagvorm. fouten: 'zaak' (alle dagen dicht), 'zaak-ma-tot', 'kaarten-lunch-tot', 'afwijkend-0-datum' … */
 export function controleerTijden(d, { vandaag = '' } = {}) {
   const fouten = {};
   const waarschuwingen = [];
@@ -96,7 +96,7 @@ export function controleerTijden(d, { vandaag = '' } = {}) {
       }
     }
   }
-  if (WEEKVOLGORDE.every((dag) => !d.zaak?.[dag])) fouten['zaak-ma-tot'] = 'Alle dagen staan op gesloten. Even helemaal dicht? Voeg dan hierboven een periode toe.';
+  if (WEEKVOLGORDE.every((dag) => !d.zaak?.[dag])) fouten.zaak = 'Alle dagen staan op gesloten. Even helemaal dicht? Voeg dan hierboven een periode toe.';
   for (const [id, naam] of KAARTEN_MET_TIJD) {
     const t = d.kaarten?.[id];
     if (!t) continue;

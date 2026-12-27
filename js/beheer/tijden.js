@@ -1,7 +1,7 @@
 // Openingstijden in het beheer: feestdagen en andere afwijkende dagen, de vaste week (zaak en keuken) en de tijden die
 // op de menukaart bij Lunch, Diner … staan. Eén formulier, één rij in de database, met rechts het voorbeeld.
 import { item, itemOpslaan, naarDeSite, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, datumKort, wanneer, vandaagIso, bezig, toonFouten, venster, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, venster, zetTekst } from './ui.js';
 import { TIJDEN_ID, KAARTEN_MET_TIJD, LIMIET_TIJDEN, feestdagVoorstellen, tijdenNaarOpslag, controleerTijden, dagenLos, plusDagen } from '../lib/tijden-regels.js';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, komendeAfwijkingen, kopAfwijkend } from '../modules/tijden.js';
 import { isDatum } from '../lib/agenda-regels.js';
@@ -52,6 +52,7 @@ export async function tijdenScherm(vak) {
         </fieldset>
         <fieldset class="blok">
           <legend>Vaste week ${hulp('Middernacht schrijf je als 00:00. Zet een dag uit als jullie dan gesloten zijn.', 'Hoe vul ik de tijden in?')}</legend>
+          ${fout('zaak')}
           <div class="week">${WEEKVOLGORDE.map(weekRij).join('')}</div>
         </fieldset>
         <details class="blok">
@@ -180,8 +181,9 @@ export async function tijdenScherm(vak) {
       dagen.insertAdjacentHTML('beforeend', dagBlok({ ...f, zaak: null }, true));
       bijwerken();
       const nieuw = $$('[data-dag]', dagen).at(-1);
-      (f.datum ? $('[type="radio"]:checked', nieuw) : $('input', nieuw)).focus({ preventScroll: true });
-      nieuw.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const eerst = f.datum ? $('[type="radio"]:checked', nieuw) : $('input', nieuw);
+      eerst.focus({ preventScroll: true });
+      eerst.closest('.keuzes, .veld').scrollIntoView({ block: 'center', behavior: 'smooth' }); // het hele blok is hoger dan een kleine telefoon
       return;
     }
     const weg = e.target.closest('[data-dag-weg]');
@@ -210,15 +212,13 @@ export async function tijdenScherm(vak) {
     const { fouten, waarschuwingen } = controleerTijden(opVolgorde, { vandaag });
     ruw.afwijkend.forEach((a, i) => { if (isDatum(a.datum) && a.eind && a.eind < a.datum) fouten[`afwijkend-${i}-eind`] = 'Deze datum ligt vóór de eerste dag.'; });
     const opScherm = Object.fromEntries(Object.entries(fouten).map(([k, t]) => [k.replace(/^afwijkend-(\d+)-/, (_, i) => `${blokken[Number(i)].dataset.dag}-`), t]));
-    const eerste = toonFouten(form, opScherm);
+    toonFouten(form, opScherm);
     if (Object.keys(opScherm).length) {
-      for (const p of $$('[data-fout-voor]:not([hidden])', form)) for (let el = p.closest('details'); el; el = el.parentElement.closest('details')) el.open = true;
-      (eerste || $('[data-fout-voor]:not([hidden])', form)).scrollIntoView({ block: 'center', behavior: 'smooth' });
-      eerste?.focus({ preventScroll: true });
+      naarRood(form);
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
-    if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;
+    if (!(await evenChecken(waarschuwingen))) return;
     const data = tijdenNaarOpslag(ruw, { vandaag });
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
