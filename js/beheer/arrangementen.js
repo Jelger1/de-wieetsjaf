@@ -2,7 +2,7 @@
 // indeling (twee keuzes met prijs en reserveerknoppen, de Alpenplank); alle andere arrangementen hebben menu's met gangen.
 import { config, item as haalItem, itemsLijst, itemToevoegen, itemOpslaan, itemVerwijderen, agendaLijst, naarDeSite, onderweg, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
-import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restjes, periodeTekst } from '../lib/arrangement-regels.js';
+import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restantenArr, periodeTekst } from '../lib/arrangement-regels.js';
 import { leesPrijs, prijsVeld } from '../lib/menu-regels.js';
 import { maakId } from '../lib/agenda-regels.js';
 import { fotoSrc, fotoVan, kiesFoto } from './foto.js';
@@ -387,7 +387,7 @@ export async function arrangementFormulier(vak, id, params) {
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
-    for (const r of restjes((rij || bron)?.data, data)) waarschuwingen.push(`In de tekst staat nog ‘${r.oud}’, bij: ${r.waar.join(', ')}.`);
+    waarschuwingen.push(...restantenArr(data, { anderen: alle.filter((r) => r !== rij), bron, oud: rij?.data, opSite, wasOpSite }));
     if (gondel && wasOpSite && !opSite) waarschuwingen.unshift('De gondelpagina verdwijnt van de site. Wie dan nog op een advertentie of een link in de nieuwsbrief klikt, komt op het overzicht van de arrangementen.');
     const vorige = data.uitgelicht && opSite ? alle.filter((r) => r.id !== rij?.id && r.data.uitgelicht) : [];
     const vorigeLoopt = vorige.filter((r) => r.op_site && (!r.data.tot || r.data.tot >= vandaag));

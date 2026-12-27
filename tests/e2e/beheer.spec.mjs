@@ -188,6 +188,7 @@ test.describe('beheer', () => {
     for (const over of [1, 0]) {
       await page.getByRole('button', { name: 'Weg: deze reserveerknop' }).first().click();
       await expect(page.locator('[data-dienst]')).toHaveCount(over);
+      await expect(page.getByRole('button', { name: '+ Reserveerknop toevoegen' })).toBeFocused(); // met het toetsenbord blijf je op je plek
     }
     await expect(losseCode).toBeVisible();
     // Toch een knop erbij: de losse code wordt de eerste knop. Het rood gaat weg zodra je iets invult of de knop weghaalt.
@@ -234,7 +235,7 @@ test.describe('beheer', () => {
     await page.getByLabel('Laatste dag').fill(overDagen(131));
     await expect(page.locator('[data-datumregel]')).not.toContainText('aanvang');
     await page.getByRole('button', { name: 'Opslaan en op de site zetten' }).click();
-    await expect(page.getByRole('dialog')).toContainText('De Guestplan-code is nog die van het vorige evenement');
+    await expect(page.getByRole('dialog')).toContainText(/De Guestplan-codes hijklmn en opqrstu zijn van ‘Wine in Bloom’ \(\d+ \p{L}+ \d{4}\)\. Wie op de reserveerknop klikt, komt dus daar uit\./u);
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Nog aanpassen' })).toBeFocused(); // Enter zet zo niets verkeerds online
     await page.getByRole('dialog').getByRole('button', { name: 'Nog aanpassen' }).click();
     await page.getByRole('radio', { name: /Gewoon binnenlopen/ }).check();
@@ -250,6 +251,46 @@ test.describe('beheer', () => {
     expect(kopie.reserveren.verplicht).toBe(false);
     expect(JSON.stringify(kopie.reserveren)).not.toMatch(/abcdefg|hijklmn|opqrstu/);
     expect(JSON.stringify(db.items[0].data.reserveren)).toContain('abcdefg'); // het oude evenement blijft zoals het was
+    expect(fouten).toEqual([]);
+  });
+
+  // Een kopie bewaar je vaak eerst als concept, omdat de nieuwe code er nog niet is. De vraag komt dan pas als hij online gaat.
+  test('evenement: een kopie die eerst als concept is bewaard, wordt nagekeken als hij op de site komt', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const klok = Date.parse('2027-06-10T10:00:00+02:00');
+    await page.clock.setFixedTime(klok);
+    const db = await nepSupabase(page, { klok: () => klok });
+    db.items.find((r) => r.id === 'wine-in-bloom-2027').data = { titel: 'Kerst 2027', kort: 'Zes gangen, voor iedereen.', omschrijving: 'Schuif aan voor het kerstmenu 2027.', start: '2027-12-25T18:00', eind: '2027-12-26', link: '/arrangementen/kerstmenu-2027/', reserveren: { verplicht: true, via: 'guestplan', guestplanService: 'abcdefg' } };
+    await inloggen(page);
+    await page.goto('/beheer/#/agenda');
+    await page.locator('.item', { hasText: 'Kerst 2027' }).getByRole('link', { name: 'Kopiëren' }).click();
+    await page.getByLabel('Titel', { exact: true }).fill('Kerst 2028');
+    await page.getByLabel('Datum', { exact: true }).fill('2028-12-25');
+    await page.getByRole('checkbox', { name: /Op de site/ }).uncheck();
+    const venster = page.getByRole('dialog');
+    await page.getByRole('button', { name: 'Opslaan als concept' }).click();
+    // Als concept: wel wat er nog in de tekst staat, nog niets over de code
+    await expect(venster).toContainText('In de tekst staat nog ‘2027’. Dat hoort bij de oude datum.');
+    await expect(venster).toContainText('De link gaat nog naar een pagina van 2027: /arrangementen/kerstmenu-2027/');
+    await expect(venster).not.toContainText('Guestplan-code');
+    await venster.getByRole('button', { name: 'Toch opslaan' }).click();
+    await expect(page.getByText('Opgeslagen als concept. Alleen het team ziet ‘Kerst 2028’.')).toBeVisible();
+    // Later op de site zetten: dan alles, ook al weet het beheer niet meer dat het een kopie was
+    await page.locator('.item', { hasText: 'Kerst 2028' }).getByRole('link', { name: 'Bewerken' }).click();
+    await page.getByRole('checkbox', { name: /Op de site/ }).check();
+    const online = page.getByRole('button', { name: 'Opslaan en op de site zetten' });
+    await online.click();
+    await expect(venster).toContainText('In de tekst staat nog ‘2027’');
+    await expect(venster).toContainText('De Guestplan-code abcdefg is van ‘Kerst 2027’ (25 december 2027). Wie op de reserveerknop klikt, komt dus daar uit.');
+    await venster.getByRole('button', { name: 'Nog aanpassen' }).click();
+    // Alles bijgewerkt: dan is er niets meer te vragen
+    await page.getByLabel('Uitgebreide tekst').fill('Schuif aan voor het kerstmenu 2028 op maandag 25 december.');
+    await page.locator('#link').fill('');
+    await page.locator('#guestplanService').fill('nieuwe1');
+    await online.click();
+    await expect(page.getByText(/Opgeslagen\. ‘Kerst 2028’/)).toBeVisible();
+    expect(db.items.find((r) => r.data.titel === 'Kerst 2028')).toMatchObject({ op_site: true, data: { reserveren: { guestplanService: 'nieuwe1' } } });
     expect(fouten).toEqual([]);
   });
 
@@ -643,6 +684,10 @@ test.describe('beheer', () => {
     await expect(page.getByText('Vul de naam van het gerecht in.')).toBeVisible();
     await page.getByLabel('Naam', { exact: true }).fill('Erwtensoep');
     await page.getByRole('radio', { name: /Meer prijzen/ }).check();
+    await page.getByRole('button', { name: '+ Prijs toevoegen' }).click();
+    await page.getByRole('button', { name: 'Weg: deze prijs' }).last().click();
+    await expect(page.locator('[data-prijs]')).toHaveCount(2);
+    await expect(page.getByRole('button', { name: '+ Prijs toevoegen' })).toBeFocused();
     await page.locator('[data-p="prijs"]').nth(0).fill('9,50');
     await page.locator('[data-p="prijs"]').nth(1).fill('6');
     await page.getByRole('button', { name: 'Opslaan', exact: true }).click();

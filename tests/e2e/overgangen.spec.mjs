@@ -129,6 +129,25 @@ test('foto’s: hapert de telefoon net tijdens het bladeren, dan blijft de volge
   await expect(kijker.locator('[data-deel="teller"]')).toHaveText(/^3 van/);
 });
 
+test('foto’s: knop, zelf terugschuiven en meteen weer de knop slaat geen foto over', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/over-ons/');
+  await page.locator('[data-fotos] [data-foto]').first().click();
+  const kijker = page.getByRole('dialog', { name: 'Foto’s' }), teller = kijker.locator('[data-deel="teller"]');
+  await expect(teller).toHaveText(/^1 van/);
+  const volgende = kijker.getByRole('button', { name: 'Volgende foto' });
+  await volgende.click();
+  await expect(teller).toHaveText(/^2 van/);
+  // Met een vinger of een touchpad terug naar de eerste foto, en ruim binnen een seconde weer op de knop
+  await kijker.locator('[data-deel="strook"]').evaluate((s) => { s.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); s.scrollTo({ left: 0, behavior: 'instant' }); });
+  await expect(teller).toHaveText(/^1 van/);
+  await page.waitForTimeout(220);
+  await volgende.click();
+  await expect(teller).toHaveText(/^2 van/);
+  await page.waitForTimeout(400);
+  await expect(teller).toHaveText(/^2 van/);
+});
+
 test('de terugknop sluit een grote foto en houdt je op de pagina; daarna ga je gewoon een pagina terug', async ({ page }) => {
   await blokkeerExtern(page);
   const pad = () => new URL(page.url()).pathname;

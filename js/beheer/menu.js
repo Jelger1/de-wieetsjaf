@@ -188,7 +188,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
   if (bak) {
     bak.innerHTML = (g.prijzen?.length ? g.prijzen : [{ label: 'normaal', prijs: g.prijs }, { label: 'klein' }]).map(prijsRegel).join('');
     $('[data-prijs-erbij]', vak).addEventListener('click', () => { bak.insertAdjacentHTML('beforeend', prijsRegel()); $$('[data-prijs]', bak).at(-1).querySelector('input').focus(); bijwerken(); });
-    bak.addEventListener('click', (e) => { const w = e.target.closest('[data-weg]'); if (w) { w.closest('[data-prijs]').remove(); bijwerken(); } });
+    bak.addEventListener('click', (e) => { const w = e.target.closest('[data-weg]'); if (w) { w.closest('[data-prijs]').remove(); bijwerken(); $('[data-prijs-erbij]', vak).focus({ preventScroll: true }); } });
   }
 
   const lees = () => {

@@ -1,7 +1,7 @@
 // Agenda in het beheer: de lijst (op de site / concepten / voorbij) en het formulier met voorbeeld, fotokeuze en uitleg.
 import { config, item as haalItem, agendaLijst, agendaToevoegen, agendaOpslaan, agendaVerwijderen, naarDeSite, onderweg, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
-import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, kopieWaarschuwingen, isDatum, dagUitverkocht } from '../lib/agenda-regels.js';
+import { LIMIET, maakDatumTekst, maakId, nieuwItem, naarFormulier, naarOpslag, splitsNotitie, controleer, restanten, isDatum, dagUitverkocht } from '../lib/agenda-regels.js';
 import { terugkerendeData } from '../modules/tijden.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../lib/beermonday-regels.js';
 import { fotoSrc, fotoVan, kiesFoto } from './foto.js';
@@ -317,7 +317,13 @@ export async function agendaFormulier(vak, id, params) {
     bijwerken();
   });
   $('[data-feit-erbij]', vak).addEventListener('click', () => { feitenBak.insertAdjacentHTML('beforeend', feitRegel()); $$('[data-feit]', feitenBak).at(-1).querySelector('input').focus(); bijwerken(); });
-  form.addEventListener('click', (e) => { const w = e.target.closest('[data-weg]'); if (w) { w.closest('.regel').remove(); bijwerken(); } });
+  form.addEventListener('click', (e) => {
+    const r = e.target.closest('[data-weg]')?.closest('.regel');
+    if (!r) return;
+    r.remove();
+    bijwerken();
+    $(r.matches('[data-dienst]') ? '[data-dienst-erbij]' : '[data-feit-erbij]', vak).focus({ preventScroll: true }); // anders begint wie met het toetsenbord werkt weer bovenaan
+  });
 
   // ---------- formulier lezen
   const gekozen = () => form.querySelector('[name="verplicht"]:checked')?.value;
@@ -466,7 +472,6 @@ export async function agendaFormulier(vak, id, params) {
     const knop = $('[data-opslaan]', vak);
     const nu = lees();
     const { fouten, waarschuwingen } = controleer(nu, { vandaag: vandaagIso() });
-    if (bron) waarschuwingen.push(...kopieWaarschuwingen(bron.data, nu));
     if (!gekozen()) fouten.verplicht = 'Kies of gasten moeten reserveren of gewoon binnenlopen.';
     toonFouten(form, fouten);
     $('[data-waarschuwingen]', vak).innerHTML = '';
@@ -475,6 +480,7 @@ export async function agendaFormulier(vak, id, params) {
       melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${Object.keys(fouten).length} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
+    waarschuwingen.push(...restanten(nu, { anderen: alle.filter((r) => r !== rij), bron, oud: rij?.data, opSite, wasOpSite }));
     if (!(await evenChecken(waarschuwingen))) return;
     const { data, notitie } = splitsNotitie(naarOpslag(nu));
     await bezig(knop, 'Opslaan…', async () => {

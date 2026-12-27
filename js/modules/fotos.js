@@ -78,6 +78,8 @@ function toon(links, start) {
     if (plek) links[nu].focus({ preventScroll: true });
   }
 
+  // Veeg je zelf verder, dan telt meteen waar je uitkomt en niet meer de foto van de knop
+  for (const soort of ['pointerdown', 'wheel']) strook.addEventListener(soort, () => { uiterlijk = 0; }, { passive: true });
   strook.addEventListener('scroll', () => {
     const i = Math.round(strook.scrollLeft / strook.clientWidth);
     if (i !== nu) { nu = i; werkBij(); }
