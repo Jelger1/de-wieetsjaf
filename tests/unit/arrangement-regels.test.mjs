@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { GONDEL_ID, periodeTekst, kopDelen, arrNaarOpslag, controleerArr, restjes, arrNaarSite, samenvoegen, uitBestand, verschilArr } from '../../js/lib/arrangement-regels.js';
+import { GONDEL_ID, periodeTekst, kopDelen, arrNaarOpslag, controleerArr, restjes, restantenArr, arrNaarSite, samenvoegen, uitBestand, verschilArr } from '../../js/lib/arrangement-regels.js';
 
 const bestand = JSON.parse(fs.readFileSync(new URL('../../data/arrangementen.json', import.meta.url), 'utf8')).items;
 const uit = (id) => { const { id: _, ...d } = uitBestand(bestand.find((a) => a.id === id)); return d; };
@@ -89,6 +89,72 @@ test('oude prijs: het overzicht en de keuze zelf worden met elkaar vergeleken, w
   // Twee menu's met dezelfde prijs, waarvan er één duurder wordt: € 44,50 klopt nog, dus geen vals alarm
   const twee = { ...basis, prijs: 'Vanaf € 44,50 p.p.', menus: [basis.menus[0], { ...basis.menus[0], titel: 'Zalmmenu' }] };
   assert.deepEqual(restjes(twee, { ...twee, menus: [twee.menus[0], { ...twee.menus[1], prijs: 49.5 }] }), []);
+});
+
+test('kopie voor volgend jaar: dezelfde dag is geen vals alarm, het oude jaar, de oude code en de verkeerde weekdag wel', () => {
+  const menu = { ...basis, titel: 'Kerstmenu 2026', tot: '2026-12-26', feiten: [['Wanneer', 'vrijdag 25 en zaterdag 26 december']], menus: [{ titel: 'Kerstmenu 2026', prijs: 79.5, gangen: [['Voor', 'Soep', '']] }], reserveren: { guestplanService: '4MgTmJ4' } };
+  const f = { ...menu, titel: 'Kerstmenu 2027', tot: '2027-12-26' };
+  assert.deepEqual(restjes(menu, f), [{ oud: '2026', waar: ['Kerstmenu 2026'] }]);
+  const alles = restantenArr(f, { bron: { data: menu }, anderen: [{ data: menu }] });
+  const [tekst, code, dagen] = [alles[0], alles.at(-1), alles.slice(1, -1)];
+  assert.equal(tekst, 'In de tekst staat nog ‘2026’, bij: Kerstmenu 2026.');
+  assert.equal(code, 'De Guestplan-code 4MgTmJ4 is van ‘Kerstmenu 2026’ (tot en met 26 december 2026). Wie op de reserveerknop klikt, komt dus daar uit.');
+  assert.match(dagen.join(), /^In de tekst staat ‘vrijdag 25 december’, maar 25 december 2027 is een zaterdag.*‘zaterdag 26 december’, maar 26 december 2027 is een zondag\.$/);
+  assert.deepEqual(restantenArr(menu), []);
+  // Eerst als concept: over de code pas als hij online gaat, en dan herkend aan de titel (op het jaartal na)
+  assert.equal(restantenArr(f, { bron: { data: menu }, anderen: [{ data: menu }], opSite: false }).length, 3);
+  assert.equal(restantenArr(f, { oud: f, anderen: [{ data: menu }], opSite: false }).length, 0);
+  assert.equal(restantenArr(f, { oud: f, anderen: [{ data: menu }] }).length, 4);
+  // Staat hij al online, dan is er niets nieuws te vragen. Komt er een code van een ander arrangement bij, dan wel.
+  assert.deepEqual(restantenArr(f, { oud: f, anderen: [{ data: menu }], wasOpSite: true }), []);
+  assert.match(restantenArr({ ...f, reserveren: { diensten: [{ label: 'Avond', service: gondel.opties[0].diensten[0].service }] } }, { oud: f, anderen: [{ data: gondel }], wasOpSite: true })[0], /is van ‘Borrelen of dineren in een gondel’/);
+});
+
+test('arrangement verlengd of verplaatst: wat al is bijgewerkt, geeft geen vraag', () => {
+  const kerst = { ...basis, tot: '2026-12-26', feiten: [['Wanneer', 'Vrijdag 25 en zaterdag 26 december 2026']] };
+  const langer = { ...kerst, tot: '2026-12-27', feiten: [['Wanneer', 'Vrijdag 25, zaterdag 26 en zondag 27 december 2026']] };
+  assert.deepEqual(restantenArr(langer, { oud: kerst, wasOpSite: true }), []);
+  assert.deepEqual(restjes(kerst, { ...langer, feiten: kerst.feiten }), [{ oud: '26 december', waar: ['Wanneer'] }]);
+  // Een heel seizoen: het begin valt nog in het oude jaar
+  const seizoen = { ...basis, tot: '2027-01-21', feiten: [['Wanneer', 'Van 6 november 2026 tot en met 21 januari 2027']] };
+  const volgend = { ...seizoen, tot: '2028-01-20', feiten: [['Wanneer', 'Van 5 november 2027 tot en met 20 januari 2028']] };
+  assert.deepEqual(restjes(seizoen, volgend), []);
+  assert.deepEqual(restjes(seizoen, { ...volgend, kort: 'Het menu van 2027.' }), [{ oud: '2027', waar: ['Korte tekst'] }]);
+  // Het wildmenu gaat door tot eind januari: het begin blijft in 2026. Bij een kopie voor het volgende seizoen is dat begin oud
+  const wild = { ...basis, tot: '2026-12-30', feiten: [['Wanneer', 'Van 1 november tot en met 30 december 2026']] };
+  const door = { ...wild, tot: '2027-01-31', feiten: [['Wanneer', 'Van 1 november 2026 tot en met 31 januari 2027']] };
+  assert.deepEqual(restantenArr(door, { oud: wild, wasOpSite: true }), []);
+  assert.deepEqual(restantenArr({ ...door, tot: '2028-01-31' }, { bron: { data: wild } }), ['In de tekst staat nog ‘2026’, bij: Wanneer.']);
+  assert.deepEqual(restjes(wild, { ...wild, tot: '2027-12-30' }), [{ oud: '2026', waar: ['Wanneer'] }], 'precies een jaar later, tekst vergeten');
+});
+
+test('een lege plek of een prijs als tekst in een ander arrangement houdt het opslaan niet tegen', () => {
+  const nieuw = arrNaarOpslag({ titel: 'Paasmenu', kort: 'Drie gangen.', reserveren: { diensten: [{ label: 'Avond', service: 'zzzzzz1' }] } });
+  const kapot = { data: { titel: 'Paasmenu', kort: 'Oud', menus: [null, { titel: 'Menu', prijs: '45', gangen: [null] }], feiten: [null], opties: [null], reserveren: { diensten: [null, { label: 'x', service: 'zzzzzz1' }] } } };
+  assert.match(restantenArr(nieuw, { anderen: [kapot] }).join(' '), /De Guestplan-code zzzzzz1 is van ‘Paasmenu’/);
+});
+
+test('arrangement: het origineel krijgt geen vraag over zijn eigen kopie', () => {
+  const rij = (id, op, data) => ({ id, aangemaakt_op: op, data: { ...basis, ...data, reserveren: { guestplanService: '4MgTmJ4' } } });
+  const eerste = rij('menu-2026', '2026-12-16T10:00:00Z', { titel: 'Menu 2026', tot: '2026-12-26' });
+  const tweede = rij('menu-2027', '2026-12-27T15:00:00Z', { titel: 'Menu 2027', tot: '2027-12-26' });
+  assert.deepEqual(restantenArr(eerste.data, { oud: eerste.data, sinds: eerste.aangemaakt_op, anderen: [tweede] }), []);
+  assert.match(restantenArr(tweede.data, { oud: tweede.data, sinds: tweede.aangemaakt_op, anderen: [eerste] }).at(-1), /^De Guestplan-code 4MgTmJ4 is van ‘Menu 2026’ \(tot en met 26 december 2026\)/);
+});
+
+test('opslaan loopt niet vast op een oude rij waar iets aan ontbreekt', () => {
+  const kaal = { ...gondel, opties: [{ id: 'x', titel: 'X' }], feiten: undefined };
+  assert.ok(Array.isArray(restantenArr(gondel, { oud: kaal, anderen: [{ data: {} }, { data: kaal }], wasOpSite: true })));
+  assert.ok(Array.isArray(restantenArr(gondel, { bron: { data: kaal }, anderen: [{ data: kaal }] })));
+});
+
+test('de arrangementen die er nu staan, geven geen vals alarm', () => {
+  const nu = bestand.map((a) => ({ data: uit(a.id) }));
+  for (const r of nu) {
+    const samen = { oud: r.data, anderen: nu.filter((x) => x !== r) };
+    assert.deepEqual(restantenArr(r.data, samen), [], r.data.titel);
+    assert.deepEqual(restantenArr(r.data, { ...samen, wasOpSite: true }), [], r.data.titel);
+  }
 });
 
 test('gondels: pas als alle keuzes vol zijn, is het hele arrangement uitverkocht', () => {

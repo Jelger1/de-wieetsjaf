@@ -7,7 +7,7 @@
 //     reserveren: { via, guestplanService?, diensten?: [{ label, service }] } }
 // Alleen bij de gondels (GONDEL_ID) ook: opties, plank, wisselen, verhaal. Hoe de gondelpagina eruitziet (kop, video en
 // foto's) blijft in data/arrangementen.json; samenvoegen() legt de teksten uit het beheer daaroverheen.
-import { isDatum, GUESTPLAN_CODE } from './agenda-regels.js';
+import { isDatum, GUESTPLAN_CODE, verkeerdeDagen, lijktOp, wasErAl, dubbeleCodes, heeftOudJaar } from './agenda-regels.js';
 
 export const GONDEL_ID = 'alpine-gondel-dining';
 export const LIMIET_ARR = { titel: 60, ondertitel: 60, kort: 220, tekst: 1500, prijs: 70, menus: 6, gangen: 14, gang: 90, label: 40, waarde: 320, punt: 180, alinea: 400, notitie: 1000 };
@@ -15,10 +15,10 @@ export const LIMIET_ARR = { titel: 60, ondertitel: 60, kort: 220, tekst: 1500, p
 const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const schoon = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const lang = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-const lijst = (x) => (Array.isArray(x) ? x : []);
+const lijst = (x) => (Array.isArray(x) ? x.filter(Boolean) : []); // een lege plek in één rij mag het opslaan van de rest niet tegenhouden
 /** Eén regel = één punt (tekstvak in het beheer) */
 export const regels = (s) => (Array.isArray(s) ? s : String(s ?? '').split(/\r?\n/)).map(schoon).filter(Boolean);
-const bedrag = (n) => `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`;
+const bedrag = (x) => { const n = Number(x); return `€ ${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')}`; };
 
 /** 'Tot en met 21 januari 2027' */
 export function periodeTekst(tot) {
@@ -134,15 +134,15 @@ export function controleerArr(d, { vandaag = '', gondel = false } = {}) {
 
 // ----------------------------------------------------------------------------- oude prijzen en datums in de tekst
 const teksten = (d) => [
-  ['Korte tekst', d.kort], ['Uitgebreide tekst', d.tekst], ['Ondertitel', d.ondertitel], ['Prijs in het overzicht', d.prijs],
-  ...lijst(d.menus).flatMap((m) => [[m.titel, m.prijs != null ? bedrag(m.prijs) : ''], [m.titel, m.noot]]),
+  ['Titel', d.titel], ['Korte tekst', d.kort], ['Uitgebreide tekst', d.tekst], ['Ondertitel', d.ondertitel], ['Prijs in het overzicht', d.prijs],
+  ...lijst(d.menus).flatMap((m) => [[m.titel, m.titel], [m.titel, m.prijs != null ? bedrag(m.prijs) : ''], [m.titel, m.noot]]),
   ...lijst(d.feiten).map(([k, v]) => [k, v]),
-  ...lijst(d.opties).filter((o) => !o.verborgen).flatMap((o) => [[o.titel, o.kort], [o.titel, o.prijs], ...o.punten.map((p) => [o.titel, p])]),
+  ...lijst(d.opties).filter((o) => !o.verborgen).flatMap((o) => [[o.titel, o.kort], [o.titel, o.prijs], ...lijst(o.punten).map((p) => [o.titel, p])]),
   ['Alpenplank', Object.values(d.plank || {}).join(' ')], ['Al gereserveerd?', lijst(d.wisselen).join(' ')], ['Verhaal', lijst(d.verhaal).join(' ')],
 ].filter(([, t]) => t);
 const bedragenIn = (t) => [...String(t || '').matchAll(/€\s?(\d{1,4}(?:[.,]\d{2})?)(?![\d])/g)].map((m) => m[1].replace('.', ',').replace(/,00$/, ''));
-/** Is een prijs of de laatste dag veranderd, maar staat de oude nog ergens in de tekst? Geeft [{ oud, waar }] */
-export function restjes(oud, nieuw) {
+/** Is een prijs of de laatste dag veranderd, maar staat de oude nog ergens in de tekst? kopie: oud is een ander arrangement. Geeft [{ oud, waar }] */
+export function restjes(oud, nieuw, kopie = false) {
   if (!oud || !nieuw) return [];
   // Wat het echt kost, staat bij de menu's en de keuzes. 'Prijs in het overzicht' is een samenvatting: die telt alleen als
   // prijs wanneer er geen menu's of keuzes met een prijs zijn. Anders zou een oud bedrag dat daar is blijven staan zichzelf
@@ -159,13 +159,42 @@ export function restjes(oud, nieuw) {
     const waar = [...new Set(teksten(nieuw).filter(([, t]) => bedragenIn(t).includes(p)).map(([w]) => w))];
     if (waar.length) uit.push({ oud: `€ ${p}`, waar });
   }
+  // De oude laatste dag en het oude jaar. Volgend jaar op dezelfde dag (Kerst): dan klopt '26 december' nog, maar '2026' niet meer
   if (isDatum(oud.tot) && nieuw.tot !== oud.tot) {
-    const [, m, d] = oud.tot.split('-').map(Number);
-    const zoek = `${d} ${MAANDEN[m - 1]}`;
-    const waar = [...new Set(teksten(nieuw).filter(([, t]) => new RegExp(`(^|\\D)${zoek}`, 'i').test(t)).map(([w]) => w))];
-    if (waar.length) uit.push({ oud: zoek, waar });
+    const j = oud.tot.slice(0, 4);
+    const plek = (past) => [...new Set(teksten(nieuw).filter(([, t]) => past(t)).map(([w]) => w))];
+    const dagVan = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MAANDEN[m - 1]}`; };
+    const heeft = (t, dag) => new RegExp(`(^|\\D)${dag}`, 'i').test(t);
+    const zoek = dagVan(oud.tot);
+    // Staat de nieuwe laatste dag in hetzelfde vak, dan is dat vak bijgewerkt: '25, 26 en 27 december'
+    const dag = String(nieuw.tot || '').slice(5) === oud.tot.slice(5) ? [] : plek((t) => heeft(t, zoek) && !(isDatum(nieuw.tot) && heeft(t, dagVan(nieuw.tot))));
+    // Verleng je hetzelfde arrangement, dan klopt het begin nog: 'van 1 november 2026 tot en met 31 januari 2027'
+    const klopt = (iso) => iso < nieuw.tot && (kopie ? iso > oud.tot : iso !== oud.tot);
+    const jaar = String(nieuw.tot || '').startsWith(j) ? [] : plek((t) => heeftOudJaar(t, j, klopt)).filter((w) => !dag.includes(w)); // daar kijk je al
+    if (dag.length) uit.push({ oud: zoek, waar: dag });
+    if (jaar.length) uit.push({ oud: j, waar: jaar });
   }
   return uit;
+}
+
+/** Alle Guestplan-codes die bij een arrangement staan (bij de gondels ook die van de twee keuzes) */
+const alleCodes = (d) => [d.reserveren?.guestplanService, ...[d.reserveren, ...lijst(d.opties)].flatMap((x) => lijst(x?.diensten).map((y) => y.service))].filter(Boolean);
+const codesNu = (d) => (lijst(d.reserveren?.diensten).length ? alleCodes({ ...d, reserveren: { diensten: d.reserveren.diensten } }) : alleCodes(d));
+/** Staat er nog iets in van een vorige keer? Zie restanten() in agenda-regels.js: oude prijzen, de oude laatste dag, het oude jaar, de weekdag en de Guestplan-code */
+export function restantenArr(d, { anderen = [], bron = null, oud = null, sinds, opSite = true, wasOpSite = false } = {}) {
+  const vorige = [oud, bron?.data, ...(opSite && !wasOpSite ? anderen.filter((r) => wasErAl(r, sinds) && lijktOp(r.data, d, alleCodes)).map((r) => r.data) : [])].filter(Boolean);
+  const nog = new Map();
+  for (const r of vorige.flatMap((v) => restjes(v, d, v !== oud))) nog.set(r.oud, [...new Set([...(nog.get(r.oud) || []), ...r.waar])]);
+  const al = wasOpSite && oud ? codesNu(oud) : [];
+  const weekdagen = (a, gemeld) => verkeerdeDagen(teksten(a).map(([, t]) => t).join(' | '), a.tot, gemeld);
+  const gevraagd = oud && (wasOpSite || !opSite) ? weekdagen(oud) : [];
+  return [
+    ...[...nog].map(([o, waar]) => `In de tekst staat nog ‘${o}’, bij: ${waar.join(', ')}.`),
+    ...weekdagen(d, [...nog.keys()]).filter((w) => !gevraagd.includes(w)),
+    ...(opSite ? dubbeleCodes(codesNu(d).filter((c) => !al.includes(c)), {
+      rijen: [bron, ...anderen].filter(Boolean), codes: alleCodes, stond: oud ? alleCodes(oud) : [], sinds, wanneer: (a) => periodeTekst(a.tot).toLowerCase(),
+    }) : []),
+  ];
 }
 
 // ------------------------------------------------------------------------------------------------- naar de site

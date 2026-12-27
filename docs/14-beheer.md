@@ -69,7 +69,7 @@ Een feestdag staat vanaf 30 dagen vooraf op de homepage en bij Contact, en verdw
 ### Handig om te weten
 - Een rondje met een **?** geeft uitleg. Klik erop.
 - **Voorbije evenementen** verdwijnen vanzelf van de site. Je hoeft ze niet weg te halen.
-- **Hetzelfde evenement nog een keer?** Klik in de agenda op **Kopiëren**, kies een nieuwe datum en kijk of de tekst en de Guestplan-code nog kloppen. Staat de oude datum nog in de tekst, of is de code nog de oude? Dan zegt het beheer dat bij het opslaan.
+- **Hetzelfde evenement nog een keer?** Klik in de agenda op **Kopiëren**, kies een nieuwe datum en kijk of de tekst en de Guestplan-code nog kloppen. Staat de oude datum of het oude jaar nog in de tekst, klopt een weekdag niet, ben je de tweede dag vergeten, of is de code nog van een ander evenement? Dan vraagt het beheer dat bij het opslaan, en staat erbij in welk vak je moet kijken. Bewaar je de kopie eerst als concept, dan komt de vraag over de code zodra je hem op de site zet.
 - **Uitverkocht?** Open het evenement, zet *Uitverkocht* aan en sla op. De reserveerknop verdwijnt dan. Is maar één van de twee dagen vol, zoals bij een High Wine? Zet het dan bij *Meer opties* alleen bij die reserveerknop aan.
 - **Per ongeluk iets verwijderd of veranderd?** Op het **Overzicht** staan de laatste wijzigingen. Klik op *Vorige versie terugzetten*, of op *Terugzetten* als je iets had verwijderd.
 - **Werkt iemand anders tegelijk aan hetzelfde evenement?** Dan krijg je bij het opslaan een vraag. Er raakt niets ongemerkt kwijt.
@@ -114,6 +114,8 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 - Uit `data/arrangementen.json` blijft gelden hoe de gondelpagina eruitziet: `kop`, `held` (video), `afbeeldingen` en `archiveren`. Verandert de titel in het beheer, dan maakt de site zelf een kop van twee delen. De gondels (`alpine-gondel-dining`) kun je uitzetten, niet verwijderen (regel in de database).
 - Uit `data/agenda.json` blijven de video’s en de regel (elke eerste maandag) van Beermonday gelden.
 - Staat een arrangement uit of is het verwijderd, dan stuurt zijn webadres door naar `/arrangementen/` (302). Knoppen en links ernaartoe verdwijnen vanzelf.
+
+**Vragen bij het opslaan.** Wat er na kopiëren of verzetten nog van de vorige keer in staat, zoeken `restanten` (`js/lib/agenda-regels.js`) en `restantenArr` (`js/lib/arrangement-regels.js`). Het zijn vragen, nooit een blokkade: ‘Toch opslaan’ kan altijd. Alle vensters gaan open via `toonVenster` (`js/beheer/ui.js`): de knoppen reageren pas na een halve tel, anders beantwoordt een dubbele tik op Opslaan de vraag ongelezen. Terug in de browser is ook geen antwoord: een vraag die bij het opslaan hoort (‘Daar ook aanpassen?’) blijft staan, en ‘Kies een foto’ gaat pas dicht als je echt weggaat (`js/beheer/app.js`, hashchange). Over de Guestplan-code komt de vraag pas als iets op de site komt, en alleen als het oude evenement nog in het beheer staat.
 
 **Lokaal.** `npm run dev` bouwt met de bestanden in `data/` (geen internet nodig). Met de echte inhoud: `node scripts/inhoud-ophalen.mjs --als-het-kan && node scripts/build.mjs --inhoud`. Het beheer werkt lokaal op http://localhost:4321/beheer/ tegen de echte database: let op wat je opslaat.
 

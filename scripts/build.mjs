@@ -319,7 +319,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' ${inlineHashes} https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com${integraties.bezoekcijfers?.token ? ' https://static.cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net' : ''}`,
   "style-src 'self' 'unsafe-inline' https://assets.untappd.com",
-  "img-src 'self' data: https:",
+  "img-src 'self' data: blob: https:", // blob: is het voorbeeld van een foto die je in het beheer uitkiest (js/beheer/foto.js)
   "font-src 'self' data: https://assets.untappd.com",
   `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io${integraties.bezoekcijfers?.token ? ' https://cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net https://www.facebook.com' : ''}`,
   "frame-src https://widget.guestplan.com https://guestplan.io https://challenges.cloudflare.com https://js.stripe.com https://m.stripe.network https://hooks.stripe.com https://business.untappd.com https://service2.loyaltyinabox.com",

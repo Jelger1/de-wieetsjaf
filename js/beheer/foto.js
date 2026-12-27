@@ -86,7 +86,7 @@ export function kiesFoto(huidig, titel) {
     const neem = (b) => {
       zetFout('');
       if (!b) return;
-      if (!/^image\//.test(b.type) && !/\.(heic|heif)$/i.test(b.name)) return zetFout('Dit is geen foto. Kies een JPG- of PNG-bestand.');
+      if (!/^image\//.test(b.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(b.name)) return zetFout('Dit is geen foto. Kies een JPG- of PNG-bestand.');
       if (b.size > 30 * 1024 * 1024) return zetFout('Deze foto is te groot (meer dan 30 MB). Kies een kleinere.');
       bestand = b;
       const vb = $('[data-upload-voorbeeld]', d);

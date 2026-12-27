@@ -157,18 +157,128 @@ export function splitsNotitie(opslag) {
   return { data, notitie: opslag._notitie || null };
 }
 
-/** Kopie van een evenement: wat komt er nog van de vorige keer? De oude datum in een tekst, of de oude Guestplan-code. */
-export function kopieWaarschuwingen(oud, f) {
+// ------------------------------------------------------------------------- staat er nog iets van een vorige keer in?
+// Een kopie, een concept dat online gaat of een evenement dat van datum verandert: dan blijft er snel iets ouds staan.
+const DAG = DAGEN.join('|');
+const EN = '(?:,|&|en|of|t/m|tot en met)';
+// 'zaterdagavond 6 & zondagmiddag 7 maart 2027' geeft twee datums: de maand en het jaar achteraan gelden voor allebei
+const DATUMS = new RegExp(`(?:^|[^\\p{L}\\d])(?:(${DAG})(?:ochtend|middag|avond|nacht)?[^\\S\\n]+)?(\\d{1,2})(?=(?:\\s*${EN}\\s*(?:(?:${DAG})\\p{L}*\\s+)?(\\d{1,2}))*\\s+(${MAANDEN.join('|')})(?!\\p{L})(?:\\s+(\\d{4}))?)`, 'gu');
+// 'zaterdag en zondag 28 en 29 november': de zondag hoort dan niet bij de 28e
+const RIJTJE = new RegExp(`(?:${DAG})\\p{L}*-?\\s*${EN}\\s*$`, 'u');
+const isoVan = (d, maand, jaar) => `${jaar}-${String(MAANDEN.indexOf(maand.toLowerCase()) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
+function datumsIn(tekst) {
+  const t = String(tekst || '').toLowerCase();
+  return [...t.matchAll(DATUMS)]
+    .filter(([, , d, laatste]) => !(Number(laatste) < Number(d))) // '31 en 1 januari': dat is niet 31 januari
+    .map(({ 1: dag, 2: d, 4: maand, 5: jaar, index }) => ({ dag: dag && !RIJTJE.test(t.slice(Math.max(0, index - 40), index + 1)) ? dag : '', jaar, md: isoVan(d, maand, '').slice(1) }));
+}
+/** '03-06' → '6 maart' */
+const dagMaand = (md) => `${Number(md.slice(3))} ${MAANDEN[Number(md.slice(0, 2)) - 1]}`;
+const opsomming = (l) => l.join(', ').replace(/, ([^,]*)$/, ' en $1');
+const heeftJaar = (tekst, jaar) => new RegExp(`(^|\\D)${jaar}(?!\\d)`).test(tekst);
+const VOLUIT = new RegExp(`(\\d{1,2})\\s+(${MAANDEN.join('|')})\\s+(\\d{4})`, 'gi');
+/** Staat het oude jaar er nog in? klopt(iso): welke datums er terecht in staan. '31 december 2027' hoort bij een feest op 1 januari 2028 */
+export const heeftOudJaar = (tekst, jaar, klopt) => heeftJaar(String(tekst || '').replace(VOLUIT, (stuk, d, maand, j) => (klopt(isoVan(d, maand, j)) ? '' : stuk)), jaar);
+
+/** Hoort de weekdag bij de datum? 'vrijdag 25 december' is in 2027 een zaterdag. `bij`: de dag waar de tekst over gaat ·
+ *  gemeld: datums waar al iets over gezegd is ('6 maart'). Geeft de waarschuwingen. */
+export function verkeerdeDagen(tekst, bij, gemeld = []) {
+  if (!isDatum(bij)) return [];
+  const ver = (iso) => Math.abs(Date.parse(iso) - Date.parse(bij)) / 864e5;
+  const j = Number(bij.slice(0, 4));
+  const uit = datumsIn(tekst).filter((x) => x.dag && !gemeld.includes(dagMaand(x.md))).map((x) => {
+    // Geen jaar erbij: dan de datum die het dichtst bij ligt. Is dat maanden weg, dan kan het ook een jaar eerder of later zijn
+    const kan = (x.jaar ? [x.jaar] : [j - 1, j, j + 1]).map((jaar) => `${jaar}-${x.md}`).filter(isDatum).sort((a, b) => ver(a) - ver(b)).filter((iso, i) => !i || ver(iso) < 300);
+    const echt = kan.map((iso) => DAGEN[delen(iso).wd]);
+    return kan.length && !echt.includes(x.dag) ? `In de tekst staat ‘${x.dag} ${dagMaand(x.md)}’, maar ${dagMaand(x.md)} ${kan[0].slice(0, 4)} is een ${echt[0]}.` : '';
+  });
+  return [...new Set(uit)].filter(Boolean);
+}
+
+const gelijk = (a, b) => { const plat = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase(); return Boolean(plat(a)) && plat(a) === plat(b); };
+const zonderJaar = (titel) => String(titel ?? '').replace(/(^|\D)20\d{2}(?!\d)/g, '$1');
+/** Waarschijnlijk een kopie: dezelfde titel (op het jaartal na), dezelfde tekst of dezelfde Guestplan-code */
+export const lijktOp = (a, b, codes) => gelijk(zonderJaar(a.titel), zonderJaar(b.titel)) || ['kort', 'omschrijving', 'tekst'].some((v) => gelijk(a[v], b[v])) || codes(a).some((c) => codes(b).includes(c));
+/** Was deze rij uit het beheer er al toen dit onderdeel werd gemaakt (sinds)? */
+export const wasErAl = (rij, sinds) => !sinds || !rij.aangemaakt_op || rij.aangemaakt_op < sinds;
+
+/**
+ * Horen de Guestplan-codes waar een gast op uitkomt (nu) al bij iets anders? Geeft de waarschuwingen.
+ * rijen: de andere onderdelen in het beheer (de oudste gaat voor: daar hoort de code thuis) · codes en wanneer: functies op de data ·
+ * stond: de codes die hier al stonden. Die tellen alleen bij iets wat er eerder was: anders krijgt het origineel een vraag over zijn kopie.
+ */
+export function dubbeleCodes(nu, { rijen, codes, wanneer, stond = [], sinds }) {
+  const over = new Set(nu);
+  const oudsteEerst = [...rijen].sort((a, b) => String(a.aangemaakt_op || '').localeCompare(String(b.aangemaakt_op || '')));
+  return oudsteEerst.flatMap((r) => {
+    const dubbel = [...over].filter((c) => codes(r.data).includes(c) && (!stond.includes(c) || wasErAl(r, sinds)));
+    if (!dubbel.length) return [];
+    dubbel.forEach((c) => over.delete(c));
+    const datum = wanneer(r.data);
+    return `${dubbel.length > 1 ? `De Guestplan-codes ${opsomming(dubbel)} zijn` : `De Guestplan-code ${dubbel[0]} is`} van ‘${r.data.titel}’${datum ? ` (${datum})` : ''}. Wie op de reserveerknop klikt, komt dus daar uit.`;
+  });
+}
+
+// Alle codes die bij een evenement staan, en alleen die waar een bezoeker nu op uitkomt (eigen knoppen gaan voor de losse code)
+const lijst = (x) => (Array.isArray(x) ? x.filter(Boolean) : []); // een lege plek in één rij mag het opslaan van de rest niet tegenhouden
+const alleCodes = (e) => [e.reserveren?.guestplanService, ...lijst(e.reserveren?.diensten).map((d) => d.service)].filter(Boolean);
+const codesNu = ({ reserveren: r } = {}) => (r?.verplicht === false ? [] : lijst(r?.diensten).length ? lijst(r.diensten).map((d) => d.service) : [r?.guestplanService]).filter(Boolean);
+// Alles wat een bezoeker leest, met de naam die het vak in het formulier heeft
+const vakken = (f) => [
+  ['Titel', f.titel], ['Korte tekst', f.kort], ['Uitgebreide tekst', f.omschrijving], ['Eigen tekst voor de datum', f.datumTekst], ['Prijs', f.prijs], ['Foto', f.afbeeldingInfo?.alt],
+  ...lijst(f.reserveren?.diensten).map((d) => ['Meerdere reserveerknoppen', d.label]), ...lijst(f.feiten).map(([k, v]) => ['Eigen ‘in het kort’-lijstje', `${k}: ${v}`]), ['Ondertitel', f.ondertitel],
+].filter(([, t]) => t);
+/** Alle dagen van de eerste tot en met de laatste */
+function dagenVan({ datum, einddatum }) {
+  if (!isDatum(datum)) return [];
+  const uit = [datum];
+  while (isDatum(einddatum) && uit.at(-1) < einddatum && uit.length < 400) uit.push(new Date(Date.parse(uit.at(-1)) + 864e5).toISOString().slice(0, 10));
+  return uit;
+}
+
+/**
+ * Wat staat er nog in van een vorige keer: de oude datum, het oude jaar, de weekdag of de Guestplan-code van een ander evenement?
+ * f: het formulier · anderen: de andere evenementen in het beheer (rijen) · bron: het evenement dat je kopieert (rij) ·
+ * oud: dit evenement zoals het nu is opgeslagen · sinds: wanneer het is gemaakt
+ */
+export function restanten(f, { anderen = [], bron = null, oud = null, sinds, opSite = true, wasOpSite = false } = {}) {
   const uit = [];
-  const dag = (iso) => { const p = delen(iso); return `${p.d} ${MAANDEN[p.m - 1]}`; };
-  const nieuw = [f.datum, f.einddatum].filter(isDatum).map(dag);
-  const tekst = [f.titel, f.ondertitel, f.kort, f.omschrijving, f.datumTekst, ...(f.feiten || []).flat(), ...(f.reserveren?.diensten || []).map((d) => d.label)].join(' ').toLowerCase();
-  const dagen = [oud?.start, oud?.eind].map((x) => String(x || '').slice(0, 10)).filter(isDatum).map(dag)
-    .filter((d, i, alle) => alle.indexOf(d) === i && !nieuw.includes(d) && new RegExp(`(^|\\D)${d}(?!\\p{L})`, 'u').test(tekst));
-  if (dagen.length) uit.push(`In de tekst staat nog ${dagen.join(' en ')}, de datum van het vorige evenement.`);
-  const codes = (r) => (r?.verplicht === false ? [] : r?.diensten?.length ? r.diensten.map((d) => d.service) : [r?.guestplanService]).filter(Boolean);
-  const oude = codes(oud?.reserveren);
-  if (codes(f.reserveren).some((c) => oude.includes(c))) uit.push('De Guestplan-code is nog die van het vorige evenement. Wie op de reserveerknop klikt, komt dus daar uit.');
+  // Een kopie die eerst als concept is bewaard, weet niet meer waar hij vandaan komt: kijk dan naar eerdere evenementen die erop lijken
+  const eerder = opSite && !wasOpSite ? anderen.map((r) => r.data).filter((e) => String(e.start || '') < f.datum && lijktOp(e, f, alleCodes)) : [];
+  const toen = [bron?.data, oud, ...eerder].filter(Boolean).map((e) => dagenVan(naarFormulier(e)));
+  const nu = dagenVan(f);
+  const jaren = [...new Set(toen.flat().map((x) => x.slice(0, 4)))].filter((j) => !nu.some((x) => x.startsWith(j)));
+
+  const tekst = vakken(f).map(([naam, t]) => [naam, t, datumsIn(t).map((x) => x.md)]);
+  const nog = new Map(); // wat er nog staat → in welke vakken
+  const kijk = (wat, past) => { const waar = tekst.filter(([, t, dagen]) => past(t, dagen)).map(([naam]) => naam); if (waar.length) nog.set(wat, waar); };
+  for (const md of new Set(toen.flat().map((x) => x.slice(5)))) if (!nu.some((x) => x.endsWith(md))) kijk(dagMaand(md), (t, dagen) => dagen.includes(md));
+  // Drie dagen of langer en een dag opgeschoven: 'vanaf 26 november' klopt niet meer als het nu op de 25e begint
+  const [eerste, laatst] = [nu[0], nu.at(-1)].map((x) => x?.slice(5));
+  if (!nog.size) for (const d of toen.filter((x) => x.length)) for (const [was, wordt] of [[d[0].slice(5), eerste], [d.at(-1).slice(5), laatst]]) {
+    if (was !== eerste && was !== laatst) kijk(dagMaand(was), (t, dagen) => dagen.includes(was) && !dagen.includes(wordt));
+  }
+  const laatste = toen.flat().sort().at(-1);
+  for (const j of jaren) kijk(j, (t) => heeftOudJaar(t, j, (iso) => iso > laatste && iso < f.datum));
+  if (nog.size) uit.push(`In de tekst staat nog ${opsomming([...nog.keys()].map((x) => `‘${x}’`))}, bij: ${opsomming([...new Set([...nog.values()].flat())])}. Klopt dat nog?`);
+  // Een weekdag waar bij de vorige keer opslaan al naar is gevraagd, telt pas weer als het evenement op de site komt
+  const weekdagen = (e, gemeld) => verkeerdeDagen(vakken(e).map(([, t]) => t).join(' | '), e.datum, gemeld);
+  const gevraagd = oud && (wasOpSite || !opSite) ? weekdagen(naarFormulier(oud)) : [];
+  uit.push(...weekdagen(f, [...nog.keys()]).filter((w) => !gevraagd.includes(w)));
+
+  const link = jaren.find((j) => heeftJaar(f.link || '', j));
+  if (link) uit.push(`De extra knop gaat nog naar een pagina van ${link}: ${f.link}`);
+  // De laatste dag vergeten: bij een kopie staat die uit, en bij het verzetten blijft de oude staan
+  const eerst = bron || oud ? toen[0] : [];
+  const vergeten = eerst.length > 1 && nu.length && eerst[0] !== nu[0] && (bron ? nu.length === 1 : eerst.at(-1) === nu.at(-1));
+  if (vergeten) uit.push(`Het aantal dagen is anders: eerst ${eerst.length}, nu ${nu.length}. Klopt dat?`);
+  if (opSite) {
+    const al = wasOpSite && oud ? codesNu(oud) : []; // die stonden er al: daar is het de eerste keer al over gegaan
+    uit.push(...dubbeleCodes(codesNu(f).filter((c) => !al.includes(c)), {
+      rijen: [bron, ...anderen].filter(Boolean), codes: alleCodes, stond: oud ? alleCodes(oud) : [], sinds,
+      wanneer: (e) => (isDatum(String(e.start || '').slice(0, 10)) ? datumVoluit(e.start).replace(/^\S+ /, '') : ''),
+    }));
+  }
   return uit;
 }
 
