@@ -300,23 +300,43 @@ export async function gerechtFormulier(vak, groepId, sub) {
   });
 }
 
-/** Zuurvlees, saté, spareribs en de burger staan bij Lunch én Diner: nieuwe prijs ook daar? */
+/**
+ * Zuurvlees, saté, spareribs en de burger staan bij Lunch én Diner. Gaat zo'n gerecht even van de kaart (of er weer op),
+ * of verandert de prijs? Dan vragen of dat daar ook moet; alleen als het daar nog op de oude stand staat.
+ */
 async function ookElders(alle, groepId, oud, nieuw) {
-  if (zelfdePrijs(oud, nieuw)) return;
-  const elders = alle.filter((r) => r.id !== groepId && !menuPlek(r.id)?.groep.plankje)
-    .flatMap((r) => r.data.items.filter((x) => zelfdeGerecht(x.naam, oud.naam) && zelfdePrijs(x, oud)).map((x) => ({ r, x })));
-  if (!elders.length) return;
-  const waar = elders.map(({ r }) => esc(soortInfo('menukaart', r.id, r.data).naam)).join(' en ');
-  if (!(await bevestig({ titel: 'Daar ook aanpassen?', tekst: `‘${esc(oud.naam)}’ staat ook bij <strong>${waar}</strong>, nog met de oude prijs (${esc(prijsTekst(oud)) || 'geen prijs'}). Daar ook ${esc(prijsTekst(nieuw)) || 'geen prijs'} van maken?`, ja: 'Ja, daar ook', nee: 'Nee, alleen hier' }))) return;
-  for (const { r, x } of elders) {
-    const res = await wijzigGroep(r, (d) => {
-      const i = d.items.findIndex((y) => vast(y) === vast(x));
-      if (i < 0) return null;
-      const { prijs, prijzen, ...rest } = d.items[i];
-      return { ...d, items: d.items.map((y, n) => (n === i ? { ...rest, ...(nieuw.prijzen ? { prijzen: nieuw.prijzen } : { prijs: nieuw.prijs ?? null }) } : y)) };
-    });
-    if (res.rij) naarDeSite(`menukaart/${r.id}`, res.rij.bijgewerkt_op, soortInfo('menukaart', r.id, r.data).naam);
-    else melding(`Bij ${soortInfo('menukaart', r.id, r.data).naam} is de prijs niet aangepast: iemand anders was daar net bezig.`, { soort: 'fout' });
+  const naam = `‘${esc(oud.naam)}’`;
+  const weg = Boolean(nieuw.verborgen);
+  const vragen = [
+    Boolean(oud.verborgen) !== weg && {
+      geldt: (x) => Boolean(x.verborgen) !== weg,
+      titel: weg ? 'Daar ook van de kaart?' : 'Daar ook weer op de kaart?',
+      tekst: (waar) => (weg ? `${naam} staat ook bij <strong>${waar}</strong>. Daar ook tijdelijk van de kaart halen?` : `${naam} is ook bij <strong>${waar}</strong> tijdelijk van de kaart. Daar ook weer aanzetten?`),
+      maak: ({ verborgen, ...rest }) => (weg ? { ...rest, verborgen: true } : rest),
+    },
+    !zelfdePrijs(oud, nieuw) && {
+      geldt: (x) => zelfdePrijs(x, oud),
+      titel: 'Daar ook aanpassen?',
+      tekst: (waar) => `${naam} staat ook bij <strong>${waar}</strong>, nog met de oude prijs (${esc(prijsTekst(oud)) || 'geen prijs'}). Daar ook ${esc(prijsTekst(nieuw)) || 'geen prijs'} van maken?`,
+      maak: ({ prijs, prijzen, ...rest }) => ({ ...rest, ...(nieuw.prijzen ? { prijzen: nieuw.prijzen } : { prijs: nieuw.prijs ?? null }) }),
+    },
+  ].filter(Boolean);
+  for (const v of vragen) {
+    const elders = alle.filter((r) => r.id !== groepId && !menuPlek(r.id)?.groep.plankje)
+      .flatMap((r) => r.data.items.filter((x) => zelfdeGerecht(x.naam, oud.naam) && v.geldt(x)).map((x) => ({ r, x })));
+    if (!elders.length) continue;
+    const waar = elders.map(({ r }) => esc(soortInfo('menukaart', r.id, r.data).naam)).join(' en ');
+    if (!(await bevestig({ titel: v.titel, tekst: v.tekst(waar), ja: 'Ja, daar ook', nee: 'Nee, alleen hier' }))) continue;
+    for (const { r, x } of elders) {
+      const groepnaam = soortInfo('menukaart', r.id, r.data).naam;
+      const res = await wijzigGroep(r, (d) => {
+        const i = d.items.findIndex((y) => vast(y) === vast(x));
+        return i < 0 ? null : { ...d, items: d.items.map((y, n) => (n === i ? v.maak(y) : y)) };
+      });
+      if (!res.rij) { melding(`Bij ${groepnaam} is niets aangepast: iemand anders was daar net bezig.`, { soort: 'fout' }); continue; }
+      naarDeSite(`menukaart/${r.id}`, res.rij.bijgewerkt_op, groepnaam);
+      Object.assign(r, res.rij); // een tweede vraag gaat verder met de nieuwste stand
+    }
   }
 }
 

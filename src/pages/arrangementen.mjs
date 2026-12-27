@@ -93,7 +93,7 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: `Speciale menu’s en uitjes, v
     <h2 id="vast-titel" class="kop-3">Op vaste data</h2>
     <ul class="arr-vast__lijst">
       ${ctx.beermonday ? '<li><a href="/agenda/beermonday/">Beermonday</a><span>Elke eerste maandag van de maand komt er een brouwerij langs. Vrije inloop.</span></li>' : ''}
-      <li><a href="/high-wine/">High Wine</a><span>Een reeks wijnen met bijpassende gerechtjes. Reserveren is verplicht.</span></li>
+      <li><a href="/high-wine/">High Wine</a><span>5 wijnen met bijpassende gerechtjes. Reserveren is verplicht.</span></li>
     </ul>
   </div>
 </section>`;

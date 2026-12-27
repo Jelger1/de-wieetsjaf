@@ -272,6 +272,45 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('menukaart: staat een gerecht bij Lunch én Diner, dan vraagt het beheer of het daar ook van de kaart moet', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    const stand = () => db.items.filter((r) => r.soort === 'menukaart').flatMap((r) => r.data.items.filter((i) => i.naam === 'Limburgs zuurvlees').map((i) => `${i.verborgen ? 'uit' : 'aan'} ${i.prijs}`));
+    const prijs = stand()[0].split(' ')[1];
+    expect(stand()).toEqual([`aan ${prijs}`, `aan ${prijs}`]);
+    const open = () => page.getByRole('link', { name: /^Limburgs zuurvlees/ }).first().click();
+    const opslaan = () => page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    const opDeKaart = page.locator('.opslaanbalk').getByRole('checkbox');
+    await inloggen(page);
+    await page.goto('/beheer/#/menukaart');
+    // Op is op: bij de andere kaart ook
+    await open();
+    await opDeKaart.uncheck();
+    await opslaan();
+    await expect(page.getByRole('heading', { name: 'Daar ook van de kaart?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ja, daar ook' }).click();
+    await expect(page.getByText('staat niet op de site tot je het weer aanzet')).toBeVisible();
+    expect(stand()).toEqual([`uit ${prijs}`, `uit ${prijs}`]);
+    // Weer aan en meteen een nieuwe prijs: twee losse vragen, elk met een eigen antwoord
+    await open();
+    await opDeKaart.check();
+    await page.locator('#prijs').fill('24,25');
+    await opslaan();
+    await expect(page.getByRole('heading', { name: 'Daar ook weer op de kaart?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ja, daar ook' }).click();
+    await expect(page.getByRole('heading', { name: 'Daar ook aanpassen?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Nee, alleen hier' }).click();
+    await expect.poll(stand).toEqual(['aan 24.25', `aan ${prijs}`]);
+    // Alleen hier uit: de andere kaart blijft zoals hij is
+    await open();
+    await opDeKaart.uncheck();
+    await opslaan();
+    await page.getByRole('button', { name: 'Nee, alleen hier' }).click();
+    await expect.poll(stand).toEqual(['uit 24.25', `aan ${prijs}`]);
+    expect(fouten).toEqual([]);
+  });
+
   test('menukaart: nieuw gerecht, tijdelijk van de kaart, verwijderen en ongedaan maken', async ({ page }) => {
     await blokkeerExtern(page);
     const fouten = volgFouten(page);

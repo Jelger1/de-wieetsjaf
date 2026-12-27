@@ -165,7 +165,7 @@ export function agendaRij(ctx, e, { kop = 'h3', knop = true } = {}) {
   return html`<li class="agenda__item${e.soort === 'terugkerend' ? ' agenda__item--vast' : ''}" data-start="${esc(e.start.slice(0, 10))}" data-eind="${eindIso}"${bm}>
     <p class="datumblok" aria-hidden="true"><span class="datumblok__dag${eindDelen ? ' datumblok__dag--bereik' : ''}" data-bm="dag">${dagTekst}</span><span class="datumblok__maand" data-bm="maand">${maandTekst}</span><span class="datumblok__wd" data-bm="weekdag">${weekdagTekst}</span></p>
     <div class="agenda__tekst">
-      <${kop}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
+      <${kop}${kop === 'h3' ? '' : ' class="kop kop-3"'}><a class="titellink" href="${evenementLink(e)}">${esc(e.titel)}<span data-bm="brouwerij">${e.brouwerij ? `: ${esc(e.brouwerij)}` : ''}</span></a></${kop}>
       ${agendaMeta(e)}
       ${e.kort ? `<details class="agenda__meer"><summary>Meer info<span class="sr-only"> over ${esc(e.titel)}</span></summary><p>${esc(zonderPrijs(e))}</p>${isUitverkocht(e) ? '' : `<p><a class="tekstlink" href="${evenementLink(e)}">Alles over ${esc(e.titel)}</a></p>`}</details>` : ''}
     </div>

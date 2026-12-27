@@ -242,8 +242,8 @@
 .datumblok__dag--bereik { font-size: 2.1rem; white-space: nowrap; }
 .datumblok__maand { display: block; font-size: 1.25rem; letter-spacing: 0.04em; }
 .datumblok__wd { display: block; font-family: var(--f-tekst); font-size: var(--fs-xs); font-weight: 600; margin-top: 0.35rem; }
-.agenda__tekst h3 { font-size: var(--fs-h3); }
-.agenda__tekst h3 a { text-decoration: none; }
+.agenda__tekst :is(h3, h4) { font-size: var(--fs-h3); }
+.agenda__tekst :is(h3, h4) a { text-decoration: none; }
 .agenda__tekst p { margin-top: var(--s-2); }
 /* De beschrijving klapt uit onder ‘Meer info’: zo blijft de lijst rustig (titel, datum, prijs en knop blijven staan) */
 .agenda__meer { margin-top: var(--s-1); }

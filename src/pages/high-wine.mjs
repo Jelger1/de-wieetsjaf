@@ -4,6 +4,7 @@ import { agendaRij, evenementJsonLd, isUitverkocht, uitverkochtLabel } from '../
 import { fotoLink } from '../templates/fotos.mjs';
 
 // High Wine: terugkerend arrangement op vaste data. De edities zelf staan in data/agenda.json met "reeks": "high-wine".
+// Vijf wijnen met vijf gerechtjes, onder leiding van de sommeliers: flyer 'High Wines 2027' (12-12-2026).
 // Bekend uit de oude site: Autumn High Wine (28-29 nov. 2026: 5 wijnen, elk met een bijpassend gerechtje, vol = vol),
 // After Summer High Wine, High Wine Sommeliers Edition (o.a. met een champagnemasterclass).
 // Prijs en vaste opzet per editie zijn niet bekend: die staan pas op de site als ze in agenda.json staan.
@@ -21,7 +22,7 @@ export default function highWine(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'High Wine',
-    lead: 'Een middag of avond aan tafel met een reeks wijnen, en bij elke wijn een gerechtje uit onze keuken. Op vaste data, met reserveren vooraf.',
+    lead: 'Een middag of avond aan tafel met 5\u00a0wijnen, en bij elke wijn een gerechtje uit onze keuken. Op vaste data, met reserveren vooraf.',
     kruimel,
     beeld: 'gerecht-salade',
   })}
@@ -38,7 +39,7 @@ ${paginakop(ctx, {
       </div>
       ${volgende.feiten ? `<dl class="feiten">${volgende.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     </article>
-    ${edities.length > 1 ? html`<h3 class="kop-3" style="margin-top:var(--s-8)">Daarna</h3><ol class="agenda agenda--donker" data-agenda>${edities.slice(1).map((e) => agendaRij(ctx, e))}</ol>` : ''}` : html`
+    ${edities.length > 1 ? html`<h3 class="kop-3" style="margin-top:var(--s-8)">Daarna</h3><ol class="agenda agenda--donker" data-agenda>${edities.slice(1).map((e) => agendaRij(ctx, e, { kop: 'h4' }))}</ol>` : ''}` : html`
     <div class="highwine-data__leeg stapel">
       <p class="lead">De volgende High Wine staat nog niet in de agenda. Zodra de datum bekend is, staat hij hier en in de <a href="/agenda/">agenda</a>.</p>
       <p>Wil je het als eerste weten? Volg ons op <a href="${esc(s.social.instagram)}" rel="noopener">Instagram</a> of <a href="${esc(s.social.facebook)}" rel="noopener">Facebook</a>, of vraag ernaar via <a href="tel:${s.telefoon.e164}">${esc(s.telefoon.weergave)}</a>.</p>
@@ -50,7 +51,7 @@ ${paginakop(ctx, {
   <div class="container highwine__raster">
     <div class="proza stapel">
       <h2 id="hw-titel">Zo gaat een High Wine</h2>
-      <p class="lead">Je schuift aan met je eigen gezelschap, en wij schenken de wijnen één voor één. Bij de laatste editie, de Autumn High Wine van november 2026, waren dat er vijf.</p>
+      <p class="lead">Je schuift aan met je eigen gezelschap. Onder leiding van onze sommeliers proef je de wijnen één voor één, met steeds het gerechtje dat erbij hoort.</p>
       <p>Elke editie heeft een eigen thema en een eigen selectie wijnen. Eerdere edities waren onder meer de ${EERDERE.map((x) => `<em>${esc(x)}</em>`).join(', ').replace(/, ([^,]*)$/, ' en $1')}.</p>
     </div>
     <div class="highwine__beelden">
@@ -68,7 +69,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/high-wine/',
     titel: 'High Wine in Kerkrade: wijn met gerechtjes',
-    omschrijving: 'High Wine bij Dé Wieëtsjaf in Kerkrade: een reeks wijnen, elk met een bijpassend gerechtje uit onze keuken. Op vaste data, reserveren is verplicht.',
+    omschrijving: 'High Wine bij Dé Wieëtsjaf in Kerkrade: 5 wijnen, elk met een bijpassend gerechtje uit onze keuken. Op vaste data, reserveren is verplicht.',
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel), ...edities.filter((e) => e.bevestigd).map((e) => evenementJsonLd(ctx, e))],
     bodyKlasse: 'pagina-highwine',
