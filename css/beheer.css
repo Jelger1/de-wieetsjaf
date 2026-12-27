@@ -52,6 +52,7 @@ textarea.invoer { min-height: 6rem; resize: vertical; field-sizing: content; }
 .keuze strong { display: block; }
 .keuze:has(input:checked) { border-color: var(--c-bosgroen); box-shadow: inset 0 0 0 1px var(--c-bosgroen); }
 .keuzes { display: grid; gap: var(--s-2); }
+.keuzes:has([aria-invalid="true"]) .keuze { border-color: var(--c-fout); }
 .schakel { display: inline-flex; gap: var(--s-3); align-items: center; cursor: pointer; font-weight: 600; }
 .schakel input { appearance: none; width: 2.75rem; height: 1.6rem; border-radius: 1rem; background: var(--c-lijn); position: relative; cursor: pointer; transition: background var(--duur) ease; flex: none; }
 .schakel input::after { content: ""; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #fff; transition: transform var(--duur) var(--ease-uit); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
@@ -279,6 +280,11 @@ button.status:hover { background: rgb(245 230 197 / 0.22); }
 details.blok { display: block; }
 details.blok[open] > summary { margin-bottom: var(--s-4); }
 details.blok > :not(summary) + :not(summary) { margin-top: var(--s-4); }
+/* Een fieldset is in Safari geen betrouwbaar raster: de kop kwam daar op de rand te staan. Dus gewone marges. */
+fieldset.blok { display: block; }
+fieldset.blok > legend { margin-bottom: var(--s-4); }
+fieldset.blok > :not(legend) + :not(legend) { margin-top: var(--s-4); }
+fieldset.blok > .schakel { display: flex; }
 .datumregel { background: var(--c-papier); border-radius: 8px; padding: var(--s-3); display: grid; gap: var(--s-3); }
 .datumregel p { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: baseline; }
 .schakel--klein { font-weight: 400; font-size: var(--fs-sm); gap: var(--s-2); }
@@ -334,6 +340,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 }
 /* Formulier: geen lege ruimte onder de opslaanbalk, dan schuift die aan het eind van de pagina niet omhoog over het voorbeeld */
 .hoofd:has(.opslaanbalk) { padding-bottom: 0; }
+/* Naar een rood vak springen: in beeld tussen de kop en de balk met de melding erboven */
+html:has(.opslaanbalk) { scroll-padding: 4rem 0 13rem; }
 
 /* ------------------------------------------------------------------ overzicht: vijf tegels (de eerste over twee kolommen) */
 .tegel__getal--tekst { font-size: 2.2rem; line-height: 3rem; }

@@ -94,6 +94,7 @@ function rijItem(r, isVoorbij, bezigNaarSite) {
     d.uitgelicht ? '<span class="label">Groot op de homepage</span>' : '',
     d.uitverkocht ? '<span class="label label--uit">Uitverkocht</span>' : '',
     ...uit.map((t) => `<span class="label label--concept">${esc(t)} staat uit</span>`),
+    ...(d.opties || []).filter((o) => o.uitverkocht && !o.verborgen).map((o) => `<span class="label label--uit">${esc(o.titel)}: uitverkocht</span>`),
   ].join('');
   return `<li class="item${r.op_site ? '' : ' item--concept'}${isVoorbij ? ' item--voorbij' : ''}">
     ${totBlok(d.tot)}
@@ -305,6 +306,8 @@ export async function arrangementFormulier(vak, id, params) {
       zetTekst($('[data-s-prijs]', el), o.prijs);
       zetTekst($('[data-s-stand]', el), o.verborgen ? 'Staat uit' : o.uitverkocht ? 'Uitverkocht' : 'Te boeken');
     });
+    // Heeft het arrangement eigen reserveerknoppen, dan gebruikt de site alleen die codes
+    if (!gondel) form.elements.guestplanService.closest('.veld').hidden = Boolean(nu.reserveren.diensten?.length);
     const src = gondel ? fotoVan('gondel-proost')?.src || '' : fotoSrc(foto.afbeelding, foto.info);
     if (!gondel) {
       $('[data-foto-beeld]', vak).style.backgroundImage = src ? `url("${src}")` : '';
@@ -374,7 +377,6 @@ export async function arrangementFormulier(vak, id, params) {
     const opScherm = Object.fromEntries(Object.entries(fouten).map(([k, t]) => [k.replace(/^menu-(\d+)-/, (_, i) => `${blokken[Number(i)].dataset.menu}-`), t]));
     const eerste = toonFouten(form, opScherm);
     if (Object.keys(opScherm).length) {
-      for (const p of $$('[data-fout-voor]:not([hidden])', form)) for (let el = p.closest('details'); el; el = el.parentElement.closest('details')) el.open = true;
       const zichtbaar = $$('[data-fout-voor]:not([hidden])', form)[0];
       (eerste || zichtbaar).scrollIntoView({ block: 'center', behavior: 'smooth' });
       eerste?.focus({ preventScroll: true });

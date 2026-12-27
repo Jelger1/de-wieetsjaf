@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { maakDatumTekst, prijsWaardeUit, maakId, naarFormulier, naarOpslag, controleer, naarSite, nieuwItem, splitsNotitie, dagUitverkocht } from '../../js/lib/agenda-regels.js';
-import { dagenTekst, evenementJsonLd, isBinnenlopen } from '../../src/templates/componenten.mjs';
+import { agendaRij, dagenTekst, evenementJsonLd, isBinnenlopen } from '../../src/templates/componenten.mjs';
 import { passendeTitel } from '../../src/templates/layout.mjs';
 
 test('datumregel: één dag, twee dagen, meerdere dagen, over maand- en jaargrens', () => {
@@ -90,6 +90,9 @@ test('controle: extra reserveerknoppen en eigen lijstje', () => {
   assert.match(zonderTekst.fouten.diensten, /tekst/);
   const goed = controleer({ ...basis, reserveren: { diensten: [{ label: 'Reserveer zaterdag', service: 'EqvgKbP' }, { label: '', service: '' }] } });
   assert.equal(goed.fouten.diensten, undefined);
+  // Met eigen knoppen staat het losse codeveld er niet: een foutje daarin mag het opslaan dan niet tegenhouden
+  assert.equal(controleer({ ...basis, reserveren: { guestplanService: 'ab', diensten: [{ label: 'Reserveer zaterdag', service: 'EqvgKbP' }] } }).fouten.guestplanService, undefined);
+  assert.ok(controleer({ ...basis, reserveren: { guestplanService: 'ab', diensten: [{ label: '', service: '' }] } }).fouten.guestplanService);
   assert.match(controleer({ ...basis, feiten: [['Wijnen', '']] }).fouten.feiten, /beide vakjes/);
   assert.equal(controleer({ ...basis, feiten: [['', ''], ['Wijnen', '6']] }).fouten.feiten, undefined);
 });
@@ -100,6 +103,23 @@ test('één dag uitverkocht: de naam van die dag staat erbij, zonder het woord R
   assert.equal(dagUitverkocht({ label: 'Reserveer' }), 'Reserveer: uitverkocht');
   assert.equal(dagUitverkocht({}), 'Uitverkocht');
   assert.equal(dagUitverkocht(), 'Uitverkocht');
+});
+
+test('agenda: is er nog één eigen reserveerknop over, dan opent die zijn eigen reservering', () => {
+  const lees = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
+  const ctx = { site: lees('site'), integraties: lees('integraties'), basisUrl: 'https://voorbeeld.nl' };
+  const e = { id: 'x', titel: 'Proefavond', kort: 'Proeven.', start: '2027-03-06T20:00', datumTekst: 'Zaterdag 6 maart 2027' };
+  const code = (reserveren) => [...String(agendaRij(ctx, { ...e, reserveren: { verplicht: true, ...reserveren } })).matchAll(/data-service="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(code({ guestplanService: 'oudecode' }), ['oudecode']);
+  assert.deepEqual(code({ guestplanService: 'oudecode', diensten: [{ label: 'Reserveer zaterdagavond', service: 'abcdefg' }] }), ['abcdefg']);
+  assert.deepEqual(code({ diensten: [{ label: 'Reserveer zaterdagavond', service: 'abcdefg' }, { label: 'Reserveer zondagmiddag', service: 'hijklmn' }] }), ['abcdefg', 'hijklmn']);
+});
+
+test('van twee dagen terug naar één: geen eindtijd die vóór de begintijd ligt', () => {
+  const f = naarFormulier({ titel: 'T', kort: 'K', start: '2027-03-06T20:00', eind: '2027-03-07T16:00' });
+  assert.equal(naarOpslag(f).eind, '2027-03-07T16:00');
+  assert.equal(naarOpslag({ ...f, einddatum: '' }).eind, undefined);
+  assert.equal(naarOpslag({ ...f, einddatum: '', eindtijd: '23:30' }).eind, '2027-03-06T23:30');
 });
 
 test('voor Google: losse dagen zijn geen evenement dat de hele nacht doorgaat, en de brouwerij staat in de naam', () => {

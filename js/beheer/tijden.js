@@ -212,7 +212,6 @@ export async function tijdenScherm(vak) {
     const opScherm = Object.fromEntries(Object.entries(fouten).map(([k, t]) => [k.replace(/^afwijkend-(\d+)-/, (_, i) => `${blokken[Number(i)].dataset.dag}-`), t]));
     const eerste = toonFouten(form, opScherm);
     if (Object.keys(opScherm).length) {
-      for (const p of $$('[data-fout-voor]:not([hidden])', form)) for (let el = p.closest('details'); el; el = el.parentElement.closest('details')) el.open = true;
       (eerste || $('[data-fout-voor]:not([hidden])', form)).scrollIntoView({ block: 'center', behavior: 'smooth' });
       eerste?.focus({ preventScroll: true });
       melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });

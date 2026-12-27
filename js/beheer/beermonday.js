@@ -48,7 +48,7 @@ export async function beermondayScherm(vak) {
           <div class="veld"><label for="tijd">Begintijd</label><input type="time" class="invoer invoer--tijd" id="tijd" name="tijd" value="${esc(d.tijd || '')}">${fout('tijd')}</div>
           <div class="veld"><label for="kort">Korte tekst ${hulp('Staat in het overzicht van de agenda en op de homepage, onder ‘Meer info’.', 'Waar staat de korte tekst?')}</label>
             <textarea class="invoer invoer--kort" id="kort" name="kort" rows="3">${esc(d.kort || '')}</textarea>${teller('kort', LIMIET_BM.kort)}${fout('kort')}</div>
-          <div class="veld"><label for="omschrijving">Uitgebreide tekst ${hulp('Staat in het groene Beermonday-blok op de agendapagina, en Google gebruikt hem.', 'Waar staat de uitgebreide tekst?')}</label>
+          <div class="veld"><label for="omschrijving">Uitgebreide tekst ${hulp('Alleen voor Google. Op de site zelf staat deze tekst niet.', 'Waar staat de uitgebreide tekst?')}</label>
             <textarea class="invoer" id="omschrijving" name="omschrijving" rows="5">${esc(d.omschrijving || '')}</textarea>${teller('omschrijving', LIMIET_BM.omschrijving)}${fout('omschrijving')}</div>
         </fieldset>
       </div>

@@ -107,7 +107,8 @@ function item(r, isVoorbij, bezigNaarSite) {
   const id = encodeURIComponent(r.id);
   const labels = [
     r.op_site ? (bezigNaarSite ? '<span class="label label--bezig">Onderweg naar de site</span>' : '<span class="label label--site">Op de site</span>') : '<span class="label label--concept">Concept</span>',
-    d.uitverkocht ? '<span class="label label--uit">Uitverkocht</span>' : '',
+    d.uitverkocht ? '<span class="label label--uit">Uitverkocht</span>'
+      : (d.reserveren?.diensten || []).filter((x) => x.uitverkocht).map((x) => `<span class="label label--uit">${esc(dagUitverkocht(x))}</span>`).join(''),
     d.reeks === 'high-wine' ? '<span class="label">High Wine</span>' : '',
   ].join('');
   return `<li class="item${r.op_site ? '' : ' item--concept'}${isVoorbij ? ' item--voorbij' : ''}">
@@ -143,7 +144,7 @@ export async function agendaFormulier(vak, id, params) {
   let f;
   if (rij) f = naarFormulier({ ...rij.data, _notitie: rij.notitie || '' });
   else if (bron) {
-    f = { ...naarFormulier(bron.data), datum: '', tijd: '', einddatum: '', eindtijd: '', uitverkocht: false, _notitie: bron.notitie || '' };
+    f = { ...naarFormulier(bron.data), datum: '', einddatum: '', eindtijd: '', uitverkocht: false, _notitie: bron.notitie || '' };
     delete f.datumTekst;
     if (f.reserveren?.diensten) f.reserveren.diensten = f.reserveren.diensten.map((d) => ({ ...d, uitverkocht: false }));
   } else f = nieuwItem();
@@ -211,11 +212,11 @@ export async function agendaFormulier(vak, id, params) {
           </div>
           <div class="veld">
             <span class="veld__label" id="reserveren-label">Reserveren</span>
+            ${fout('verplicht')}
             <div class="keuzes" role="radiogroup" aria-labelledby="reserveren-label">
               <label class="keuze"><input type="radio" name="verplicht" value="ja" ${kiesReserveren ? '' : f.reserveren?.verplicht !== false ? 'checked' : ''}><span><strong>Reserveren is verplicht</strong>Er komt een reserveerknop bij (Guestplan).</span></label>
               <label class="keuze"><input type="radio" name="verplicht" value="nee" ${!kiesReserveren && f.reserveren?.verplicht === false ? 'checked' : ''}><span><strong>Gewoon binnenlopen</strong>Geen reserveerknop.</span></label>
             </div>
-            ${fout('verplicht')}
           </div>
           <div class="veld" data-guestplan>
             <label for="guestplanService">Guestplan-code <span class="veld__optie">(mag leeg)</span> ${hulp('Elk evenement heeft in Guestplan een eigen ‘service’. In de reserveerlink van die service staat de code achter <code>service=</code>, bijvoorbeeld <code>EqvgKbP</code>. Leeg gelaten? Dan opent de knop het gewone reserveerscherm.', 'Waar vind ik de Guestplan-code?')}</label>
@@ -348,6 +349,8 @@ export async function agendaFormulier(vak, id, params) {
     $('[data-datumregel]', vak).textContent = (nu.datumTekst.trim() || automatisch) || 'kies eerst een datum';
     $('[data-meerdaags]', vak).hidden = !form.elements.meerdaags.checked;
     for (const el of $$('[data-guestplan]', vak)) el.hidden = gekozen() !== 'ja';
+    // Heeft het evenement eigen reserveerknoppen (bij Meer opties), dan gebruikt de site alleen die codes
+    if (nu.reserveren.diensten.length) form.elements.guestplanService.closest('.veld').hidden = true;
     for (const t of $$('[data-teller]', vak)) {
       const n = (form.elements[t.dataset.teller]?.value || '').trim().length;
       const max = Number(t.dataset.max);

@@ -334,7 +334,7 @@ async function ookElders(alle, groepId, oud, nieuw) {
         return `${naam} staat ook bij <strong>${waar}</strong>, nog met de oude ${wat}. ${wat === 'naam' ? `Daar ook ‘${esc(nieuw.naam)}’ van maken?` : `Daar ook de nieuwe ${wat} zetten?`}`;
       },
       // Ingevulde allergenen gelden alleen voor het gerecht zoals het was (zie lees() hierboven)
-      maak: ({ allergenen, ...x }) => ({ ...x, naam: nieuw.naam, ...(andereTekst(x) ? { omschrijving: nieuw.omschrijving } : {}) }),
+      maak: ({ allergenen, ...x }) => ({ ...x, ...(andereNaam ? { naam: nieuw.naam } : {}), ...(andereTekst(x) ? { omschrijving: nieuw.omschrijving } : {}) }),
     },
   ].filter(Boolean);
   for (const v of vragen) {

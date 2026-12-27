@@ -79,6 +79,9 @@ export function venster(inhoud, { klasse = '' } = {}) {
   d.innerHTML = inhoud;
   document.body.append(d);
   d.addEventListener('close', () => d.remove());
+  // Begin bij de kop. Anders springt de browser naar de eerste knop, en die staat bij een lang voorbeeld onderaan
+  const kop = $('.venster__titel', d);
+  if (kop) { kop.tabIndex = -1; kop.autofocus = true; }
   d.showModal();
   return d;
 }
@@ -122,16 +125,27 @@ export async function bezig(knop, tekst, werk) {
   }
 }
 
-/** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst } */
+/** Foutmeldingen bij velden zetten. fouten: { veldnaam: tekst }. Geeft het bovenste rode vak terug. */
 export function toonFouten(form, fouten) {
   for (const el of $$('[data-fout-voor]', form)) { el.textContent = ''; el.hidden = true; }
   for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
-  let eerste = null;
   for (const [veld, tekst] of Object.entries(fouten)) {
     const plek = $(`[data-fout-voor="${veld}"]`, form);
-    if (plek) { plek.textContent = tekst; plek.hidden = false; }
-    const invoer = form.querySelector(`[name="${veld}"]`);
-    if (invoer) { invoer.setAttribute('aria-invalid', 'true'); eerste ??= invoer; }
+    if (plek) {
+      plek.textContent = tekst;
+      plek.hidden = false;
+      for (let el = plek.closest('details'); el; el = el.parentElement.closest('details')) el.open = true; // in een dichtgeklapt blok zie je het niet
+    }
+    form.querySelector(`[name="${veld}"]`)?.setAttribute('aria-invalid', 'true');
   }
-  return eerste;
+  return $('[aria-invalid]', form);
 }
+
+/** Ingevuld of gekozen: het rood bij dat vak mag weg. Bij Opslaan wordt alles opnieuw nagekeken. */
+document.addEventListener('input', ({ target: t }) => {
+  const plek = t.form && t.name && $(`[data-fout-voor="${t.name}"]`, t.form);
+  if (!plek || plek.hidden) return;
+  plek.hidden = true;
+  for (const el of $$(`[name="${t.name}"]`, t.form)) el.removeAttribute('aria-invalid');
+  ruimMist();
+});

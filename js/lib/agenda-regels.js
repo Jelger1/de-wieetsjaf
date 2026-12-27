@@ -113,7 +113,8 @@ export function naarOpslag(f) {
   const datum = schoon(f.datum);
   const tijd = isTijd(f.tijd) ? f.tijd : '';
   const einddatum = isDatum(f.einddatum) && f.einddatum > datum ? f.einddatum : '';
-  const eindtijd = isTijd(f.eindtijd) ? f.eindtijd : '';
+  // De eindtijd hoort bij de laatste dag. Staat 'Duurt meer dan één dag' uit, dan telt hij alleen als hij na de begintijd ligt.
+  const eindtijd = isTijd(f.eindtijd) && (einddatum || f.eindtijd > tijd) ? f.eindtijd : '';
   const uit = {
     titel: schoon(f.titel),
     ...(schoon(f.ondertitel) ? { ondertitel: schoon(f.ondertitel) } : {}),
@@ -174,9 +175,9 @@ export function controleer(f, { vandaag } = {}) {
   else if (s(f.kort).length > LIMIET.kortAdvies) waarschuwingen.push(`De korte tekst is ${s(f.kort).length} tekens. Onder de ${LIMIET.kortAdvies} leest het het fijnst.`);
   if (s(f.omschrijving).length > LIMIET.omschrijving) fouten.omschrijving = `Maximaal ${LIMIET.omschrijving} tekens.`;
   if (s(f.prijs).length > LIMIET.prijs) fouten.prijs = `Maximaal ${LIMIET.prijs} tekens.`;
-  const code = s(f.reserveren?.guestplanService);
-  if (code && !GUESTPLAN_CODE.test(code)) fouten.guestplanService = 'Een Guestplan-code bestaat uit 5 tot 12 letters en cijfers, zoals EqvgKbP.';
   const diensten = (Array.isArray(f.reserveren?.diensten) ? f.reserveren.diensten : []).filter((d) => s(d.label) || s(d.service));
+  const code = diensten.length ? '' : s(f.reserveren?.guestplanService); // eigen knoppen gaan voor: dan telt deze code niet
+  if (code && !GUESTPLAN_CODE.test(code)) fouten.guestplanService = 'Een Guestplan-code bestaat uit 5 tot 12 letters en cijfers, zoals EqvgKbP.';
   if (diensten.some((d) => !GUESTPLAN_CODE.test(s(d.service)))) fouten.diensten = 'Elke extra reserveerknop heeft een Guestplan-code nodig (5 tot 12 letters en cijfers), of haal de knop weg.';
   else if (diensten.some((d) => !s(d.label))) fouten.diensten = 'Geef elke extra reserveerknop een tekst, zoals ‘Reserveer zaterdag’.';
   if ((Array.isArray(f.feiten) ? f.feiten : []).some(([k, v]) => Boolean(s(k)) !== Boolean(s(v)))) fouten.feiten = 'Vul bij elke regel beide vakjes in, of haal de regel weg.';
