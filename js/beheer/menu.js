@@ -272,7 +272,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
     if (aantal) {
       (eerste || $('[data-fout-voor]:not([hidden])', vak))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       eerste?.focus({ preventScroll: true });
-      melding(aantal === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${aantal} dingen niet (zie rood).`, { soort: 'fout' });
+      melding(aantal === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${aantal} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
     if (nieuw && rij.data.items.length >= LIMIET_MENU.items) { melding(`Er passen maximaal ${LIMIET_MENU.items} gerechten in een groep.`, { soort: 'fout' }); return; }
@@ -432,7 +432,7 @@ export async function groepFormulier(vak, groepId) {
     const o = lees();
     const { fouten } = controleerGroep(o);
     const eerste = toonFouten(form, fouten);
-    if (Object.keys(fouten).length) { eerste?.focus(); melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout' }); return; }
+    if (Object.keys(fouten).length) { eerste?.focus(); melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true }); return; }
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
       try {
         // Gerechten altijd uit de nieuwste versie, in de gekozen volgorde (iets nieuws van een collega komt achteraan)

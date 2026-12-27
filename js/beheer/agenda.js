@@ -458,7 +458,7 @@ export async function agendaFormulier(vak, id, params) {
     if (Object.keys(fouten).length) {
       (eerste || $('[data-fout-voor]:not([hidden])', vak))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       eerste?.focus({ preventScroll: true });
-      melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er mist nog één ding (zie rood).' : `Nog niet opgeslagen: er missen nog ${Object.keys(fouten).length} dingen (zie rood).`, { soort: 'fout' });
+      melding(Object.keys(fouten).length === 1 ? 'Nog niet opgeslagen: er mist nog één ding (zie rood).' : `Nog niet opgeslagen: er missen nog ${Object.keys(fouten).length} dingen (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
     if (waarschuwingen.length && !(await bevestig({ titel: 'Even checken', tekst: waarschuwingen.map((w) => esc(w)).join('<br><br>'), ja: 'Toch opslaan', nee: 'Nog aanpassen' }))) return;

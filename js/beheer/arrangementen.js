@@ -378,7 +378,7 @@ export async function arrangementFormulier(vak, id, params) {
       const zichtbaar = $$('[data-fout-voor]:not([hidden])', form)[0];
       (eerste || zichtbaar).scrollIntoView({ block: 'center', behavior: 'smooth' });
       eerste?.focus({ preventScroll: true });
-      melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout' });
+      melding('Nog niet opgeslagen: er klopt nog iets niet (zie rood).', { soort: 'fout', mist: true });
       return;
     }
     for (const r of restjes((rij || bron)?.data, data)) waarschuwingen.push(`In de tekst staat nog ‘${r.oud}’, bij: ${r.waar.join(', ')}.`);

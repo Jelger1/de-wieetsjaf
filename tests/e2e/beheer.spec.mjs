@@ -188,11 +188,11 @@ test.describe('beheer', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Kopie van een evenement' })).toBeVisible();
     await expect(page.getByText('kijk of de tekst en de Guestplan-code nog kloppen')).toBeVisible();
     await expect(page.locator('#guestplanService')).toHaveValue('abcdefg');
-    await page.getByText('Meer opties').click();
-    await expect(page.getByText('Meerdere reserveerknoppen', { exact: false }).first()).toBeVisible();
+    const knoppen = page.getByText('Meerdere reserveerknoppen').first(); // 'Meer opties' staat al open omdat hier iets is ingevuld
+    await expect(knoppen).toBeVisible();
     await page.getByRole('radio', { name: /Gewoon binnenlopen/ }).check();
     await expect(page.locator('#guestplanService')).toBeHidden();
-    await expect(page.getByText('Meerdere reserveerknoppen', { exact: false }).first()).toBeHidden();
+    await expect(knoppen).toBeHidden();
     await expect(page.locator('.formulier .vb .knop')).toHaveCount(0);
     await page.getByLabel('Titel', { exact: true }).fill('Vrije inloop');
     await page.getByLabel('Datum', { exact: true }).fill(overDagen(130));
@@ -353,6 +353,7 @@ test.describe('beheer', () => {
     await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
     await expect(page.getByText('Schrijf de prijs als 16,50.')).toBeVisible();
     await expect(page.locator('#prijs')).toBeFocused();
+    await expect(page.getByText('Nog niet opgeslagen')).toHaveCount(1);
     expect(db.log).toHaveLength(0);
     // Goede prijs, ook bij het andere gerecht
     const rijen = () => db.items.filter((r) => r.soort === 'menukaart' && r.data.items.some((i) => /limburgs zuurvlees/i.test(i.naam)));
@@ -366,6 +367,7 @@ test.describe('beheer', () => {
       await page.getByRole('button', { name: 'Ja, daar ook' }).click();
     }
     await expect(page.getByText(/Opgeslagen\. ‘Limburgs zuurvlees’/)).toBeVisible();
+    await expect(page.getByText('Nog niet opgeslagen')).toHaveCount(0); // niet twee meldingen die elkaar tegenspreken
     expect(prijzen()).toEqual(vooraf.map(() => 23.75));
     await expect(page.locator('[data-status]')).toContainText('onderweg naar de site');
     await expect(page.locator('.label--bezig').first()).toHaveText('Onderweg naar de site');
@@ -408,9 +410,7 @@ test.describe('beheer', () => {
     await opslaan();
     await page.getByRole('button', { name: 'Nee, alleen hier' }).click();
     await expect.poll(stand).toEqual(['uit 24.25', `aan ${prijs}`]);
-    const melding = page.getByText(/‘Limburgs zuurvlees’ staat bij .+ niet op de site tot je het weer aanzet/).last();
-    await expect(melding).toBeVisible();
-    await expect(melding).not.toContainText(' en ');
+    await expect(page.getByText(/‘Limburgs zuurvlees’ staat bij [^)]+\(Lunch\) niet op de site tot je het weer aanzet/)).toBeVisible(); // alleen hier, dus zonder 'en … (Diner)'
     expect(fouten).toEqual([]);
   });
 
