@@ -182,7 +182,8 @@ let terugzetten = false, vraagt = false;
 addEventListener('hashchange', async () => {
   if (terugzetten) { terugzetten = false; return; }
   if (vraagt) return; // 'Niet opgeslagen' staat al open: het antwoord geldt voor waar je dan heen wilt
-  for (const d of $$('dialog.venster[open]')) d.close(); // een open venster hoort bij het scherm waar je weggaat
+  // Een open venster hoort bij het scherm waar je weggaat. De rondleiding niet: die blijft staan tot je hem uit hebt.
+  for (const d of $$('dialog.venster[open]:not(.venster--rondleiding)')) d.close();
   if (staat.opslag && staat.bewaker?.()) await staat.opslag.catch(() => {}); // er wordt net opgeslagen: eerst afwachten of dat lukt
   if (staat.bewaker?.()) {
     vraagt = true;
