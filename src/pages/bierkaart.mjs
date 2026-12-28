@@ -40,7 +40,7 @@ ${paginakop(ctx, {
       <p class="klein" data-menuteller></p>
       <p class="menukaart__leeg" data-menuleeg hidden><span data-menuleeg-tekst>Geen bieren gevonden. Probeer een ander woord.</span> Zoek je wijn, fris of een cocktail? Kijk op de <a href="/drankenkaart/">drankenkaart</a>.</p>
       <p data-menumelding="elders" hidden>Zoek je geen bier? Wijn, fris, koffie en cocktails staan op de <a href="/drankenkaart/">drankenkaart</a>.</p>
-      <p data-menumelding="huisbier" hidden>Dit bier van ons zit nu niet op de tap. Bij <a href="#sanctus">Sanctus</a> lees je er meer over.</p>
+      <p data-menumelding="huisbier" hidden><span data-huisbier>Dit bier van ons zit</span> nu niet op de tap. Bij <a href="#sanctus">Sanctus</a> lees je er meer over.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Vraag het ons of bel ${tel}.</p>
     </div>
   </div>

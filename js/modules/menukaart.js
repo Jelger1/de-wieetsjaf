@@ -1,6 +1,6 @@
 // Menukaart, drankenkaart en bierkaart: zoeken (js/lib/menu-zoek.js), printknop en actieve sectie in de navigatie. Op de
 // menukaart ook het vegetarisch-filter en de verwijzing naar de drankenkaart; de andere twee hebben die onderdelen niet.
-import { normaliseer, zoekwoorden, zonderVulling, vraagOver, bijBier, past, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
+import { normaliseer, zoekwoorden, zonderVulling, vraagOver, zoektAnders, huisbieren, mistHuisbier, past, ZEEVRUCHT, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
 
 const kaart = document.querySelector('.menukaart');
 const gereedschap = document.querySelector('[data-menugereedschap]');
@@ -41,13 +41,20 @@ uitgelicht.forEach((u) => { u.dataset.zoekN = normaliseer(u.textContent); });
 let filterde = false;
 function pasToe() {
   const getypt = zoekwoorden(zoek.value);
-  const woorden = zonderVulling(getypt, een);
+  let woorden = zonderVulling(getypt, een);
   const alleenVeg = Boolean(veg?.checked);
-  let n = 0;
-  for (const g of gerechten) {
-    const ok = woorden.every((w) => past(w, g.dataset.zoekN)) && (!alleenVeg || isVeg(g));
-    g.hidden = !ok;
-    if (ok) n += 1;
+  const pas = () => {
+    for (const g of gerechten) g.hidden = !woorden.every((w) => past(w, g.dataset.zoekN)) || (alleenVeg && !isVeg(g));
+    return gerechten.filter((g) => !g.hidden).length;
+  };
+  let n = pas();
+  // Bierkaart: vraagt iemand naar een van onze eigen bieren, dan vindt hij dat ook met iets eromheen ('mag ik een Sanctus')
+  const opDeLijst = (w) => gerechten.some((g) => past(w, g.dataset.zoekN));
+  const eigen = meldingen.huisbier ? huisbieren(getypt) : [];
+  if (!n && eigen.some(opDeLijst)) {
+    const soorten = eigen.filter((h) => h !== 'sanctus' && opDeLijst(h));
+    woorden = [soorten.join('|') || 'sanctus'];
+    n = pas();
   }
   document.querySelectorAll('.menugroep').forEach((gr) => { gr.hidden = ![...gr.querySelectorAll('.gerecht')].some((g) => !g.hidden); });
   document.querySelectorAll('.menudeel').forEach((d) => { d.hidden = ![...d.querySelectorAll('.gerecht, .tapbier')].some((g) => !g.hidden); });
@@ -74,7 +81,11 @@ function pasToe() {
   const vraag = vraagOver(getypt, een) || (drankje ? 'drank' : '');
   const over = meldingen[vraag] ? vraag : '';
   for (const m of ['allergie', 'drank']) if (meldingen[m]) meldingen[m].hidden = over !== m;
-  const bij = meldingen.elders && !over ? bijBier(getypt, n, (w) => gerechten.some((g) => past(w, g.dataset.zoekN))) : ''; // alleen op de bierkaart
+  if (!n && een === 'gerecht' && woorden.some((w) => ZEEVRUCHT.test(w))) meldingen.allergie.hidden = false;
+  // Alleen op de bierkaart: welk eigen bier er nu niet is, of waar je een ander drankje vindt
+  const mist = over ? '' : mistHuisbier(eigen, opDeLijst);
+  if (mist) meldingen.huisbier.querySelector('[data-huisbier]').textContent = mist;
+  const bij = mist ? 'huisbier' : meldingen.elders && !over && n && zoektAnders(getypt) ? 'elders' : '';
   for (const m of ['elders', 'huisbier']) if (meldingen[m]) meldingen[m].hidden = bij !== m;
   const vraagtVeg = alleenVeg || woorden.some((w) => /^veg/.test(w));
   if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');

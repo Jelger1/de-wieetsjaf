@@ -8,7 +8,9 @@ export const normaliseer = (s) => String(s).toLowerCase().normalize('NFD').repla
 const ZONDER = '\\b(?:zonder|geen|ohne|kein|keine|no|without)';
 const SAMEN = [
   [`${ZONDER} al[ck]ohol|\\b(?:al[ck]ohol (?:vrije?|arme?|frei|free)|non alcoholic)`, 'alcoholvrij'],
-  [`${ZONDER} (?:vlees|fleisch|meat)`, 'vegetarisch'],
+  [`${ZONDER} (?:vlees|fleisch|meat)|\\b(?:vleesvrije?|vleeslo(?:os|ze)|fleischlos|fleischfrei|meat-?(?:less|free)|vegetariers?|vegetarians?)`, 'vegetarisch'],
+  ['\\bhot chocolate', 'warme chocomel'],
+  ['\\b(?:house beers?|hausbier)', 'huisbier'],
   ['\\b(?:koffie met melk|kaffee mit milch|coffee with milk)', 'koffie verkeerd'],
   ['\\bice cream', 'ijs'],
   ['\\beggs? benedict', 'benedict'], // een gerecht, geen allergie
@@ -25,13 +27,14 @@ const VULLING = ('van voor de het een uit op in met en iets wat welk welke alle 
   + ' lekker lekkere goed goede glas glaasje kop kopje ein eine einen mit und gibt es haben sie was ist das der die vom bitte the a an with and any do you have some what are there of for on').split(' ');
 /** Op de bierkaart is alles bier. Op de drankenkaart juist niet: 'alcoholvrij bier' vindt daar niets, en dan wijzen we naar de bierkaart. */
 const VULLING_PER_KAART = {
-  bier: ['bier', 'bieren', 'biertje', 'biertjes', 'speciaalbier', 'speciaalbieren', 'speciaalbiertje', 'bierkaart', 'kaart', 'nummer'],
+  bier: ['bier', 'bieren', 'biertje', 'biertjes', 'speciaalbier', 'speciaalbieren', 'speciaalbiertje', 'bierkaart', 'kaart', 'alcohol', 'alcoholpercentage', 'nummer'],
   drankje: ['fles', 'flesje', 'flessen', 'drank', 'dranken', 'drankje', 'drankjes', 'drinken', 'drankenkaart', 'kaart'],
   gerecht: ['gerecht', 'gerechten', 'eten', 'menu', 'menukaart', 'kaart', 'dag'], // soep van de dag
 };
 const NIET_ALLES = new Set(['nummer', 'fles', 'flesje', 'flessen', 'dag']);
 /** kaart: 'bier', 'drankje' of 'gerecht' (data-een op het zoekvak) */
 export function zonderVulling(woorden, kaart) {
+  if (zonderIets(woorden, kaart)) return [woorden.join(' ')];
   const eigen = VULLING_PER_KAART[kaart] || [];
   const rest = woorden.filter((w) => !VULLING.includes(w) && !eigen.includes(nl(w)));
   if (rest.length || woorden.length < 2 && !eigen.includes(nl(woorden[0]))) return rest.length ? rest : woorden;
@@ -63,7 +66,7 @@ export const BIJ_ONDERDEEL = {
   'g-barrel-aged': 'vatgerijpt whisky',
   'g-kriek-fruitbier': 'kersen kersenbier fruitig zoet',
   'g-om-te-delen': 'grote fles',
-  'g-alcoholarm-alcoholvrij': 'alcoholvrije alcoholarme zonder weinig laag lage alcohol licht lichte 0.0 0,0 nul',
+  'g-alcoholarm-alcoholvrij': 'alcoholvrije alcoholarme zonder weinig laag lage alcohol licht lichte nul',
   // menukaart
   kids: 'kinderen kindermenu kidsmenu kinderkaart',
   desserts: 'toetjes nagerechten',
@@ -82,9 +85,11 @@ const VERTAAL = new Map(Object.entries({
   kaffee: 'koffie', tee: 'thee', wasser: 'water', saft: 'sap', apfelsaft: 'appelsap', orangensaft: 'sinaasappelsap', wein: 'wijn', weine: 'wijn', rotwein: 'rode wijn', weisswein: 'witte wijn', sekt: 'bubbels', kakao: 'chocomel',
   alkohol: 'alcohol', alkoholfrei: 'alcoholvrij', alkoholfreies: 'alcoholvrij', alkoholfreie: 'alcoholvrij', dunkel: 'donker', dunkles: 'donker', starkbier: 'zwaar', kirschbier: 'kriek', fassbier: 'tap', fass: 'tap',
   soup: 'soep', fish: 'vis', salmon: 'zalm', trout: 'forel', chicken: 'kip', duck: 'eend', shrimp: 'garnalen', shrimps: 'garnalen', prawns: 'garnalen', garnelen: 'garnalen', beef: 'rund', pork: 'varken', meat: 'vlees', salad: 'salade', bread: 'brood', cheese: 'kaas', potato: 'aardappel', potatoes: 'aardappel',
-  fries: 'friet', mushroom: 'paddenstoel', mushrooms: 'paddenstoel', icecream: 'ijs', croquette: 'kroket', croquettes: 'kroket', krokette: 'kroket', starter: 'voorgerecht', starters: 'voorgerecht', mains: 'hoofdgerechten', vegetarian: 'vegetarisch', children: 'kinderen', food: 'eten',
-  drink: 'drankje', drinks: 'drankjes', coffee: 'koffie', tea: 'thee', juice: 'sap', wine: 'wijn', wines: 'wijn', red: 'rode', white: 'witte', sparkling: 'bubbels', hot: 'warme', chocolate: 'chocomel',
-  beer: 'bier', beers: 'bieren', dark: 'donker', strong: 'zwaar', fruity: 'fruitig', cherry: 'kriek', draft: 'tap', draught: 'tap', 'alcohol-free': 'alcoholvrij', 'non-alcoholic': 'alcoholvrij', nonalcoholic: 'alcoholvrij',
+  fries: 'friet', mushroom: 'paddenstoel', mushrooms: 'paddenstoel', icecream: 'ijs', croquette: 'kroket', croquettes: 'kroket', krokette: 'kroket', starter: 'voorgerecht', starters: 'voorgerecht', mains: 'hoofdgerechten', children: 'kinderen', food: 'eten',
+  drink: 'drankje', drinks: 'drankjes', coffee: 'koffie', tea: 'thee', juice: 'sap', wine: 'wijn', wines: 'wijn', red: 'rode', white: 'witte', sparkling: 'bubbels', hot: 'warme',
+  beer: 'bier', beers: 'bieren', dark: 'donker', strong: 'zwaar', zwaarste: 'zwaar', zwaarder: 'zwaar', zwaardere: 'zwaar', sterkste: 'zwaar', sterker: 'zwaar', strongest: 'zwaar', hoog: 'zwaar', hoge: 'zwaar', donkerste: 'donker', donkerder: 'donker', fruity: 'fruitig', cherry: 'kriek', draft: 'tap', draught: 'tap', 'alcohol-free': 'alcoholvrij', 'non-alcoholic': 'alcoholvrij', nonalcoholic: 'alcoholvrij',
+  dutch: 'nederlandse', german: 'duitse', deutsche: 'duitse', deutsches: 'duitse', belgian: 'belgische', sanktus: 'sanctus', dish: 'gerecht', dishes: 'gerechten', options: 'gerechten', gericht: 'gerecht', gerichte: 'gerechten',
+  pistachio: 'pistache', pistazien: 'pistache', celeriac: 'knolselderij', knollensellerie: 'knolselderij', pinienkerne: 'pijnboom', pekannusse: 'pecan', scallops: 'coquille',
 }));
 const nl = (w) => VERTAAL.get(w) || w;
 
@@ -230,13 +235,21 @@ const OOK = {
 
 // Op de kaart staan geen allergenen. Wie op 'pinda' zoekt en 'geen gerechten gevonden' leest, kan denken dat er nergens
 // pinda in zit. Bij deze woorden zeggen we dus wat het zoekvak wel en niet doet.
-const ALLERGIE = new RegExp('allerg|intoleran|^(dieet|gluten|coelia|lactos|melk|koemelk|zuivel|pinda|aardno|noot$|noten|nootjes|hazelno|walno|parano|pecan|cashew|amandel|pistach|macadamia|pijnboom'
-  + '|tarwe(?!bier)|soja|soy|ei$|eieren|eivrij|schaaldier|schelpdier|weekdier|selder|mosterd|sesam|sulfi|zwavel|lupin|histamine|fodmap|vegan|plantaardig|halal|kosher|koosjer|suikervrij|diabet|zwanger'
-  // Duits en Engels
-  + '|zoliak|unvertrag|laktos|milch$|milchfrei|milcheiw|nuss|erdnuss|haselnuss|walnuss|mandeln?$|eier$|eierfrei|krebstier|weichtier|sellerie|senf$|schwefel|schwanger'
-  + '|celiac|dietary|milk$|milkfree|dairy|(tree-)?nuts?$|peanut|hazelnut|walnut|almond|eggs?$|shellfish|crustacean|mollus|celery|mustard|sulphi|pregnan)');
-/** Granen met gluten. Alleen bij de gerechten: op de bierkaart zijn weizen, rye en barley gewoon een soort bier */
+const ALLERGIE = new RegExp('all?erg|intoleran|^(dieet|dietary|diat$|gluten|coelia|celiac|zoliak|unvertrag|la[ck]tos|melk|koemelk|kuhmilch|milch$|milcheiw|dairy|zuivel'
+  + '|pinda|aardno|noot$|noten|nootjes|hazelno|walno|paran|pecan|cashew|amandel|pistach|macadamia|pijnboom|nuss|erdnuss|haselnuss|walnuss|pekann|pistaz|pinien|schalenfr|mandeln?$'
+  + '|tarwe(?!bier)|soja|soy|ei$|eieren|eivrij|eier$|schaaldier|schelpdier|weekdier|krebstier|krustentier|weichtier|crustacean|mollus|shellfish|(bleek|knol)?selder|(knollen)?sellerie|cele(ry|riac)'
+  + '|mosterd|senf$|mustard|sesam|sulfi|sulph|zwavel|schwefel|lupin|histamine|fodmap|vegan|plantaardig|plant-based|pflanzlich|halal|kosher|koosjer|suikervrij|diabet|zwanger|schwanger|pregnan)');
+/** Granen met gluten. Alleen bij de gerechten: op de bierkaart zijn weizen, rye en barley een soort bier */
 const GRAAN = /^(roggen?|gerste?|haver|spelt|kamut|weizen|hafer|dinkel|wheat|rye|barley|oats?)$/;
+/** Niet op de bierkaart: daar bestaan een milk stout en een nut brown ale */
+const SMAAK = /^(milk|(tree-)?nuts?|peanuts?|hazelnuts?|walnuts?|almonds?|eggs?)$/;
+/** 'Visvrij', 'eifrei', 'nut-free': daar horen nooit juist de gerechten met vis, ei of noten bij te staan */
+const vrijVan = (w) => /..(vrije?|freie?s?|free)$/.test(w) && !/^al[ck]ohol/.test(w);
+/** 'Zonder ui' op de menukaart: het zoekvak kent alleen de woorden op de kaart, niet wat er niet in zit */
+const NIET = new Set(['zonder', 'geen', 'niet', 'ohne', 'kein', 'keine', 'keinen', 'nicht', 'no', 'not', 'without', 'vrij', 'frei', 'free']);
+const zonderIets = (woorden, kaart) => kaart === 'gerecht' && woorden.length > 1 && woorden.some((w) => NIET.has(w));
+/** Schaal- en weekdieren zijn een gerecht én een allergeen. Staat er niets van op de kaart, dan komt de uitleg over allergenen erbij */
+export const ZEEVRUCHT = /^(kreeft|krab|mossel|oester|inktvis|octopus|krebs|muschel|auster|tintenfisch|crab|lobster|mussel|oyster|squid)/;
 const DRANK = new Set(['drank', 'dranken', 'drankje', 'drankjes', 'drinken', 'drankenkaart', 'alcohol', 'limonade', 'wodka', 'vodka', 'bier', 'bieren', 'biertje', 'biertjes', 'speciaalbier', 'bierkaart',
   'chocolademelk', 'chocomelk', 'chocomel', 'muntthee', 'gemberthee', 'ijsthee', 'icetea', 'sinas', 'fanta', 'sprite', 'bubbels', 'gluhwijn', 'wijntje', 'wijntjes',
   'wijn', 'wijnen', 'wijnkaart', 'cocktail', 'cocktails', 'mocktail', 'mocktails', 'prosecco', 'champagne', 'gin', 'whisky', 'cola', 'fris', 'frisdrank',
@@ -245,21 +258,26 @@ const DRANK = new Set(['drank', 'dranken', 'drankje', 'drankjes', 'drinken', 'dr
 
 /** 'allergie', 'drank' of '': gaat de zoekvraag over iets wat niet op de kaart staat? kaart: zie zonderVulling */
 export function vraagOver(woorden, kaart = 'gerecht') {
-  if (woorden.some((w) => ALLERGIE.test(w) || (kaart === 'gerecht' && GRAAN.test(w)))) return 'allergie';
+  if (zonderIets(woorden, kaart) || woorden.some((w) => ALLERGIE.test(w) || vrijVan(w) || (kaart !== 'bier' && SMAAK.test(w)) || (kaart === 'gerecht' && GRAAN.test(w)))) return 'allergie';
   return woorden.some((w) => nl(w).split(' ').some((x) => DRANK.has(x))) ? 'drank' : '';
 }
 
 // Op de bierkaart gaan deze woorden bijna altijd over een ander drankje, ook als er een bier met cola of koffie is
 const GEEN_BIER = new Set(['cola', 'fris', 'frisdrank', 'limonade', 'wijn', 'wijnen', 'water', 'thee', 'koffie', 'cocktail', 'cocktails', 'mocktail', 'mocktails', 'prosecco', 'champagne', 'sap', 'spa']);
 const HUISBIER = ['sanctus', 'fusion', 'mordax', 'equinox'];
-/** 'elders' (zoekt een ander drankje), 'huisbier' (ons eigen bier, dat nu niet op de tap zit) of ''. gevonden: het aantal bieren in
- *  beeld. opDeLijst(woord): staat dat woord ergens op de lijst? Zo zeggen we alleen van een bier dat er echt niet is dat het er niet is. */
-export function bijBier(woorden, gevonden, opDeLijst) {
-  if (gevonden) { // 'een glas cola' wel, 'koffie stout' en 'bier met koffie' niet: daar zoek je echt een bier
-    const over = zonderVulling(woorden, 'bier');
-    return over.length && over.every((w) => nl(w).split(' ').some((x) => GEEN_BIER.has(x))) && !woorden.some((w) => nl(w).includes('bier')) ? 'elders' : '';
-  }
-  return woorden.some((w) => w.length > 3 && HUISBIER.some((h) => h.startsWith(w)) && !opDeLijst(w)) ? 'huisbier' : '';
+/** Zoekt iemand op de bierkaart een ander drankje? 'Een glas cola' wel, 'koffie stout' en 'bier met koffie' niet: dat is echt een bier */
+export function zoektAnders(woorden) {
+  const over = zonderVulling(woorden, 'bier');
+  return over.length > 0 && over.every((w) => nl(w).split(' ').some((x) => GEEN_BIER.has(x))) && !woorden.some((w) => nl(w).includes('bier'));
+}
+/** De namen van ons eigen bier in een zoekvraag: 'heb je Sanctus Mord' → ['sanctus', 'mordax'] */
+export const huisbieren = (woorden) => HUISBIER.filter((h) => woorden.some((w) => nl(w).includes(h) || (w.length > 3 && h.startsWith(w))));
+/** Welke daarvan niet op de lijst staan, als begin van een zin: 'Sanctus Mordax zit'. We noemen het bier, zodat de zin altijd klopt */
+export function mistHuisbier(namen, opDeLijst) {
+  const soorten = namen.filter((h) => h !== 'sanctus');
+  if (!soorten.length) return namen.length && !opDeLijst('sanctus') ? 'Ons eigen bier zit' : '';
+  const weg = soorten.filter((h) => !opDeLijst(h)).map((h) => `Sanctus ${h[0].toUpperCase()}${h.slice(1)}`);
+  return weg.length ? `${weg.join(', ').replace(/, ([^,]*)$/, ' en $1')} ${weg.length > 1 ? 'zitten' : 'zit'}` : '';
 }
 
 const veilig = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -273,21 +291,26 @@ const OOK_LIJST = Object.entries(OOK);
 const GEEN_BEGIN = new Set(['kers', 'dubbel', 'streek']);
 const heelWoord = (w, tekst) => new RegExp(`(^|[^a-z0-9])${veilig(w)}($|[^a-z0-9])`).test(tekst);
 const losGetal = (w, tekst) => new RegExp(`(^|[^a-z0-9,.])${w}($|[^a-z0-9,.%])`).test(tekst);
-/** '8%' is precies 8%: geen 5,8% en geen tap 8. 0% is hetzelfde als 0.0 */
+/** '8%' is precies 8%: geen 5,8% en geen tap 8 */
 function percentage(w, tekst) {
   const n = w.slice(0, -1).replace('.', ',').replace(/,0$/, '');
-  return n === '0' ? /(^|[^0-9])0[.,]0|alcoholvrij/.test(tekst) : new RegExp(`(^|[^0-9,.])${n}%`).test(tekst);
+  return new RegExp(`(^|[^0-9,.])${n}%`).test(tekst);
 }
+/** 0.0, 0% en 'Heineken 00': het staat in de naam, of het is een alcoholvrij bier zonder een percentage als 0,5% erbij */
+const nulProcent = (tekst) => /(^|[^0-9,.])0[.,]0+($|[^0-9])/.test(tekst) || (/alcoholarm/.test(tekst) && !/(^|[^0-9,.])0[.,]\d*[1-9]\d*%/.test(tekst));
 
 /** Past één zoekwoord bij de (genormaliseerde) tekst van een gerecht? */
 export function past(woord, tekst) {
   // Een kort woord telt alleen aan het begin van een woord: 'vis' is geen ansjovis, 'ui' geen fruit. Ook 'cola' is geen rucola
   // Een getal is een tapnummer of hoort bij een naam: 'tap 1' is niet ook tap 12
-  if (/^0+$/.test(woord)) return percentage('0%', tekst); // Heineken 00
+  if (woord.includes('|')) return woord.split('|').some((w) => past(w, tekst)); // een van deze woorden
+  if (vrijVan(woord)) return tekst.includes(woord);
+  if (/^0+([.,]0+)?%?$/.test(woord)) return nulProcent(tekst);
   if (/^\d+([.,]\d+)?%$/.test(woord)) return percentage(woord, tekst);
   if (/^\d{1,2}$/.test(woord)) return losGetal(woord, tekst);
   const vertaald = VERTAAL.get(woord);
   if (HEEL.has(woord)) { if (heelWoord(woord, tekst)) return true; }
+  else if (woord === 'wein') { if (/wein($|[^a-z])/.test(tekst)) return true; } // wel Glühwein, niet 'weinig alcohol'
   else if (woord.length <= 3 || DRANK.has(woord) ? beginVanWoord(woord, tekst) : tekst.includes(woord)) return true;
   if (vertaald && vertaald.split(' ').every((w) => past(w, tekst))) return true;
   if (woord.length > 4 && woord.endsWith('s') && tekst.includes(woord.slice(0, -1))) return true; // burgers → burger

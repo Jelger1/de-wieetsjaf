@@ -389,7 +389,7 @@ test.describe('menukaart', () => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const melding = (soort) => page.locator(`[data-menumelding="${soort}"]`);
-    for (const woord of ['pinda', 'noten', 'glutenvrij', 'lactose', 'allergie', 'vegan', 'Nüsse', 'Milch', 'peanut']) {
+    for (const woord of ['pinda', 'noten', 'glutenvrij', 'lactose', 'allergie', 'vegan', 'Nüsse', 'Milch', 'peanut', 'rogge', 'visvrij', 'garnalenvrij', 'zonder vis']) {
       await page.fill('[data-menuzoek]', woord);
       await expect(melding('allergie'), woord).toBeVisible();
       await expect(melding('allergie'), woord).toContainText('niet naar allergenen');
@@ -397,6 +397,15 @@ test.describe('menukaart', () => {
       await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
       await expect(page.locator('[data-menuteller]'), woord).toBeEmpty();
     }
+    // Wie geen vis of garnalen mag, krijgt niet juist die gerechten
+    for (const woord of ['visvrij', 'garnalenvrij', 'geen garnalen']) {
+      await page.fill('[data-menuzoek]', woord);
+      await expect(page.locator('.menudeel .gerecht:visible'), woord).toHaveCount(0);
+    }
+    // Kreeft kan een gerecht zijn dat je zoekt, en een allergeen: dan staat het er allebei
+    await page.fill('[data-menuzoek]', 'kreeft');
+    await expect(page.locator('[data-menuleeg]')).toBeVisible();
+    await expect(melding('allergie')).toBeVisible();
     await page.fill('[data-menuzoek]', 'zuurvlees');
     await expect(melding('allergie')).toBeHidden();
   });

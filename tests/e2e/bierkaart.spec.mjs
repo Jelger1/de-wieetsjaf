@@ -133,10 +133,18 @@ test('zit een Sanctus wel op de tap, dan zegt de kaart nooit dat hij er niet is'
     await expect(fusion, vraag).toBeVisible();
     await expect(huisbier, vraag).toBeHidden();
   }
-  await vak.fill('sanctus op fles');
-  await expect(leeg).toBeVisible();
-  await expect(huisbier).toBeHidden();
-  await vak.fill('sanctus mordax'); // die zit er echt niet op
+  // Met iets eromheen vind je hem ook, en van Mordax staat er met de naam erbij dat die er nu niet is
+  for (const vraag of ['mag ik een sanctus', 'Wieëtsjaf Sanctus Fusion', 'sanctus op fles']) {
+    await vak.fill(vraag);
+    await expect(fusion, vraag).toBeVisible();
+    await expect(leeg, vraag).toBeHidden();
+    await expect(huisbier, vraag).toBeHidden();
+  }
+  await vak.fill('fusion of mordax');
+  await expect(fusion).toBeVisible();
+  await expect(huisbier).toHaveText('Sanctus Mordax zit nu niet op de tap. Bij Sanctus lees je er meer over.');
+  await vak.fill('mordax');
+  await expect(page.locator('.tapbier:not([hidden])')).toHaveCount(0);
   await expect(huisbier).toBeVisible();
   await expect(leeg).toBeHidden();
   await vak.fill('wat voor bier hebben jullie?'); // dat is gewoon de hele kaart
