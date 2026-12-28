@@ -54,6 +54,7 @@ Kop (desktop), mobiele actiebalk (altijd zichtbaar), hero op home, seizoensblok,
 - Er wordt **aanbetaald** (gondel € 100, kerst € 25 p.p.). Wordt er ook een **no-showbedrag** ingehouden? Dan gelden extra informatieplichten (zie juridische audit, punt 16).
 - De gondelpagina gebruikt de services **LzwJrAP** (avond) en **8BFcwYf** (middag); het kerstmenu **4MgTmJ4**; het Volkstoneel-menu **JZUP2ap**. Komt er een nieuwe service bij, vul de code in `data/arrangementen.json` of `data/agenda.json` in.
 - **Voorwaarden bij aanbetalingen** in Guestplan instellen (zie juridische audit, punt 16).
+- **Annuleertermijn per dienst**: het veld heet in Guestplan ‘Min. tijd vooraf wijzigen/annuleren’ (geavanceerde instellingen van de service). Binnen die termijn annuleert de gast zelf en gaat de aanbetaling vanzelf terug; daarna niet meer. In de openbare widgetgegevens heet het `minMinutesToModify`. Moet gelijk zijn aan wat de site zegt (gondels: 2 dagen).
 - Kan Guestplan **Stripe alleen laden bij services met betaling**? Dat scheelt cookies bij gewone reserveringen.
 - **Toegankelijkheid:** Guestplan publiceert geen toegankelijkheidsverklaring. De hosted pagina’s hebben geen `<html lang>`. Dat staat als beperking op `/toegankelijkheid/`.
 
