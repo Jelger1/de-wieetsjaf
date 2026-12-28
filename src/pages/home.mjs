@@ -3,7 +3,7 @@ import { pagina, reserveerKnop } from '../templates/layout.mjs';
 import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, kaartLatereDag, kaartkopTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, isUitverkocht, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
-import { bierLijstStatisch } from './bierkaart.mjs';
+import { nieuwOpDeTap } from './bierkaart.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
 // wat is het en waar (held + vandaag-band) → de actie van dit seizoen (zolang die loopt, bv. de gondels)
@@ -26,7 +26,6 @@ export default function home(ctx) {
   const plankje = m.kaarten.flatMap((k) => k.groepen).find((g) => g.id === 'lunchplankje');
   const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${kaartkopTijd(ctx.tijden, id)}</p>
         <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}${kaartLatereDag(ctx.tijden, id) ? `, ${kaartLatereDag(ctx.tijden, id)}` : ''}</h3>`;
-  const bieren = bierLijstStatisch(ctx, { max: 6, compact: true }); // leeg zolang Untappd niet is gekoppeld
   const agenda = komendeEvenementen(ctx).filter((e) => !isUitverkocht(e)).slice(0, 4);
   const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && x.afbeeldingen?.[0] && (!x.tot || x.tot >= ctx.vandaag));
   const seizoenKop = seizoen && (seizoen.kop || kopDelen(seizoen.titel));
@@ -141,8 +140,9 @@ ${seizoen ? html`
     <div class="tapblok__tekst stapel">
       <h3 class="tapblok__kop"><span class="tapblok__getal">${esc(String(a.tappunten))}</span> tappunten aan de bar</h3>
       <p>Op de tap wisselen de bieren met het seizoen. Ons eigen bier, Sanctus, gebrouwen door Brouwerij Rolduc, drink je alleen hier en alleen van de tap.</p>
-      ${bieren && `<div class="bierpreview" data-bierpreview>${bieren}</div>`}
-      <p><a class="tekstlink" href="/bierkaart/">Bekijk wat er nu op de tap staat</a></p>
+      <p>Nu onder andere:</p>
+      <ul class="tapblok__nu">${nieuwOpDeTap(ctx).map((b) => `<li><strong>${esc(b.naam)}</strong> ${esc(b.brouwerij)}</li>`)}</ul>
+      <p><a class="tekstlink" href="/bierkaart/">Bekijk alle bieren van nu</a></p>
     </div>
     ${lenzen({ kop: 'h4', compact: true })}
   </div></div>
@@ -178,7 +178,6 @@ ${agenda.length ? html`
     inhoud,
     jsonld: [websiteJsonLd(ctx), restaurantJsonLd(ctx)],
     bodyKlasse: 'pagina-home',
-    modules: bieren ? ['bierkaart'] : [],
     preload: '<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/images/interieur-bar-400.avif 400w, /assets/images/interieur-bar-800.avif 800w" imagesizes="(min-width: 64rem) 36rem, 100vw" fetchpriority="high">',
   });
 }

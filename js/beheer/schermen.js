@@ -61,8 +61,8 @@ export async function overzicht(vak) {
       </a>
       <a class="tegel" href="#/menukaart">
         <span class="tegel__getal">${gerechten.length}</span>
-        <h2>Gerechten op de menukaart</h2>
-        <p>${even ? `Waarvan ${even} tijdelijk van de kaart.` : 'Pas prijzen en teksten aan, of zet een gerecht even uit.'}</p>
+        <h2>Gerechten en drankjes</h2>
+        <p>${even ? `Waarvan ${even} tijdelijk van de kaart.` : 'Pas prijzen en teksten aan, of zet iets even uit.'}</p>
         <span class="tegel__actie">Naar de menukaart</span>
       </a>
       <a class="tegel" href="#/openingstijden">
@@ -224,8 +224,9 @@ const VRAGEN = [
   ['Wat is een concept?', 'Een evenement dat nog niet op de site staat. Alleen het team ziet het. Handig als je nog op een prijs of foto wacht. Zet onderaan het formulier <strong>Op de site</strong> aan als het klaar is.'],
   ['Hoe haal ik een evenement van de site zonder het weg te gooien?', 'Open het evenement, zet <strong>Op de site</strong> uit en sla op. Het blijft dan als concept bewaard.'],
   ['Ik heb iets per ongeluk verwijderd of aangepast', 'Geen paniek. Op het <a href="#/">Overzicht</a> staan de laatste wijzigingen. Klik daar op <strong>Vorige versie terugzetten</strong>, of op <strong>Terugzetten</strong> als je iets had verwijderd.'],
-  ['Hoe pas ik een gerecht of prijs op de menukaart aan?', 'Ga naar <a href="#/menukaart">Menukaart</a>, klik op het gerecht en verander de prijs, naam of tekst. Staat hetzelfde gerecht op de lunch- én de dinerkaart, dan vraagt het beheer of dat daar ook moet.'],
-  ['Een gerecht is even op', 'Open het gerecht op de <a href="#/menukaart">Menukaart</a>, zet onderaan <strong>Op de kaart</strong> uit en sla op. Alles blijft bewaard; later zet je het zo weer aan.'],
+  ['Hoe pas ik een gerecht, drankje of prijs aan?', 'Ga naar <a href="#/menukaart">Menukaart</a> en kies bovenaan <strong>Eten</strong> of <strong>Drinken</strong>. Klik op het gerecht of drankje en verander de prijs, naam of tekst. Staat hetzelfde gerecht op de lunch- én de dinerkaart, dan vraagt het beheer of dat daar ook moet.'],
+  ['Hoe pas ik de bieren aan?', 'De bieren van de tap en uit de fridge pas je aan in Untappd, zoals je gewend bent. Op de bierkaart van de site veranderen ze vanzelf mee, binnen een paar minuten. Onze huisbieren (Sanctus) staan ook op de drankenkaart. Wordt daar de prijs anders? Pas hem dan hier ook aan, bij <strong>Menukaart</strong> en dan <strong>Drinken</strong>.'],
+  ['Een gerecht of drankje is even op', 'Open het op de <a href="#/menukaart">Menukaart</a>, zet onderaan <strong>Op de kaart</strong> uit en sla op. Alles blijft bewaard; later zet je het zo weer aan.'],
   ['Hoe geef ik door dat we op een feestdag dicht zijn?', 'Ga naar <a href="#/openingstijden">Openingstijden</a> en klik bij <em>Snel toevoegen</em> op de feestdag. Kies <strong>Gesloten</strong> of <strong>Open</strong> en sla op. Zet de dag ook dicht in Guestplan en in het Google Bedrijfsprofiel: die twee veranderen niet vanzelf mee.'],
   ['Waarom staat de pdf van de menukaart niet op de site?', 'De pdf is een kopie van de papieren kaart en staat alleen op de site als alles erop klopt. Verander je iets aan de kaart op de site, dan gaat de pdf er vanzelf af. Bezoekers kunnen de kaart op de site altijd printen. Is er een nieuwe papieren kaart? Stuur de pdf naar de beheerder van de website.'],
   ['Moet ik voorbije evenementen weghalen?', 'Nee. Een evenement verdwijnt vanzelf van de site zodra de (eind)datum voorbij is. In het beheer vind je het nog onder <em>Voorbij</em>, zodat je het later kunt kopiëren.'],
@@ -268,7 +269,7 @@ export async function hulpScherm(vak) {
 const STAPPEN = [
   { beeld: 'Hoi!', kop: 'Welkom bij het beheer', tekst: 'Hier pas je zelf de website van Dé Wieëtsjaf aan: de agenda, de arrangementen, de menukaart en de openingstijden. In vier korte stappen zie je hoe het werkt.' },
   { beeld: '+', kop: 'Iets in de agenda zetten', tekst: 'Klik op <strong>Nieuw evenement</strong>. Vul een titel, de datum en een korte tekst in. Ernaast (op je telefoon: eronder) zie je meteen hoe het er op de site uitziet. Nog niet klaar? Zet <strong>Op de site</strong> uit: dan ziet alleen het team het.' },
-  { beeld: '€ 16,50', kop: 'Prijzen, menu’s en openingstijden', tekst: 'Een prijs aanpassen? Klik bij <strong>Menukaart</strong> op het gerecht, of bij <strong>Arrangementen</strong> op de gondels of een speciaal menu. Dicht op een feestdag? Voeg de dag toe bij <strong>Openingstijden</strong>. Alles wat je opslaat, staat meestal binnen 10 minuten op de site.' },
+  { beeld: '€ 16,50', kop: 'Prijzen, menu’s en openingstijden', tekst: 'Een prijs aanpassen? Klik bij <strong>Menukaart</strong> op het gerecht of drankje, of bij <strong>Arrangementen</strong> op de gondels of een speciaal menu. Dicht op een feestdag? Voeg de dag toe bij <strong>Openingstijden</strong>. Alles wat je opslaat, staat meestal binnen 10 minuten op de site.' },
   { beeld: '?', kop: 'Je kunt niets kapotmaken', tekst: 'Zie je een rondje met een vraagteken? Klik erop voor uitleg. Iets per ongeluk verwijderd? Op het <strong>Overzicht</strong> zet je het met één klik terug. Meer vragen staan bij <strong>Hulp</strong>.' },
 ];
 

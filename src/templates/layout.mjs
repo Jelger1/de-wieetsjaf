@@ -5,13 +5,16 @@ import { keukenSamenvatting } from './componenten.mjs';
 import { fotosKijker } from './fotos.mjs';
 import { periodeTekst } from '../../js/lib/arrangement-regels.js';
 
-// Hoofdmenu: wat bezoekers het vaakst zoeken. Twee onderdelen hebben een lijstje eronder (sub): wat er nu te boeken is
-// en waar je met een groep kunt zitten. De naam zelf is altijd een gewone link naar het overzicht, dus ook zonder
+// Hoofdmenu: wat bezoekers het vaakst zoeken. Drie onderdelen hebben een lijstje eronder (sub): eten en drinken, wat er nu
+// te boeken is en waar je met een groep kunt zitten. De naam zelf is altijd een gewone link naar het overzicht, dus ook zonder
 // JavaScript of met een aanraakscherm is alles te bereiken. In het mobiele menu staan de lijstjes meteen open.
 export function navigatie(ctx) {
   const nu = ctx.arrangementen.filter((a) => !a.tot || a.tot >= ctx.vandaag).slice(0, 5);
   return [
-    { href: '/menukaart/', label: 'Menukaart' },
+    { href: '/menukaart/', label: 'Menukaart', sub: [
+      { href: '/menukaart/', label: 'Eten', uitleg: 'Lunch, diner, borrel en desserts' },
+      { href: '/drankenkaart/', label: 'Drinken', uitleg: 'Koffie, fris, wijn en cocktails' },
+    ] },
     { href: '/bierkaart/', label: 'Bierkaart' },
     { href: '/walk-in-fridge/', label: 'Walk-in fridge' },
     { href: '/agenda/', label: 'Agenda' },
@@ -21,7 +24,7 @@ export function navigatie(ctx) {
     ] },
     { href: '/groepen/', label: 'Groepen', sub: [
       { href: '/groepen/#in-de-zaak', label: 'In de zaak', uitleg: 'Samen eten vanaf 10 personen' },
-      { href: '/de-zaal/', label: 'De zaal', uitleg: 'Eigen bar, van repetitie tot feest' },
+      { href: '/de-zaal/', label: 'De zaal', uitleg: `Repetitie of feest tot ${ctx.site.zaal.maxStaand} personen` },
       { href: '/de-kluis/', label: 'De Kluis', uitleg: `Vergaderen of feest tot ${ctx.site.kluis.maxPersonen} personen` },
     ] },
     { href: '/over-ons/', label: 'Over ons' },
@@ -162,6 +165,7 @@ function voet(ctx, pad = '', anker = null) {
           <ul>
             <li><a href="/reserveren/">Reserveren</a></li>
             <li><a href="/menukaart/">Menukaart</a></li>
+            <li><a href="/drankenkaart/">Drankenkaart</a></li>
             <li><a href="/bierkaart/">Bierkaart</a></li>
             <li><a href="/walk-in-fridge/">Walk-in fridge</a></li>
             <li><a href="/arrangementen/">Arrangementen</a></li>
@@ -184,6 +188,7 @@ function voet(ctx, pad = '', anker = null) {
             <li class="in-menu"><a href="/cadeaukaart/">Cadeaukaart</a></li>
             <li class="in-menu"><a href="/over-ons/">Over ons</a></li>
             <li><a href="/over-ons/#wandelen">Wandelen</a></li>
+            <li><a href="/cadeaukaart/#punten">Punten sparen</a></li>
             <li class="in-menu"><a href="/contact/">Contact</a></li>
             ${s.nieuwsbrief?.aanmelden ? '<li><a href="/agenda/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
             ${s.vacature?.open ? '<li><a href="/werken-bij/">Werken bij</a></li>' : ''}
@@ -229,7 +234,6 @@ export function pagina(ctx, p) {
   const og = ctx.basisUrl + (p.ogBeeld || '/assets/og/og-standaard.jpg');
   const config = {
     reserveren: ctx.integraties.reserveren,
-    bierkaart: ctx.integraties.bierkaart,
     bezoekcijfers: ctx.integraties.bezoekcijfers,
     consent: { ...ctx.integraties.consent, categorieen: ctx.integraties.consent.categorieen.filter((c) => c.inGebruik !== false) },
     tijden: { zaak: ctx.tijden.zaak, keuken: ctx.tijden.keuken, afwijkend: ctx.tijden.afwijkend },
@@ -240,7 +244,7 @@ export function pagina(ctx, p) {
   const metFotos = p.inhoud.includes('<a class="fotolink'); // fotoLink() gebruikt: dan hoort de fotokijker erbij
   const modules = ['main', ...(p.modules || []), ...(metFotos ? ['fotos'] : [])];
   return `<!doctype html>
-<html lang="nl"${ctx.testmodus ? ' data-testdata="true"' : ''}>
+<html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -274,7 +278,6 @@ ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringi
 </head>
 <body class="${p.bodyKlasse || ''}">
 <a class="skiplink" href="#inhoud">Naar de inhoud</a>
-${ctx.testmodus ? '<div class="melding melding--testdata" role="status" style="border-radius:0;text-align:center">Lokale testomgeving – niet publiceren</div>' : ''}
 ${kop(ctx, p.actief || p.pad, p.reserveerAnker)}
 <main id="inhoud" tabindex="-1"${metFotos ? ' data-fotos' : ''}>
 ${p.inhoud}

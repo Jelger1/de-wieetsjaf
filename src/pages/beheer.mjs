@@ -17,8 +17,8 @@ export default function beheer(ctx) {
     functie: sb.functie,
     basis: ctx.basisUrl,
     fotos: alleBeelden(),
-    // Indeling van de menukaart (welke groep op welke kaart); de gerechten zelf komen uit de database
-    menukaart: ctx.menu.kaarten.map((k) => ({ id: k.id, titel: k.titel, groepen: k.groepen.map((g) => ({ id: g.id, titel: g.titel, ...(g.ref ? { ref: g.ref } : {}), ...(g.prijzen ? { plankje: true } : {}) })) })),
+    // Indeling van de menukaart en de drankenkaart (welke groep op welke kaart); de gerechten en drankjes zelf komen uit de database
+    menukaart: [...ctx.menu.kaarten, ...ctx.dranken.kaarten.map((k) => ({ ...k, drank: true }))].map((k) => ({ id: k.id, titel: k.titel, ...(k.drank ? { drank: true } : {}), groepen: k.groepen.map((g) => ({ id: g.id, titel: g.titel, ...(g.ref ? { ref: g.ref } : {}), ...(g.prijzen ? { plankje: true } : {}) })) })),
     menuPdf: Boolean(ctx.menu.pdf?.pad), // staat de papieren kaart nu als pdf op de site?
     versie: ctx.versie,
   };

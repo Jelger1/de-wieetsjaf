@@ -37,3 +37,18 @@ test('zoeken: allergie en drank worden herkend, gewone gerechten niet', () => {
   for (const w of ['bier', 'wijn', 'cola', 'Sanctus', 'cocktails', 'rosé', 'alcoholvrij']) assert.equal(vraagOver(zoekwoorden(w)), 'drank', w);
   for (const w of ['vis', 'burger', 'eend', 'geitenkaas', 'biefstuk', 'soep', 'kids', 'vegetarisch', 'vega', 'ham', 'noodles', 'eiersalade', 'portie', 'rundercarpaccio', 'borrelplank', 'tartaar']) assert.equal(vraagOver(zoekwoorden(w)), '', w);
 });
+
+test('zoeken op de drankenkaart: thee is thee, en gin geen ginger ale', () => {
+  assert.ok(p('thee', 'Verse gember & munt thee Warme dranken'));
+  assert.ok(!p('thee', 'Espresso Warme dranken'));
+  for (const naam of ['Espresso', 'Latte macchiato', 'Cappuccino of koffie verkeerd', 'Wiener melange']) assert.ok(p('koffie', naam), naam);
+  for (const w of ['cappucino', 'capuccino', 'capucino', 'cappu']) assert.ok(p(w, 'Cappuccino of koffie verkeerd'), w);
+  assert.ok(p('gin', 'Gin Fizz') && p('gin', 'Elderflower, gin, prosecco'));
+  assert.ok(!p('gin', 'Ginger Ale Fizz') && p('ginger', 'Ginger Ale Fizz'));
+  assert.ok(p('sap', 'Appelsap of jus d’orange') && p('sinaasappelsap', 'Appelsap of jus d’orange'));
+  assert.ok(p('spa', 'Sourcy blauw of rood') && !p('spa', 'Spanish coffee'));
+  for (const w of ['chocomelk', 'chocolademelk']) assert.ok(p(w, 'Warme Chocomel'), w);
+  assert.ok(p('zero', 'Pepsi Cola') && p('whisky', 'Irish coffee Whiskey') && p('whiskey', 'Whisky sour'));
+  // Op de menukaart krijg je bij deze woorden de weg naar de drankenkaart
+  for (const w of ['pils', 'tripel', 'cappucino', 'sap', 'spa', 'thee']) assert.equal(vraagOver(zoekwoorden(w)), 'drank', w);
+});

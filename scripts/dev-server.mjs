@@ -1,17 +1,17 @@
 // Lokale ontwikkelserver zonder afhankelijkheden.
 // - Serveert dist/ op http://localhost:4321
-// - /api/bierkaart via dezelfde kern als in productie (api/lib/untappd.mjs), met .env voor de sleutels
+// - /api/bierkaart via dezelfde kern als in productie (api/lib/untappd.mjs), met .env voor de sleutels. Zonder sleutels (zoals
+//   in de tests) blijft de lijst uit data/bierkaart.json staan
 // - /api/aanvraag en /api/nieuwsbrief-aanmelden: dezelfde controle als de Supabase-functies, maar er wordt niets verstuurd
 //   of opgeslagen (voorbeelden van de mails in .cache/)
 // - Bouwt automatisch opnieuw bij wijzigingen (met --watch)
-// - --testdata: gebruikt de duidelijk gemarkeerde lokale testdata voor de bierkaart
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
-import { bierkaart, geheugenCache } from '../api/lib/untappd.mjs';
+import { bierkaart, antwoordVoor } from '../api/lib/untappd.mjs';
 import { verwerkAanvraag } from '../api/lib/aanvraag.mjs';
 import { controleerAanmelding, bevestigBericht, maakCode, CODE } from '../api/lib/nieuwsbrief.mjs';
 
@@ -19,7 +19,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const args = new Set(process.argv.slice(2));
 const PORT = Number(process.env.PORT || 4321);
-const testdata = args.has('--testdata');
 
 // .env inlezen (alleen lokaal; nooit committen). De tests (ZONDER_ENV=1) draaien bewust zonder, zodat ze overal hetzelfde uitkomen.
 const env = { ...process.env };
@@ -30,7 +29,9 @@ if (!process.env.ZONDER_ENV && fs.existsSync(envPad)) {
     if (m && !m[2].startsWith('#')) env[m[1]] = m[2].replace(/^["']|["']$/g, '');
   }
 }
-const cache = geheugenCache();
+// Net als in productie: hooguit één keer per minuut naar Untappd
+const bewaard = new Map();
+const bewaar = { lees: async (k) => { const b = bewaard.get(k); return b && b.tot > Date.now() ? b.tekst : null; }, schrijf: async (k, tekst, s) => { bewaard.set(k, { tekst, tot: Date.now() + s * 1000 }); } };
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -44,7 +45,7 @@ const TYPES = {
 let laatsteBouw = Promise.resolve();
 function bouw() {
   laatsteBouw = laatsteBouw.then(() => new Promise((resolve) => {
-    const p = spawn(process.execPath, [path.join(ROOT, 'scripts/build.mjs'), ...(testdata ? ['--testdata'] : [])], { stdio: 'inherit' });
+    const p = spawn(process.execPath, [path.join(ROOT, 'scripts/build.mjs')], { stdio: 'inherit' });
     p.on('exit', resolve);
   }));
   return laatsteBouw;
@@ -138,11 +139,10 @@ async function antwoord(req, res) {
   }
 
   if (p === '/api/bierkaart') {
-    const data = testdata
-      ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/bierkaart.testdata.json'), 'utf8'))
-      : await bierkaart({ env, cache });
+    let data = JSON.parse(await bewaar.lees('nu') || 'null');
+    if (!data) { data = await bierkaart({ env, bewaar }); await bewaar.schrijf('nu', JSON.stringify(data), 60); }
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify(data));
+    return res.end(JSON.stringify(antwoordVoor(data, url.searchParams.get('heb'))));
   }
 
   const r = redirects().get(p);
@@ -200,7 +200,7 @@ async function antwoord(req, res) {
 if (!args.has("--geen-bouw")) await bouw();
 // Alleen op deze computer te openen, niet voor anderen op hetzelfde wifi-netwerk. Wil je de site op je telefoon bekijken?
 // Start dan met --netwerk (Windows vraagt daarna of de firewall dat mag toestaan).
-const gestart = () => console.log(`\nDé Wieëtsjaf lokaal: http://localhost:${PORT}${testdata ? '  (TESTDATA bierkaart)' : ''}\n`);
+const gestart = () => console.log(`\nDé Wieëtsjaf lokaal: http://localhost:${PORT}\n`);
 if (args.has('--netwerk')) server.listen(PORT, gestart);
 else {
   server.listen(PORT, '127.0.0.1', gestart);

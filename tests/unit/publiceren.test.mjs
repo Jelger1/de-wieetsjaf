@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { root } from '../../src/lib/html.mjs';
-import { moetBouwen } from '../../scripts/vergelijk.mjs';
+import { moetBouwen, andereBieren } from '../../scripts/vergelijk.mjs';
 
 const WORKFLOW = fs.readFileSync(path.join(root, '.github/workflows/github-pages.yml'), 'utf8');
 
@@ -36,4 +36,12 @@ test('opnieuw bouwen: zodra één adres achterloopt', () => {
   assert.equal(moetBouwen(['', 'a'], 'a'), true, 'er staat nog geen status online');
   assert.equal(moetBouwen(['a', null], 'a'), false, 'even niet te bereiken: niet elke 10 minuten bouwen');
   assert.equal(moetBouwen([null, null], 'a'), true, 'niets te vergelijken: liever een keer te veel');
+});
+
+test('andere bieren in Untappd: ook dan opnieuw bouwen, maar nooit eindeloos bij een storing', () => {
+  assert.equal(andereBieren(['x', 'x'], 'x'), false);
+  assert.equal(andereBieren(['x', 'oud'], 'x'), true, 'er is een bier gewisseld');
+  assert.equal(andereBieren(['', ''], 'x'), true, 'de site kent de bieren nog niet');
+  assert.equal(andereBieren(['oud', 'oud'], undefined), false, 'Untappd is niet te bereiken: laten staan wat er staat');
+  assert.equal(andereBieren([null, 'x'], 'x'), false, 'een adres dat even weg is, telt niet mee');
 });

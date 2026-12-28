@@ -27,7 +27,7 @@ export function initMeten() {
     else if (href.startsWith('mailto:')) meet('mail_klik', { bron });
     else if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(href)) meet('route_klik', { bron });
     else if (/\/arrangementen\/[^/]+\/|\/high-wine\/|\/agenda\/beermonday\//.test(href)) meet('arrangement_interesse', { doel: href, bron });
-    else if (/\/menukaart\/|\/bierkaart\//.test(href)) meet('kaart_klik', { doel: href, bron });
+    else if (/\/(menukaart|drankenkaart|bierkaart)\//.test(href)) meet('kaart_klik', { doel: href, bron });
   }, { capture: true });
   window.addEventListener('guestplan:booking-created', (e) => {
     const d = e.detail || {};
@@ -38,5 +38,5 @@ export function initMeten() {
     });
   });
   const p = location.pathname;
-  if (/\/(menukaart|bierkaart)\/$/.test(p)) meet('kaart_bekeken', { kaart: p.replaceAll('/', '') });
+  if (/\/(menukaart|drankenkaart|bierkaart)\/$/.test(p)) meet('kaart_bekeken', { kaart: p.replaceAll('/', '') });
 }

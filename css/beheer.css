@@ -352,6 +352,13 @@ html:has(.opslaanbalk) { scroll-padding: 4rem 0 13rem; }
 .log li > span { min-width: 0; flex: 1 1 14rem; }
 
 /* ------------------------------------------------------------------ menukaart */
+/* Eten of drinken: twee helften van dezelfde kaart */
+.wissel { display: grid; grid-template-columns: 1fr 1fr; max-width: 18rem; border: 2px solid var(--c-olijf); border-radius: var(--r-label); overflow: hidden; }
+.wissel a { display: grid; place-items: center; min-height: 44px; font-weight: 700; color: var(--c-olijf); text-decoration: none; }
+.wissel a + a { border-left: 2px solid var(--c-olijf); }
+.wissel a:hover { background: var(--c-paneel); }
+.wissel a[aria-current] { background: var(--c-olijf); color: var(--c-papier); }
+.wissel a:focus-visible { outline-offset: -5px; }
 .menubalk { display: grid; gap: var(--s-3); }
 @media (min-width: 48rem) { .menubalk { grid-template-columns: minmax(0, 22rem) 1fr; align-items: end; } }
 .menubalk .knoppen { gap: var(--s-2); }
@@ -372,6 +379,7 @@ html:has(.opslaanbalk) { scroll-padding: 4rem 0 13rem; }
 .gerechtrij__naam .label, .gerechtrij__naam .veg-teken { display: inline-block; text-decoration: none; }
 .gerechtrij__prijs { font-weight: 700; text-align: right; max-width: 11rem; }
 .gerechtrij__oms { grid-column: 1 / -1; font-size: var(--fs-sm); color: #5b5c55; }
+.gerechtrij__extra { font-style: italic; }
 .gerechtrij--weg .gerechtrij__naam, .gerechtrij--weg .gerechtrij__prijs { color: #6b6c64; }
 .veg-teken { font: 700 0.75rem/1 var(--f-tekst); color: #1f6b3a; border: 1.5px solid currentColor; border-radius: 4px; padding: 0.12rem 0.28rem; vertical-align: 0.1em; }
 .invoer--prijs { max-width: 9rem; }

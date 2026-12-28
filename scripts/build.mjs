@@ -1,8 +1,7 @@
 // Bouwt de complete statische site naar dist/.
 // Gebruik:  node scripts/build.mjs               (lokaal, noindex)
 //           node scripts/build.mjs --productie  (SITE_URL uit env, indexeerbaar)
-//           node scripts/build.mjs --testdata   (lokale testdata bierkaart; NOOIT met --productie)
-//           node scripts/build.mjs --inhoud     (inhoud uit het beheer: agenda, Beermonday, arrangementen, menukaart, openingstijden; eerst node scripts/inhoud-ophalen.mjs)
+//           node scripts/build.mjs --inhoud     (inhoud uit het beheer: agenda, Beermonday, arrangementen, menukaart, openingstijden, en de bieren uit Untappd; eerst node scripts/inhoud-ophalen.mjs)
 // Zonder --inhoud komt alles uit data/*.json (vast en voorspelbaar: zo draaien de tests).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,13 +11,12 @@ import { root, leesJson, registreerBeelden } from '../src/lib/html.mjs';
 import { nuInKerkrade, fmtBereik, terugkerendeData } from '../js/modules/tijden.js';
 import { groepNaarSite } from '../js/lib/menu-regels.js';
 import { samenvoegen, uitBestand } from '../js/lib/arrangement-regels.js';
+import { controleerBierkaart, bierenVoorSite } from '../js/lib/bier-regels.js';
 import { MAKER } from '../src/templates/layout.mjs';
 import { metPrinsen } from '../src/lib/proef.mjs';
 
 const args = new Set(process.argv.slice(2));
 const productie = args.has('--productie') || process.env.SITE_ENV === 'productie';
-const testmodus = args.has('--testdata');
-if (productie && testmodus) { console.error('Weigering: testdata mag nooit in een productiebouw.'); process.exit(1); }
 
 const DOEL = path.join(root, 'dist');
 // Eerst in een tijdelijke map bouwen en pas aan het eind wisselen: zo is dist/ nooit half gevuld
@@ -36,11 +34,9 @@ const integraties = leesJson('data/integraties.json');
 // Meta Pixel: alleen samen met de cookiemelding (het script laadt pas na toestemming, zie js/meta-pixel.js).
 const metaPixel = integraties.metaPixel?.actief && integraties.metaPixel.id ? integraties.metaPixel : null;
 if (metaPixel && !integraties.consent?.actief) { console.error('Weigering: de Meta Pixel staat aan, maar de cookiemelding (consent.actief) niet.'); process.exit(1); }
-// Statische preview in een submap (GitHub Pages) heeft geen serverfuncties: daar is /api/bierkaart er niet.
-// Dan meteen de officiële Untappd-embed aanbieden, zonder eerst een verzoek dat toch mislukt.
-if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus === 'auto') integraties.bierkaart.modus = 'embed';
 const tijden = leesJson('data/openingstijden.json');
 const menu = leesJson('data/menukaart.json');
+const dranken = leesJson('data/drankenkaart.json');
 const agenda = leesJson('data/agenda.json');
 const evBestand = agenda.evenementen;
 // Inhoud uit het beheer (/beheer/), opgehaald door scripts/inhoud-ophalen.mjs. Staat iets daar (nog) niet in, dan geldt het databestand.
@@ -57,12 +53,12 @@ if (metInhoud) {
   else waarschuwingen.push('Beermonday staat niet in het beheer; data/agenda.json gebruikt.');
   if (inhoud.openingstijden) Object.assign(tijden, inhoud.openingstijden);
   else waarschuwingen.push('openingstijden staan niet in het beheer; data/openingstijden.json gebruikt.');
-  // Menukaart: gerechten en teksten per groep uit het beheer; de indeling en stijl blijven uit data/menukaart.json
+  // Menukaart en drankenkaart: gerechten, drankjes en teksten per groep uit het beheer; de indeling en stijl blijven uit data/
   let anders = false;
-  for (const g of menu.kaarten.flatMap((k) => k.groepen).filter((x) => !x.ref)) {
+  for (const [bestand, kaart] of [['menukaart', menu], ['drankenkaart', dranken]]) for (const g of kaart.kaarten.flatMap((k) => k.groepen).filter((x) => !x.ref)) {
     const nieuw = inhoud.menukaart?.[g.id];
-    if (!nieuw) { waarschuwingen.push(`menukaart: groep '${g.id}' staat niet in het beheer; data/menukaart.json gebruikt.`); continue; }
-    if (JSON.stringify(nieuw) !== JSON.stringify(groepNaarSite(g))) anders = true;
+    if (!nieuw) { waarschuwingen.push(`menukaart: groep '${g.id}' staat niet in het beheer; data/${bestand}.json gebruikt.`); continue; }
+    if (kaart === menu && JSON.stringify(nieuw) !== JSON.stringify(groepNaarSite(g))) anders = true;
     for (const k of ['titel', 'intro', 'noot', 'prijzen', 'items']) if (nieuw[k] === undefined) delete g[k]; else g[k] = nieuw[k];
   }
   // De pdf is de papieren kaart waar data/menukaart.json van is overgenomen. Wijkt de kaart op de site af, dan zou de
@@ -87,13 +83,15 @@ const linkBestaat = (href) => {
   return id === 'beermonday' ? beermonday : agenda.evenementen.some((e) => e.id === id && (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10) >= vandaag);
 };
 
-let bierkaart = null;
-const snapshot = path.join(root, 'data/bierkaart.snapshot.json');
-if (testmodus) bierkaart = leesJson('data/bierkaart.testdata.json');
-else if (fs.existsSync(snapshot)) {
-  bierkaart = leesJson('data/bierkaart.snapshot.json');
-  if (bierkaart.testdata) { console.error('Weigering: de snapshot bevat testdata.'); process.exit(1); }
-}
+// De bieren van de tap en uit de fridge: met --inhoud zoals ze net zijn opgehaald (Untappd), anders de lijst in data/. De etiketten
+// van de tapbieren staan ernaast als <Untappd-id>.jpg.
+const bierMap = inhoud && fs.existsSync(path.join(INHOUD, 'bierkaart.json')) ? INHOUD : path.join(root, 'data');
+if (inhoud && bierMap !== INHOUD) waarschuwingen.push('bierkaart: niets opgehaald uit Untappd; data/bierkaart.json gebruikt (kan een oude lijst zijn).');
+const bierkaart = controleerBierkaart(JSON.parse(fs.readFileSync(path.join(bierMap, 'bierkaart.json'), 'utf8')));
+if (!bierkaart) { console.error('Weigering: de bierkaart klopt niet (geen tap of geen fridge).'); process.exit(1); }
+const etiketMap = path.join(bierMap, 'bier-labels');
+const etiketten = new Set((fs.existsSync(etiketMap) ? fs.readdirSync(etiketMap) : []).map((f) => /^(\d+)\.jpg$/.exec(f)?.[1]).filter(Boolean));
+const bieren = { ...bierenVoorSite(bierkaart, { vandaag }), afdruk: bierkaart.afdruk, etiketten };
 
 for (const [k, v] of Object.entries(site.juridisch)) if (!k.startsWith('_') && v == null) waarschuwingen.push(`site.json: juridisch.${k} is nog leeg (wettelijk verplicht op de website, zie docs/04-juridische-audit.md).`);
 if (!menu.allergenen.geverifieerd) waarschuwingen.push('menukaart.json: allergenen nog niet geverifieerd door de keuken; site toont alleen de algemene melding.');
@@ -148,7 +146,7 @@ const css = minify(cssBron);
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
-const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, proef, testmodus, versie, inlineScript, vooruit, metaPixel };
+const ctx = { site, basisUrl, integraties, tijden, menu, dranken, agenda, arrangementen, beermonday, linkBestaat, bieren, vandaag, productie, proef, versie, inlineScript, vooruit, metaPixel };
 
 // ------------------------------------------------------------- Uitvoer
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -172,8 +170,12 @@ kopieerMap('assets/360', 'assets/360');
 if (inhoud && fs.existsSync(path.join(INHOUD, 'beelden'))) fs.cpSync(path.join(INHOUD, 'beelden'), path.join(DIST, 'assets/images/beheer'), { recursive: true });
 // Voor het beheer: welke versie van elk item staat online ('Staat online' na opslaan) en of er iets veranderd is
 schrijf('inhoud-status.json', JSON.stringify(inhoud
-  ? { bron: 'beheer', vingerafdruk: inhoud.vingerafdruk, opgehaald: inhoud.opgehaald, gebouwd: new Date().toISOString(), items: inhoud.status }
-  : { bron: 'bestand', vingerafdruk: null, gebouwd: new Date().toISOString(), items: {} }));
+  ? { bron: 'beheer', vingerafdruk: inhoud.vingerafdruk, bier: bieren.afdruk, opgehaald: inhoud.opgehaald, gebouwd: new Date().toISOString(), items: inhoud.status }
+  : { bron: 'bestand', vingerafdruk: null, bier: bieren.afdruk, gebouwd: new Date().toISOString(), items: {} }));
+// De bierkaart zoals hij nu op de site staat: vangnet voor de volgende bouw als Untappd dan niet te bereiken is
+schrijf('bierkaart.json', JSON.stringify(bierkaart));
+fs.mkdirSync(path.join(DIST, 'assets/bier'), { recursive: true });
+for (const id of etiketten) fs.copyFileSync(path.join(etiketMap, `${id}.jpg`), path.join(DIST, 'assets/bier', `${id}.jpg`));
 kopieerMap('assets/brand', 'assets/brand');
 if (fs.existsSync(path.join(root, 'assets/og'))) kopieerMap('assets/og', 'assets/og');
 // Staat de prinsenmuur uit (data/prinsen.json), dan zijn de portretten ook niet meer via hun eigen adres te openen
@@ -189,7 +191,6 @@ for (const f of fs.existsSync(path.join(root, 'assets/downloads')) ? fs.readdirS
 }
 if (fs.existsSync(path.join(root, 'assets/video'))) kopieerMap('assets/video', 'assets/video');
 for (const f of ['favicon.ico', 'site.webmanifest']) if (fs.existsSync(path.join(root, 'assets/brand', f))) fs.copyFileSync(path.join(root, 'assets/brand', f), path.join(DIST, f));
-if (testmodus) schrijf('api/bierkaart.testdata.json', JSON.stringify(bierkaart));
 
 // -------------------------------------------------------------- Pagina's
 // Scheidingspunt: ' · ' tussen korte gegevens wordt overal hetzelfde ronde puntje dat meeschaalt met de tekst (.punt).
@@ -317,12 +318,12 @@ schrijf('_redirects', `${geordend.join('\n')}\n`);
 // Beveiligingsheaders
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${inlineHashes} https://cdn.guestplan.com https://embed-menu-preloader.untappdapi.com https://business.untappd.com https://assets.untappd.com https://challenges.cloudflare.com https://js.stripe.com${integraties.bezoekcijfers?.token ? ' https://static.cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net' : ''}`,
-  "style-src 'self' 'unsafe-inline' https://assets.untappd.com",
+  `script-src 'self' ${inlineHashes} https://cdn.guestplan.com https://challenges.cloudflare.com https://js.stripe.com${integraties.bezoekcijfers?.token ? ' https://static.cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net' : ''}`,
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:", // blob: is het voorbeeld van een foto die je in het beheer uitkiest (js/beheer/foto.js)
-  "font-src 'self' data: https://assets.untappd.com",
-  `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com https://business.untappd.com https://api.segment.io${integraties.bezoekcijfers?.token ? ' https://cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net https://www.facebook.com' : ''}`,
-  "frame-src https://widget.guestplan.com https://guestplan.io https://challenges.cloudflare.com https://js.stripe.com https://m.stripe.network https://hooks.stripe.com https://business.untappd.com https://service2.loyaltyinabox.com",
+  "font-src 'self' data:",
+  `connect-src 'self' ${leesJson('data/supabase.json').url} https://etender-connect.com https://api.guestplan.com https://widget.guestplan.com https://cdn.guestplan.com https://pm.guestplan.app https://*.stripe.com${integraties.bezoekcijfers?.token ? ' https://cloudflareinsights.com' : ''}${metaPixel ? ' https://connect.facebook.net https://www.facebook.com' : ''}`,
+  "frame-src https://widget.guestplan.com https://guestplan.io https://challenges.cloudflare.com https://js.stripe.com https://m.stripe.network https://hooks.stripe.com https://service2.loyaltyinabox.com",
   "form-action 'self' https:",
   "base-uri 'self'",
   "frame-ancestors 'self'",
@@ -343,13 +344,15 @@ schrijf('_headers', `/*
 ${productie ? '  Strict-Transport-Security: max-age=31536000\n' : '  X-Robots-Tag: noindex, nofollow\n'}
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
-${['images', '360', 'video', 'downloads', 'brand', 'og'].map((m) => `/assets/${m}/*
+${['images', '360', 'video', 'downloads', 'brand', 'og', 'bier'].map((m) => `/assets/${m}/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400`).join('\n')}
 /css/*
   Cache-Control: public, max-age=31536000, immutable
 /js/*
   Cache-Control: public, max-age=31536000, immutable
 /api/*
+  X-Robots-Tag: noindex
+/bierkaart.json
   X-Robots-Tag: noindex
 /beheer/*
   X-Robots-Tag: noindex, nofollow
@@ -403,6 +406,6 @@ fs.rmSync(oud, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 
 // ------------------------------------------------------------- Verslag
 const grootte = (rel) => (fs.statSync(path.join(DOEL, rel)).size / 1024).toFixed(1);
-console.log(`Gebouwd in ${Date.now() - t0} ms → dist/ (${productie ? 'PRODUCTIE' : 'lokaal'}${testmodus ? ', TESTDATA' : ''})`);
+console.log(`Gebouwd in ${Date.now() - t0} ms → dist/ (${productie ? 'PRODUCTIE' : 'lokaal'})`);
 console.log(`  ${paginas.length} pagina's · css ${grootte('css/site.css')} kB · versie ${versie} · basis-URL ${basisUrl}`);
 for (const w of waarschuwingen) console.log(`  ! ${w}`);

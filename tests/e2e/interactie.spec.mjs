@@ -1,4 +1,4 @@
-// Interactie: navigatie, reserveren (Guestplan nagebootst; er wordt NOOIT echt gereserveerd), menukaart, bierkaart.
+// Interactie: navigatie, reserveren (Guestplan nagebootst; er wordt NOOIT echt gereserveerd), menukaart.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina, overDagen, datumVoluit } from './helpers.mjs';
@@ -256,7 +256,7 @@ test.describe('navigatie', () => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const onderdelen = page.locator('#hoofdnav .hoofdnav__lijst > li');
-    for (const breedte of [1101, 1180, 1280, 1281, 1440]) {
+    for (const breedte of [1101, 1110, 1120, 1152, 1153, 1180, 1280, 1281, 1440]) {
       await page.setViewportSize({ width: breedte, height: 800 });
       const regels = await onderdelen.evaluateAll((li) => new Set(li.map((e) => Math.round(e.getBoundingClientRect().top))).size);
       expect(regels, `regels bij ${breedte} px`).toBe(1);
@@ -315,9 +315,12 @@ test.describe('navigatie', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.locator('#hoofdnav a[href="/menukaart/"]')).toBeVisible();
+    await expect(page.locator('#hoofdnav').getByRole('link', { name: 'Menukaart', exact: true })).toBeVisible();
     // Openingstijden zonder JavaScript: in de voet (op mobiel staat de tabel niet dubbel op de homepage)
     await expect(page.locator('.site-voet__tijden')).toBeVisible();
+    // De lijstjes in het menu gaan zonder JavaScript niet open: de drankenkaart vind je dan via de pagina Menukaart
+    await page.goto('/menukaart/');
+    await expect(page.locator('main a[href^="/drankenkaart/"]').first()).toBeVisible();
     await ctx.close();
   });
 });
@@ -368,12 +371,10 @@ test.describe('menukaart', () => {
     await expect(page.locator('.legenda')).toBeVisible();
   });
 
-  test('zoeken op ‘vegetarisch’ geeft hetzelfde als het vinkje; een uitgelicht drankje spreekt de lijst niet tegen', async ({ page }) => {
+  test('zoeken op ‘vegetarisch’ geeft hetzelfde als het vinkje', async ({ page }) => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const teller = page.locator('[data-menuteller]');
-    const uitgelicht = page.locator('.menu-uitgelicht');
-    await expect(uitgelicht).toBeVisible();
     await page.check('[data-menuveg]');
     const metVinkje = await teller.textContent();
     expect(metVinkje).toMatch(/^\d\d van/);
@@ -382,13 +383,6 @@ test.describe('menukaart', () => {
       await page.fill('[data-menuzoek]', woord);
       await expect(teller, woord).toHaveText(metVinkje);
     }
-    // De ube latte is geen gerecht: zoek je erop, dan zie je hem zonder ‘Geen gerechten gevonden’ erboven
-    await page.fill('[data-menuzoek]', 'ube latte');
-    await expect(uitgelicht).toBeVisible();
-    await expect(page.locator('[data-menuleeg]')).toBeHidden();
-    await expect(teller).toBeEmpty();
-    await page.fill('[data-menuzoek]', 'burger');
-    await expect(uitgelicht).toBeHidden();
   });
 
   test('zoeken op een allergie zegt eerlijk dat het zoekvak dat niet kan', async ({ page }) => {
@@ -407,15 +401,17 @@ test.describe('menukaart', () => {
     await expect(melding('allergie')).toBeHidden();
   });
 
-  test('zoeken op een drankje wijst naar de bierkaart, en gewone woorden vinden hun gerecht', async ({ page }) => {
+  test('zoeken op een drankje wijst naar de drankenkaart en de bierkaart, en gewone woorden vinden hun gerecht', async ({ page }) => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const drank = page.locator('[data-menumelding="drank"]');
-    for (const woord of ['bier', 'wijn']) {
+    for (const woord of ['bier', 'wijn', 'ube latte', 'mojito', 'cappuccino']) {
       await page.fill('[data-menuzoek]', woord);
       await expect(drank, woord).toBeVisible();
+      await expect(drank.getByRole('link', { name: 'drankenkaart' }), woord).toHaveAttribute('href', '/drankenkaart/');
       await expect(drank.getByRole('link', { name: 'bierkaart' }), woord).toHaveAttribute('href', '/bierkaart/');
       await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
+      await expect(page.locator('[data-menuteller]'), woord).toBeEmpty();
     }
     for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis']) {
       await page.fill('[data-menuzoek]', woord);
@@ -510,84 +506,6 @@ test.describe('menukaart', () => {
     const burger = page.locator('#diner .gerecht', { hasText: 'Wieëtsjaf burger' });
     await expect(burger.locator('.gerecht__prijs')).toHaveText('23,50');
     await expect(page.locator('#lunch .gerecht', { hasText: 'Hartige muffin' }).locator('.gerecht__prijs')).toHaveText('15,-');
-  });
-});
-
-test.describe('bierkaart', () => {
-  const MOCK = (data) => async (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(data) });
-  const TEST = JSON.parse(fs.readFileSync('data/bierkaart.testdata.json', 'utf8'));
-
-  test('met API-data: lijst, zoeken, filteren, geen XSS', async ({ page }) => {
-    await blokkeerExtern(page);
-    let dialoog = false;
-    page.on('dialog', (d) => { dialoog = true; d.dismiss(); });
-    await page.route('**/api/bierkaart', MOCK({ ...TEST, opgehaald: new Date().toISOString() }));
-    await page.goto('/bierkaart/');
-    await expect(page.locator('.bierkaart .bier')).toHaveCount(8);
-    await expect(page.locator('[data-bierembed]')).toHaveCount(0); // er is een lijst: de knop voor Untappd is dan niet nodig
-    await expect(page.locator('[data-bierstatus-tekst]')).toHaveText(/Actueel/);
-    await expect(page.locator('.melding--testdata')).toBeVisible();
-    await page.fill('[data-bierzoek]', 'rolduc');
-    await expect(page.locator('.bierkaart .bier:visible')).toHaveCount(3);
-    await page.fill('[data-bierzoek]', '');
-    await page.locator('[data-bierfilters] label', { hasText: 'Fles & blik' }).click();
-    await expect(page.locator('.bierkaart .bier:visible')).toHaveCount(4);
-    expect(dialoog).toBe(false);
-    expect(await page.locator('.bierkaart script').count()).toBe(0);
-  });
-
-  test('verouderde data wordt als zodanig gemarkeerd', async ({ page }) => {
-    await blokkeerExtern(page);
-    await page.route('**/api/bierkaart', MOCK({ ...TEST, status: 'verouderd', opgehaald: '2026-11-01T10:00:00Z' }));
-    await page.goto('/bierkaart/');
-    await expect(page.locator('[data-bierstatus-tekst]')).toHaveText(/Mogelijk niet actueel/);
-  });
-
-  test('de knop voor de kaart staat er meteen, en de sprong naar Sanctus komt goed uit terwijl de kaart nog wordt opgehaald', async ({ page }) => {
-    await blokkeerExtern(page);
-    let klaar = false;
-    await page.route('**/api/bierkaart', async (r) => {
-      await new Promise((ok) => setTimeout(ok, 1200));
-      klaar = true;
-      await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'niet-geconfigureerd' }) });
-    });
-    await page.goto('/bierkaart/#sanctus');
-    await expect(page.locator('[data-bierembed-laad]')).toBeVisible();
-    expect(klaar).toBe(false);
-    await expect.poll(() => klaar).toBe(true);
-    await page.waitForTimeout(400);
-    const boven = await page.locator('#sanctus').evaluate((e) => e.getBoundingClientRect().top);
-    expect(boven).toBeGreaterThan(-5);
-    expect(boven).toBeLessThan(140);
-  });
-
-  test('zonder API: officiële Untappd-embed pas na klik', async ({ page }) => {
-    let embedGeladen = false;
-    await blokkeerExtern(page);
-    await page.route('https://business.untappd.com/**', async (r) => { embedGeladen = true; await new Promise((ok) => setTimeout(ok, 700)); await r.fulfill({ contentType: 'text/html', body: '<p>embed (test)</p>' }); });
-    await page.route('**/api/bierkaart', MOCK({ status: 'niet-geconfigureerd' }));
-    await page.goto('/bierkaart/');
-    await expect(page.locator('[data-bierembed]')).toBeVisible();
-    expect(embedGeladen).toBe(false);
-    await page.click('[data-bierembed-laad]');
-    await expect(page.locator('iframe.bierembed__iframe')).toHaveAttribute('src', 'https://business.untappd.com/embeds/iframes/22030/83945');
-    // Untappd laat even op zich wachten: tot dan staat er dat de kaart geladen wordt
-    await expect(page.getByText('De bierkaart wordt geladen…')).toBeVisible();
-    await expect.poll(() => embedGeladen).toBe(true);
-    await expect(page.getByText('De bierkaart wordt geladen…')).toHaveCount(0);
-  });
-
-  test('bij een storing toont de pagina een melding en een link naar Untappd', async ({ page }) => {
-    await blokkeerExtern(page);
-    await page.route('**/api/bierkaart', (r) => r.abort());
-    await page.goto('/bierkaart/');
-    await expect(page.locator('[data-bierembed]')).toBeVisible();
-    const link = page.locator('[data-bierembed] a[href="https://untappd.com/v/de-wieetsjaf/685582"]:visible');
-    await expect(link).toHaveCount(1);
-    // Houdt een blokker Untappd tegen, dan blijft het vlak leeg: de link staat er dan nog steeds
-    await page.click('[data-bierembed-laad]');
-    await expect(link).toHaveCount(1);
-    await expect(page.getByText('Laadt de kaart niet?')).toBeVisible();
   });
 });
 
@@ -754,9 +672,12 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.locator('.paginakop').getByRole('link', { name: 'Vraag de zaal aan' }).click();
     const blok = page.locator('#aanvragen [data-aanvraag-blok]');
     const datum = overDagen(65);
+    await expect(page.locator('.zaal-info')).toContainText(/Personen\s*Zittend tot 45, staand tot 75/);
     await page.fill('#za-datum', datum);
-    await page.fill('#za-aantal', '40');
+    await page.fill('#za-aantal', '80');
     await blok.getByRole('radio', { name: 'Repetitie' }).check();
+    await expect(blok.getByText('In de zaal passen maximaal 75 personen. Met meer mensen? Bel ons even.')).toBeVisible();
+    await page.fill('#za-aantal', '40');
     await page.fill('#za-naam', 'Koor Voorbeeld');
     await page.fill('#za-email', 'koor@voorbeeld.nl');
     await blok.getByRole('button', { name: 'Vraag de zaal aan' }).click();
@@ -959,6 +880,9 @@ test('High Wine: elke editie met haar eigen Guestplan-diensten, de eerste groot 
     await expect(rijen.nth(i).getByRole('heading', { level: 4, name: e.titel })).toHaveCSS('font-family', /Bebas/);
     expect(await codes(rijen.nth(i))).toEqual(verwacht(e));
   }
+  // Ook wie via de agenda of Google op de datum zelf binnenkomt, leest bij de aanbetaling tot wanneer annuleren gratis is
+  await page.goto(`/agenda/${eerste.id}/`);
+  await expect(page.locator('main')).toContainText('Annuleer je tot 2 dagen van tevoren, dan krijg je je aanbetaling terug.');
 });
 
 test('evenement zonder reservering: geen reserveerknop, wel dat je gewoon binnenloopt', async ({ page }) => {

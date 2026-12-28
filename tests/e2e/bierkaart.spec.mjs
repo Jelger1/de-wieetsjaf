@@ -1,0 +1,201 @@
+// De bierkaart: de lijst uit Untappd staat in de pagina en werkt zichzelf bij als er iets wisselt (js/modules/bierkaart.js).
+// Er gaat hier niets naar Untappd: wat onze eigen server antwoordt, bootsen we na.
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import fs from 'node:fs';
+import { blokkeerExtern, keuzeGemaakt, volgFouten } from './helpers.mjs';
+import { bierenVoorSite, controleerBierkaart, isTapMenu } from '../../js/lib/bier-regels.js';
+import { groepId } from '../../js/lib/bier-html.js';
+
+test.use({ storageState: keuzeGemaakt(), reducedMotion: 'reduce' });
+
+const LIJST = JSON.parse(fs.readFileSync('data/bierkaart.json', 'utf8')); // hiermee bouwt de lokale site
+const NU = bierenVoorSite(LIJST, { vandaag: '2027-01-01' });
+const ZELFDE = { status: 'ok', afdruk: LIJST.afdruk, zelfde: true };
+
+/** Op de tap is één bier gewisseld, en uit de eerste groep van de fridge is er een op */
+function gewisseld() {
+  const d = structuredClone(LIJST);
+  const tap = d.menus.find(isTapMenu);
+  const fridge = d.menus.find((m) => !isTapMenu(m) && m.groepen.length);
+  const bieren = tap.groepen.flatMap((g) => g.bieren);
+  const weg = bieren.find((b) => bieren.filter((x) => x.naam === b.naam).length === 1 && !/sanctus/i.test(b.naam));
+  const oud = weg.naam;
+  Object.assign(weg, { id: 1, naam: 'Proefbier <img src="x" onerror="alert(1)">', brouwerij: 'Brouwerij De Proef' });
+  tap.bijgewerkt = '2027-02-03';
+  fridge.groepen[0].bieren.shift();
+  return { antwoord: { status: 'ok', ...controleerBierkaart(d) }, oud };
+}
+const server = (page, antwoord) => page.route('**/api/bierkaart**', (r) => r.fulfill({ json: typeof antwoord === 'function' ? antwoord(r.request()) : antwoord }));
+const tapNamen = (page) => page.locator('.tapbier__naam').allTextContents();
+
+test.describe('zonder JavaScript', () => {
+  test.use({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } });
+  test('staat de hele kaart er gewoon', async ({ page }) => {
+    await blokkeerExtern(page);
+    await page.goto('/bierkaart/');
+    await expect(page.locator('.tapbier')).toHaveCount(NU.tap.bieren.length);
+    await expect(page.locator('.biergroep')).toHaveCount(NU.fridge.groepen.length);
+    await expect(page.locator('.biergroep .gerecht')).toHaveCount(NU.fridge.aantal);
+    await expect(page.locator('.lead').first()).toContainText(`${NU.tap.aantal} tappunten aan de bar en ${NU.fridge.aantal} bieren`);
+    await expect(page.getByLabel(/Zoek een bier/)).toBeHidden(); // zoeken werkt zonder JavaScript niet, dus het vak staat er dan ook niet
+    // Een kopje open je ook zonder JavaScript
+    const tweede = page.locator('.biergroep').nth(1);
+    await expect(tweede.locator('.gerecht').first()).toBeHidden();
+    await tweede.locator('summary').click();
+    await expect(tweede.locator('.gerecht').first()).toBeVisible();
+  });
+});
+
+test('de pagina haalt niets op bij Untappd zelf', async ({ page }) => {
+  const buiten = [];
+  page.on('request', (r) => { if (!/^http:\/\/localhost|^data:|^blob:/.test(r.url())) buiten.push(new URL(r.url()).host); });
+  await blokkeerExtern(page);
+  await page.goto('/bierkaart/', { waitUntil: 'networkidle' });
+  expect(buiten.filter((h) => /untappd|segment/.test(h))).toEqual([]);
+  // Elk etiket komt van onze eigen server, en bestaat
+  const etiketten = page.locator('.tapbier__etiket img');
+  expect(await etiketten.count()).toBeGreaterThan(0);
+  for (const src of await etiketten.evaluateAll((l) => l.map((i) => i.getAttribute('src')))) {
+    expect(src).toMatch(/^\/assets\/bier\/\d+\.jpg/);
+    expect((await page.request.get(src)).ok(), src).toBe(true);
+  }
+});
+
+test('zoeken: ook in kopjes die dicht zitten, en daarna staat alles weer zoals je het had', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/bierkaart/');
+  const vak = page.getByLabel(/Zoek een bier/), teller = page.locator('[data-menuteller]');
+  const zichtbaar = page.locator(':is(.tapbier, .biergroep .gerecht):visible');
+  const tripel = page.locator(`#${groepId('Tripel')}`), eerste = page.locator('.biergroep').first();
+  await tripel.locator('summary').click();
+  await eerste.locator('summary').click(); // die stond open
+  await vak.click();
+  await vak.fill('tripel');
+  await expect(teller).toHaveText(/^\d+ bieren$/);
+  expect(await zichtbaar.count()).toBe(parseInt(await teller.textContent(), 10));
+  expect(await zichtbaar.count()).toBeGreaterThanOrEqual(NU.fridge.groepen.find((g) => g.naam === 'Tripel').bieren.length);
+  await vak.fill('rolduc');
+  await expect.poll(async () => (await zichtbaar.allTextContents()).every((t) => /rolduc|sanctus/i.test(t))).toBe(true);
+  await expect(zichtbaar.first()).toBeInViewport(); // het eerste resultaat staat in beeld, ook op een telefoon
+  await vak.fill('gluten');
+  await expect(page.getByText('niet naar allergenen')).toBeVisible();
+  await vak.fill('qqqq');
+  await expect(page.locator('[data-menuleeg]')).toHaveText('Geen bieren gevonden. Probeer een ander woord. Zoek je wijn, fris of een cocktail? Kijk op de drankenkaart.');
+  await vak.fill('');
+  await expect(teller).toHaveText('');
+  await expect(tripel).toHaveAttribute('open', '');
+  await expect(eerste).not.toHaveAttribute('open', '');
+  expect(await page.locator('.biergroep[open]').count()).toBe(1);
+});
+
+test('wisselt er een bier in Untappd, dan staat dat meteen op de kaart', async ({ page }) => {
+  const fouten = volgFouten(page);
+  let gewaarschuwd = false; page.on('dialog', (d) => { gewaarschuwd = true; d.dismiss(); });
+  await blokkeerExtern(page);
+  const { antwoord, oud } = gewisseld();
+  let gevraagd = '';
+  await server(page, (verzoek) => { gevraagd = new URL(verzoek.url()).search; return antwoord; });
+  await page.goto('/bierkaart/');
+  const nieuw = page.locator('.tapbier', { hasText: 'Proefbier' });
+  await expect(nieuw).toBeVisible();
+  expect(gevraagd).toBe(`?heb=${LIJST.afdruk}`); // zegt welke lijst hij al heeft: is er niets veranderd, dan is het antwoord maar één regel
+  await expect(nieuw).toContainText('Brouwerij De Proef');
+  expect(await tapNamen(page)).not.toContain(oud);
+  await expect(page.locator('.tapbier')).toHaveCount(NU.tap.bieren.length);
+  // De aantallen en de datum gaan mee, boven aan de pagina en bij het kopje
+  await expect(page.locator('[data-bier-aantal="fridge"]')).toHaveText([String(NU.fridge.aantal - 1), String(NU.fridge.aantal - 1)]);
+  await expect(page.locator('[data-bier-op="tap"]')).toHaveText('3 februari');
+  await expect(page.locator('.biergroep').first().locator('.gerecht')).toHaveCount(NU.fridge.groepen[0].bieren.length - 1);
+  // Het zoekvak kent de nieuwe lijst
+  await page.getByLabel(/Zoek een bier/).fill('proefbier');
+  await expect(page.locator('[data-menuteller]')).toHaveText('1 bier');
+  // Tekst van buiten blijft tekst
+  expect(await page.locator('.menukaart img[src="x"]').count()).toBe(0);
+  expect(gewaarschuwd).toBe(false);
+  expect(fouten).toEqual([]);
+});
+
+test('laat je de kaart open staan, dan kijkt hij later opnieuw; je zoekwoord en wat je open had, blijven', async ({ page }) => {
+  await page.clock.install();
+  await blokkeerExtern(page);
+  let antwoord = ZELFDE; let keer = 0;
+  await server(page, () => { keer += 1; return antwoord; });
+  await page.goto('/bierkaart/');
+  await expect.poll(() => keer).toBe(1);
+  const tripel = page.locator(`#${groepId('Tripel')}`);
+  await tripel.locator('summary').click();
+  const terug = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await terug();
+  await page.waitForTimeout(200);
+  expect(keer, 'binnen een minuut niet nog eens').toBe(1);
+  await page.getByLabel(/Zoek een bier/).fill('tripel');
+  const teller = page.locator('[data-menuteller]'), zichtbaar = page.locator(':is(.tapbier, .biergroep .gerecht):visible');
+  await expect(teller).toHaveText(/^\d+ bieren$/);
+  antwoord = gewisseld().antwoord;
+  await page.clock.fastForward(61_000);
+  await terug();
+  await expect(page.locator('.tapbier', { hasText: 'Proefbier' })).toHaveCount(1);
+  expect(keer).toBe(2);
+  // Er wordt nog steeds gezocht, nu in de nieuwe lijst
+  await expect(teller).toHaveText(/^\d+ bieren$/);
+  expect(await zichtbaar.count()).toBe(parseInt(await teller.textContent(), 10));
+  expect((await zichtbaar.evaluateAll((l) => l.map((x) => x.dataset.zoekN))).filter((t) => !t.includes('tripel'))).toEqual([]);
+  await page.getByLabel(/Zoek een bier/).fill('');
+  await expect(page.locator('.biergroep[open]')).toHaveCount(2); // de eerste en Tripel, zoals voor het zoeken
+  await expect(tripel).toHaveAttribute('open', '');
+});
+
+test('niets veranderd, een storing of een halve lijst: dan blijft de kaart staan zoals hij stond', async ({ page }) => {
+  const kapot = []; page.on('pageerror', (e) => kapot.push(e.message));
+  await blokkeerExtern(page);
+  const half = { status: 'ok', afdruk: 'x', menus: LIJST.menus.filter(isTapMenu) };
+  const gevallen = {
+    'niets veranderd': (r) => r.fulfill({ json: ZELFDE }), 'geen verbinding': (r) => r.abort(), 'fout van de server': (r) => r.fulfill({ status: 500, body: 'fout' }),
+    'geen json': (r) => r.fulfill({ contentType: 'application/json', body: '{' }), 'storing bij Untappd': (r) => r.fulfill({ json: { status: 'fout', reden: 'storing' } }),
+    'geen fridge': (r) => r.fulfill({ json: half }), 'nog niet ingesteld': (r) => r.fulfill({ json: { status: 'niet-ingesteld' } }),
+  };
+  for (const [wat, doe] of Object.entries(gevallen)) {
+    let klaar = false;
+    await page.unroute('**/api/bierkaart**');
+    await page.route('**/api/bierkaart**', async (r) => { await doe(r); klaar = true; });
+    await page.goto('/bierkaart/');
+    await expect.poll(() => klaar, { message: wat }).toBe(true);
+    await expect(page.locator('.tapbier'), wat).toHaveCount(NU.tap.bieren.length);
+    await expect(page.locator('.biergroep .gerecht'), wat).toHaveCount(NU.fridge.aantal);
+  }
+  expect(kapot).toEqual([]);
+});
+
+test('met alle kopjes open: goed te lezen, met prijs bij elk bier uit de fridge dat er een heeft, en niets valt buiten het scherm', async ({ page }, info) => {
+  await blokkeerExtern(page);
+  await page.goto('/bierkaart/');
+  await page.locator('.biergroep').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+  const metPrijs = NU.fridge.groepen.flatMap((g) => g.bieren).filter((b) => b.prijzen).length;
+  await expect(page.locator('.biergroep .gerecht__variant').first()).toBeVisible();
+  expect(await page.locator('.biergroep .gerecht:has(.gerecht__variant)').count()).toBe(metPrijs);
+  for (const breed of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width: breed, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${breed} breed`).toBeLessThanOrEqual(0);
+    const buiten = await page.locator(':is(.tapbier, .biergroep .gerecht, .biergroep summary)').evaluateAll((l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent.trim().slice(0, 40)));
+    expect(buiten, `${breed} breed`).toEqual([]);
+  }
+  if (/chromium/.test(info.project.name)) {
+    const axe = await new AxeBuilder({ page }).include('.menukaart').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
+  }
+});
+
+test('homepage en walk-in fridge noemen de bieren van nu en brengen je naar de kaart', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/');
+  const blok = page.locator('.tapblok__nu');
+  const namen = NU.tap.bieren.map((b) => b.naam);
+  const genoemd = namen.filter((n) => n.length > 3);
+  const tekst = await blok.textContent();
+  expect(genoemd.filter((n) => tekst.includes(n)).length).toBeGreaterThanOrEqual(3);
+  await page.getByRole('link', { name: 'Bekijk alle bieren van nu' }).click();
+  await expect(page.locator('h1')).toHaveText('Bierkaart');
+  await page.goto('/walk-in-fridge/');
+  await expect(page.locator('main')).toContainText(`${NU.fridge.aantal} bieren`);
+});

@@ -1,5 +1,6 @@
 // Haalt de inhoud uit het beheer (/beheer/, Supabase) op voor de bouw: wat op de site staat, plus geüploade foto's.
 // Gebruikt alleen de publishable key: krijgt dus precies wat bezoekers mogen zien (geen concepten, geen notities).
+// Haalt ook de bieren op die de zaak in Untappd bijhoudt, via onze eigen /api/bierkaart (daar staat de sleutel, niet hier).
 //
 //   node scripts/inhoud-ophalen.mjs                    ophalen naar .cache/inhoud/; bij een storing stoppen (exit 1),
 //                                                      zodat er nooit een site met een verouderde agenda online komt
@@ -18,10 +19,13 @@ import { tijdenNaarSite, TIJDEN_ID } from '../js/lib/tijden-regels.js';
 import { groepNaarSite } from '../js/lib/menu-regels.js';
 import { beermondayNaarSite, BEERMONDAY_ID } from '../js/lib/beermonday-regels.js';
 import { arrNaarSite } from '../js/lib/arrangement-regels.js';
-import { moetBouwen } from './vergelijk.mjs';
+import { controleerBierkaart } from '../js/lib/bier-regels.js';
+import { moetBouwen, andereBieren } from './vergelijk.mjs';
+import { haalEtiketten } from './bier-etiketten.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UIT = path.join(ROOT, '.cache/inhoud');
+const SITE = 'https://www.wieetsjaf.nl';
 const args = process.argv.slice(2);
 const alsHetKan = args.includes('--als-het-kan');
 const vergelijkUrls = args.includes('--vergelijk') ? args.slice(args.indexOf('--vergelijk') + 1).filter((a) => a.startsWith('http')) : [];
@@ -41,12 +45,23 @@ async function haal(pad) {
   return r.json();
 }
 
-/** De vingerafdruk van wat online staat; '' als die er (nog) niet is, null als het adres even niet te bereiken is. */
+/** De vingerafdrukken van wat online staat; '' als die er (nog) niet zijn, null als het adres even niet te bereiken is. */
 async function opDeSite(url) {
   try {
     const r = await fetch(`${url.replace(/\/$/, '')}/inhoud-status.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15_000) });
-    if (r.status === 404) return '';
-    return r.ok ? (await r.json()).vingerafdruk || '' : null;
+    if (r.status === 404) return { inhoud: '', bier: '' };
+    if (!r.ok) return { inhoud: null, bier: null };
+    const s = await r.json();
+    return { inhoud: s.vingerafdruk || '', bier: s.bier || '' };
+  } catch { return { inhoud: null, bier: null }; }
+}
+
+/** De bierkaart van een adres, of null als daar (nog) geen goede lijst staat. Een storing bij Untappd houdt de bouw nooit tegen. */
+async function bierVan(pad) {
+  try {
+    const r = await fetch(`${SITE}${pad}?t=${Date.now()}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+    const d = r.ok ? await r.json() : null;
+    return d && (d.status ?? 'ok') === 'ok' ? controleerBierkaart(d) : null;
   } catch { return null; }
 }
 
@@ -93,10 +108,13 @@ async function hoofd() {
   const afdruk = vingerafdruk(rijen);
 
   if (vergelijkUrls.length) {
-    const online = await Promise.all(vergelijkUrls.map(opDeSite));
-    const nodig = moetBouwen(online, afdruk);
-    console.log(`Inhoud ${nodig ? 'gewijzigd' : 'ongewijzigd'} (beheer ${afdruk}; ${vergelijkUrls.map((u, i) => `${new URL(u).host} ${online[i] ?? 'onbereikbaar'}`).join(', ')})`);
-    nodigIs(nodig);
+    const [bier, ...online] = await Promise.all([bierVan('/api/bierkaart'), ...vergelijkUrls.map(opDeSite)]);
+    const beheer = moetBouwen(online.map((o) => o.inhoud), afdruk);
+    const bieren = andereBieren(online.map((o) => o.bier), bier?.afdruk);
+    const overzicht = (wat) => vergelijkUrls.map((u, i) => `${new URL(u).host} ${online[i][wat] ?? 'onbereikbaar'}`).join(', ');
+    console.log(`Inhoud ${beheer ? 'gewijzigd' : 'ongewijzigd'} (beheer ${afdruk}; ${overzicht('inhoud')})`);
+    console.log(`Bieren ${bieren ? 'gewijzigd' : 'ongewijzigd'} (Untappd ${bier?.afdruk ?? 'niet opgehaald'}; ${overzicht('bier')})`);
+    nodigIs(beheer || bieren);
     return;
   }
 
@@ -141,6 +159,13 @@ async function hoofd() {
   }
   evenementen.sort((a, b) => a.start.localeCompare(b.start));
   fs.mkdirSync(UIT, { recursive: true });
+  // De bieren: van Untappd, of anders wat er nu online staat. Is dat er ook niet, dan gebruikt de bouw data/bierkaart.json.
+  const bier = await bierVan('/api/bierkaart') || await bierVan('/bierkaart.json');
+  if (bier) {
+    fs.writeFileSync(path.join(UIT, 'bierkaart.json'), JSON.stringify(bier));
+    const etiketten = await haalEtiketten(bier, path.join(UIT, 'bier-labels'));
+    console.log(`Bieren opgehaald: ${bier.menus.map((m) => `${m.naam} ${m.groepen.reduce((n, g) => n + g.bieren.length, 0)}`).join(', ')}; ${etiketten} etiketten (vingerafdruk ${bier.afdruk})`);
+  } else waarschuwingen.push('bierkaart: niets op te halen; de bouw gebruikt data/bierkaart.json');
   fs.writeFileSync(path.join(UIT, 'agenda.json'), JSON.stringify({ opgehaald: new Date().toISOString(), vingerafdruk: afdruk, status, evenementen, beelden, beermonday, arrangementen, openingstijden, menukaart }, null, 1));
   console.log(`Inhoud opgehaald: ${evenementen.length} evenementen, ${arrangementen.length} arrangementen, Beermonday ${beermonday ? 'ja' : 'nee'}, ${Object.keys(beelden).length} eigen foto's, ${Object.keys(menukaart).length} menugroepen, openingstijden ${openingstijden ? 'ja' : 'nee'} (vingerafdruk ${afdruk})`);
   for (const w of waarschuwingen) console.log(`  ! ${w}`);

@@ -1,0 +1,4203 @@
+{
+ "opgehaald": "2026-12-28T13:48:56.274Z",
+ "afdruk": "23bd00a7419ffcc8",
+ "menus": [
+  {
+   "naam": "Op = Op",
+   "bijgewerkt": "2026-11-30",
+   "groepen": [
+    {
+     "naam": "Laatste kans!",
+     "bieren": [
+      {
+       "id": 6263370,
+       "naam": "LA BELLA - TRIPEL D'OR",
+       "brouwerij": "Big Belly Brewing Company",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Blonde / Golden Ale - Other",
+       "abv": 7.7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-23"
+      },
+      {
+       "id": 1703438,
+       "naam": "MO PHI",
+       "brouwerij": "Big Belly Brewing Company",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - Session",
+       "abv": 3.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-04-14"
+      },
+      {
+       "id": 5338139,
+       "naam": "Enjoy the Silence",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Belgian Quadrupel",
+       "abv": 11.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-06-02"
+      },
+      {
+       "id": 6638036,
+       "naam": "Dream IPA",
+       "brouwerij": "Brasserie Surréaliste",
+       "plaats": "Bruxelles, Bruxelles",
+       "land": "Belgium",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 6567095,
+       "naam": "Double Pull",
+       "brouwerij": "Two Chefs Brewing",
+       "plaats": "Amsterdam, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 12,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 10.5
+        }
+       ],
+       "sinds": "2026-02-19"
+      },
+      {
+       "id": 6206655,
+       "naam": "Kirsiraks",
+       "brouwerij": "Põhjala",
+       "plaats": "Tallinn, Harju maakond",
+       "land": "Estonia",
+       "stijl": "Sour - Fruited",
+       "abv": 4,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 5
+        }
+       ],
+       "sinds": "2026-03-01"
+      },
+      {
+       "id": 6562566,
+       "naam": "Sticky Business: Espresso Martini",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Stout - Pastry",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-03-01"
+      },
+      {
+       "id": 4072,
+       "naam": "Chimay Première (Red)",
+       "brouwerij": "Bières de Chimay",
+       "plaats": "Chimay, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Dubbel",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2025-04-03"
+      },
+      {
+       "id": 4465520,
+       "naam": "Gójje Kloët",
+       "brouwerij": "Hôrster Beer Brouwers",
+       "plaats": "Meterik, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - Belgian",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-02-22"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "naam": "Tap bieren",
+   "bijgewerkt": "2026-12-28",
+   "groepen": [
+    {
+     "naam": "19 wisselende tappunten",
+     "bieren": [
+      {
+       "id": 7679586,
+       "tap": "1",
+       "naam": "Lazarus Jägerelixir Infused",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 8.5,
+       "sinds": "2026-12-08"
+      },
+      {
+       "id": 8767,
+       "tap": "2",
+       "naam": "Delirium Noël / Christmas",
+       "brouwerij": "Delirium - Huyghe Brewery",
+       "plaats": "Melle, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Winter Ale",
+       "abv": 10,
+       "sinds": "2026-12-23"
+      },
+      {
+       "id": 6598448,
+       "tap": "3",
+       "naam": "Bonfire Bänger",
+       "brouwerij": "Põhjala",
+       "plaats": "Tallinn, Harju maakond",
+       "land": "Estonia",
+       "stijl": "Stout - Smoked",
+       "abv": 12.5,
+       "sinds": "2026-12-12"
+      },
+      {
+       "id": 6665564,
+       "tap": "4",
+       "naam": "Should I Just Keep Chasing Penguins",
+       "brouwerij": "Uiltje Brewing Company",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "abv": 6,
+       "sinds": "2026-12-23"
+      },
+      {
+       "id": 6196402,
+       "tap": "5",
+       "naam": "Sanctus Fusion",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "abv": 7.4,
+       "sinds": "2026-11-09"
+      },
+      {
+       "id": 7668409,
+       "tap": "6",
+       "naam": "Sanctus Equinox",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - Brown",
+       "abv": 8,
+       "sinds": "2026-11-09"
+      },
+      {
+       "id": 6813332,
+       "tap": "7",
+       "naam": "Blueprints: Beam Blast",
+       "brouwerij": "Moersleutel Craft Brewery",
+       "plaats": "Alkmaar, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6,
+       "sinds": "2026-12-17"
+      },
+      {
+       "id": 6353790,
+       "tap": "8",
+       "naam": "Vlierbeek Rubio",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "abv": 5.5,
+       "sinds": "2026-11-09"
+      },
+      {
+       "id": 21768,
+       "tap": "9",
+       "naam": "Bräuweisse",
+       "brouwerij": "Ayinger Privatbrauerei",
+       "plaats": "Aying, Bayern",
+       "land": "Germany",
+       "stijl": "Wheat Beer - Hefeweizen",
+       "abv": 5.1,
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 15332,
+       "tap": "10",
+       "naam": "Kasteel Cuvée",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Quadrupel",
+       "abv": 11,
+       "sinds": "2026-10-15"
+      },
+      {
+       "id": 2424845,
+       "tap": "11",
+       "naam": "Hazy Sunrise",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 5.6,
+       "sinds": "2026-11-28"
+      },
+      {
+       "id": 63303,
+       "tap": "12",
+       "naam": "Pilsener",
+       "brouwerij": "Brand Bierbrouwerij",
+       "plaats": "Wijlre, Limburg",
+       "land": "Netherlands",
+       "stijl": "Pilsner - Other",
+       "abv": 5,
+       "sinds": "2025-12-10"
+      },
+      {
+       "id": 63303,
+       "tap": "13",
+       "naam": "Pilsener",
+       "brouwerij": "Brand Bierbrouwerij",
+       "plaats": "Wijlre, Limburg",
+       "land": "Netherlands",
+       "stijl": "Pilsner - Other",
+       "abv": 5,
+       "sinds": "2025-12-10"
+      },
+      {
+       "id": 6767109,
+       "tap": "14",
+       "naam": "Mango Bay",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "abv": 5,
+       "sinds": "2026-12-12"
+      },
+      {
+       "id": 6843046,
+       "tap": "15",
+       "naam": "Scuse Me While I Kiss This Guy",
+       "brouwerij": "Uiltje Brewing Company",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double",
+       "abv": 8.5,
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 6560722,
+       "tap": "16",
+       "naam": "KRUSH",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6.8,
+       "sinds": "2026-12-12"
+      },
+      {
+       "id": 6782649,
+       "tap": "17",
+       "naam": "Afterglow",
+       "brouwerij": "Rock City Brewing",
+       "plaats": "Amersfoort, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double",
+       "abv": 8,
+       "sinds": "2026-12-27"
+      },
+      {
+       "id": 2292676,
+       "tap": "18",
+       "naam": "Kwaremont Bokbier",
+       "brouwerij": "Brouwerij De Brabandere",
+       "plaats": "Harelbeke, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Bock - Single / Traditional",
+       "abv": 6.6,
+       "sinds": "2026-12-23"
+      },
+      {
+       "id": 4473,
+       "tap": "19",
+       "naam": "Guinness Draught",
+       "brouwerij": "Guinness",
+       "plaats": "Dublin, County Dublin",
+       "land": "Ireland",
+       "stijl": "Stout - Irish Dry",
+       "abv": 4.2,
+       "sinds": "2026-07-07"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "naam": "Beerfridge",
+   "bijgewerkt": "2026-12-05",
+   "groepen": [
+    {
+     "naam": "Limburgse bieren",
+     "bieren": [
+      {
+       "id": 6999230,
+       "naam": "Zwoele Pater - Whiskey & Wood Infused",
+       "brouwerij": "Zwetsbeer",
+       "plaats": "Landgraaf, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 27.4
+        }
+       ],
+       "sinds": "2026-12-05"
+      },
+      {
+       "id": 6999227,
+       "naam": "Blonde Sjlampe - Limoncello Infused",
+       "brouwerij": "Zwetsbeer",
+       "plaats": "Landgraaf, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 8.3,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 25.2
+        }
+       ],
+       "sinds": "2026-12-05"
+      },
+      {
+       "id": 6566388,
+       "naam": "Zwjatte Zow (Ouwe Zouw)",
+       "brouwerij": "Zwetsbeer",
+       "plaats": "Landgraaf, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Quadrupel",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8.45
+        }
+       ],
+       "sinds": "2026-12-05"
+      },
+      {
+       "id": 6773359,
+       "naam": "Boksesjieter",
+       "brouwerij": "Zwetsbeer",
+       "plaats": "Landgraaf, Limburg",
+       "land": "Netherlands",
+       "stijl": "Bock - Single / Traditional",
+       "abv": 6.6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-12-05"
+      },
+      {
+       "id": 5874884,
+       "naam": "Sjaele Wiekser",
+       "brouwerij": "Zwetsbeer",
+       "plaats": "Landgraaf, Limburg",
+       "land": "Netherlands",
+       "stijl": "Pale Ale - New England / Hazy",
+       "abv": 6.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-12-05"
+      },
+      {
+       "id": 6003439,
+       "naam": "Zwoele Pater",
+       "brouwerij": "Zwetsbeer",
+       "plaats": "Landgraaf, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 8.7,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.15
+        }
+       ],
+       "sinds": "2026-12-05"
+      },
+      {
+       "id": 5874889,
+       "naam": "Blonde Sjlampe",
+       "brouwerij": "Zwetsbeer",
+       "plaats": "Landgraaf, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 6.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.85
+        }
+       ],
+       "sinds": "2026-12-05"
+      },
+      {
+       "id": 7653115,
+       "naam": "Bont Gezelschap Bont Vivant",
+       "brouwerij": "Hooglander Bier",
+       "plaats": "Aarle-Rixtel, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "abv": 7.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8.85
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7684363,
+       "naam": "Expandia",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 15.15
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7684359,
+       "naam": "Limburgia",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Stout - Coffee",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 15.15
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7684354,
+       "naam": "Suëstra Grande",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 6.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 10.5
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7683627,
+       "naam": "Suëstra",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Quadrupel",
+       "abv": 9.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 15.15
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7683620,
+       "naam": "Gardena",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Stout - Pastry",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 15.15
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7686679,
+       "naam": "Zwentibold Whiskey Infused Talisker Whiskey",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Quadrupel",
+       "abv": 9.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 10.08
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 5152606,
+       "naam": "Winter",
+       "brouwerij": "Brouwerij Klinker",
+       "plaats": "Maastricht, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 9,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 2391565,
+       "naam": "Oh Denneboom",
+       "brouwerij": "Brouwerij De Fontein",
+       "plaats": "Stein, Limburg",
+       "land": "Netherlands",
+       "stijl": "Winter Warmer",
+       "abv": 9,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 5437229,
+       "naam": "Sjtegelke",
+       "brouwerij": "Brouwerij Vakwerk",
+       "plaats": "Mechelen, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 9.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 5423740,
+       "naam": "Het Sjmaalste Sjlukske",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 6.6,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-17"
+      },
+      {
+       "id": 5054955,
+       "naam": "Paradies",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 8.9,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-17"
+      },
+      {
+       "id": 6862017,
+       "naam": "Raincoat",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6.1,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-09-17"
+      },
+      {
+       "id": 5076755,
+       "naam": "Sollicitere",
+       "brouwerij": "Aspro Brews",
+       "plaats": "Susteren, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 6.2,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-17"
+      },
+      {
+       "id": 6755818,
+       "naam": "Brand WMC Blond",
+       "brouwerij": "Brand Bierbrouwerij",
+       "plaats": "Wijlre, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "375ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 3174670,
+       "naam": "Blonde Non",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-10-16"
+      },
+      {
+       "id": 3174653,
+       "naam": "Broenge Pater / Paters Broen",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Dark Ale",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 5715906,
+       "naam": "Duuvels Weizen",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Wheat Beer - Hopfenweisse",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6527331,
+       "naam": "Joepeman",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Kölsch",
+       "abv": 5.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 3174666,
+       "naam": "Kloeëster IPA",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - American",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 3174639,
+       "naam": "Rolduc Abdijbier Blond",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 3296783,
+       "naam": "Rolduc Abdijbier Dubbel",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Dubbel",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 3588310,
+       "naam": "Rolduc Abdijbier Tripel",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 9,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 2518079,
+       "naam": "Rolducker Zwaere",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Strong Dark Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6059496,
+       "naam": "Zondig Genot",
+       "brouwerij": "Brouwerij Rolduc",
+       "plaats": "Abdij Rolduc, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Strong Dark Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 5853669,
+       "naam": "Benkske",
+       "brouwerij": "Brouwerij Vakwerk",
+       "plaats": "Mechelen, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6.4,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6317626,
+       "naam": "Durpke",
+       "brouwerij": "Brouwerij Vakwerk",
+       "plaats": "Mechelen, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 7.1,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 4839023,
+       "naam": "Heuvelke",
+       "brouwerij": "Brouwerij Vakwerk",
+       "plaats": "Mechelen, Limburg",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6742234,
+       "naam": "Zunneke",
+       "brouwerij": "Brouwerij Vakwerk",
+       "plaats": "Mechelen, Limburg",
+       "land": "Netherlands",
+       "stijl": "Wheat Beer - Witbier / Blanche",
+       "abv": 4.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6767225,
+       "naam": "Citrus Breeze Pale Ale 2026",
+       "brouwerij": "Buiten.aards",
+       "land": "Netherlands",
+       "stijl": "Pale Ale - Other",
+       "abv": 5.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6475928,
+       "naam": "Limburgse Kruiden Tripel",
+       "brouwerij": "Buiten.aards",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6475925,
+       "naam": "Meergranen Tripel",
+       "brouwerij": "Buiten.aards",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6767238,
+       "naam": "Nettle Blossom Ale 2026",
+       "brouwerij": "Buiten.aards",
+       "land": "Netherlands",
+       "stijl": "Pale Ale - Other",
+       "abv": 5.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6011147,
+       "naam": "Lafferol Tripel Gold",
+       "brouwerij": "Brouwerij Lafferol",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 4248795,
+       "naam": "De Avontuurlijke Gérard",
+       "brouwerij": "Stadsbrouwerij Maastricht",
+       "plaats": "Maastricht, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - Brown",
+       "abv": 5.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 4271176,
+       "naam": "De Dorstige Lambertus",
+       "brouwerij": "Stadsbrouwerij Maastricht",
+       "plaats": "Maastricht, Limburg",
+       "land": "Netherlands",
+       "stijl": "Blonde / Golden Ale - Other",
+       "abv": 5.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6431544,
+       "naam": "Martinus WCIA-IPA",
+       "brouwerij": "Stadsbrouwerij Maastricht",
+       "plaats": "Maastricht, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double",
+       "abv": 7.4,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 5775158,
+       "naam": "Mergel Wit",
+       "brouwerij": "Stadsbrouwerij Maastricht",
+       "plaats": "Maastricht, Limburg",
+       "land": "Netherlands",
+       "stijl": "Wheat Beer - Witbier / Blanche",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 5838822,
+       "naam": "Luna Wit",
+       "brouwerij": "Zuyd Craft",
+       "plaats": "Maastricht, Limburg",
+       "land": "Netherlands",
+       "stijl": "Wheat Beer - Witbier / Blanche",
+       "abv": 5.8,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-09-11"
+      },
+      {
+       "id": 6835646,
+       "naam": "Tropic Like It's Hot Tropical Sour (De Leuf)",
+       "brouwerij": "Zuyd Craft",
+       "plaats": "Maastricht, Limburg",
+       "land": "Netherlands",
+       "stijl": "Sour - Fruited",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-08-29"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "naam": "Beerfridge",
+   "bijgewerkt": "2026-12-18",
+   "groepen": [
+    {
+     "naam": "Ipa",
+     "bieren": [
+      {
+       "id": 6650318,
+       "naam": "Aubel Pure IPA (2026)",
+       "brouwerij": "Brasserie Grain d'Orge",
+       "plaats": "Plombières, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "IPA - Belgian",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.75
+        }
+       ],
+       "sinds": "2026-12-18"
+      },
+      {
+       "id": 4564576,
+       "naam": "Double Juice Punch",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double New England / Hazy",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.46
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 4330482,
+       "naam": "Juice Punch",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 5.8,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.11
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 5939404,
+       "naam": "Head First",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "abv": 4.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.78
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 7722477,
+       "naam": "Winter Haze",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 5.5,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 11.43
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 6734489,
+       "naam": "Water Worlds",
+       "brouwerij": "Elmeleven",
+       "plaats": "Arlöv, Skåne län",
+       "land": "Sweden",
+       "stijl": "IPA - Imperial / Double New England / Hazy",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 18.3
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7713062,
+       "naam": "Aperolling In the Dipa",
+       "brouwerij": "Jopen",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - Brut",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8.05
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7639692,
+       "naam": "For the Love of Hops (Zoetwater)",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 10.5
+        }
+       ],
+       "sinds": "2026-11-19"
+      },
+      {
+       "id": 7672720,
+       "naam": "Jingle Hops 2026",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "IPA - Triple",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-11-19"
+      },
+      {
+       "id": 6560700,
+       "naam": "GOODBYE",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6.8,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 12.6
+        }
+       ],
+       "sinds": "2026-11-19"
+      },
+      {
+       "id": 6560702,
+       "naam": "FAREWELL",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 12.6
+        }
+       ],
+       "sinds": "2026-11-19"
+      },
+      {
+       "id": 7632291,
+       "naam": "Quadruple Juice Punch",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - Quadruple",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 10.75
+        }
+       ],
+       "sinds": "2026-11-08"
+      },
+      {
+       "id": 6704386,
+       "naam": "Duvel Tripel Hop Krush",
+       "brouwerij": "Duvel Moortgat",
+       "plaats": "Puurs-Sint-Amands, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "IPA - Belgian",
+       "abv": 8.4,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-28"
+      },
+      {
+       "id": 4964551,
+       "naam": "Beatific Ecstasy",
+       "brouwerij": "Brasserie Surréaliste",
+       "plaats": "Bruxelles, Bruxelles",
+       "land": "Belgium",
+       "stijl": "Sour - Fruited Berliner Weisse",
+       "abv": 4.7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 5031195,
+       "naam": "Opera Fantastico",
+       "brouwerij": "Brasserie Surréaliste",
+       "plaats": "Bruxelles, Bruxelles",
+       "land": "Belgium",
+       "stijl": "IPA - American",
+       "abv": 6.7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 4277039,
+       "naam": "Double Trouble",
+       "brouwerij": "Brasserie Surréaliste",
+       "plaats": "Bruxelles, Bruxelles",
+       "land": "Belgium",
+       "stijl": "IPA - Imperial / Double",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 4538391,
+       "naam": "Dance Rave Dance",
+       "brouwerij": "Brasserie Surréaliste",
+       "plaats": "Bruxelles, Bruxelles",
+       "land": "Belgium",
+       "stijl": "IPA - Session New England / Hazy",
+       "abv": 4.2,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 6560697,
+       "naam": "BAIA",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 9.5
+        }
+       ],
+       "sinds": "2026-10-01"
+      },
+      {
+       "id": 4261398,
+       "naam": "Calavera DDH",
+       "brouwerij": "Brasserie Surréaliste",
+       "plaats": "Bruxelles, Bruxelles",
+       "land": "Belgium",
+       "stijl": "IPA - American",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-10-11"
+      },
+      {
+       "id": 6776186,
+       "naam": "Chest Candy",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double",
+       "abv": 7.6,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 6560689,
+       "naam": "DEUX DEUX",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double New England / Hazy",
+       "abv": 8.1,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 10
+        }
+       ],
+       "sinds": "2026-07-09"
+      },
+      {
+       "id": 3928248,
+       "naam": "Disco Ginferno",
+       "brouwerij": "Jopen",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-05-04"
+      },
+      {
+       "id": 1948530,
+       "naam": "Duvel Tripel Hop Citra",
+       "brouwerij": "Duvel Moortgat",
+       "plaats": "Puurs-Sint-Amands, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "IPA - Belgian",
+       "abv": 9.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6621397,
+       "naam": "Fermenting Frank Mosaic New England Double IPA",
+       "brouwerij": "Two Chefs Brewing",
+       "plaats": "Amsterdam, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double New England / Hazy",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 6602997,
+       "naam": "Flirt With the Bartender",
+       "brouwerij": "Brouwerij The Musketeers",
+       "plaats": "Sint-Gillis-Waas, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "IPA - Imperial / Double",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-10-16"
+      },
+      {
+       "id": 6845921,
+       "naam": "For the Love of Hops (Prizm)",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - Imperial / Double",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-10-11"
+      },
+      {
+       "id": 6776393,
+       "naam": "Kompel Nostalgia Collection \"Frontwerf\"",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-07-09"
+      },
+      {
+       "id": 862144,
+       "naam": "Hop Art",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - American",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 3737267,
+       "naam": "Hopnytized Milkshake IPA",
+       "brouwerij": "Enigma Belgian Brewery",
+       "plaats": "Heusden-Zolder, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "IPA - Milkshake",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-06-11"
+      },
+      {
+       "id": 373026,
+       "naam": "Inktvis",
+       "brouwerij": "Brewpub De Kromme Haring",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - Black / Cascadian Dark Ale",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 483958,
+       "naam": "Kaapse Karel",
+       "brouwerij": "Kaapse Brouwers",
+       "plaats": "Rotterdam, Zuid-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - Session",
+       "abv": 4.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-04-07"
+      },
+      {
+       "id": 6560683,
+       "naam": "NEPTUNE",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "IPA - American",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 9
+        }
+       ],
+       "sinds": "2026-06-08"
+      },
+      {
+       "id": 205064,
+       "naam": "Original Hoppy Joe",
+       "brouwerij": "LERVIG",
+       "plaats": "Stavanger, Rogaland",
+       "land": "Norway",
+       "stijl": "Red Ale - American Amber / Red",
+       "abv": 4.7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-06-09"
+      },
+      {
+       "id": 6577348,
+       "naam": "Perler For Svin Mango Passion",
+       "brouwerij": "LERVIG",
+       "plaats": "Stavanger, Rogaland",
+       "land": "Norway",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 4.7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-06-09"
+      },
+      {
+       "id": 6561838,
+       "naam": "Platonic Shapes",
+       "brouwerij": "Azvex Brewing Company",
+       "plaats": "Liverpool, Merseyside",
+       "land": "England",
+       "stijl": "IPA - Session",
+       "abv": 5.2,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-03-12"
+      },
+      {
+       "id": 6385414,
+       "naam": "Ryeght Down the Line",
+       "brouwerij": "Jopen",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Rye Beer",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2025-12-14"
+      },
+      {
+       "id": 6707404,
+       "naam": "SNOW KISSED WEST COAST IPA",
+       "brouwerij": "SEOUL BREWERY",
+       "plaats": "Seoul, Seoul",
+       "land": "South Korea",
+       "stijl": "IPA - American",
+       "abv": 6.9,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 10.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 5496974,
+       "naam": "Strawberry Bay",
+       "brouwerij": "Mad Scientist",
+       "plaats": "Budapest",
+       "land": "Hungary",
+       "stijl": "Pale Ale - Milkshake",
+       "abv": 5.2,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 9
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 6639766,
+       "naam": "Tide Breaker",
+       "brouwerij": "Rock City Brewing",
+       "plaats": "Amersfoort, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 3.8,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-07-21"
+      },
+      {
+       "id": 6301775,
+       "naam": "Touch Grass",
+       "brouwerij": "FUERST WIACEK Berlin",
+       "plaats": "Berlin, Berlin",
+       "land": "Germany",
+       "stijl": "Blonde / Golden Ale - Other",
+       "abv": 4.3,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      }
+     ]
+    },
+    {
+     "naam": "Sours",
+     "bieren": [
+      {
+       "id": 6911352,
+       "naam": "Upside Down On Purpose (PULP • w. One Drop)",
+       "brouwerij": "Elmeleven",
+       "plaats": "Arlöv, Skåne län",
+       "land": "Sweden",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 19.65
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 6682782,
+       "naam": "BOYSENBERRY & CREAM DOUBLE TAKE",
+       "brouwerij": "One Drop Brewing Co",
+       "plaats": "Botany, New South Wales",
+       "land": "Australia",
+       "stijl": "Sour - Fruited",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 22.05
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 6574656,
+       "naam": "Freshly Squeezed x Frosé",
+       "brouwerij": "Glass Pyramid Project",
+       "plaats": "Helsinki, Uusimaa",
+       "land": "Finland",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 16.55
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 6771508,
+       "naam": "Everything Is Temporary La",
+       "brouwerij": "Mad Scientist",
+       "plaats": "Budapest",
+       "land": "Hungary",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 13
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6780249,
+       "naam": "Year 2 - 999g/L: Apricot, Mango, Guava & Pineapple",
+       "brouwerij": "Vault City Brewing",
+       "plaats": "Edinburgh, Edinburgh",
+       "land": "Scotland",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 14.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6834656,
+       "naam": "Bake-Off: Cranachan",
+       "brouwerij": "Vault City Brewing",
+       "plaats": "Edinburgh, Edinburgh",
+       "land": "Scotland",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 13
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6845910,
+       "naam": "Smooth Criminals: Strawberry Cola",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-09-02"
+      },
+      {
+       "id": 6773491,
+       "naam": "Lemon Candy",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Sour - Other",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 3028492,
+       "naam": "Naked Sauna Sour",
+       "brouwerij": "CoolHead Brew",
+       "plaats": "Helsinki, Uusimaa",
+       "land": "Finland",
+       "stijl": "Sour - Other",
+       "abv": 4,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 5674997,
+       "naam": "Iron Brew Float",
+       "brouwerij": "Vault City Brewing",
+       "plaats": "Edinburgh, Edinburgh",
+       "land": "Scotland",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 5.5,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 11.5
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 6560692,
+       "naam": "MANGO COLADA",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 11.5
+        }
+       ],
+       "sinds": "2026-07-23"
+      },
+      {
+       "id": 6560686,
+       "naam": "CLOUDS",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 11.5
+        }
+       ],
+       "sinds": "2026-07-09"
+      },
+      {
+       "id": 6655031,
+       "naam": "Appeltjes van Oranje",
+       "brouwerij": "Vault City Brewing",
+       "plaats": "Edinburgh, Edinburgh",
+       "land": "Scotland",
+       "stijl": "Sour - Fruited",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-06-08"
+      },
+      {
+       "id": 6560678,
+       "naam": "JUNGLE JUICE",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 12
+        }
+       ],
+       "sinds": "2026-06-08"
+      },
+      {
+       "id": 6560677,
+       "naam": "MANGO STICKY RICE",
+       "brouwerij": "Brouwerij LOST",
+       "plaats": "Wormerveer, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Sour - Smoothie / Pastry",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 11.5
+        }
+       ],
+       "sinds": "2026-04-16"
+      },
+      {
+       "id": 6381493,
+       "naam": "PRUUM'N",
+       "brouwerij": "Dutch Bargain",
+       "plaats": "Groede, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Sour - Fruited",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2025-12-14"
+      },
+      {
+       "id": 8021,
+       "naam": "Rodenbach Grand Cru",
+       "brouwerij": "Brouwerij Rodenbach",
+       "plaats": "Roeselare, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Sour - Flanders Red Ale",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2025-10-03"
+      }
+     ]
+    },
+    {
+     "naam": "Wit & Weizen",
+     "bieren": [
+      {
+       "id": 5362562,
+       "naam": "Witte Simmie",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Wheat Beer - Witbier / Blanche",
+       "abv": 5.2,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.13
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 6811725,
+       "naam": "Golden Trinity",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Wheat Beer - Hefeweizen",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 9
+        }
+       ],
+       "sinds": "2026-08-29"
+      },
+      {
+       "id": 11027,
+       "naam": "Hopfenweisse (TAP05)",
+       "brouwerij": "Schneider Weisse G. Schneider & Sohn",
+       "plaats": "Kelheim, Bayern",
+       "land": "Germany",
+       "stijl": "Wheat Beer - Hopfenweisse",
+       "abv": 8.2,
+       "prijzen": [
+        {
+         "maat": "500ml Bottle",
+         "prijs": 9
+        }
+       ],
+       "sinds": "2026-06-11"
+      }
+     ]
+    },
+    {
+     "naam": "Blond",
+     "bieren": [
+      {
+       "id": 4825196,
+       "naam": "Sequoia Blonde",
+       "brouwerij": "Brasserie Grain d'Orge",
+       "plaats": "Plombières, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Blonde / Golden Ale - Other",
+       "abv": 5.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.75
+        }
+       ],
+       "sinds": "2026-12-18"
+      },
+      {
+       "id": 5402102,
+       "naam": "Blonde Simmie",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.13
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 7033525,
+       "naam": "Achel Quadrupel Gold (2026)",
+       "brouwerij": "De Achelse Kluis",
+       "plaats": "Hamont-Achel, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Quadrupel",
+       "abv": 9.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.45
+        }
+       ],
+       "sinds": "2026-12-07"
+      },
+      {
+       "id": 7020411,
+       "naam": "Achel Singel Blond (2026)",
+       "brouwerij": "De Achelse Kluis",
+       "plaats": "Hamont-Achel, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Enkel / Patersbier",
+       "abv": 5.3,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-12-07"
+      },
+      {
+       "id": 1312165,
+       "naam": "Dul Meesterke",
+       "brouwerij": "Brewery De Meester",
+       "plaats": "Lendelede, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.15
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 3543436,
+       "naam": "Man Man Mango",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "Blonde / Golden Ale - Other",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 6722483,
+       "naam": "Bon Secours Blonde",
+       "brouwerij": "Brasserie Caulier",
+       "plaats": "Péruwelz, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Blonde",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-10-26"
+      },
+      {
+       "id": 1016638,
+       "naam": "Kompel Bovengronds",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Blonde",
+       "abv": 6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2026-10-16"
+      },
+      {
+       "id": 5555686,
+       "naam": "St-Barbara Salvatoris",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-16"
+      },
+      {
+       "id": 6203637,
+       "naam": "Duvel Imperial Blond",
+       "brouwerij": "Duvel Moortgat",
+       "plaats": "Puurs-Sint-Amands, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6728601,
+       "naam": "Hete Klinke 2026",
+       "brouwerij": "Klootzakske",
+       "plaats": "Zwevegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Blonde",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6868,
+       "naam": "Duvel",
+       "brouwerij": "Duvel Moortgat",
+       "plaats": "Puurs-Sint-Amands, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 543127,
+       "naam": "Vleteren Blond 12º",
+       "brouwerij": "Deca Brouwerij",
+       "plaats": "Ieper, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 12,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-09-10"
+      },
+      {
+       "id": 652002,
+       "naam": "Luvanium Blond",
+       "brouwerij": "Enigma Belgian Brewery",
+       "plaats": "Heusden-Zolder, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Blonde",
+       "abv": 7.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-06-11"
+      },
+      {
+       "id": 6192046,
+       "naam": "Blond",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Belgian Blonde",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-06-11"
+      },
+      {
+       "id": 17858,
+       "naam": "La Trappe Blond",
+       "brouwerij": "Bierbrouwerij de Koningshoeven",
+       "plaats": "Berkel-Enschot, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-05-14"
+      },
+      {
+       "id": 3119862,
+       "naam": "Kompel Prion des fleurs",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Honey Beer",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-03-20"
+      },
+      {
+       "id": 4447178,
+       "naam": "Kasteel Xtra",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Blonde",
+       "abv": 4.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2025-10-05"
+      },
+      {
+       "id": 31175,
+       "naam": "Westmalle Trappist Extra",
+       "brouwerij": "Brouwerij der Trappisten van Westmalle",
+       "plaats": "Malle, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Enkel / Patersbier",
+       "abv": 4.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2025-04-03"
+      },
+      {
+       "id": 2100890,
+       "naam": "Gember Goud",
+       "brouwerij": "Gebrouwen door Vrouwen",
+       "plaats": "Amsterdam, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Spiced / Herbed Beer",
+       "abv": 4.6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2025-04-03"
+      }
+     ]
+    },
+    {
+     "naam": "Tripel",
+     "bieren": [
+      {
+       "id": 2549239,
+       "naam": "Fourchette",
+       "brouwerij": "Brouwerij Van Steenberge",
+       "plaats": "Evergem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-12-18"
+      },
+      {
+       "id": 4279608,
+       "naam": "Immortelle Blonde Triple Oak Aged",
+       "brouwerij": "Brasserie Grain d'Orge",
+       "plaats": "Plombières, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 8.6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.75
+        }
+       ],
+       "sinds": "2026-12-18"
+      },
+      {
+       "id": 6635009,
+       "naam": "Aubel Triple (2026)",
+       "brouwerij": "Brasserie Grain d'Orge",
+       "plaats": "Plombières, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 9,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.75
+        }
+       ],
+       "sinds": "2026-12-18"
+      },
+      {
+       "id": 7722480,
+       "naam": "Late Harvest",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Barleywine - Other",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 10.75
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 3510812,
+       "naam": "Andreas",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.46
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 7722481,
+       "naam": "What the Tripel!!!",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 9.2,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 9.57
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 7632365,
+       "naam": "Achel Tripel (2026)",
+       "brouwerij": "De Achelse Kluis",
+       "plaats": "Hamont-Achel, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-12-07"
+      },
+      {
+       "id": 5756380,
+       "naam": "PotverDrie",
+       "brouwerij": "Brouwerij Het Zwijn",
+       "plaats": "Kaatsheuvel, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 9,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.65
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 2013,
+       "naam": "La Trappe Tripel",
+       "brouwerij": "Bierbrouwerij de Koningshoeven",
+       "plaats": "Berkel-Enschot, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Tripel",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7768,
+       "naam": "Maredsous Triple / Tripel",
+       "brouwerij": "Abbaye de Maredsous",
+       "plaats": "Puurs-Sint-Amands, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-28"
+      },
+      {
+       "id": 2595630,
+       "naam": "1125 Vlierbeek Grand Cru",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2025-12-14"
+      },
+      {
+       "id": 3537744,
+       "naam": "Kompel L'or Noir",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 8.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-03-20"
+      },
+      {
+       "id": 26528,
+       "naam": "Moeder Overste",
+       "brouwerij": "Brasserie Lefebvre",
+       "plaats": "Rebecq, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-09-10"
+      },
+      {
+       "id": 61070,
+       "naam": "Paix Dieu Triple",
+       "brouwerij": "Brasserie Caulier",
+       "plaats": "Péruwelz, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-23"
+      },
+      {
+       "id": 3986134,
+       "naam": "Trappistes Rochefort Triple Extra",
+       "brouwerij": "Abbaye Notre-Dame de Saint-Rémy",
+       "plaats": "Rochefort, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 8.1,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 43817,
+       "naam": "Tripel",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2025-12-14"
+      },
+      {
+       "id": 487,
+       "naam": "Westmalle Trappist Tripel",
+       "brouwerij": "Brouwerij der Trappisten van Westmalle",
+       "plaats": "Malle, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 9.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-03-26"
+      }
+     ]
+    },
+    {
+     "naam": "Donker",
+     "bieren": [
+      {
+       "id": 7033529,
+       "naam": "Achel Quadrupel Dark (2026)",
+       "brouwerij": "De Achelse Kluis",
+       "plaats": "Hamont-Achel, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Quadrupel",
+       "abv": 9.3,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.45
+        }
+       ],
+       "sinds": "2026-12-07"
+      },
+      {
+       "id": 6806821,
+       "naam": "Achel Dubbel (2026)",
+       "brouwerij": "De Achelse Kluis",
+       "plaats": "Hamont-Achel, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Dubbel",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-12-07"
+      },
+      {
+       "id": 7699278,
+       "naam": "Kompel Nostalgia Collection 'Kerfmachine'",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Quadrupel",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8.05
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 5617076,
+       "naam": "GeenQuads",
+       "brouwerij": "Brouwerij Het Zwijn",
+       "plaats": "Kaatsheuvel, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Quadrupel",
+       "abv": 10.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.85
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 6564473,
+       "naam": "Gordon Xmas (2025)",
+       "brouwerij": "Brewery John Martin & Brewery Timmermans",
+       "plaats": "Rixensart, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Winter Ale",
+       "abv": 8.4,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 2869403,
+       "naam": "Kompel Christmas",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Winter Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-10-16"
+      },
+      {
+       "id": 6766,
+       "naam": "Trappistes Rochefort 10",
+       "brouwerij": "Abbaye Notre-Dame de Saint-Rémy",
+       "plaats": "Rochefort, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Quadrupel",
+       "abv": 11.3,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 3552925,
+       "naam": "Winter Helheim",
+       "brouwerij": "Enigma Belgian Brewery",
+       "plaats": "Heusden-Zolder, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Winter Warmer",
+       "abv": 12,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-06-11"
+      },
+      {
+       "id": 1830,
+       "naam": "La Trappe Quadrupel",
+       "brouwerij": "Bierbrouwerij de Koningshoeven",
+       "plaats": "Berkel-Enschot, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Quadrupel",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-05-14"
+      },
+      {
+       "id": 6646,
+       "naam": "La Trappe Isid'or",
+       "brouwerij": "Bierbrouwerij de Koningshoeven",
+       "plaats": "Berkel-Enschot, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-05-14"
+      },
+      {
+       "id": 6013817,
+       "naam": "BOMPA - Smooth Dubbel",
+       "brouwerij": "Big Belly Brewing Company",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Dubbel",
+       "abv": 6.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-04-14"
+      },
+      {
+       "id": 11473,
+       "naam": "Trappistes Rochefort 8",
+       "brouwerij": "Abbaye Notre-Dame de Saint-Rémy",
+       "plaats": "Rochefort, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Dark Ale",
+       "abv": 9.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-03-26"
+      },
+      {
+       "id": 6580230,
+       "naam": "Fade Into Darkness",
+       "brouwerij": "Jopen",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Schwarzbier",
+       "abv": 4.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-02-19"
+      },
+      {
+       "id": 192787,
+       "naam": "Double Port",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Dark Ale",
+       "abv": 9,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2025-12-14"
+      },
+      {
+       "id": 249538,
+       "naam": "Double Espresso",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Brown Ale - Belgian",
+       "abv": 7.7,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2025-12-14"
+      },
+      {
+       "id": 12466,
+       "naam": "Bon Secours Émérite",
+       "brouwerij": "Brasserie Caulier",
+       "plaats": "Péruwelz, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Brown Ale - Belgian",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2025-11-25"
+      },
+      {
+       "id": 10722,
+       "naam": "Trappistes Rochefort 6",
+       "brouwerij": "Abbaye Notre-Dame de Saint-Rémy",
+       "plaats": "Rochefort, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Dubbel",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2025-08-24"
+      },
+      {
+       "id": 52336,
+       "naam": "Mc Chouffe",
+       "brouwerij": "Brasserie d'Achouffe",
+       "plaats": "Houffalize, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Brown Ale - Belgian",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2025-07-03"
+      },
+      {
+       "id": 2718730,
+       "naam": "Tynt Meadow",
+       "brouwerij": "Mount Saint Bernard Abbey",
+       "plaats": "Coalville, Leicestershire",
+       "land": "England",
+       "stijl": "Strong Ale - English",
+       "abv": 7.4,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 9
+        }
+       ],
+       "sinds": "2025-04-04"
+      }
+     ]
+    },
+    {
+     "naam": "Bock",
+     "bieren": [
+      {
+       "id": 16851,
+       "naam": "Aventinus (TAP06)",
+       "brouwerij": "Schneider Weisse G. Schneider & Sohn",
+       "plaats": "Kelheim, Bayern",
+       "land": "Germany",
+       "stijl": "Bock - Weizendoppelbock",
+       "abv": 8.2,
+       "prijzen": [
+        {
+         "maat": "500ml Bottle",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 6920590,
+       "naam": "Nickelbock",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "Bock - Single / Traditional",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-10-02"
+      }
+     ]
+    },
+    {
+     "naam": "Stout & Porter",
+     "bieren": [
+      {
+       "id": 6456580,
+       "naam": "Sweet Tooth",
+       "brouwerij": "LERVIG",
+       "plaats": "Stavanger, Rogaland",
+       "land": "Norway",
+       "stijl": "Stout - Imperial / Double Pastry",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 12.95
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7611961,
+       "naam": "Meesterstuk 2027",
+       "brouwerij": "Jopen",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Porter - Imperial / Double",
+       "abv": 11.1,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 11
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 7614525,
+       "naam": "Piece of Cake: Mocha Madness",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double Pastry",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 11.1
+        }
+       ],
+       "sinds": "2026-11-08"
+      },
+      {
+       "id": 6851275,
+       "naam": "Rainbow In the Dark",
+       "brouwerij": "Holy Goat Brewing",
+       "plaats": "Dundee, Dundee City",
+       "land": "Scotland",
+       "stijl": "Stout - Foreign / Export",
+       "abv": 6.7,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 12
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6614763,
+       "naam": "Anniversary #11",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 11.1,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 11
+        }
+       ],
+       "sinds": "2026-03-01"
+      },
+      {
+       "id": 6495056,
+       "naam": "Billiard (10 Years Edition)",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double Oatmeal",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2025-12-27"
+      },
+      {
+       "id": 6567093,
+       "naam": "Bounty Hunter",
+       "brouwerij": "Two Chefs Brewing",
+       "plaats": "Amsterdam, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 12.2,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 10.5
+        }
+       ],
+       "sinds": "2026-02-19"
+      },
+      {
+       "id": 6421621,
+       "naam": "Emberwood",
+       "brouwerij": "Põhjala",
+       "plaats": "Tallinn, Harju maakond",
+       "land": "Estonia",
+       "stijl": "Porter - Smoked",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 9
+        }
+       ],
+       "sinds": "2026-03-01"
+      },
+      {
+       "id": 4473,
+       "naam": "Guinness Draught",
+       "brouwerij": "Guinness",
+       "plaats": "Dublin, County Dublin",
+       "land": "Ireland",
+       "stijl": "Stout - Irish Dry",
+       "abv": 4.2,
+       "prijzen": [
+        {
+         "maat": "500ml Can",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-06-10"
+      },
+      {
+       "id": 6652941,
+       "naam": "Let's Get Stout",
+       "brouwerij": "Jopen",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Stout - Irish Dry",
+       "abv": 4.2,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-05-05"
+      },
+      {
+       "id": 4164525,
+       "naam": "Met Jan Naar De Maan",
+       "brouwerij": "Brouwerij Eleven",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 9
+        }
+       ],
+       "sinds": "2026-04-14"
+      },
+      {
+       "id": 6569028,
+       "naam": "Plato's Cave",
+       "brouwerij": "Azvex Brewing Company",
+       "plaats": "Liverpool, Merseyside",
+       "land": "England",
+       "stijl": "Stout - American",
+       "abv": 5.8,
+       "prijzen": [
+        {
+         "maat": "440ml Can",
+         "prijs": 8.5
+        }
+       ],
+       "sinds": "2026-03-12"
+      },
+      {
+       "id": 139685,
+       "naam": "Poesiat & Kater's v.Vollenhoven&co Extra Stout",
+       "brouwerij": "Brouwerij Poesiat & Kater",
+       "plaats": "Amsterdam, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Stout - Foreign / Export",
+       "abv": 7.1,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 5
+        }
+       ],
+       "sinds": "2025-06-27"
+      },
+      {
+       "id": 6567039,
+       "naam": "Salt n Pepa",
+       "brouwerij": "100 Watt Brewery",
+       "plaats": "Eindhoven, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Porter - Other",
+       "abv": 6.2,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-03-02"
+      },
+      {
+       "id": 6701991,
+       "naam": "Timeless Treasures (Cellar Series)",
+       "brouwerij": "Põhjala",
+       "plaats": "Tallinn, Harju maakond",
+       "land": "Estonia",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 13.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 13.5
+        }
+       ],
+       "sinds": "2026-06-11"
+      },
+      {
+       "id": 6516437,
+       "naam": "Trifecta B.A. (Bravoure)",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 10.5,
+       "prijzen": [
+        {
+         "maat": "375ml Bottle",
+         "prijs": 17.5
+        }
+       ],
+       "sinds": "2026-03-01"
+      },
+      {
+       "id": 6516438,
+       "naam": "Trifecta B.A. (Folkingebrew)",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 10.5,
+       "prijzen": [
+        {
+         "maat": "375ml Bottle",
+         "prijs": 17.5
+        }
+       ],
+       "sinds": "2026-03-01"
+      }
+     ]
+    },
+    {
+     "naam": "Barleywine",
+     "bieren": [
+      {
+       "id": 6415738,
+       "naam": "BarleyZwijn",
+       "brouwerij": "Brouwerij Het Zwijn",
+       "plaats": "Kaatsheuvel, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Barleywine - English",
+       "abv": 11.4,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 8.15
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 5885222,
+       "naam": "Ridgeback",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Barleywine - American",
+       "abv": 10,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 8
+        }
+       ],
+       "sinds": "2026-05-21"
+      },
+      {
+       "id": 6640287,
+       "naam": "Barrel Project 2026 Barley Wine Aged In Wild Turkey Barrels",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Barleywine - Other",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 10
+        }
+       ],
+       "sinds": "2026-03-20"
+      }
+     ]
+    },
+    {
+     "naam": "Barrel aged",
+     "bieren": [
+      {
+       "id": 6202659,
+       "naam": "Trifecta (Bravoure)",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 12,
+       "prijzen": [
+        {
+         "maat": "375ml Bottle",
+         "prijs": 17.5
+        }
+       ],
+       "sinds": "2026-03-01"
+      },
+      {
+       "id": 6202662,
+       "naam": "Trifecta (Folkingebrew)",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Stout - Imperial / Double",
+       "abv": 12,
+       "prijzen": [
+        {
+         "maat": "375ml Bottle",
+         "prijs": 17.5
+        }
+       ],
+       "sinds": "2026-03-01"
+      }
+     ]
+    },
+    {
+     "naam": "Kriek & Fruitbier",
+     "bieren": [
+      {
+       "id": 6890,
+       "naam": "Kasteel Rouge",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "abv": 8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 5319300,
+       "naam": "Kasteel Rubus Framboise",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 1622090,
+       "naam": "Kompel Kriek",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "abv": 3.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 5878446,
+       "naam": "Devil’s Fruit",
+       "brouwerij": "Stadshaven Brouwerij",
+       "plaats": "Rotterdam, Zuid-Holland",
+       "land": "Netherlands",
+       "stijl": "Fruit Beer",
+       "abv": 3.8,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 93670,
+       "naam": "Boscoli",
+       "brouwerij": "Brouwerij Het Anker",
+       "plaats": "Mechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "abv": 3.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-05-06"
+      },
+      {
+       "id": 6353790,
+       "naam": "Vlierbeek Rubio",
+       "brouwerij": "Brouwerij Broeder Jacob",
+       "plaats": "Tongeren-Borgloon, Vlaanderen",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "abv": 5.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-03-24"
+      },
+      {
+       "id": 5280981,
+       "naam": "Blauwe Schien",
+       "brouwerij": "Brouwerij De Klep",
+       "plaats": "Venlo, Limburg",
+       "land": "Netherlands",
+       "stijl": "Sour - Fruited Gose",
+       "abv": 4.6,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-02-22"
+      },
+      {
+       "id": 26181,
+       "naam": "Charles Quint Rouge Rubis / Keizer Karel Robijn Rood",
+       "brouwerij": "Brouwerij Haacht Brasserie",
+       "plaats": "Boortmeerbeek, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Dark Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2025-12-14"
+      },
+      {
+       "id": 1561537,
+       "naam": "Cidre Ruwet Elderberry",
+       "brouwerij": "Cidrerie Ruwet",
+       "plaats": "Geraardsbergen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Cider - Other Fruit",
+       "abv": 4.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2025-09-12"
+      }
+     ]
+    },
+    {
+     "naam": "Overige",
+     "bieren": [
+      {
+       "id": 1415061,
+       "naam": "Kerel Saison",
+       "brouwerij": "VBDCK Brewery",
+       "plaats": "Temse, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Farmhouse Ale - Saison",
+       "abv": 5.5,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7.71
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 5140116,
+       "naam": "Pilsener",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "Pilsner - German",
+       "abv": 4.8,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 4
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 6399174,
+       "naam": "Dracul O",
+       "brouwerij": "Mead Scientist",
+       "plaats": "Budapest, Közép-Magyarország",
+       "land": "Hungary",
+       "stijl": "Mead - Braggot",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 9.5
+        }
+       ],
+       "sinds": "2026-10-02"
+      },
+      {
+       "id": 6962023,
+       "naam": "Feier Biest",
+       "brouwerij": "Jopen",
+       "plaats": "Haarlem, Noord-Holland",
+       "land": "Netherlands",
+       "stijl": "Märzen",
+       "abv": 5.7,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-10-01"
+      },
+      {
+       "id": 6647878,
+       "naam": "Oaked Pavel Pils",
+       "brouwerij": "Brewski",
+       "plaats": "Helsingborg, Skåne län",
+       "land": "Sweden",
+       "stijl": "Pilsner - Czech / Bohemian",
+       "abv": 5.1,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 5106458,
+       "naam": "Pizzapils",
+       "brouwerij": "CRAK Brewery",
+       "plaats": "Campodarsego, Veneto",
+       "land": "Italy",
+       "stijl": "Pilsner - Other",
+       "abv": 5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7.5
+        }
+       ],
+       "sinds": "2026-08-01"
+      }
+     ]
+    },
+    {
+     "naam": "Om te delen",
+     "uitleg": "75cl flessen",
+     "bieren": [
+      {
+       "id": 7674964,
+       "naam": "La Trappe Isid’or (2026)",
+       "brouwerij": "Bierbrouwerij de Koningshoeven",
+       "plaats": "Berkel-Enschot, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 7.5,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 20.6
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 2560518,
+       "naam": "Gouden Carolus Cuvée van de Keizer Imperial Dark (2018)",
+       "brouwerij": "Brouwerij Het Anker",
+       "plaats": "Mechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Dark Ale",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 27.6
+        }
+       ],
+       "sinds": "2026-12-04"
+      },
+      {
+       "id": 6632907,
+       "naam": "Trignac XII 2025",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 12,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 29
+        }
+       ],
+       "sinds": "2026-10-28"
+      },
+      {
+       "id": 6727923,
+       "naam": "Gouden Carolus Indulgence 2026 - Symposium",
+       "brouwerij": "Brouwerij Het Anker",
+       "plaats": "Mechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Tripel",
+       "abv": 8.1,
+       "prijzen": [
+        {
+         "maat": "75cl Bottle",
+         "prijs": 25
+        }
+       ],
+       "sinds": "2026-10-28"
+      },
+      {
+       "id": 7234271,
+       "naam": "Duvel Barrel Aged (2026) - Batch 11 Talisker Whisky Edition",
+       "brouwerij": "Duvel Moortgat",
+       "plaats": "Puurs-Sint-Amands, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 45
+        }
+       ],
+       "sinds": "2026-10-23"
+      },
+      {
+       "id": 7361778,
+       "naam": "Coco Loco",
+       "brouwerij": "Brouwerij Kees",
+       "plaats": "Middelburg, Zeeland",
+       "land": "Netherlands",
+       "stijl": "Freeze-Distilled Beer",
+       "abv": 20,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 35
+        }
+       ],
+       "sinds": "2026-10-23"
+      },
+      {
+       "id": 15332,
+       "naam": "Kasteel Cuvée",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Quadrupel",
+       "abv": 11,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 23
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 446193,
+       "naam": "Deliria",
+       "brouwerij": "Delirium - Huyghe Brewery",
+       "plaats": "Melle, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Belgian Strong Golden Ale",
+       "abv": 8.5,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 15
+        }
+       ],
+       "sinds": "2026-06-24"
+      },
+      {
+       "id": 6450593,
+       "naam": "Cuvée De Ranke (2025)",
+       "brouwerij": "Brouwerij De Ranke",
+       "plaats": "Mouscron, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Lambic - Other",
+       "abv": 7,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 20
+        }
+       ],
+       "sinds": "2026-04-30"
+      },
+      {
+       "id": 268518,
+       "naam": "Lupulus Hibernatus",
+       "brouwerij": "Brasserie Lupulus",
+       "plaats": "Gouvy, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Winter Warmer",
+       "abv": 9.5,
+       "prijzen": [
+        {
+         "maat": "750ml Bottle",
+         "prijs": 12.5
+        }
+       ],
+       "sinds": "2025-12-03"
+      }
+     ]
+    },
+    {
+     "naam": "Alcoholarm & Alcoholvrij",
+     "bieren": [
+      {
+       "id": 5695826,
+       "naam": "Juice Punch 0.5",
+       "brouwerij": "Frontaal Brewing Co.",
+       "plaats": "Breda, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 0.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6.13
+        }
+       ],
+       "sinds": "2026-12-10"
+      },
+      {
+       "id": 6393383,
+       "naam": "Pecheresse 0,0%",
+       "brouwerij": "Brouwerij Lindemans",
+       "plaats": "Sint-Pieters-Leeuw, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Lambic - Fruit",
+       "sinds": "2026-11-18"
+      },
+      {
+       "id": 6625491,
+       "naam": "La Chouffe 0.0%",
+       "brouwerij": "Brasserie d'Achouffe",
+       "plaats": "Houffalize, Région Wallonne",
+       "land": "Belgium",
+       "stijl": "Belgian Blonde",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-10-28"
+      },
+      {
+       "id": 4467678,
+       "naam": "La Trappe Nillis 0.0%",
+       "brouwerij": "Bierbrouwerij de Koningshoeven",
+       "plaats": "Berkel-Enschot, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Dubbel",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 5710666,
+       "naam": "La Trappe Epos 0.0%",
+       "brouwerij": "Bierbrouwerij de Koningshoeven",
+       "plaats": "Berkel-Enschot, Noord-Brabant",
+       "land": "Netherlands",
+       "stijl": "Belgian Blonde",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 2503969,
+       "naam": "Alcoholvrij Weizen",
+       "brouwerij": "Brand Bierbrouwerij",
+       "plaats": "Wijlre, Limburg",
+       "land": "Netherlands",
+       "stijl": "Wheat Beer - Hefeweizen",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2025-11-06"
+      },
+      {
+       "id": 610421,
+       "naam": "Amstel Radler 0.0",
+       "brouwerij": "Amstel Bier",
+       "plaats": "Zoeterwoude, Zuid-Holland",
+       "land": "Netherlands",
+       "stijl": "Shandy / Radler",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 3.75
+        }
+       ],
+       "sinds": "2025-07-03"
+      },
+      {
+       "id": 3222806,
+       "naam": "Brand IPA 0.0",
+       "brouwerij": "Brand Bierbrouwerij",
+       "plaats": "Wijlre, Limburg",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2025-11-06"
+      },
+      {
+       "id": 6193540,
+       "naam": "Brewski 4-Ever",
+       "brouwerij": "Brewski",
+       "plaats": "Helsingborg, Skåne län",
+       "land": "Sweden",
+       "stijl": "IPA - Other",
+       "abv": 0.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 5654472,
+       "naam": "Bumper Non Alcoholic Blond",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "Blonde / Golden Ale - Other",
+       "abv": 0.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-08-22"
+      },
+      {
+       "id": 32887,
+       "naam": "Erdinger Alkoholfrei",
+       "brouwerij": "Erdinger Weissbräu",
+       "plaats": "Erding, Bayern",
+       "land": "Germany",
+       "stijl": "Wheat Beer - Hefeweizen",
+       "abv": 0.4,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2025-10-03"
+      },
+      {
+       "id": 3955069,
+       "naam": "Fun House Non Alcoholic NEIPA",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - New England / Hazy",
+       "abv": 0.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-08-22"
+      },
+      {
+       "id": 4124785,
+       "naam": "Grapefruit Non Alcoholic IPA",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - Fruited",
+       "abv": 0.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-10-27"
+      },
+      {
+       "id": 1977303,
+       "naam": "Heineken 0.0",
+       "brouwerij": "Heineken",
+       "plaats": "Zoeterwoude, Zuid-Holland",
+       "land": "Netherlands",
+       "stijl": "Lager - Pale",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 3.75
+        }
+       ],
+       "sinds": "2025-07-03"
+      },
+      {
+       "id": 5773823,
+       "naam": "Kasteel Rouge 0.0",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6.5
+        }
+       ],
+       "sinds": "2026-08-01"
+      },
+      {
+       "id": 6249320,
+       "naam": "Kasteel Tropical 0.0",
+       "brouwerij": "Kasteel Brouwerij Vanhonsebrouck",
+       "plaats": "Izegem, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-06-08"
+      },
+      {
+       "id": 6609315,
+       "naam": "Kompel Kriek 0.0",
+       "brouwerij": "Brouwerij Kompel",
+       "plaats": "Maasmechelen, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Fruit Beer",
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2026-06-11"
+      },
+      {
+       "id": 6263478,
+       "naam": "Kriek 0,0%",
+       "brouwerij": "Brouwerij Lindemans",
+       "plaats": "Sint-Pieters-Leeuw, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Lambic - Kriek",
+       "prijzen": [
+        {
+         "maat": "250ml Bottle",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2026-06-10"
+      },
+      {
+       "id": 5830663,
+       "naam": "NEIPA Strata Simcoe",
+       "brouwerij": "Prizm NOLO",
+       "plaats": "Vendargues, Occitanie",
+       "land": "France",
+       "stijl": "IPA - New England / Hazy",
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-06-10"
+      },
+      {
+       "id": 3136888,
+       "naam": "No Worries Original",
+       "brouwerij": "LERVIG",
+       "plaats": "Stavanger, Rogaland",
+       "land": "Norway",
+       "stijl": "IPA - American",
+       "abv": 0.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 5.5
+        }
+       ],
+       "sinds": "2026-06-10"
+      },
+      {
+       "id": 2016153,
+       "naam": "Playground Non Alcoholic IPA",
+       "brouwerij": "vandeStreek bier",
+       "plaats": "Utrecht, Utrecht",
+       "land": "Netherlands",
+       "stijl": "IPA - Other",
+       "abv": 0.5,
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-08-22"
+      },
+      {
+       "id": 6409251,
+       "naam": "Prizm - Sour Ananas 0.0",
+       "brouwerij": "Prizm NOLO",
+       "plaats": "Vendargues, Occitanie",
+       "land": "France",
+       "stijl": "Sour - Fruited",
+       "prijzen": [
+        {
+         "maat": "330ml Can",
+         "prijs": 7
+        }
+       ],
+       "sinds": "2026-06-10"
+      },
+      {
+       "id": 5490475,
+       "naam": "Troubadour Zestra",
+       "brouwerij": "Brouwerij The Musketeers",
+       "plaats": "Sint-Gillis-Waas, Vlaams Gewest",
+       "land": "Belgium",
+       "stijl": "Other",
+       "abv": 0.3,
+       "prijzen": [
+        {
+         "maat": "330ml Bottle",
+         "prijs": 6
+        }
+       ],
+       "sinds": "2026-04-30"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

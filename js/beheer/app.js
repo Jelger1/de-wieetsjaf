@@ -134,7 +134,7 @@ async function scherm({ focus = false } = {}) {
   ruimMist();
   const r = route();
   const [deel, sub, sub2] = r.delen;
-  const hier = deel === 'beermonday' ? 'agenda' : deel || 'overzicht'; // Beermonday hoort bij de agenda
+  const hier = { beermonday: 'agenda', drankenkaart: 'menukaart' }[deel] || deel || 'overzicht'; // Beermonday hoort bij de agenda, drinken bij de menukaart
   for (const a of $$('[data-nav]', app)) {
     if (a.dataset.nav === hier) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -153,6 +153,7 @@ async function scherm({ focus = false } = {}) {
     else if (deel === 'arrangementen' && !sub) await arrangementenScherm(vak);
     else if (deel === 'arrangementen') await arrangementFormulier(vak, sub === 'nieuw' ? null : decodeURIComponent(sub), r.params);
     else if (deel === 'menukaart' && !sub) await menuScherm(vak);
+    else if (deel === 'drankenkaart') await menuScherm(vak, { drank: true });
     else if (deel === 'menukaart' && !sub2) await groepFormulier(vak, decodeURIComponent(sub));
     else if (deel === 'menukaart') await gerechtFormulier(vak, decodeURIComponent(sub), sub2);
     else if (deel === 'openingstijden') await tijdenScherm(vak);

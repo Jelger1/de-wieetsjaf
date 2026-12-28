@@ -22,7 +22,12 @@ ${paginakop(ctx, { titel: 'Cadeaukaart', lead: 'Geef een cadeaukaart van Dé Wie
         <p class="kader__kop">Of geef bier cadeau</p>
         <p>Kies drie flesjes uit de <a href="/walk-in-fridge/">walk-in fridge</a>. Daar hebben we een leuke cadeauverpakking voor, die je zo meeneemt.</p>
       </div>
-      <p class="klein">Spaar je ook punten bij ons? Lees de <a href="/voorwaarden/loyaltyprogramma/">voorwaarden van het loyaltyprogramma</a>.</p>
+      <div class="kader" id="punten">
+        <p class="kader__kop">Punten sparen</p>
+        <p>Ons spaarprogramma heet ${esc(s.spaarprogramma.naam)}. Je spaart punten met wat je bij ons uitgeeft. Heb je er genoeg, dan krijg je vanzelf een coupon voor korting.</p>
+        <p class="knoppen" style="margin-top:var(--s-3)"><a class="knop knop--rand" href="${esc(s.spaarprogramma.inloggen)}" rel="noopener">Bekijk je punten</a><a class="knop knop--rand" href="${esc(s.spaarprogramma.aanmelden)}" rel="noopener">Word lid</a></p>
+        <p class="klein" style="margin-top:var(--s-3)">Meedoen kan vanaf 18 jaar, als je in Nederland of Duitsland woont. Hier lees je de <a href="/voorwaarden/loyaltyprogramma/">voorwaarden</a>.</p>
+      </div>
     </div>
     ${fotoLink('fridge-wijnkist', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
   </div>

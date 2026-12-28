@@ -292,7 +292,6 @@
 /* ------------------------------------------------------------ Melding */
 .melding { border-left: 4px solid var(--c-goud); background: var(--c-paneel); padding: var(--s-4) var(--s-5); border-radius: 0 var(--r-kader) var(--r-kader) 0; }
 .donker .melding { background: var(--c-bosgroen-2); }
-.melding--testdata { border-color: var(--c-testdata); background: #fbe9e7; color: #5c1610; font-weight: 600; }
 .melding--fout { border-color: var(--c-fout); }
 
 /* ------------------------------------------------------ Formuliervelden */
@@ -304,6 +303,7 @@
   color: var(--c-inkt); /* ook in een donker blok: het veld zelf is altijd licht */
 }
 .invoer:focus-visible { outline-offset: 1px; }
+.invoer::placeholder { color: #6b6c64; opacity: 1; }
 .zoekveld { position: relative; }
 .zoekveld .icoon { position: absolute; left: 0.85rem; top: 50%; width: 1.15rem; height: 1.15rem; transform: translateY(-50%); color: var(--c-olijf); pointer-events: none; }
 .zoekveld .invoer { padding-left: 2.6rem; }

@@ -5,16 +5,15 @@
 #   - elke 10 minuten ALS er in het beheer (/beheer/) iets is veranderd. Die controle is licht: één verzoek naar
 #     Supabase en één naar inhoud-status.json van de site. Alleen bij een verschil wordt er gebouwd;
 #   - meteen, als de functie 'beheer' een GITHUB_TOKEN heeft (workflow_dispatch na opslaan in het beheer).
-# Op dezelfde momenten wordt ook de testomgeving op Cloudflare Pages bijgewerkt (taak 'cloudflare', als het geheim
-# CLOUDFLARE_API_TOKEN is ingesteld): https://wieetsjaf.pages.dev
+# Op dezelfde momenten wordt ook de echte site op Cloudflare Pages bijgewerkt (taak 'cloudflare', met het geheim
+# CLOUDFLARE_API_TOKEN): https://www.wieetsjaf.nl
 # Vereist eenmalig: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 #
 # De agenda komt uit het beheer (scripts/inhoud-ophalen.mjs, alleen de publieke sleutel). Lukt ophalen niet,
 # dan stopt de bouw en blijft de vorige versie online: nooit een site met een lege of verouderde agenda.
 #
-# Let op: dit is een PREVIEW. De pagina's blijven 'noindex' (SITE_ENV is niet 'productie'), dus Google neemt
-# ze niet op. GitHub Pages ondersteunt geen _headers, _redirects en serverfuncties: de bierkaart valt hier
-# terug op de officiële Untappd-embed. Voor de echte livegang: Cloudflare Pages (zie README en docs/14-beheer.md).
+# Let op: op GitHub Pages staat een PREVIEW. Die blijft 'noindex' (SITE_ENV is niet 'productie'), dus Google neemt hem
+# niet op. GitHub Pages kent geen _headers, _redirects en serverfuncties: de bierkaart blijft daar zoals hij bij de bouw was.
 # GitHub zet geplande workflows uit als er 60 dagen niets in de repository gebeurt: dan één keer
 # 'Enable workflow' klikken onder Actions.
 name: Preview op GitHub Pages
@@ -135,6 +134,21 @@ jobs:
       - if: steps.token.outputs.aan == 'true'
         name: Plaatsen op Cloudflare Pages
         run: npx --yes wrangler@4 pages deploy dist --project-name wieetsjaf --branch main --commit-dirty=true
+
+  # Eén keer per dag: komen de bieren nog uit Untappd? Zo niet (sleutel ingetrokken, instelling weg, storing), dan wordt deze
+  # taak rood en stuurt GitHub een mail. De site houdt intussen gewoon de laatste lijst.
+  bierkaart:
+    if: github.event.schedule == '0 4 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Geeft www.wieetsjaf.nl/api/bierkaart de bieren?
+        run: |
+          for i in 1 2 3; do
+            curl -fsS https://www.wieetsjaf.nl/api/bierkaart | grep -q '"status":"ok"' && exit 0
+            sleep 90
+          done
+          echo "::error::De bierkaart krijgt geen bieren meer uit Untappd (zie docs/03-untappd-integratie.md)."
+          exit 1
 
   publiceren:
     needs: bouwen

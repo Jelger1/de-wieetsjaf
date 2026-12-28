@@ -16,17 +16,8 @@
     "telefoonAlsTerugval": true
   },
   "bierkaart": {
-    "_uitleg": "modus 'auto': gebruik de API-proxy (/api/bierkaart) als die gegevens levert; anders de officiële Untappd-embed (pas na klik van de bezoeker). 'embed': altijd embed. 'api': nooit embed.",
-    "modus": "auto",
-    "apiPad": "/api/bierkaart",
-    "venueUrl": "https://untappd.com/v/de-wieetsjaf/685582",
-    "embed": {
-      "_bron": "Huidige site: business.untappd.com/embeds/iframes/22030/83945 (22030 = location-ID, 83945 = thema-ID, afgeleid uit het embed-script).",
-      "locationId": 22030,
-      "themeId": 83945,
-      "iframeUrl": "https://business.untappd.com/embeds/iframes/22030/83945"
-    },
-    "verouderdNaUren": 24
+    "_uitleg": "De bieren komen uit Untappd, via onze eigen server (functions/api/bierkaart.js; de sleutel staat bij Cloudflare, niet hier). Zie docs/03-untappd-integratie.md. venueUrl: de openbare pagina van de zaak op Untappd.",
+    "venueUrl": "https://untappd.com/v/de-wieetsjaf/685582"
   },
   "consent": {
     "_uitleg": "Cookiemelding. Zolang er geen niet-noodzakelijke cookies of trackers zijn, staat hij uit (geen melding nodig). Voor de Meta Pixel: zie metaPixel hieronder (die zet de pixel geblokkeerd in de pagina). Een ander script blokkeer je zo: type=\"text/plain\" data-consent=\"marketing\" data-src=\"…\"; het laadt pas na toestemming (zie docs/04-juridische-audit.md). Categorieën met inGebruik: false komen niet in de melding. Trekt een bezoeker zijn toestemming in, dan worden de cookies onder 'cookies' (voorvoegsels) gewist en wordt de pagina herladen, zodat een al geladen pixel stopt. Bij een nieuwe dienst: de cookienamen hier toevoegen, de pagina Cookies en de privacyverklaring bijwerken en 'versie' ophogen (dan krijgt iedereen de vraag opnieuw).",

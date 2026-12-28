@@ -144,7 +144,7 @@
   },
   {
    "van": "/nieuwe-wijnkaart/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/drankenkaart/#wijn"
   },
   {
    "van": "/horeca-cafe-top-100/",
@@ -332,7 +332,7 @@
   },
   {
    "van": "/onze-wijnkaart/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/drankenkaart/#wijn"
   },
   {
    "van": "/onbeperkt-vasteloavends-spare-ribs/",
@@ -944,7 +944,7 @@
   },
   {
    "van": "/onze-wijnen/",
-   "naar": "/bierkaart/#wijn"
+   "naar": "/drankenkaart/#wijn"
   },
   {
    "van": "/zondag-genieten/",

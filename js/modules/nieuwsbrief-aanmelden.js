@@ -20,7 +20,7 @@ function init(form) {
   const klaar = blok.querySelector('[data-nb-klaar]');
   const gestart = Date.now();
 
-  const velden = bewaakVelden(form, knop);
+  const velden = bewaakVelden(form);
   // Een melding die niet bij één veld hoort
   const meld = (melding) => { fout.textContent = melding; fout.hidden = false; };
 
