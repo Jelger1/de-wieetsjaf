@@ -1,7 +1,7 @@
 // Alle pagina's: laden zonder fouten, SEO-basis, toegankelijkheid (axe), geen overflow, geen cookies.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { paginas, volgFouten, blokkeerExtern } from './helpers.mjs';
+import { paginas, volgFouten, blokkeerExtern, keuzeGemaakt } from './helpers.mjs';
 import { feestdagen } from '../../src/templates/componenten.mjs';
 import { feestdagenIn } from '../../js/lib/tijden-regels.js';
 
@@ -210,7 +210,10 @@ test('officieel NIX18-logo staat in de voet, op de bierkaart, de drankenkaart en
   }
 });
 
-test('antwoorden van de eigenaar (28-12-2026): zaal, High Wine annuleren en punten sparen', async ({ page }) => {
+test('antwoorden van de eigenaar (28-12-2026): zaal, High Wine annuleren en punten sparen', async ({ browser }) => {
+  // De cookiekeuze is al gemaakt: anders ligt de melding over de link die we aanklikken
+  const context = await browser.newContext({ storageState: keuzeGemaakt() });
+  const page = await context.newPage();
   await blokkeerExtern(page);
   await page.goto('/groepen/');
   await expect(page.locator('#zaal')).toContainText('Zittend tot 45');
@@ -225,4 +228,5 @@ test('antwoorden van de eigenaar (28-12-2026): zaal, High Wine annuleren en punt
   await punten.getByRole('link', { name: 'voorwaarden' }).click();
   await expect(page).toHaveURL(/\/voorwaarden\/loyaltyprogramma\/$/);
   await expect(page.locator('main').getByRole('link', { name: /Log in bij/ })).toBeVisible();
+  await context.close();
 });
