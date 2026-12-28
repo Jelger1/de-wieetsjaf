@@ -9,6 +9,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
    Op telefoon en tablet, en op de menukaart, schuift de kop dan weg (js/modules/kop.js). */
 html { --sprong: 1.5rem; scroll-padding-top: calc(4.75rem + 1px + var(--sprong)); }
 @media (max-width: 68.75rem) { html.js { scroll-padding-top: var(--sprong); } }
+/* Met de Tab-toets: wat je aanwijst, komt niet achter de balk onderin te staan (css/layout.css) */
+@media (max-width: 68.75rem) { html { scroll-padding-bottom: calc(var(--balk-hoogte) + 1rem); } }
 html:has(.menunav) { scroll-padding-top: 5rem; }
 /* Een sprong op de pagina zelf gaat vloeiend, maar pas als de pagina er staat (js/main.js). Kom je binnen op
    /menukaart/#borrel, dan sta je er meteen en raast niet eerst de hele kaart voorbij. */
@@ -114,4 +116,6 @@ hr { border: 0; border-top: 1px solid var(--c-lijn); }
   .site-kop nav, .actiebalk, .site-voet nav, .knop, .geen-print, .js .alleen-js.geen-print { display: none !important; }
   body { background: #fff; color: #000; }
   a::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+  /* Puntjes tussen woorden zijn een achtergrond, en die laat een printer anders weg */
+  .punt, .puntregel > *::before, .puntenlijst li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

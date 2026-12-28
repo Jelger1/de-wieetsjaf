@@ -5,6 +5,9 @@
 /** Kleine letters, zonder accenten en apostrofs: tosti's vind je ook met 'tostis' en andersom. */
 export const normaliseer = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’‘]/g, '');
 export const zoekwoorden = (s) => normaliseer(s).split(/\s+/).filter(Boolean);
+/** 'bier van La Trappe', 'iets met vis', 'glas wijn': deze woorden zeggen niet wat je zoekt. Typ je alleen zo'n woord, dan telt het wel. */
+const VULLING = new Set(['van', 'de', 'het', 'een', 'uit', 'op', 'in', 'met', 'en', 'iets', 'wat', 'welke', 'is', 'er', 'bier', 'bieren', 'biertje', 'biertjes', 'speciaalbier', 'glas', 'glaasje', 'kopje']);
+export const zonderVulling = (woorden) => { const rest = woorden.filter((w) => !VULLING.has(w)); return rest.length ? rest : woorden.slice(-1); };
 
 /** Woorden bij een heel onderdeel van de kaart: het id van de kaart ('kids') of van het kopje ('g-vlees'). */
 export const BIJ_ONDERDEEL = {
@@ -19,15 +22,16 @@ export const BIJ_ONDERDEEL = {
   'g-wijn-rood': 'rode wijn',
   mocktails: 'alcoholvrij alcoholvrije zonder alcohol',
   // bierkaart (de kopjes komen uit Untappd)
-  tap: 'bier bieren tapbier van het vat',
-  fridge: 'bier bieren',
+  tap: 'bieren biertjes speciaalbieren tapbier vers van het vat',
+  fridge: 'bieren biertjes speciaalbieren',
+  'g-laatste-kans': 'op = op op=op',
   'g-sours': 'zuur zure',
   'g-wit-weizen': 'witbier tarwebier',
   'g-stout-porter': 'donker zwart',
   'g-barrel-aged': 'vatgerijpt whisky',
-  'g-kriek-fruitbier': 'kersen fruitig zoet',
+  'g-kriek-fruitbier': 'kersen kersenbier fruitig zoet',
   'g-om-te-delen': 'grote fles',
-  'g-alcoholarm-alcoholvrij': 'zonder alcohol 0.0 0,0 nul',
+  'g-alcoholarm-alcoholvrij': 'alcoholvrije alcoholarme zonder alcohol 0.0 0,0 nul',
   // menukaart
   kids: 'kinderen kindermenu kinderkaart',
   desserts: 'toetjes nagerechten',
@@ -71,6 +75,19 @@ const OOK = {
   neipa: ['new england'],
   dipa: ['double ipa', 'double new england'],
   geuze: ['gueuze', 'lambiek'],
+  gueuze: ['geuze', 'lambiek'],
+  ipas: ['ipa'],
+  pilsje: ['pils'],
+  lokale: ['lokaal'],
+  donkere: ['donker'],
+  zwaar: ['sterk', 'quadrupel', 'imperial'],
+  hoppig: ['ipa', 'hoppy'],
+  trippel: ['tripel'],
+  tripple: ['tripel'],
+  guiness: ['guinness'],
+  weizenbier: ['weizen'],
+  weissbier: ['weizen'],
+  kerst: ['christmas', 'xmas', 'noel', 'winterbier'],
 };
 
 // Op de kaart staan geen allergenen. Wie op 'pinda' zoekt en 'geen gerechten gevonden' leest, kan denken dat er nergens
@@ -97,9 +114,11 @@ const heelWoord = (w, tekst) => new RegExp(`(^|[^a-z0-9])${veilig(w)}($|[^a-z0-9
 /** Past één zoekwoord bij de (genormaliseerde) tekst van een gerecht? */
 export function past(woord, tekst) {
   // Een kort woord telt alleen aan het begin van een woord: 'vis' is geen ansjovis, 'ui' geen fruit. Ook 'cola' is geen rucola
-  if (HEEL.has(woord)) { if (heelWoord(woord, tekst)) return true; }
+  // Een getal is een tapnummer of hoort bij een naam: 'tap 1' is niet ook tap 12
+  if (HEEL.has(woord) || /^\d+$/.test(woord)) { if (heelWoord(woord, tekst)) return true; }
   else if (woord.length <= 3 || DRANK.has(woord) ? beginVanWoord(woord, tekst) : tekst.includes(woord)) return true;
   if (woord.length > 4 && woord.endsWith('s') && tekst.includes(woord.slice(0, -1))) return true; // burgers → burger
-  return Object.entries(OOK).some(([sleutel, ook]) => (woord.startsWith(sleutel) || (woord.length > 3 && sleutel.startsWith(woord)))
+  // Wie nog aan het typen is ('hambur'), vindt het ook al. Behalve bij 'kers': dat is fruit, en geen begin van kerst
+  return Object.entries(OOK).some(([sleutel, ook]) => (woord.startsWith(sleutel) || (woord.length > 3 && woord !== 'kers' && sleutel.startsWith(woord)))
     && ook.some((w) => tekst.includes(w)));
 }

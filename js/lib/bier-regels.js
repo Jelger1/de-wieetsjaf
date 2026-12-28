@@ -154,9 +154,11 @@ export const SANCTUS = [
 export const abvTekst = (n) => (n ? `${String(n).replace('.', ',')}%` : '');
 const groepNaam = (naam) => naam.replace(/\bipa\b/gi, 'IPA');
 
+/** 'Belgisch bier': het land staat er als 'België', en bij Nederland staat er niets */
+const UIT = { Netherlands: 'nederlandse', Belgium: 'belgische', Germany: 'duitse', England: 'engelse', Scotland: 'schotse', Ireland: 'ierse' };
 const TRAPPIST = /\b(la trappe|rochefort|westmalle|orval|chimay|zundert|tre fontane|tynt meadow)\b/i;
 /** Wat iemand intypt om dit bier te vinden, en wat er niet letterlijk bij staat */
-const zoekwoorden = (b) => [b.stijl, /^sour|lambic/i.test(b.stijl) && 'zuur', TRAPPIST.test(`${b.naam} ${b.brouwerij}`) && 'trappist', /\bcan\b/i.test(b.prijzen?.[0]?.maat) && 'blik', /bottle/i.test(b.prijzen?.[0]?.maat) && 'fles', /limburg/i.test(b.plaats) && 'limburgs lokaal'].filter(Boolean).join(' ');
+const zoekwoorden = (b) => [b.stijl, /^sour|lambic/i.test(b.stijl) && 'zuur', TRAPPIST.test(`${b.naam} ${b.brouwerij}`) && 'trappist', /\bcan\b/i.test(b.prijzen?.[0]?.maat) && 'blik', /bottle/i.test(b.prijzen?.[0]?.maat) && 'fles', /limburg/i.test(b.plaats) && 'limburgs lokaal', UIT[b.land]].filter(Boolean).join(' ');
 
 function voorSite(b, grens) {
   const eigen = SANCTUS.find((s) => b.naam.toLowerCase().includes(s.naam.toLowerCase()));
@@ -188,7 +190,7 @@ export function bierenVoorSite(d, { vandaag }) {
   // Zet iemand het hele menu opnieuw in Untappd, dan is ineens alles 'nieuw'. Dan zegt het woord niets meer.
   for (const lijst of [bieren, groepen.flatMap((g) => g.bieren)]) if (lijst.filter((b) => b.nieuw).length > lijst.length / 2) lijst.forEach((b) => { b.nieuw = false; });
   return {
-    tap: { bieren, aantal: bieren.reduce((n, b) => n + Math.max(1, b.taps.length), 0), bijgewerkt: laatste(tapMenus) },
+    tap: { bieren, aantal: bieren.length, bijgewerkt: laatste(tapMenus) },
     fridge: { groepen, aantal: groepen.reduce((n, g) => n + g.bieren.length, 0), bijgewerkt: laatste(fridge) },
   };
 }

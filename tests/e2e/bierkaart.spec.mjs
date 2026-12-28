@@ -37,7 +37,7 @@ test.describe('zonder JavaScript', () => {
     await expect(page.locator('.tapbier')).toHaveCount(NU.tap.bieren.length);
     await expect(page.locator('.biergroep')).toHaveCount(NU.fridge.groepen.length);
     await expect(page.locator('.biergroep .gerecht')).toHaveCount(NU.fridge.aantal);
-    await expect(page.locator('.lead').first()).toContainText(`${NU.tap.aantal} tappunten aan de bar en ${NU.fridge.aantal} bieren`);
+    await expect(page.locator('.lead').first()).toContainText(`${NU.tap.aantal} bieren van de tap en ${NU.fridge.aantal} bieren`);
     await expect(page.getByLabel(/Zoek een bier/)).toBeHidden(); // zoeken werkt zonder JavaScript niet, dus het vak staat er dan ook niet
     // Een kopje open je ook zonder JavaScript
     const tweede = page.locator('.biergroep').nth(1);
@@ -70,11 +70,14 @@ test('zoeken: ook in kopjes die dicht zitten, en daarna staat alles weer zoals j
   const tripel = page.locator(`#${groepId('Tripel')}`), eerste = page.locator('.biergroep').first();
   await tripel.locator('summary').click();
   await eerste.locator('summary').click(); // die stond open
+  const aantallen = page.locator('.biergroep__aantal'), hele = await aantallen.allTextContents();
   await vak.click();
   await vak.fill('tripel');
   await expect(teller).toHaveText(/^\d+ bieren$/);
   expect(await zichtbaar.count()).toBe(parseInt(await teller.textContent(), 10));
   expect(await zichtbaar.count()).toBeGreaterThanOrEqual(NU.fridge.groepen.find((g) => g.naam === 'Tripel').bieren.length);
+  // Achter een kopje staat zolang hoeveel er gevonden zijn, niet hoeveel er in totaal liggen
+  for (const [staat, is] of await page.locator('.biergroep:visible').evaluateAll((l) => l.map((d) => [parseInt(d.querySelector('.biergroep__aantal').textContent, 10), d.querySelectorAll('.gerecht:not([hidden])').length]))) expect(staat).toBe(is);
   await vak.fill('rolduc');
   await expect.poll(async () => (await zichtbaar.allTextContents()).every((t) => /rolduc|sanctus/i.test(t))).toBe(true);
   await expect(zichtbaar.first()).toBeInViewport(); // het eerste resultaat staat in beeld, ook op een telefoon
@@ -87,6 +90,41 @@ test('zoeken: ook in kopjes die dicht zitten, en daarna staat alles weer zoals j
   await expect(tripel).toHaveAttribute('open', '');
   await expect(eerste).not.toHaveAttribute('open', '');
   expect(await page.locator('.biergroep[open]').count()).toBe(1);
+  expect(await aantallen.allTextContents()).toEqual(hele);
+});
+
+test('een link naar een deel dat door het zoeken weg is, haalt je zoekwoord weg', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/bierkaart/');
+  const vak = page.getByLabel(/Zoek een bier/);
+  await vak.fill('fles'); // van de tap komt niets in een fles
+  await expect(page.locator('#tap')).toBeHidden();
+  await page.locator('#sanctus a[href="#tap"]').click();
+  await expect(vak).toHaveValue('');
+  await expect(page.locator('#k-tap')).toBeInViewport();
+});
+
+test('printen: alle kopjes open, en daarna weer zoals ze stonden', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/bierkaart/');
+  const open = page.locator('.biergroep[open]');
+  await expect(open).toHaveCount(1);
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await expect(open).toHaveCount(NU.fridge.groepen.length);
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await expect(open).toHaveCount(1);
+});
+
+test('met de Tab-toets komt een kopje niet achter de balk onderin', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobiel-chromium', 'de balk staat alleen op telefoon en tablet; in Safari gaat Tab niet langs de kopjes');
+  await blokkeerExtern(page);
+  await page.goto('/bierkaart/');
+  await page.getByLabel(/Zoek een bier/).focus();
+  for (let i = 0; i < 12; i += 1) {
+    await page.keyboard.press('Tab');
+    const [onder, balk] = await page.evaluate(() => [document.activeElement.getBoundingClientRect().bottom, document.querySelector('.actiebalk').getBoundingClientRect().top]);
+    expect(onder, `na ${i + 1} keer Tab`).toBeLessThanOrEqual(balk);
+  }
 });
 
 test('wisselt er een bier in Untappd, dan staat dat meteen op de kaart', async ({ page }) => {
@@ -144,6 +182,30 @@ test('laat je de kaart open staan, dan kijkt hij later opnieuw; je zoekwoord en 
   await page.getByLabel(/Zoek een bier/).fill('');
   await expect(page.locator('.biergroep[open]')).toHaveCount(2); // de eerste en Tripel, zoals voor het zoeken
   await expect(tripel).toHaveAttribute('open', '');
+});
+
+test('wisselt de lijst terwijl je leest, dan blijft je plek staan', async ({ page }) => {
+  await page.clock.install();
+  await blokkeerExtern(page);
+  let antwoord = ZELFDE; let keer = 0;
+  await server(page, () => { keer += 1; return antwoord; });
+  await page.goto('/bierkaart/');
+  await expect.poll(() => keer).toBe(1);
+  const groep = page.locator(`#${groepId('Tripel')}`);
+  await groep.locator('summary').click();
+  const rij = groep.locator('.gerecht').nth(6);
+  await rij.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 300, behavior: 'instant' }));
+  const plek = () => rij.evaluate((e) => Math.round(e.getBoundingClientRect().top)), voor = await plek();
+  // Boven wat je leest gaan er zes bieren van de tap en vier uit de fridge
+  const d = structuredClone(LIJST);
+  d.menus.find(isTapMenu).groepen[0].bieren.splice(0, 6);
+  d.menus.find((m) => !isTapMenu(m) && m.groepen.length).groepen[0].bieren.splice(0, 4);
+  antwoord = { status: 'ok', ...controleerBierkaart(d) };
+  await page.clock.fastForward(61_000);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.locator('[data-bier-aantal="fridge"]').first()).toHaveText(String(NU.fridge.aantal - 4));
+  await page.waitForTimeout(150);
+  expect(Math.abs((await plek()) - voor)).toBeLessThanOrEqual(2);
 });
 
 test('niets veranderd, een storing of een halve lijst: dan blijft de kaart staan zoals hij stond', async ({ page }) => {

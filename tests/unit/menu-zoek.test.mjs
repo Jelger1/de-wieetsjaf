@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normaliseer, zoekwoorden, vraagOver, past } from '../../js/lib/menu-zoek.js';
+import { normaliseer, zoekwoorden, zonderVulling, vraagOver, past, BIJ_ONDERDEEL } from '../../js/lib/menu-zoek.js';
 
 const p = (woord, tekst) => past(normaliseer(woord), normaliseer(tekst));
 
@@ -51,4 +51,17 @@ test('zoeken op de drankenkaart: thee is thee, en gin geen ginger ale', () => {
   assert.ok(p('zero', 'Pepsi Cola') && p('whisky', 'Irish coffee Whiskey') && p('whiskey', 'Whisky sour'));
   // Op de menukaart krijg je bij deze woorden de weg naar de drankenkaart
   for (const w of ['pils', 'tripel', 'cappucino', 'sap', 'spa', 'thee']) assert.equal(vraagOver(zoekwoorden(w)), 'drank', w);
+});
+
+test('zoeken op de bierkaart zoals je het zegt', () => {
+  const v = (vraag, tekst) => zonderVulling(zoekwoorden(vraag)).every((w) => past(w, normaliseer(tekst)));
+  assert.ok(v('bier van La Trappe', 'La Trappe Blond') && v('iets met vis', 'Gerookte zalm') && v('glas water', 'Sourcy blauw of rood'));
+  assert.ok(v('alcoholvrije bieren', BIJ_ONDERDEEL['g-alcoholarm-alcoholvrij']) && v('wat is er op tap', `Pilsener tap ${BIJ_ONDERDEEL.tap}`));
+  for (const [vraag, tekst] of [["ipa's", 'Hazy IPA'], ['trippel', 'Westmalle Tripel'], ['tripple', 'Westmalle Tripel'], ['guiness', 'Guinness Draught'], ['weizenbier', 'Donkere weizen'],
+    ['kerstbier', 'Gordon Xmas'], ['kerst', 'Delirium Noël'], ['pilsje', 'Pils'], ['donkere bieren', 'Donker'], ['gueuze', 'Geuze']]) assert.ok(v(vraag, tekst), vraag);
+  assert.ok(v('kers', 'Kriek met kersen') && !v('kers', 'Gordon Xmas'));
+  assert.ok(v('tap 1', 'tap 1') && !v('tap 1', 'tap 12') && v('rochefort 10', 'Trappistes Rochefort 10'));
+  // Typ je alleen zo'n gewoon woord, dan zoek je daarop. En op de menukaart brengt 'lekker bier' je nog steeds naar de drankenkaart
+  assert.deepEqual([['bier'], ['een', 'biertje'], ['iets', 'met', 'vis']].map(zonderVulling), [['bier'], ['biertje'], ['vis']]);
+  assert.equal(vraagOver(zoekwoorden('lekker bier')), 'drank');
 });

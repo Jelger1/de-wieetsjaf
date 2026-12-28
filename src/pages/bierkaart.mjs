@@ -18,7 +18,7 @@ export default function bierkaart(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Bierkaart',
-    lead: `Dit hebben we nu: ${aantal('tap')} tappunten aan de bar en ${aantal('fridge')} bieren op fles en blik in de <a href="/walk-in-fridge/">walk-in fridge</a>.`,
+    lead: `Dit hebben we nu: ${aantal('tap')} bieren van de tap en ${aantal('fridge')} bieren op fles en blik in de <a href="/walk-in-fridge/">walk-in fridge</a>.`,
     kruimel,
     extra: kaartwissel('/bierkaart/'),
   })}
@@ -45,7 +45,7 @@ ${paginakop(ctx, {
 
   <section class="menudeel" id="tap" aria-labelledby="k-tap">
     <header class="menudeel__kop">
-      <h2 class="kaartkop" id="k-tap"><span class="kaartkop__woord">Tap</span><span class="kaartkop__tijd">${aantal('tap')} tappunten${bijgewerkt('tap')}</span></h2>
+      <h2 class="kaartkop" id="k-tap"><span class="kaartkop__woord">Tap</span><span class="kaartkop__tijd">${aantal('tap')} bieren${bijgewerkt('tap')}</span></h2>
     </header>
     <ul class="tapbieren" data-bier-tap data-etiketten="${[...etiketten].join(' ')}">${tapRijen(tap.bieren, etiketten)}</ul>
     <p class="menudeel__onder" data-bier-aan-de-bar${tap.bieren.some((b) => b.prijzen) ? ' hidden' : ''}>De prijzen van de tap hoor je aan de bar.</p>
@@ -91,7 +91,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/bierkaart/',
     titel: 'Bierkaart: speciaalbier in Kerkrade',
-    omschrijving: `Speciaalbier in Kerkrade: zie wat er nu op onze ${tap.aantal} tappunten zit en welke ${fridge.aantal} bieren er in de walk-in fridge liggen, met prijzen. Plus Sanctus, ons eigen bier.`,
+    omschrijving: `Speciaalbier in Kerkrade: zie wat er nu op onze ${a.tappunten} tappunten zit en welke ${fridge.aantal} bieren er in de walk-in fridge liggen, met prijzen. Plus Sanctus, ons eigen bier.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     modules: ['menukaart', 'bierkaart'],
