@@ -16,7 +16,6 @@ Vereist: **Node.js 20+**. Voor het opnieuw maken van foto’s: Python 3.11+ met 
 ```bash
 npm install                     # installeert alleen testgereedschap (Playwright, axe)
 npm run dev                     # bouwt de site en start http://localhost:4321 (bouwt opnieuw bij elke wijziging)
-npm run dev:testdata            # idem, met duidelijk gemarkeerde TESTDATA voor de bierkaart
 npm run dev -- --netwerk        # ook te openen op je telefoon (zelfde wifi); zonder dit alleen op deze computer
 ```
 
@@ -45,7 +44,7 @@ docs/            01–13: analyse, audit, integraties, juridisch, ontwerp, SEO, 
 
 1. **Bedrijfsgegevens:** `data/site.json`. Vul vóór livegang `juridisch.statutaireNaam`, `kvkNummer` en `btwId` in; de bouw waarschuwt zolang ze leeg zijn.
 2. **Reserveren (Guestplan):** `data/integraties.json` → `reserveren`. De accessKey is publiek en al ingevuld. Uitleg: `docs/05-guestplan-integratie.md`.
-3. **Bierkaart (Untappd):** zonder verdere instellingen gebruikt de site de officiële Untappd-embed (pas na een klik). Met Untappd **Premium**: kopieer `.env.example` naar `.env` (lokaal) of zet de variabelen in de hosting. Uitleg: `docs/03-untappd-integratie.md`. **Zet nooit tokens in de code of in git.**
+3. **Bierkaart (Untappd):** komt vanzelf uit Untappd for Business (zie `docs/03-untappd-integratie.md`). Lokaal gebruikt de site `data/bierkaart.json`; met de `UNTAPPD_*`-regels in `.env` werkt ook `/api/bierkaart`.
 4. **Nieuwsbrief en cadeaukaart:** `data/site.json` → `nieuwsbrief.formAction` en `cadeaukaart.shopUrl`.
 
 ## Beheren
@@ -74,7 +73,7 @@ De site is statisch, op één kleine serverfunctie na (`/api/bierkaart`). Cloudf
 
 1. Koppel deze GitHub-repository aan een nieuw **Cloudflare Pages**-project.
 2. **Build command:** `npm run build:productie` · **Output directory:** `dist` · **Node:** 20 of hoger.
-3. **Omgevingsvariabelen:** `SITE_URL=https://www.wieetsjaf.nl`, `SITE_ENV=productie`, en eventueel de `UNTAPPD_*`-variabelen (het token als *secret*).
+3. **Omgevingsvariabelen:** `SITE_URL=https://www.wieetsjaf.nl`, `SITE_ENV=productie`, en de drie `UNTAPPD_*`-variabelen als *secret*.
 4. Optioneel: KV-namespace als binding `BIERKAART_KV`.
 5. Bekijk eerst de **preview-URL** (`*.pages.dev`). Die is niet indexeerbaar zolang `SITE_ENV` niet `productie` is: gebruik voor previews een aparte omgeving zonder `SITE_ENV`.
 6. Pas na akkoord: het domein `www.wieetsjaf.nl` koppelen in Cloudflare (DNS). Stappenplan en controle: `docs/15-livegang.md` en `node scripts/livegang-controle.mjs`.
@@ -82,7 +81,7 @@ De site is statisch, op één kleine serverfunctie na (`/api/bierkaart`). Cloudf
 
 Een andere statische host kan ook (Netlify ondersteunt `_headers`/`_redirects` direct). Dan moet `functions/api/bierkaart.js` worden omgezet naar het functieformaat van die host; de kern in `api/lib/untappd.mjs` blijft gelijk.
 
-**Dagelijks verversen (optioneel):** laat de bouw elke ochtend draaien (Cloudflare deploy hook + cron, of GitHub Actions) met `npm run untappd:sync && npm run build:productie`. Zo staan de agenda en de bierkaart ook zonder JavaScript up-to-date.
+**Vanzelf bijgewerkt:** GitHub Actions kijkt elke 10 minuten of er iets veranderd is in het beheer of in Untappd, en bouwt de site elke ochtend om 04.00 uur opnieuw (`.github/workflows/github-pages.yml`).
 
 ## Verbeterronde december 2026
 

@@ -1,73 +1,66 @@
-# 03 · Untappd-integratie (automatische bierkaart)
+# 03 · De bierkaart uit Untappd
 
-*Gecontroleerd op 24 november 2026 aan de hand van de officiële documentatie: https://docs.business.untappd.com/, help.untappd.com-artikel 11573930285716 (API, bijgewerkt 31-03-2026) en 360034332011 (Website Embed, bijgewerkt 10-06-2025).*
+*Bijgewerkt op 28 december 2026: de koppeling met de API werkt. API-documentatie: https://docs.business.untappd.com/.*
 
-## Doel
+De zaak werkt de bieren **alleen in Untappd for Business** bij. De site neemt ze vanzelf over: de tap, de fridge, prijzen, percentages en etiketten. In het beheer van de site hoeft niemand iets te doen.
 
-Het team werkt de bierkaart **alleen in Untappd for Business** bij. De website neemt dat automatisch over. Er is geen dubbel beheer.
+## Hoe snel staat een wissel op de site?
 
-## Wat er al is
+- **Op `/bierkaart/`: binnen een minuut.** Bij elk bezoek vraagt de pagina of er iets veranderd is, en ook als je naar het tabblad terugkomt (hooguit één keer per minuut).
+- **Op de rest van de site** (aantallen op de homepage, de fridge, Google): binnen ongeveer 10 tot 15 minuten, met de gewone ronde van GitHub.
+- Het werkt zonder laptop: alles draait bij Cloudflare en GitHub.
 
-- Het huidige account heeft **Untappd for Business**: de huidige site gebruikt de officiële iframe-embed `https://business.untappd.com/embeds/iframes/22030/83945`.
-- Uit het officiële embed-script blijkt: **22030 = location-ID**, **83945 = thema (embed-ontwerp)**. Het publieke venue-ID **685582** (`untappd.com/v/de-wieetsjaf/685582`) is een ander nummer.
-- Het account heeft **Premium** (bevestigd door de opdrachtgever op 25-11-2026), dus de API kan gebruikt worden. Nodig: een read-only token van de primaire gebruiker (zie ‘Toegang krijgen’ hieronder).
-- De oude site had **geen API-koppeling**: alleen de iframe hierboven. Er valt dus geen token of sleutel van de oude site over te nemen; die moet in het Untappd-dashboard worden aangemaakt.
-
-## Architectuur
+## Hoe het werkt
 
 ```
-Untappd for Business ──(read-only token, server-side)──► /api/bierkaart  ──JSON──► browser (js/modules/bierkaart.js)
-                                                             │  cache 15 min + 'laatst goed' 30 dagen
-                                                             └─ normaliseren, valideren, opschonen
-Bij de bouw: scripts/untappd-sync.mjs → data/bierkaart.snapshot.json → lijst staat al in de HTML (werkt zonder JavaScript)
-Zonder API: officiële Untappd-embed, pas geladen als de bezoeker op ‘Toon de bierkaart’ klikt
+Untappd for Business ──(sleutel die alleen kan lezen)──► /api/bierkaart bij Cloudflare ──► de pagina /bierkaart/ (js/modules/bierkaart.js)
+                                                                  └──────────────────────► de bouw van de site (scripts/inhoud-ophalen.mjs)
 ```
 
-| Bestand | Rol |
+1. De server vraagt eerst een korte lijst: welke menu's zijn er, en wanneer zijn ze veranderd? Alleen van een menu dat veranderd is, haalt hij de bieren op. Een menu blijft hooguit 30 minuten bewaard, een leeg menu 1 minuut. Er gaat ongeveer één korte vraag per minuut naar Untappd, en alleen als er iemand op de bierkaart kijkt.
+2. De bouw zet de hele lijst in de pagina. Die staat er dus ook zonder JavaScript, en Google ziet alle bieren.
+3. Hapert Untappd, dan blijft de laatste lijst staan. Een halve lijst (geen tap of geen fridge) nemen we nooit over.
+4. Elke ochtend om 04.00 uur kijkt GitHub of de koppeling nog werkt (taak `bierkaart` in `.github/workflows/github-pages.yml`). Werkt hij niet, dan krijgt JelgersDesign een mail van GitHub.
+
+| Bestand | Wat het doet |
 |---|---|
-| `api/lib/untappd.mjs` | Platformonafhankelijke kern: ophalen, valideren, opschonen, cachen, terugvallen |
-| `functions/api/bierkaart.js` | Cloudflare Pages Function (`GET /api/bierkaart`), optioneel met KV voor ‘laatst goed’ |
-| `scripts/dev-server.mjs` | Lokale server, zelfde kern, leest `.env` |
-| `scripts/untappd-sync.mjs` | Schrijft een snapshot voor de bouw (statische HTML) |
-| `js/modules/bierkaart.js` | Frontend: lijst, zoeken, filters, status ‘laatst bijgewerkt’, embed-terugval |
-| `data/integraties.json` → `bierkaart` | Modus (`auto`/`api`/`embed`), embed-ID’s, venue-URL, ‘verouderd na’-drempel |
-| `data/bierkaart.testdata.json` | Gemarkeerde testdata, alleen lokaal (`npm run dev:testdata`); de bouw weigert testdata in productie |
+| `api/lib/untappd.mjs` | haalt de menu's op bij Untappd en onthoudt ze |
+| `functions/api/bierkaart.js` | het adres `/api/bierkaart` bij Cloudflare |
+| `js/lib/bier-regels.js` | van Untappd naar onze vorm: stijlen, plaatsen, maten en ‘Nieuw’ (korter dan 14 dagen op de kaart) |
+| `js/lib/bier-html.js` | de regels op de pagina; de bouw en de browser gebruiken dezelfde |
+| `js/modules/bierkaart.js` | kijkt bij elk bezoek of er iets gewisseld is |
+| `scripts/inhoud-ophalen.mjs` | haalt de bieren op voor de bouw en ziet of er opnieuw gebouwd moet worden |
+| `scripts/bier-etiketten.mjs` | zet de etiketten van de tapbieren op onze eigen server |
+| `scripts/untappd-sync.mjs` | ververst `data/bierkaart.json` (lokale preview, tests en vangnet); draait alleen met de hand: `npm run untappd:sync` |
 
-**Modus `auto` (standaard):** levert de API een kaart, dan toont de site die in de eigen huisstijl. Anders verschijnt een knop om de officiële Untappd-embed te laden, en altijd een link naar het Untappd-profiel. Overstappen van embed naar API is alleen een kwestie van de omgevingsvariabelen zetten: verder hoeft er niets aan de site te veranderen.
+## In Untappd
 
-## API-gegevens (officieel gedocumenteerd)
+- **Alles wat gepubliceerd is, komt op de site.** Een concept, een menu dat niet gepubliceerd is, een verborgen bier of een kopje dat niet openbaar is, niet.
+- **Tapnummer invullen** bij elk tapbier. Aan de tapnummers herkent de site welk menu de tap is.
+- **Prijzen:** in de fridge staat bij elk bier een prijs. Op de tap nog niet: vult de zaak ze in Untappd in, dan staan ze vanzelf op de site. Ontbreekt er in de fridge een prijs, dan staat er ‘Vraag de prijs’.
+- **Percentage:** staat er in het menu 0%, dan toont de site het percentage dat Untappd zelf kent. Weet Untappd het ook niet, dan staat er niets.
+- **Sanctus Fusion, Mordax en Equinox:** stijl en percentage komen uit `SANCTUS` in `js/lib/bier-regels.js`, want in Untappd staat Fusion op 7,4% in plaats van 7,5%.
 
-- Basis-URL `https://business.untappd.com/api/v1`, HTTP Basic met `email:token` (Base64).
-- Eén verzoek voor de hele kaart: `GET /menus/{menu_id}?full=true` (secties, items, containers en maten).
-- Gebruikte velden: `name`, `brewery`, `brewery_location`, `brewery_country`, `style`, `abv`, `ibu`, `description`, `tap_number`, `label_image(_thumb)`, `containers[].price/currency/container_size.name`, `section.public`, `menu.unpublished`, `on_deck_section` (‘Binnenkort op de tap’), `created_at` (voor ‘Nieuw’, standaard ≤ 14 dagen), `updated_at`, `nitro`.
-- **Niet beschikbaar** in de API: een veld ‘uitverkocht/beschikbaar’. Wat niet op het menu staat, staat dus niet op de site. Schenkmaten staan als tekst (`container_size.name`); er is geen ml-veld.
-- Geen webhooks: de site haalt de kaart dus periodiek op (cache, standaard 15 minuten).
-- Rate limits zijn alleen gedocumenteerd voor `/sessions` (gebruiken we niet). Met 15 minuten cache gaan er hooguit ±100 verzoeken per dag naar Untappd.
+Menu's op 28-12-2026 (location-ID **22030**): `Tap bieren` 238509 (19), `Beerfridge` 238512 (188), `Beerfridge` met Limburgse bieren 266162 (47), `Op = Op` 238510 (9). Het concept `Beermonday inchecken!` 238955 komt niet op de site.
 
-## Beveiliging
+## De sleutel
 
-- Alleen een **read-only token**. Het token staat uitsluitend in omgevingsvariabelen op de server en nooit in HTML, JavaScript of configuratie in git (`.env` staat in `.gitignore`).
-- Alle tekst wordt opgeschoond (geen HTML), ingekort en in de browser alleen via `textContent` ingevoegd. Labelafbeeldingen alleen via https en alleen van Untappd-domeinen.
-- Time-out 8 s; bij een storing komt de laatst gelukte kaart terug, gemarkeerd als ‘verouderd’. De site zegt dan: “Mogelijk niet actueel: laatst bijgewerkt op …”.
-- De API-route geeft nooit het token of foutdetails terug (getest in `tests/unit/untappd.test.mjs`).
+- Alleen een sleutel die kan **lezen**. Hij staat als geheim bij Cloudflare en in `.env` op de computer van JelgersDesign. Nooit in git, de pagina's of een chat.
+- Cloudflare: Workers & Pages → **wieetsjaf** → Settings → Variables and Secrets → Production: `UNTAPPD_API_EMAIL`, `UNTAPPD_API_TOKEN` en `UNTAPPD_LOCATION_ID` (sinds 28-12-2026).
 
-## Toegang krijgen: stappenplan voor de eigenaar
+**Nieuwe sleutel nodig?**
 
-1. Log in op **business.untappd.com** met het **primaire** account (alleen tokens van de primaire gebruiker werken).
-2. Controleer in het account welk abonnement actief is. Voor de API is **Premium** nodig (help-artikel 13225116244116). Zonder Premium: de site werkt met de embed (modus `auto` regelt dat al).
-3. **Settings & Integrations > API Access** → maak een **Read Only**-token aan.
-4. **Location-ID**: Settings & Integrations > Location Settings (verwacht: 22030).
-5. **Menu-ID**: open het biermenu in het dashboard; het ID is het getal aan het eind van de URL.
-6. Zet in de hosting (Cloudflare Pages > Settings > Variables and Secrets): `UNTAPPD_API_EMAIL`, `UNTAPPD_API_TOKEN` (als *secret*), `UNTAPPD_MENU_ID`, eventueel `UNTAPPD_CACHE_SECONDEN`.
-7. Optioneel: koppel een KV-namespace als binding `BIERKAART_KV`, zodat de ‘laatst goed’-kopie ook na een nieuwe deploy bewaard blijft.
-8. Optioneel: laat de bouw elke ochtend draaien met `npm run untappd:sync && npm run build:productie`, zodat de lijst ook zonder JavaScript actueel is.
+1. Log in op business.untappd.com met het hoofdaccount van de zaak (Premium).
+2. Settings → API Access Tokens → maak een token dat alleen kan lezen (*Read only*).
+3. Zet hem bij Cloudflare (zie hierboven) en in `.env`. Een nieuwe waarde werkt pas na de volgende publicatie: start in GitHub onder Actions de workflow, of wacht tot 04.00 uur.
+4. Open `https://www.wieetsjaf.nl/api/bierkaart`. Begint het antwoord met `{"status":"ok"`, dan werkt het. `niet-ingesteld` = een instelling ontbreekt, `geen toegang` = de sleutel klopt niet.
 
-## Embed-styling
+## Goed om te weten
 
-In Untappd: *Embed Menus > Edit Embed*. Kies een transparante achtergrond (`TRANSPARENT`), tekstkleur `#30312C` en lettergrootte normaal. Eigen CSS is voor embeds niet gedocumenteerd. De iframe-embed staat daarom in een eigen kader en laadt pas na een klik, omdat hij een Segment-pixel (`api.segment.io`) met het pagina-adres verstuurt.
+- Het gratis pakket van Cloudflare geeft elke vraag 10 ms rekentijd (https://developers.cloudflare.com/workers/platform/limits/). De fridge is ruim 700 kB. Daarom halen we alleen op wat veranderd is, en rekent `dag()` in `bier-regels.js` de datum zelf uit.
+- Bezoekers halen niets rechtstreeks bij Untappd op: geen cookies en geen pixel. Vroeger stond hier de iframe van Untappd.
+- Namen en teksten uit Untappd worden opgeschoond en nooit als html getoond.
 
-## Getest
+## Tests
 
-- Eenheidstests: normaliseren, opschonen (XSS), niet-publieke secties, ongepubliceerd menu, cache-hit, terugval ‘verouderd’, geen toegang (401), token lekt niet.
-- End-to-end (Chromium, Firefox, WebKit, mobiel): lijst met data, zoeken, filters, testdata-melding, verouderde data, geen API → embed pas na klik, netwerkstoring → melding + Untappd-link, geen uitgevoerde scripts uit externe tekst.
-- **Niet getest:** een echte API-aanroep (geen token beschikbaar).
+`tests/unit/untappd.test.mjs` (ophalen, onthouden, storingen, de sleutel lekt niet, prijzen, stijlen, tap en fridge) en `tests/e2e/bierkaart.spec.mjs` (de pagina, zoeken, een wissel tijdens het lezen, zonder JavaScript). Untappd wordt daar nagebootst.
