@@ -70,6 +70,8 @@ Elk gerecht:
 - `OOK`: een ander woord voor hetzelfde. ‘Zoervleis’ vindt zuurvlees, ‘kwadrupel’ vindt quadrupel.
 - `BIJ_ONDERDEEL`: woorden bij een heel onderdeel. ‘Kinderen’ geeft het kopje Voor de kids.
 - `VULLING`: woorden die niets zeggen, zoals ‘een glas’. Op elke kaart horen daar ook de eigen woorden bij: ‘bier’ telt niet mee op de bierkaart, wel op de drankenkaart.
+- `VERTAAL`: gewone Duitse en Engelse woorden. ‘Suppe’ vindt de soepen, ‘red wine’ de rode wijn.
+- `ALLERGIE`: bij deze woorden zegt de kaart dat het zoekvak niet naar allergenen kijkt. Zet daar nooit zomaar een woord uit.
 - ‘Zwaar’ (vanaf 8%), ‘donker’ en ‘fruitig’ hangen aan het bier zelf: `zoekwoorden` in `js/lib/bier-regels.js`.
 
 **Allergenen:** pas tonen als de keuken ze heeft gecontroleerd.

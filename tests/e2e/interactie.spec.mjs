@@ -389,7 +389,7 @@ test.describe('menukaart', () => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const melding = (soort) => page.locator(`[data-menumelding="${soort}"]`);
-    for (const woord of ['pinda', 'noten', 'glutenvrij', 'lactose', 'allergie', 'vegan']) {
+    for (const woord of ['pinda', 'noten', 'glutenvrij', 'lactose', 'allergie', 'vegan', 'Nüsse', 'Milch', 'peanut']) {
       await page.fill('[data-menuzoek]', woord);
       await expect(melding('allergie'), woord).toBeVisible();
       await expect(melding('allergie'), woord).toContainText('niet naar allergenen');
@@ -405,7 +405,7 @@ test.describe('menukaart', () => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const drank = page.locator('[data-menumelding="drank"]');
-    for (const woord of ['bier', 'wijn', 'ube latte', 'mojito', 'cappuccino']) {
+    for (const woord of ['bier', 'wijn', 'ube latte', 'mojito', 'cappuccino', 'warme chocolademelk', 'verse muntthee', 'red wine']) {
       await page.fill('[data-menuzoek]', woord);
       await expect(drank, woord).toBeVisible();
       await expect(drank.getByRole('link', { name: 'drankenkaart' }), woord).toHaveAttribute('href', '/drankenkaart/');
@@ -419,7 +419,7 @@ test.describe('menukaart', () => {
       await expect(page.locator('[data-menuleeg]'), woord).toBeVisible();
       await expect(drank, woord).toBeHidden();
     }
-    for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis', 'zoervleis', 'soep van de dag', 'zonder vlees', 'vegetarische gerechten']) {
+    for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis', 'zoervleis', 'soep van de dag', 'menu van de dag', 'Suppe', 'chicken', 'zonder vlees', 'vegetarische gerechten']) {
       await page.fill('[data-menuzoek]', woord);
       await expect.poll(() => page.locator('.menudeel .gerecht:visible').count(), woord).toBeGreaterThan(0);
       await expect(drank, woord).toBeHidden();

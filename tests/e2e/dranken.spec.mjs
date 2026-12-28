@@ -54,6 +54,8 @@ test('drankenkaart: zoeken vindt drankjes, ook met andere woorden', async ({ pag
   await vak.fill('drank met alcohol');
   await expect.poll(async () => (await zichtbaar()).join(' ')).toMatch(/Mojito/);
   expect((await zichtbaar()).join(' ')).not.toMatch(/Pepsi|Virgin/);
+  await vak.fill('koffie met melk');
+  await expect(page.locator('.gerecht:not([hidden])')).toHaveCount(1);
   await vak.fill('drankjes zonder alcohol');
   await expect.poll(async () => (await zichtbaar()).join(' ')).toMatch(/Pepsi.*Virgin/);
   const alles = await page.locator('.menudeel .gerecht').count();

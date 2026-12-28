@@ -74,7 +74,7 @@ function pasToe() {
   const vraag = vraagOver(getypt) || (drankje ? 'drank' : '');
   const over = meldingen[vraag] ? vraag : '';
   for (const m of ['allergie', 'drank']) if (meldingen[m]) meldingen[m].hidden = over !== m;
-  const bij = meldingen.elders && !over ? bijBier(getypt, n) : ''; // alleen op de bierkaart
+  const bij = meldingen.elders && !over ? bijBier(getypt, n, (w) => gerechten.some((g) => past(w, g.dataset.zoekN))) : ''; // alleen op de bierkaart
   for (const m of ['elders', 'huisbier']) if (meldingen[m]) meldingen[m].hidden = bij !== m;
   const vraagtVeg = alleenVeg || woorden.some((w) => /^veg/.test(w));
   if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');

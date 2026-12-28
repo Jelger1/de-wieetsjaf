@@ -63,8 +63,8 @@ test('zoeken op de bierkaart zoals je het zegt', () => {
     ['trappistenbier', 'trappist'], ['bokbieren', 'Bokbier'], ['witbieren', 'Witbier'], ['blikje', 'blik'], ['frambozenbier', 'Rubus Framboise'], ['999', 'Year 2 - 999g/L']]) assert.ok(v(vraag, tekst), vraag);
   assert.ok(v('kers', 'Kriek met kersen') && !v('kers', 'Gordon Xmas'));
   assert.ok(v('tap 1', 'tap 1') && !v('tap 1', 'tap 12') && v('rochefort 10', 'Trappistes Rochefort 10') && !v('tap', 'Aventinus (TAP06)'));
-  // Typ je alleen zo'n gewoon woord, dan zoek je daarop. En op de menukaart brengt 'lekker bier' je nog steeds naar de drankenkaart
-  assert.deepEqual([['bier'], ['een', 'biertje'], ['iets', 'met', 'vis']].map((w) => zonderVulling(w, 'bier')), [['bier'], ['biertje'], ['vis']]);
+  // 'Bier' op de bierkaart is alles wat er staat. En op de menukaart brengt 'lekker bier' je nog steeds naar de drankenkaart
+  assert.deepEqual([['bier'], ['een', 'biertje'], ['iets', 'met', 'vis']].map((w) => zonderVulling(w, 'bier')), [[], [], ['vis']]);
   // Op de drankenkaart is 'bier' juist wat je zoekt: geen cola en mocktails, maar de weg naar de bierkaart
   assert.deepEqual(zonderVulling(['alcoholvrij', 'bier'], 'drankje'), ['alcoholvrij', 'bier']);
   assert.ok(v('fles rode wijn', `Merlot ${BIJ_ONDERDEEL['g-wijn-rood']}`, 'drankje') && v('cocktail zonder alcohol', BIJ_ONDERDEEL.mocktails, 'drankje'));
@@ -80,7 +80,7 @@ test('zwaar, donker en fruitig hangen aan het bier zelf, dus ook op de tap', () 
 
 test('zoeken zoals je het zegt: leestekens, twee woorden die samen iets zeggen, en de hele kaart', () => {
   const z = (vraag, kaart) => zonderVulling(zoekwoorden(vraag), kaart);
-  assert.deepEqual(zoekwoorden('Tripel? (blond), 7-Up & 0,0%!'), ['tripel', 'blond', '7-up', '0,0']);
+  assert.deepEqual(zoekwoorden('Tripel? (blond), 7-Up & 0,0%! 8 % of 10 procent 100%? %'), ['tripel', 'blond', '7-up', '0,0%', '8%', 'of', '10%', '100%']);
   assert.deepEqual([z('drankjes zonder alcohol', 'drankje'), z('alcohol vrij bier', 'bier'), z('iets zonder vlees', 'gerecht'), z('soep van de dag', 'gerecht')], [['alcoholvrij'], ['alcoholvrij'], ['vegetarisch'], ['soep']]);
   assert.deepEqual(z('zonder constructor', 'bier'), ['zonder', 'constructor']);
   // 'Iets te drinken' op de drankenkaart is alles wat er staat. Op de menukaart zoek je dan een drankje
@@ -96,6 +96,37 @@ test('zoeken zoals je het zegt: leestekens, twee woorden die samen iets zeggen, 
 });
 
 test('bierkaart: zoek je iets anders dan bier, of een Sanctus die niet op de tap zit', () => {
-  assert.deepEqual([bijBier(['een', 'glas', 'cola'], 2), bijBier(['bier', 'met', 'koffie'], 3), bijBier(['tripel'], 30), bijBier([], 262)], ['elders', '', '', '']);
-  assert.deepEqual([bijBier(['mordax'], 0), bijBier(['sanctus', 'mor'], 0), bijBier(['mordax'], 1), bijBier(['qqqq'], 0)], ['huisbier', 'huisbier', '', '']);
+  const b = (vraag, gevonden) => bijBier(zoekwoorden(vraag), gevonden, (w) => ['sanctus fusion', 'sanctus equinox'].some((t) => past(w, t)));
+  assert.deepEqual([b('een glas cola', 2), b('Rotwein', 1), b('bier met koffie', 3), b('koffie stout', 2), b('water worlds', 1), b('barley wine', 4), b('tripel', 30), b('', 262)], ['elders', 'elders', '', '', '', '', '', '']);
+  // Alleen van een bier dat er echt niet op staat, zeggen we dat het niet op de tap zit. Een ander woord ernaast is geen reden
+  assert.deepEqual([b('mordax', 0), b('sanctus mordax', 0), b('mord', 0), b('mordax', 1)], ['huisbier', 'huisbier', 'huisbier', '']);
+  for (const w of ['sanctus fles', 'fusion fussion', 'sanctus op blik', 'equinox en fusion qqqq', 'qqqq']) assert.equal(b(w, 0), '', w);
+  const over = (vraag) => zonderVulling(zoekwoorden(vraag), 'bier');
+  for (const w of ['wat kost sanctus fusion?', 'heb je sanctus fusion', 'is er vandaag sanctus fusion', 'prijs sanctus fusion']) assert.deepEqual(over(w), ['sanctus', 'fusion'], w);
+});
+
+test('een hele vraag intypen', () => {
+  const z = (vraag, kaart) => zonderVulling(zoekwoorden(vraag), kaart);
+  for (const w of ['wat voor bier is er', 'welke bieren hebben jullie?', 'alle bieren', 'what beers do you have', 'bierkaart']) assert.deepEqual(z(w, 'bier'), [], w);
+  for (const w of ['menu', 'menu van de dag', 'gerecht van de dag', 'iets te eten', 'food', 'Speisekarte']) assert.deepEqual(z(w, 'gerecht'), [], w);
+  assert.deepEqual([z('welke bieren zijn er op tap', 'bier'), z('wat is de soep vandaag?', 'gerecht'), z('kids menu', 'gerecht'), z('geen vlees', 'gerecht'), z('ohne Fleisch', 'gerecht')], [['tap'], ['soep'], ['kids'], ['vegetarisch'], ['vegetarisch']]);
+  // Eén los woord telt altijd: misschien ben je nog aan het typen
+  assert.deepEqual([z('van', 'bier'), z('fles', 'drankje'), z('nummer', 'bier'), z('van de', 'bier'), z('op = op', 'bier')], [['van'], ['fles'], ['nummer'], [], ['op=op']]);
+  assert.ok(p('op=op', BIJ_ONDERDEEL['g-laatste-kans']));
+  assert.ok(z('koffie met melk', 'drankje').every((w) => p(w, 'Cappuccino of koffie verkeerd')) && vraagOver(zoekwoorden('koffie met melk')) === 'drank');
+  for (const w of ['warme chocolademelk', 'verse muntthee', 'een wit wijntje', 'ijsthee', 'coffee', 'Rotwein']) assert.equal(vraagOver(zoekwoorden(w)), 'drank', w);
+});
+
+test('een percentage is geen tapnummer', () => {
+  const equinox = 'sanctus equinox 8% tap 6', rubio = 'vlierbeek rubio 5,8% tap 8', erdinger = 'erdinger alkoholfrei 0,5% alcoholvrije';
+  assert.deepEqual([p('8%', equinox), p('8%', rubio), p('5.8%', rubio), p('8,0%', equinox), p('8', rubio), p('8', equinox), p('6', equinox), p('5', rubio)], [true, false, true, true, true, false, true, false]);
+  assert.ok(p('0%', erdinger) && p('0.0%', 'Brand 0.0') && p('00', 'Heineken 0.0') && !p('0%', 'Year 10% tap 10') && !p('8%', 'Quadrupel 18%'));
+});
+
+test('Duitse en Engelse gasten vinden de gewone woorden ook', () => {
+  for (const [w, t] of [['Suppe', 'Tomatensoep'], ['Lachs', 'Focaccia gerookte zalm'], ['Hähnchen', 'Pasta kip'], ['Ente', 'Gebakken eend'], ['Käse', 'Kaasplateau'], ['Eis', 'roomijs van speculaas'], ['Kaffee', 'Cappuccino'], ['Rotwein', 'Merlot rode wijn'], ['Wein', 'Glühwein'], ['Weißwein', 'Riesling witte wijn'],
+    ['Wasser', 'Sourcy blauw of rood'], ['alkoholfrei', BIJ_ONDERDEEL['g-alcoholarm-alcoholvrij']], ['dunkles', 'donker'], ['soup', 'Tomatensoep'], ['fish', 'Gerookte heilbot'], ['chicken', 'Pasta kip'], ['duck', 'Gebakken eend'], ['croquettes', 'Runderkroketje'], ['kroketten', 'Runderkroketje'], ['coffee', 'Espresso'], ['gambas', 'Salade scampi'], ['garnalen', 'Salade scampi']]) assert.ok(p(w, t), w);
+  assert.ok(!p('Ente', 'Salade gegrilde groenten') && !p('Rind', 'Tamarinde') && p('ginger', 'Ginger Beer') && p('beer', 'Ginger Beer'));
+  // Ook in het Duits en Engels hoort een allergie nooit 'niets gevonden' op te leveren
+  for (const w of ['Nüsse', 'Erdnuss', 'Milch', 'Laktose', 'laktosefrei', 'Eier', 'nuts', 'peanut', 'milk', 'eggs', 'shellfish', 'glutenfrei', 'gluten free']) assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
 });

@@ -116,6 +116,33 @@ test('zoek je een ander drankje, of een Sanctus die niet op de tap zit, dan lees
   await expect(huisbier).toBeHidden();
 });
 
+test('zit een Sanctus wel op de tap, dan zegt de kaart nooit dat hij er niet is', async ({ page }) => {
+  await blokkeerExtern(page);
+  const d = structuredClone(LIJST), tap = d.menus.find(isTapMenu).groepen[0];
+  tap.bieren = tap.bieren.filter((b) => !/sanctus/i.test(b.naam));
+  tap.bieren[0] = { ...tap.bieren[0], naam: 'Sanctus Fusion', abv: 7.5 };
+  await server(page, { status: 'ok', ...controleerBierkaart(d) });
+  await page.goto('/bierkaart/');
+  const fusion = page.locator('.tapbier', { hasText: 'Sanctus Fusion' }), huisbier = page.locator('[data-menumelding="huisbier"]');
+  await expect(fusion).toBeVisible();
+  const vak = page.getByLabel(/Zoek een bier/), leeg = page.locator('[data-menuleeg]'), teller = page.locator('[data-menuteller]');
+  for (const vraag of ['wat kost Sanctus Fusion?', 'heb je sanctus', 'sanctus fusion 7,5%']) {
+    await vak.fill(vraag);
+    await expect(teller, vraag).toHaveText('1 bier');
+    await expect(fusion, vraag).toBeVisible();
+    await expect(huisbier, vraag).toBeHidden();
+  }
+  await vak.fill('sanctus op fles');
+  await expect(leeg).toBeVisible();
+  await expect(huisbier).toBeHidden();
+  await vak.fill('sanctus mordax'); // die zit er echt niet op
+  await expect(huisbier).toBeVisible();
+  await expect(leeg).toBeHidden();
+  await vak.fill('wat voor bier hebben jullie?'); // dat is gewoon de hele kaart
+  await expect(huisbier).toBeHidden();
+  await expect(page.locator('.tapbier:not([hidden])')).toHaveCount(tap.bieren.length);
+});
+
 test('tik je op een tab net als de nieuwe lijst binnenkomt, dan kom je gewoon bij dat deel uit', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' }); // zodat de pagina er vloeiend heen schuift
   await blokkeerExtern(page);
