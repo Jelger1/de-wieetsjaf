@@ -71,7 +71,7 @@ function pasToe() {
   // Zoekt iemand op pinda of gluten, dan zou '0 van 63' of 'niets gevonden' klinken als 'zit er niet in': zeg wat we wél weten
   // Hetzelfde voor drankjes: die staan op een andere kaart. Op de drankenkaart zelf is er niets te verwijzen.
   const drankje = meldingen.drank && n === 0 && woorden.some((w) => w.length > 2 && dranken.some((d) => d.startsWith(w)));
-  const vraag = vraagOver(getypt) || (drankje ? 'drank' : '');
+  const vraag = vraagOver(getypt, een) || (drankje ? 'drank' : '');
   const over = meldingen[vraag] ? vraag : '';
   for (const m of ['allergie', 'drank']) if (meldingen[m]) meldingen[m].hidden = over !== m;
   const bij = meldingen.elders && !over ? bijBier(getypt, n, (w) => gerechten.some((g) => past(w, g.dataset.zoekN))) : ''; // alleen op de bierkaart

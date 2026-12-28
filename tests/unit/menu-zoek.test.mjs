@@ -117,6 +117,13 @@ test('een hele vraag intypen', () => {
   for (const w of ['warme chocolademelk', 'verse muntthee', 'een wit wijntje', 'ijsthee', 'coffee', 'Rotwein']) assert.equal(vraagOver(zoekwoorden(w)), 'drank', w);
 });
 
+test('een lange of rare invoer zet de pagina niet stil', () => {
+  const t = performance.now();
+  for (const w of ['je'.repeat(1500), 'jes'.repeat(1000), 'tje'.repeat(1000), '%'.repeat(3000), '(((('.repeat(700)]) for (const x of zonderVulling(zoekwoorden(w), 'bier')) for (let i = 0; i < 250; i += 1) past(x, 'sanctus equinox 8% tap 6');
+  assert.ok(performance.now() - t < 500);
+  assert.deepEqual([zoekwoorden('Eggs Benedict'), vraagOver(zoekwoorden('Eggs Benedict')), vraagOver(zoekwoorden('eggs'))], [['benedict'], '', 'allergie']);
+});
+
 test('een percentage is geen tapnummer', () => {
   const equinox = 'sanctus equinox 8% tap 6', rubio = 'vlierbeek rubio 5,8% tap 8', erdinger = 'erdinger alkoholfrei 0,5% alcoholvrije';
   assert.deepEqual([p('8%', equinox), p('8%', rubio), p('5.8%', rubio), p('8,0%', equinox), p('8', rubio), p('8', equinox), p('6', equinox), p('5', rubio)], [true, false, true, true, true, false, true, false]);
@@ -128,5 +135,9 @@ test('Duitse en Engelse gasten vinden de gewone woorden ook', () => {
     ['Wasser', 'Sourcy blauw of rood'], ['alkoholfrei', BIJ_ONDERDEEL['g-alcoholarm-alcoholvrij']], ['dunkles', 'donker'], ['soup', 'Tomatensoep'], ['fish', 'Gerookte heilbot'], ['chicken', 'Pasta kip'], ['duck', 'Gebakken eend'], ['croquettes', 'Runderkroketje'], ['kroketten', 'Runderkroketje'], ['coffee', 'Espresso'], ['gambas', 'Salade scampi'], ['garnalen', 'Salade scampi']]) assert.ok(p(w, t), w);
   assert.ok(!p('Ente', 'Salade gegrilde groenten') && !p('Rind', 'Tamarinde') && p('ginger', 'Ginger Beer') && p('beer', 'Ginger Beer'));
   // Ook in het Duits en Engels hoort een allergie nooit 'niets gevonden' op te leveren
-  for (const w of ['Nüsse', 'Erdnuss', 'Milch', 'Laktose', 'laktosefrei', 'Eier', 'nuts', 'peanut', 'milk', 'eggs', 'shellfish', 'glutenfrei', 'gluten free']) assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
+  for (const w of ('Nüsse Erdnuss Milch Milcheiweiß Laktose laktosefrei Eier Sellerie Senf Schwefeldioxid Unverträglichkeit Zöliakie nuts tree-nuts peanut milk dairy-free eggs shellfish molluscs celery mustard sulphites sulfites lupin coeliac'
+    + ' glutenfrei gluten-free rogge gerst haver spelt Weizen Roggen Hafer Dinkel wheat rye barley oats aardnoten paranoot macadamia sulfiet kosher koosjer fodmap suikervrij diabetes zwanger').split(' ')) assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
+  // Maar op de bierkaart zoek je met die granen een biersoort, en wie een gerecht zoekt krijgt geen uitleg over allergenen
+  for (const w of ['weizen', 'wheat beer', 'rye ipa', 'barley wine', 'tarwebier']) assert.notEqual(vraagOver(zoekwoorden(w), 'bier'), 'allergie', w);
+  for (const w of ['roggebrood', 'mosselen', 'inktvis', 'kreeft', 'shrimps', 'milchkaffee', 'milkshake', 'eiersalade', 'Eggs Benedict']) assert.notEqual(vraagOver(zoekwoorden(w)), 'allergie', w);
 });

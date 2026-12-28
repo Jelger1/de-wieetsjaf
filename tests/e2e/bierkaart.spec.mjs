@@ -125,6 +125,7 @@ test('zit een Sanctus wel op de tap, dan zegt de kaart nooit dat hij er niet is'
   await page.goto('/bierkaart/');
   const fusion = page.locator('.tapbier', { hasText: 'Sanctus Fusion' }), huisbier = page.locator('[data-menumelding="huisbier"]');
   await expect(fusion).toBeVisible();
+  const opDeTap = await page.locator('.tapbier').count();
   const vak = page.getByLabel(/Zoek een bier/), leeg = page.locator('[data-menuleeg]'), teller = page.locator('[data-menuteller]');
   for (const vraag of ['wat kost Sanctus Fusion?', 'heb je sanctus', 'sanctus fusion 7,5%']) {
     await vak.fill(vraag);
@@ -140,7 +141,7 @@ test('zit een Sanctus wel op de tap, dan zegt de kaart nooit dat hij er niet is'
   await expect(leeg).toBeHidden();
   await vak.fill('wat voor bier hebben jullie?'); // dat is gewoon de hele kaart
   await expect(huisbier).toBeHidden();
-  await expect(page.locator('.tapbier:not([hidden])')).toHaveCount(tap.bieren.length);
+  await expect(page.locator('.tapbier:not([hidden])')).toHaveCount(opDeTap);
 });
 
 test('tik je op een tab net als de nieuwe lijst binnenkomt, dan kom je gewoon bij dat deel uit', async ({ page }) => {
