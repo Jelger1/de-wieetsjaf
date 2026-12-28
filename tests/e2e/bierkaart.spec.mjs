@@ -184,29 +184,37 @@ test('laat je de kaart open staan, dan kijkt hij later opnieuw; je zoekwoord en 
   await expect(tripel).toHaveAttribute('open', '');
 });
 
-test('wisselt de lijst terwijl je leest, dan blijft je plek staan', async ({ page }) => {
-  await page.clock.install();
-  await blokkeerExtern(page);
-  let antwoord = ZELFDE; let keer = 0;
-  await server(page, () => { keer += 1; return antwoord; });
-  await page.goto('/bierkaart/');
-  await expect.poll(() => keer).toBe(1);
-  const groep = page.locator(`#${groepId('Tripel')}`);
-  await groep.locator('summary').click();
-  const rij = groep.locator('.gerecht').nth(6);
-  await rij.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 300, behavior: 'instant' }));
-  const plek = () => rij.evaluate((e) => Math.round(e.getBoundingClientRect().top)), voor = await plek();
-  // Boven wat je leest gaan er zes bieren van de tap en vier uit de fridge
-  const d = structuredClone(LIJST);
-  d.menus.find(isTapMenu).groepen[0].bieren.splice(0, 6);
-  d.menus.find((m) => !isTapMenu(m) && m.groepen.length).groepen[0].bieren.splice(0, 4);
-  antwoord = { status: 'ok', ...controleerBierkaart(d) };
-  await page.clock.fastForward(61_000);
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.locator('[data-bier-aantal="fridge"]').first()).toHaveText(String(NU.fridge.aantal - 4));
-  await page.waitForTimeout(150);
-  expect(Math.abs((await plek()) - voor)).toBeLessThanOrEqual(2);
-});
+for (const zoek of ['', 'tripel']) {
+  test(`wisselt de lijst terwijl je ${zoek ? 'zoekt' : 'leest'}, dan blijft je plek staan`, async ({ page }) => {
+    await page.clock.install();
+    await blokkeerExtern(page);
+    let antwoord = ZELFDE; let keer = 0;
+    await server(page, () => { keer += 1; return antwoord; });
+    await page.goto('/bierkaart/');
+    await expect.poll(() => keer).toBe(1);
+    const groep = page.locator(`#${groepId('Tripel')}`), kop = page.locator('.site-kop');
+    if (zoek) await page.getByLabel(/Zoek een bier/).fill(zoek); // van de tap komt er dan misschien niets
+    else await groep.locator('summary').click();
+    const rij = groep.locator('.gerecht').nth(6);
+    for (const nog of [500, 300]) { // in twee stappen, zoals je zelf naar beneden scrolt: op de telefoon schuift de kop dan weg
+      await rij.evaluate((e, boven) => scrollBy({ top: e.getBoundingClientRect().top - boven, behavior: 'instant' }), nog);
+      await page.waitForTimeout(80);
+    }
+    const plek = () => rij.evaluate((e) => Math.round(e.getBoundingClientRect().top)), voor = await plek();
+    const kopWeg = await kop.evaluate((k) => k.classList.contains('is-weg'));
+    // Boven wat je leest gaan er zes bieren van de tap en vier uit de fridge
+    const d = structuredClone(LIJST);
+    d.menus.find(isTapMenu).groepen[0].bieren.splice(0, 6);
+    d.menus.find((m) => !isTapMenu(m) && m.groepen.length).groepen[0].bieren.splice(0, 4);
+    antwoord = { status: 'ok', ...controleerBierkaart(d) };
+    await page.clock.fastForward(61_000);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(page.locator('[data-bier-aantal="fridge"]').first()).toHaveText(String(NU.fridge.aantal - 4));
+    await page.waitForTimeout(150);
+    expect(Math.abs((await plek()) - voor)).toBeLessThanOrEqual(2);
+    expect(await kop.evaluate((k) => k.classList.contains('is-weg')), 'de kop komt er niet van tevoorschijn').toBe(kopWeg);
+  });
+}
 
 test('niets veranderd, een storing of een halve lijst: dan blijft de kaart staan zoals hij stond', async ({ page }) => {
   const kapot = []; page.on('pageerror', (e) => kapot.push(e.message));

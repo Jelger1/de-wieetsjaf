@@ -54,14 +54,18 @@ test('zoeken op de drankenkaart: thee is thee, en gin geen ginger ale', () => {
 });
 
 test('zoeken op de bierkaart zoals je het zegt', () => {
-  const v = (vraag, tekst) => zonderVulling(zoekwoorden(vraag)).every((w) => past(w, normaliseer(tekst)));
+  const v = (vraag, tekst, kaart = 'bier') => zonderVulling(zoekwoorden(vraag), kaart).every((w) => past(w, normaliseer(tekst)));
   assert.ok(v('bier van La Trappe', 'La Trappe Blond') && v('iets met vis', 'Gerookte zalm') && v('glas water', 'Sourcy blauw of rood'));
   assert.ok(v('alcoholvrije bieren', BIJ_ONDERDEEL['g-alcoholarm-alcoholvrij']) && v('wat is er op tap', `Pilsener tap ${BIJ_ONDERDEEL.tap}`));
   for (const [vraag, tekst] of [["ipa's", 'Hazy IPA'], ['trippel', 'Westmalle Tripel'], ['tripple', 'Westmalle Tripel'], ['guiness', 'Guinness Draught'], ['weizenbier', 'Donkere weizen'],
-    ['kerstbier', 'Gordon Xmas'], ['kerst', 'Delirium Noël'], ['pilsje', 'Pils'], ['donkere bieren', 'Donker'], ['gueuze', 'Geuze']]) assert.ok(v(vraag, tekst), vraag);
+    ['kerstbier', 'Gordon Xmas'], ['kerst', 'Delirium Noël'], ['pilsje', 'Pils'], ['donkere bieren', 'Donker'], ['gueuze', 'Geuze'], ['zware bieren', 'Quadrupel'],
+    ['trappistenbier', 'trappist'], ['bokbieren', 'Bokbier'], ['witbieren', 'Witbier'], ['blikje', 'blik'], ['frambozenbier', 'Rubus Framboise'], ['999', 'Year 2 - 999g/L']]) assert.ok(v(vraag, tekst), vraag);
   assert.ok(v('kers', 'Kriek met kersen') && !v('kers', 'Gordon Xmas'));
-  assert.ok(v('tap 1', 'tap 1') && !v('tap 1', 'tap 12') && v('rochefort 10', 'Trappistes Rochefort 10'));
+  assert.ok(v('tap 1', 'tap 1') && !v('tap 1', 'tap 12') && v('rochefort 10', 'Trappistes Rochefort 10') && !v('tap', 'Aventinus (TAP06)'));
   // Typ je alleen zo'n gewoon woord, dan zoek je daarop. En op de menukaart brengt 'lekker bier' je nog steeds naar de drankenkaart
-  assert.deepEqual([['bier'], ['een', 'biertje'], ['iets', 'met', 'vis']].map(zonderVulling), [['bier'], ['biertje'], ['vis']]);
+  assert.deepEqual([['bier'], ['een', 'biertje'], ['iets', 'met', 'vis']].map((w) => zonderVulling(w, 'bier')), [['bier'], ['biertje'], ['vis']]);
+  // Op de drankenkaart is 'bier' juist wat je zoekt: geen cola en mocktails, maar de weg naar de bierkaart
+  assert.deepEqual(zonderVulling(['alcoholvrij', 'bier'], 'drankje'), ['alcoholvrij', 'bier']);
+  assert.ok(v('fles rode wijn', `Merlot ${BIJ_ONDERDEEL['g-wijn-rood']}`, 'drankje') && v('cocktail zonder alcohol', BIJ_ONDERDEEL.mocktails, 'drankje'));
   assert.equal(vraagOver(zoekwoorden('lekker bier')), 'drank');
 });

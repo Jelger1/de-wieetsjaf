@@ -48,6 +48,8 @@ test('drankenkaart: zoeken vindt drankjes, ook met andere woorden', async ({ pag
   await expect(page.locator('#bier .menudeel__onder').getByRole('link', { name: 'bierkaart' })).toBeVisible();
   await vak.fill('pils');
   await expect(page.locator('[data-menuleeg]')).toHaveText('Geen drankjes gevonden. Probeer een ander woord. Zoek je een bier? Kijk op de bierkaart.');
+  await vak.fill('alcoholvrij bier'); // hier geen cola en mocktails
+  await expect(page.locator('[data-menuleeg]')).toContainText('Kijk op de bierkaart');
   await vak.fill('zuurvlees');
   await expect(page.locator('[data-menuleeg]')).toBeVisible();
   await vak.fill('');

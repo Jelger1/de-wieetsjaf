@@ -41,7 +41,7 @@ uitgelicht.forEach((u) => { u.dataset.zoekN = normaliseer(u.textContent); });
 let filterde = false;
 function pasToe() {
   const getypt = zoekwoorden(zoek.value);
-  const woorden = zonderVulling(getypt);
+  const woorden = zonderVulling(getypt, een);
   const alleenVeg = Boolean(veg?.checked);
   let n = 0;
   for (const g of gerechten) {
@@ -105,7 +105,7 @@ if (kaart && gereedschap && zoek) {
   document.addEventListener('kaart:nieuw', () => { verzamel(); pasToe(); });
   // Een link naar een deel dat door het zoeken weg is: dan gaat je zoekwoord eraf, anders doet de link niets
   document.addEventListener('click', ({ target }) => {
-    const naar = target.closest('a[href^="#"]')?.hash.slice(1);
+    const naar = target.closest?.('a[href^="#"]')?.hash.slice(1);
     if (naar && document.getElementById(naar)?.closest('.menukaart [hidden]')) wis();
   });
   document.querySelector('[data-print]')?.addEventListener('click', () => { wis(); window.print(); });

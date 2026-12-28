@@ -73,6 +73,8 @@ export function initKop() {
     stil = true;
     stilTot();
   });
+  // Ververst de bierkaart zijn lijst, dan scrolt de pagina zelf een stukje om je plek vast te houden. Dat telt niet als omhoog scrollen.
+  document.addEventListener('plek:hersteld', () => { vorige = Math.max(0, scrollY); });
   computer.addEventListener('change', () => { if (computer.matches && !eigenBalk) toon(); });
   kop.addEventListener('focusin', () => { if (kop.querySelector(':focus-visible')) toon(); });
   if ('ResizeObserver' in window) {
