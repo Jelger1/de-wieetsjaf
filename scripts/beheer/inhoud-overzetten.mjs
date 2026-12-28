@@ -1,4 +1,5 @@
-// Zet de inhoud uit data/*.json eenmalig in het beheer (Supabase): openingstijden, menukaart, Beermonday en arrangementen.
+// Zet de inhoud uit data/*.json eenmalig in het beheer (Supabase): openingstijden, menukaart (eten en drinken), Beermonday en
+// arrangementen.
 // Wat daar al staat, blijft staan (niets wordt overschreven). Mag dus opnieuw gedraaid worden.
 // Let op: een arrangement dat in het beheer is verwijderd, komt zo weer terug. Kies daarom welke soorten je overzet.
 //   node scripts/beheer/inhoud-overzetten.mjs [--droog] openingstijden menukaart beermonday arrangement
@@ -19,7 +20,7 @@ const MAKERS = {
     return [{ id: TIJDEN_ID, data }];
   },
   menukaart(fouten) {
-    return lees('data/menukaart.json').kaarten.flatMap((k) => k.groepen).filter((x) => !x.ref).map((g) => {
+    return ['data/menukaart.json', 'data/drankenkaart.json'].flatMap((f) => lees(f).kaarten).flatMap((k) => k.groepen).filter((x) => !x.ref).map((g) => {
       const data = groepNaarOpslag(g);
       fouten.push(...Object.values(controleerGroep(data).fouten), ...data.items.flatMap((i) => Object.values(controleerGerecht(i).fouten).map((f) => `${i.naam}: ${f}`)));
       return { id: g.id, data };

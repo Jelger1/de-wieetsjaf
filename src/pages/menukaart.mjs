@@ -1,48 +1,18 @@
-import { esc, html, picture, icoon, fmtEuro, slug } from '../lib/html.mjs';
+import { esc, html, icoon } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop } from '../templates/layout.mjs';
-import { gerechtenLijst, vegVan, kaartkopTijd, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
+import { vegVan, keukenSamenvatting, keukenLatereDag } from '../templates/componenten.mjs';
+import { itemsVan, metInhoud, menudeel, kaartwissel } from '../templates/kaart.mjs';
 import { menuJsonLd } from '../templates/seo.mjs';
+import { zoekwoorden } from '../../js/lib/menu-zoek.js';
+
+/** Alle woorden uit de namen op de drankenkaart: zo wijst het zoekvak bij 'mojito' of 'cappuccino' naar die kaart */
+const drankwoorden = (d) => [...new Set(zoekwoorden(d.kaarten.flatMap((k) => k.groepen.flatMap((g) => [k.titel, g.titel, ...g.items.map((i) => i.naam)])).join(' ')))].filter((w) => w.length > 2 && !['van', 'met'].includes(w)).join(' ');
 
 const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails', kids: null, desserts: 'gerecht-dessert' };
 
-/* 'Desserts' onder 'Desserts', of 'Voor de kids' onder 'Kids': dan is de groepstitel alleen nog voor schermlezers */
-const zelfdeTitel = (g, k) => k.groepen.length === 1 && slug(g.titel).replace(/^voor-de-/, '') === slug(k.titel);
-
-const itemsVan = (menu, g) => (g.ref ? menu.kaarten.flatMap((k) => k.groepen).find((x) => x.id === g.ref) : g)?.items || [];
-
-/** Op de telefoon is een lange kaart vijf schermen hoog: spring rechtstreeks naar een kopje */
-function sprongen(menu, k) {
-  const groepen = k.groepen.filter((g) => itemsVan(menu, g).length);
-  if (groepen.length < 5) return '';
-  return `<ul class="springlijst menudeel__sprongen geen-print" aria-label="Onderdelen van ${esc(k.titel)}">${groepen.map((g) => `<li><a href="#g-${g.id}">${esc(g.titel)}</a></li>`).join('')}</ul>`;
-}
-
-function groep(menu, g, k) {
-  const opties = { allergenen: menu.allergenen.geverifieerd === true };
-  const items = itemsVan(menu, g);
-  if (!items.length) return ''; // alles tijdelijk van de kaart (beheer)
-  if (g.stijl === 'uitgelicht') {
-    return html`<section class="menugroep menugroep--uitgelicht">
-      <div class="paneel">
-        <h3 class="paneel__titel" id="g-${g.id}">${g.favoriet ? `${icoon('hart', 'merk-hart')} ` : ''}${esc(g.titel)}</h3>
-        ${g.intro ? `<p class="menugroep__intro">${esc(g.intro)}</p>` : ''}
-        ${gerechtenLijst(items, opties)}
-        ${g.noot ? `<p class="menugroep__noot">${esc(g.noot)}</p>` : ''}
-      </div>
-    </section>`;
-  }
-  return html`<section class="menugroep" data-veg-groep="${g.id === 'vegetarisch'}">
-    <h3 class="${zelfdeTitel(g, k) ? 'sr-only' : 'label'}" id="g-${g.id}">${esc(g.titel)}</h3>
-    ${g.intro ? `<p class="menugroep__intro">${esc(g.intro)}</p>` : ''}
-    ${gerechtenLijst(items, opties)}
-    ${g.noot ? `<p class="menugroep__noot">${esc(g.noot)}</p>` : ''}
-  </section>`;
-}
-
 export default function menukaart(ctx) {
   const m = ctx.menu;
-  // Een kaart zonder gerechten (alles tijdelijk weg) verdwijnt ook uit de navigatie
-  const kaarten = m.kaarten.filter((k) => k.groepen.some((g) => itemsVan(m, g).length));
+  const kaarten = metInhoud(m);
   const later = keukenLatereDag(ctx.tijden);
   // Bij deze groepen verwacht een vegetariër iets, maar op de kaart staat (nog) bij geen enkel gerecht een V.
   // Zet de keuken er een V bij (beheer), dan verdwijnt de zin vanzelf.
@@ -55,6 +25,7 @@ ${paginakop(ctx, {
     titel: 'Menukaart',
     lead: `Lunch, diner, borrel en desserts. ${keukenSamenvatting(ctx.tijden)}${later ? `; ${later}` : ''}. ${esc(m.prijsnotitie)}`,
     kruimel,
+    extra: kaartwissel('/menukaart/'),
   })}
 
 <nav class="menunav" aria-label="Onderdelen van de menukaart">
@@ -65,7 +36,7 @@ ${paginakop(ctx, {
 </nav>
 
 <div class="container menukaart">
-  <div class="menukaart__gereedschap alleen-js" data-menugereedschap>
+  <div class="menukaart__gereedschap alleen-js" data-menugereedschap data-dranken="${esc(drankwoorden(ctx.dranken))}">
     <div class="veld">
       <label for="menuzoek">Zoek een gerecht</label>
       <div class="zoekveld">${icoon('zoek')}<input class="invoer" id="menuzoek" type="search" autocomplete="off" placeholder="Bijvoorbeeld burger of zalm" data-menuzoek></div>
@@ -76,7 +47,7 @@ ${paginakop(ctx, {
       <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
       <p data-menumelding="vegkan" hidden>Bij V* maken we het gerecht vegetarisch als je erom vraagt.</p>
       ${zonderV.length ? `<p data-menumelding="zonderv" hidden>Bij de ${zonderV.join(' en ')} staat op onze kaart geen V. Vraag ons gerust wat vegetarisch is.</p>` : ''}
-      <p data-menumelding="drank" hidden>Drankjes staan niet op deze kaart. De bieren zie je op de <a href="/bierkaart/">bierkaart</a>. Wil je weten welke wijnen of cocktails we hebben? Vraag het in de zaak of bel ${tel}.</p>
+      <p data-menumelding="drank" hidden>Drankjes staan op de <a href="/drankenkaart/">drankenkaart</a>, met prijzen. De speciaalbieren vind je op de <a href="/bierkaart/">bierkaart</a>.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Bel ons op ${tel} of zet het bij je reservering, dan houden we er rekening mee.</p>
     </div>
   </div>
@@ -94,22 +65,7 @@ ${paginakop(ctx, {
     <div><dt><span class="veg" aria-hidden="true">V*</span><span class="sr-only">V met sterretje</span></dt><dd>Vegetarisch mogelijk</dd></div>
   </dl>
 
-  ${kaarten.map((k) => html`
-  <section class="menudeel" id="${k.id}" aria-labelledby="k-${k.id}">
-    <header class="menudeel__kop">
-      <h2 class="kaartkop" id="k-${k.id}"><span class="kaartkop__woord">${esc(k.titel)}</span>${kaartkopTijd(ctx.tijden, k.id)}</h2>
-      ${BEELD[k.id] ? picture(BEELD[k.id], { klasse: 'foto foto--43 menudeel__foto geen-print', sizes: '(min-width: 64rem) 14rem, 40vw' }) : ''}
-    </header>
-    ${sprongen(m, k)}
-    <div class="menudeel__groepen">${k.groepen.map((g) => groep(m, g, k))}</div>
-  </section>`)}
-
-  ${(m.uitgelicht?.items || []).map((u) => html`
-  <section class="paneel menu-uitgelicht geen-print" id="${esc(u.id)}" aria-labelledby="u-${esc(u.id)}">
-    <h2 class="paneel__titel paneel__titel--links" id="u-${esc(u.id)}">${esc(u.titel)}${u.prijs != null ? ` <span class="menu-uitgelicht__prijs">${fmtEuro(u.prijs)}</span>` : ''}</h2>
-    ${u.afbeelding ? picture(u.afbeelding, { klasse: 'foto foto--45 menu-uitgelicht__foto', sizes: '(min-width: 40rem) 13rem, 60vw' }) : ''}
-    <p class="menu-uitgelicht__tekst">${esc(u.tekst)}</p>
-  </section>`)}
+  ${kaarten.map((k) => menudeel(ctx, m, k, { beeld: BEELD[k.id] }))}
 
   <section class="menu-onder" aria-label="Goed om te weten">
     <div class="kader" id="allergenen">
@@ -122,7 +78,7 @@ ${paginakop(ctx, {
 
   <div class="menukaart__cta geen-print">
     <p class="kop kop-3">Zin gekregen?</p>
-    <div class="knoppen">${reserveerKnop(ctx, { bron: 'menukaart' })}<a class="knop knop--rand" href="/bierkaart/">Bekijk de bierkaart</a></div>
+    <div class="knoppen">${reserveerKnop(ctx, { bron: 'menukaart' })}<a class="knop knop--rand" href="/drankenkaart/">Bekijk de drankenkaart</a></div>
   </div>
 </div>`;
 

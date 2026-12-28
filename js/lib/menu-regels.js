@@ -1,10 +1,11 @@
-// Regels voor de menukaart uit het beheer. Gedeeld door de beheerpagina (browser), het ophalen bij het bouwen
+// Regels voor de menukaart en de drankenkaart uit het beheer. Gedeeld door de beheerpagina (browser), het ophalen bij het bouwen
 // (scripts/inhoud-ophalen.mjs), de site (prijsnotatie) en de tests. Geen afhankelijkheden, geen DOM.
 //
-// Eén rij per groep in de database (site_items, soort 'menukaart', id = id van de groep in data/menukaart.json):
+// Eén rij per groep in de database (site_items, soort 'menukaart', id = id van de groep in data/menukaart.json of
+// data/drankenkaart.json; een drankje werkt precies als een gerecht):
 //   { titel, intro?, noot?, prijzen? (alleen het lunchplankje), items: [gerecht] }
 //   gerecht: { naam, omschrijving?, prijs | prijzen: [{label, prijs}] | toeslag, veg?: 'V'|'V*', favoriet?, streek?, tip?, verborgen? }
-// De indeling (welke groep op welke kaart, en hoe die eruitziet) blijft in data/menukaart.json.
+// De indeling (welke groep op welke kaart, en hoe die eruitziet) blijft in die twee bestanden.
 
 export const LIMIET_MENU = { naam: 60, omschrijving: 260, tip: 90, label: 20, titel: 40, intro: 240, noot: 240, prijs: 500, items: 40 };
 
@@ -65,12 +66,12 @@ export function groepNaarOpslag(g) {
   };
 }
 
-/** Controle van een gerecht (opslagvorm). plankje = het lunchplankje: geen eigen prijs, hooguit een toeslag. */
-export function controleerGerecht(g, { plankje = false } = {}) {
+/** Controle van een gerecht of drankje (opslagvorm). plankje = het lunchplankje: geen eigen prijs, hooguit een toeslag. */
+export function controleerGerecht(g, { plankje = false, een = 'gerecht', labels = ['klein', 'normaal'] } = {}) {
   const fouten = {};
   const waarschuwingen = [];
   const max = (veld, n) => { if ((g[veld] || '').length > n) fouten[veld] = `Maak dit korter (nu ${g[veld].length}, maximaal ${n} tekens).`; };
-  if (!g.naam) fouten.naam = 'Vul de naam van het gerecht in.';
+  if (!g.naam) fouten.naam = `Vul de naam van het ${een} in.`;
   max('naam', LIMIET_MENU.naam);
   max('omschrijving', LIMIET_MENU.omschrijving);
   max('tip', LIMIET_MENU.tip);
@@ -79,10 +80,10 @@ export function controleerGerecht(g, { plankje = false } = {}) {
   if (g.toeslag != null && !isPrijs(g.toeslag)) fouten.toeslag = 'Schrijf de toeslag als 0,50, of laat het leeg.';
   if (g.prijzen) {
     if (g.prijzen.some((p) => !isPrijs(p.prijs))) fouten.prijzen = 'Vul bij elke prijs een bedrag in, zoals 16,50.';
-    else if (g.prijzen.some((p) => !p.label)) fouten.prijzen = 'Zet bij elke prijs waar hij voor is, zoals ‘klein’ of ‘normaal’.';
+    else if (g.prijzen.some((p) => !p.label)) fouten.prijzen = `Zet bij elke prijs waar hij voor is, zoals ‘${labels[0]}’ of ‘${labels[1]}’.`;
     else if (g.prijzen.some((p) => p.label.length > LIMIET_MENU.label)) fouten.prijzen = `Houd de naam van een prijs kort (maximaal ${LIMIET_MENU.label} tekens).`;
   }
-  if (!plankje && g.prijs == null && !g.prijzen && !fouten.prijs) waarschuwingen.push('Er staat geen prijs bij. Bezoekers zien het gerecht dan zonder prijs.');
+  if (!plankje && g.prijs == null && !g.prijzen && !fouten.prijs) waarschuwingen.push(`Er staat geen prijs bij. Bezoekers zien het ${een} dan zonder prijs.`);
   return { fouten, waarschuwingen };
 }
 
@@ -94,7 +95,7 @@ export function controleerGroep(g) {
   if ((g.intro || '').length > LIMIET_MENU.intro) fouten.intro = `Maximaal ${LIMIET_MENU.intro} tekens.`;
   if ((g.noot || '').length > LIMIET_MENU.noot) fouten.noot = `Maximaal ${LIMIET_MENU.noot} tekens.`;
   (g.prijzen || []).forEach((p, i) => { if (!isPrijs(p.prijs)) fouten[`prijzen-${i}`] = 'Schrijf de prijs als 16,50.'; });
-  if (g.items.length > LIMIET_MENU.items) fouten.items = `Maximaal ${LIMIET_MENU.items} gerechten in een groep.`;
+  if (g.items.length > LIMIET_MENU.items) fouten.items = `Er passen maximaal ${LIMIET_MENU.items} regels in een groep.`;
   return { fouten };
 }
 

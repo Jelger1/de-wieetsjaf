@@ -1,4 +1,5 @@
-// Menukaart: zoeken (js/lib/menu-zoek.js), vegetarisch filter, printknop en actieve sectie in de navigatie.
+// Menukaart en drankenkaart: zoeken (js/lib/menu-zoek.js), printknop en actieve sectie in de navigatie. Op de menukaart ook
+// het vegetarisch-filter en de verwijzing naar de drankenkaart; de drankenkaart heeft die onderdelen niet.
 import { normaliseer, zoekwoorden, vraagOver, past, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
 
 const kaart = document.querySelector('.menukaart');
@@ -8,6 +9,9 @@ const veg = document.querySelector('[data-menuveg]');
 const teller = document.querySelector('[data-menuteller]');
 const leeg = document.querySelector('[data-menuleeg]');
 const meldingen = Object.fromEntries([...document.querySelectorAll('[data-menumelding]')].map((m) => [m.dataset.menumelding, m]));
+const { een = 'gerecht', meer = 'gerechten' } = gereedschap?.dataset || {};
+// De namen op de drankenkaart: wie op de menukaart 'mojito' of 'cappuccino' zoekt, krijgt de weg daarheen
+const dranken = zoekwoorden(gereedschap?.dataset.dranken || '');
 const gerechten = [...document.querySelectorAll('.menudeel .gerecht')];
 const uitgelicht = [...document.querySelectorAll('.menu-uitgelicht')];
 const tabs = document.querySelector('.menunav__lijst');
@@ -29,7 +33,7 @@ uitgelicht.forEach((u) => { u.dataset.zoekN = normaliseer(u.textContent); });
 let filterde = false;
 function pasToe() {
   const woorden = zoekwoorden(zoek.value);
-  const alleenVeg = veg.checked;
+  const alleenVeg = Boolean(veg?.checked);
   let n = 0;
   for (const g of gerechten) {
     const ok = woorden.every((w) => past(w, g.dataset.zoekN)) && (!alleenVeg || isVeg(g));
@@ -41,18 +45,20 @@ function pasToe() {
   // Een tab naar een deel dat nu weg is, doet niets: die gaat dus mee weg
   links.forEach((a) => { a.parentElement.hidden = Boolean(document.getElementById(a.hash.slice(1))?.hidden); });
   const filtert = woorden.length > 0 || alleenVeg;
-  // Het uitgelichte drankje onderaan telt niet mee als gerecht: het blijft alleen staan als je erop zoekt
-  uitgelicht.forEach((u) => { u.hidden = filtert && (alleenVeg || !woorden.every((w) => past(w, u.dataset.zoekN))); });
-  const alleenUitgelicht = n === 0 && uitgelicht.some((u) => !u.hidden);
+  // Uitleg bij een drankje (zoals ube) staat er ook als je erop zoekt; anders gaat die weg
+  uitgelicht.forEach((u) => { u.hidden = filtert && !woorden.every((w) => past(w, u.dataset.zoekN)); });
   // Zoekt iemand op pinda of gluten, dan zou '0 van 63' of 'niets gevonden' klinken als 'zit er niet in': zeg wat we wél weten
-  const over = vraagOver(woorden);
-  meldingen.allergie.hidden = over !== 'allergie';
-  meldingen.drank.hidden = over !== 'drank' || alleenUitgelicht;
-  meldingen.vegkan.hidden = !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*') || !(alleenVeg || woorden.some((w) => /^veg/.test(w)));
-  if (meldingen.zonderv) meldingen.zonderv.hidden = !(alleenVeg || woorden.some((w) => /^veg/.test(w)));
-  teller.textContent = filtert && !alleenUitgelicht && !over ? `${n} van ${gerechten.length} gerechten` : '';
-  leeg.textContent = `Geen gerechten gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
-  leeg.hidden = n > 0 || alleenUitgelicht || Boolean(over);
+  // Hetzelfde voor drankjes: die staan op een andere kaart. Op de drankenkaart zelf is er niets te verwijzen.
+  const drankje = meldingen.drank && n === 0 && woorden.some((w) => w.length > 2 && dranken.some((d) => d.startsWith(w)));
+  const vraag = vraagOver(woorden) || (drankje ? 'drank' : '');
+  const over = meldingen[vraag] ? vraag : '';
+  for (const m of ['allergie', 'drank']) if (meldingen[m]) meldingen[m].hidden = over !== m;
+  const vraagtVeg = alleenVeg || woorden.some((w) => /^veg/.test(w));
+  if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');
+  if (meldingen.zonderv) meldingen.zonderv.hidden = !vraagtVeg;
+  teller.textContent = !filtert || over ? '' : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : `${n} ${n === 1 ? een : meer}`;
+  leeg.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
+  leeg.hidden = n > 0 || Boolean(over);
   // De gerechten komen dan meteen onder het zoekvak: foto's en ruimte gaan weg, bij zoeken ook de uitleg van de tekens
   kaart.classList.toggle('is-gefilterd', filtert);
   kaart.classList.toggle('is-gezocht', woorden.length > 0);
@@ -67,13 +73,13 @@ function toonResultaat() {
   if (eerste && eerste.getBoundingClientRect().bottom > onder) gereedschap.scrollIntoView({ block: 'start', behavior: rustig.matches ? 'auto' : 'smooth' });
 }
 
-if (kaart && gereedschap && zoek && veg) {
+if (kaart && gereedschap && zoek) {
   zoek.addEventListener('input', pasToe);
-  veg.addEventListener('change', pasToe);
+  veg?.addEventListener('change', pasToe);
   // Terug op deze pagina? Dan staat je zoekwoord er vaak nog: de lijst hoort daarbij te passen
   window.addEventListener('pageshow', () => { filterde = true; pasToe(); });
   document.querySelector('[data-print]')?.addEventListener('click', () => {
-    zoek.value = ''; veg.checked = false; pasToe(); window.print();
+    zoek.value = ''; if (veg) veg.checked = false; pasToe(); window.print();
   });
 }
 

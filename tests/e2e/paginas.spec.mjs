@@ -59,7 +59,7 @@ test('404-pagina geeft status 404 met eigen opmaak', async ({ page }) => {
 test('oude URL’s worden doorgestuurd (301)', async ({ request }) => {
   // Loopt het kerstmenu nog, dan gaat de oude link naar die pagina; is het voorbij, dan naar alle arrangementen
   const kerst = (await request.get('/arrangementen/kerstmenu-2026/', { maxRedirects: 0 })).status() === 200 ? '/arrangementen/kerstmenu-2026/' : '/arrangementen/';
-  for (const [van, naar] of [['/wijnkaart/', '/bierkaart/#wijn'], ['/kerstmenu-2026/', kerst], ['/saldo-2/', '/cadeaukaart/'], ['/verenigingen/', '/groepen/#verenigingen'], ['/vacatures/', '/werken-bij/'], ['/voorwaarden/', '/voorwaarden/loyaltyprogramma/'], ['/cadeaubon/', '/cadeaukaart/']]) {
+  for (const [van, naar] of [['/wijnkaart/', '/drankenkaart/#wijn'], ['/have-you-tried-ube-latte-yet/', '/drankenkaart/#ube-latte'], ['/kerstmenu-2026/', kerst], ['/saldo-2/', '/cadeaukaart/'], ['/verenigingen/', '/groepen/#verenigingen'], ['/vacatures/', '/werken-bij/'], ['/voorwaarden/', '/voorwaarden/loyaltyprogramma/'], ['/cadeaubon/', '/cadeaukaart/']]) {
     const r = await request.get(van, { maxRedirects: 0 });
     expect(r.status(), van).toBe(301);
     expect(r.headers().location, van).toBe(naar);
@@ -189,13 +189,14 @@ test('feestdagen: elke dagnaam uit het beheer blijft heel, ook op een smalle tel
   expect(fouten).toEqual([]);
 });
 
-test('officieel NIX18-logo staat in de voet, op de bierkaart en bij de walk-in fridge', async ({ page }) => {
+test('officieel NIX18-logo staat in de voet, op de bierkaart, de drankenkaart en bij de walk-in fridge', async ({ page }) => {
   test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg');
   const geladen = (img) => img.evaluate((el) => el.complete && el.naturalWidth > 0);
   // De slogan staat één keer, in de voet; bij het bier staat alleen nog de leeftijd
   for (const [pad, sel, variant, tekst] of [
     ['/', '.site-voet__nix img', 'nix18-wit.svg', 'Geniet, maar drink met mate.'],
     ['/bierkaart/', 'main .nix img', 'nix18-grijs.svg', 'geen alcohol aan jongeren onder de 18 jaar'],
+    ['/drankenkaart/', 'main .nix img', 'nix18-grijs.svg', 'geen alcohol aan jongeren onder de 18 jaar'],
     ['/walk-in-fridge/', 'main .nix img', 'nix18-grijs.svg', 'geen alcohol aan jongeren onder de 18 jaar'],
   ]) {
     await page.goto(pad);

@@ -5,13 +5,16 @@ import { keukenSamenvatting } from './componenten.mjs';
 import { fotosKijker } from './fotos.mjs';
 import { periodeTekst } from '../../js/lib/arrangement-regels.js';
 
-// Hoofdmenu: wat bezoekers het vaakst zoeken. Twee onderdelen hebben een lijstje eronder (sub): wat er nu te boeken is
-// en waar je met een groep kunt zitten. De naam zelf is altijd een gewone link naar het overzicht, dus ook zonder
+// Hoofdmenu: wat bezoekers het vaakst zoeken. Drie onderdelen hebben een lijstje eronder (sub): eten en drinken, wat er nu
+// te boeken is en waar je met een groep kunt zitten. De naam zelf is altijd een gewone link naar het overzicht, dus ook zonder
 // JavaScript of met een aanraakscherm is alles te bereiken. In het mobiele menu staan de lijstjes meteen open.
 export function navigatie(ctx) {
   const nu = ctx.arrangementen.filter((a) => !a.tot || a.tot >= ctx.vandaag).slice(0, 5);
   return [
-    { href: '/menukaart/', label: 'Menukaart' },
+    { href: '/menukaart/', label: 'Menukaart', sub: [
+      { href: '/menukaart/', label: 'Eten', uitleg: 'Lunch, diner, borrel en desserts' },
+      { href: '/drankenkaart/', label: 'Drinken', uitleg: 'Koffie, fris, wijn en cocktails' },
+    ] },
     { href: '/bierkaart/', label: 'Bierkaart' },
     { href: '/walk-in-fridge/', label: 'Walk-in fridge' },
     { href: '/agenda/', label: 'Agenda' },
@@ -162,6 +165,7 @@ function voet(ctx, pad = '', anker = null) {
           <ul>
             <li><a href="/reserveren/">Reserveren</a></li>
             <li><a href="/menukaart/">Menukaart</a></li>
+            <li><a href="/drankenkaart/">Drankenkaart</a></li>
             <li><a href="/bierkaart/">Bierkaart</a></li>
             <li><a href="/walk-in-fridge/">Walk-in fridge</a></li>
             <li><a href="/arrangementen/">Arrangementen</a></li>

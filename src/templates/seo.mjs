@@ -63,7 +63,7 @@ export function websiteJsonLd(ctx) {
   };
 }
 
-export function menuJsonLd(ctx) {
+export function menuJsonLd(ctx, { menu = ctx.menu, naam = 'Menukaart', pad = '/menukaart/' } = {}) {
   const sectie = (k) => ({
     '@type': 'MenuSection',
     name: k.titel,
@@ -78,7 +78,7 @@ export function menuJsonLd(ctx) {
     })),
   });
   return {
-    '@context': 'https://schema.org', '@type': 'Menu', name: `Menukaart ${ctx.site.naam}`,
-    url: `${ctx.basisUrl}/menukaart/`, inLanguage: 'nl', hasMenuSection: ctx.menu.kaarten.map(sectie),
+    '@context': 'https://schema.org', '@type': 'Menu', name: `${naam} ${ctx.site.naam}`,
+    url: `${ctx.basisUrl}${pad}`, inLanguage: 'nl', hasMenuSection: menu.kaarten.map(sectie),
   };
 }

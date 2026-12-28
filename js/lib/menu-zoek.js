@@ -1,5 +1,6 @@
-// Zoeken op de menukaart. Gasten tikken vaak een ander woord in dan er op de kaart staat ('patat', 'kindermenu'), of ze
-// zoeken iets waar de kaart geen antwoord op geeft: allergenen en drankjes. Zonder DOM, dus los te testen.
+// Zoeken op de menukaart en de drankenkaart. Gasten tikken vaak een ander woord in dan er op de kaart staat ('patat',
+// 'kindermenu', 'spa'), of ze zoeken iets waar de kaart geen antwoord op geeft: allergenen, of op de menukaart een drankje.
+// Zonder DOM, dus los te testen.
 
 /** Kleine letters, zonder accenten en apostrofs: tosti's vind je ook met 'tostis' en andersom. */
 export const normaliseer = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’‘]/g, '');
@@ -7,6 +8,18 @@ export const zoekwoorden = (s) => normaliseer(s).split(/\s+/).filter(Boolean);
 
 /** Woorden bij een heel onderdeel van de kaart: het id van de kaart ('kids') of van het kopje ('g-vlees'). */
 export const BIJ_ONDERDEEL = {
+  // drankenkaart
+  winter: 'seizoen',
+  'g-warme-dranken': 'koffie thee',
+  'g-speciale-koffies': 'koffie met alcohol',
+  fris: 'frisdrank alcoholvrij alcoholvrije',
+  bier: 'bieren biertje speciaalbier',
+  wijn: 'wijnen wijntje',
+  'g-wijn-aperitief': 'bubbels mousserend prosecco champagne',
+  'g-wijn-wit': 'witte wijn',
+  'g-wijn-rood': 'rode wijn',
+  mocktails: 'alcoholvrij alcoholvrije zonder alcohol',
+  // menukaart
   kids: 'kinderen kindermenu kinderkaart',
   desserts: 'toetjes nagerechten',
   borrel: 'borrelhapjes snacks',
@@ -25,6 +38,16 @@ const OOK = {
   vis: ['zalm', 'forel', 'tonijn', 'heilbot', 'zeewolf', 'scampi', 'garnalen', 'coquille'],
   ijs: ['roomijs'],
   borrelplank: ['charcuterie', 'bittergarnituur'],
+  water: ['sourcy', 'pellegrino', 'karaf'],
+  spa: ['sourcy', 'pellegrino'],
+  ijsthee: ['ice tea', 'peach tea'],
+  icetea: ['ice tea', 'peach tea'],
+  sprite: ['7-up'],
+  fanta: ['sisi'],
+  coca: ['pepsi'],
+  sinas: ['sisi'],
+  gin: ['gin &', 'gin,', 'gin fizz'],
+  bubbels: ['spumante', 'cava', 'prosecco'],
 };
 
 // Op de kaart staan geen allergenen. Wie op 'pinda' zoekt en 'geen gerechten gevonden' leest, kan denken dat er nergens

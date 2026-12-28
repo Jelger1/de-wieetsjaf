@@ -36,6 +36,7 @@ test('gerecht opslaan: vaste vorm, zonder lege velden', () => {
 test('controle van een gerecht', () => {
   assert.deepEqual(Object.keys(controleerGerecht(gerechtNaarOpslag({ naam: '', prijs: NaN })).fouten).sort(), ['naam', 'prijs']);
   assert.ok(controleerGerecht({ naam: 'Soep' }).waarschuwingen[0].includes('geen prijs'));
+  assert.ok(controleerGerecht({ naam: 'Mojito' }, { een: 'drankje' }).waarschuwingen[0].includes('het drankje'));
   assert.equal(controleerGerecht({ naam: 'Soep' }, { plankje: true }).waarschuwingen.length, 0);
   assert.ok(controleerGerecht({ naam: 'Soep', omschrijving: 'x'.repeat(261), prijs: 5 }).fouten.omschrijving.includes('261'));
   assert.ok(controleerGerecht({ naam: 'Soep', prijzen: [{ label: '', prijs: 5 }] }).fouten.prijzen);
@@ -53,9 +54,12 @@ test('naar de site: verborgen gerechten weg, foute gegevens geweigerd', () => {
   assert.ok(controleerGroep({ titel: 'x'.repeat(41), items: [] }).fouten.titel);
 });
 
-test('elke groep van de huidige kaart overleeft opslaan en publiceren ongewijzigd', () => {
-  const groepen = JSON.parse(fs.readFileSync('data/menukaart.json', 'utf8')).kaarten.flatMap((k) => k.groepen).filter((g) => !g.ref);
-  assert.equal(groepen.length, 17);
+test('elke groep van de menukaart en de drankenkaart overleeft opslaan en publiceren ongewijzigd', () => {
+  const van = (f) => JSON.parse(fs.readFileSync(f, 'utf8')).kaarten.flatMap((k) => k.groepen).filter((g) => !g.ref);
+  const eten = van('data/menukaart.json'); const drinken = van('data/drankenkaart.json');
+  assert.deepEqual([eten.length, drinken.length], [17, 14]);
+  const groepen = [...eten, ...drinken];
+  assert.equal(new Set(groepen.map((g) => g.id)).size, groepen.length); // elke groep heeft een eigen rij in het beheer
   for (const g of groepen) {
     const site = groepNaarSite(groepNaarOpslag(g));
     assert.ok(site, g.id);
@@ -67,6 +71,14 @@ test('elke groep van de huidige kaart overleeft opslaan en publiceren ongewijzig
     });
     if (g.intro) assert.equal(site.intro, g.intro, g.id);
   }
+});
+
+test('de drankenkaart: elk drankje heeft een prijs, wijn per glas en per fles', () => {
+  const kaart = JSON.parse(fs.readFileSync('data/drankenkaart.json', 'utf8'));
+  const drankjes = kaart.kaarten.flatMap((k) => k.groepen).flatMap((g) => g.items.map((i) => ({ ...i, groep: g.id })));
+  assert.equal(drankjes.length, 63);
+  for (const d of drankjes) assert.ok(d.prijs > 0 || (d.prijzen || []).every((p) => p.prijs > 0 && p.label), d.naam);
+  for (const d of drankjes.filter((x) => ['wijn-wit', 'wijn-rood'].includes(x.groep))) assert.deepEqual(d.prijzen.map((p) => p.label), ['glas', 'fles'], d.naam);
 });
 
 test('hetzelfde gerecht bij lunch en diner', () => {

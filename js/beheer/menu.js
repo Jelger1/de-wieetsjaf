@@ -1,11 +1,16 @@
-// Menukaart in het beheer: de hele kaart op één scherm, een formulier per gerecht (met voorbeeld) en een formulier per
-// groep (volgorde, titel en tekst). Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander
+// Menukaart en drankenkaart in het beheer: de hele kaart op één scherm, een formulier per gerecht of drankje (met voorbeeld)
+// en een formulier per groep (volgorde, titel en tekst). Eten en drinken werken precies hetzelfde; alleen de woorden verschillen. Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander
 // gerecht aanpassen, zitten elkaar niet in de weg (zie wijzigGroep).
 import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
 import { menuPlek, soortInfo } from './soorten.js';
 import { staat, terugNaar } from './staat.js';
+
+/** Een gerecht staat op de menukaart, een drankje op de drankenkaart. */
+const ETEN = { drank: false, thuis: '#/menukaart', titel: 'Menukaart', kaart: 'menukaart', een: 'gerecht', meer: 'gerechten', Een: 'Gerecht', zoek: 'zuurvlees', naam: 'Limburgs zuurvlees', prijzen: 'Bijvoorbeeld klein en normaal, of hele en halve.', labels: ['normaal', 'klein'] };
+const DRINKEN = { drank: true, thuis: '#/drankenkaart', titel: 'Drankenkaart', kaart: 'drankenkaart', een: 'drankje', meer: 'drankjes', Een: 'Drankje', zoek: 'mojito', naam: 'Mojito', prijzen: 'Bijvoorbeeld per glas en per fles.', labels: ['glas', 'fles'] };
+const woorden = (plek) => (plek?.kaart.drank ? DRINKEN : ETEN);
 
 const eigenFout = (tekst) => Object.assign(new Error(tekst), { eigen: true });
 const vast = (g) => JSON.stringify(gerechtNaarOpslag(g));
@@ -38,9 +43,10 @@ const tekens = (g) => [
 ].join(' ');
 
 // --------------------------------------------------------------------------------------------- de hele kaart
-export async function menuScherm(vak) {
+export async function menuScherm(vak, { drank = false } = {}) {
+  const w = drank ? DRINKEN : ETEN;
   const rijen = Object.fromEntries((await itemsLijst('menukaart')).map((r) => [r.id, r]));
-  const kaarten = config.menukaart || [];
+  const kaarten = (config.menukaart || []).filter((k) => Boolean(k.drank) === drank);
   const teken = () => {
     const bezigNaarSite = new Set(onderweg().map((o) => o.sleutel));
     const groep = (g) => {
@@ -57,7 +63,7 @@ export async function menuScherm(vak) {
           <h3 id="gt-${esc(g.id)}">${esc(r.data.titel)} <span class="teller">${r.data.items.length}</span></h3>
           ${bezigNaarSite.has(`menukaart/${g.id}`) ? '<span class="label label--bezig">Onderweg naar de site</span>' : ''}
           <div class="knoppen groepkop__acties">
-            <a class="knop knop--klein" href="#/menukaart/${id}/nieuw"><span aria-hidden="true">+</span> Gerecht<span class="sr-only"> toevoegen bij ${esc(r.data.titel)}</span></a>
+            <a class="knop knop--klein" href="#/menukaart/${id}/nieuw"><span aria-hidden="true">+</span> ${w.Een}<span class="sr-only"> toevoegen bij ${esc(r.data.titel)}</span></a>
             <a class="knop knop--klein knop--licht" href="#/menukaart/${id}">Volgorde en tekst<span class="sr-only"> van ${esc(r.data.titel)}</span></a>
           </div>
         </div>
@@ -67,19 +73,21 @@ export async function menuScherm(vak) {
             <span class="gerechtrij__naam">${esc(i.naam)} ${tekens(i)}</span>
             <span class="gerechtrij__prijs">${esc(prijsTekst(i)) || (g.plankje ? '' : '<span class="klein">geen prijs</span>')}</span>
             ${i.omschrijving ? `<span class="gerechtrij__oms">${esc(i.omschrijving)}</span>` : ''}
-          </a></li>`).join('')}</ul>` : '<p class="klein">Nog geen gerechten. Deze groep staat nu niet op de site.</p>'}
+          </a></li>`).join('')}</ul>` : `<p class="klein">Nog geen ${w.meer}. Deze groep staat nu niet op de site.</p>`}
       </section>`;
     };
     vak.innerHTML = `<div class="paginatitel">
-        <h1>Menukaart</h1>
-        <p>Klik op een gerecht om de naam, tekst of prijs aan te passen. Je wijziging staat meestal binnen 10 minuten op de site.</p>
+        <h1>${w.titel}</h1>
+        <p>Klik op een ${w.een} om de naam, tekst of prijs aan te passen. Je wijziging staat meestal binnen 10 minuten op de site.</p>
       </div>
+      <nav class="wissel" aria-label="Eten of drinken">${[ETEN, DRINKEN].map((x) => `<a href="${x.thuis}"${x === w ? ' aria-current="page"' : ''}>${x.drank ? 'Drinken' : 'Eten'}</a>`).join('')}</nav>
       <div class="menubalk">
-        <div class="veld menubalk__zoek"><label for="menu-zoek">Zoek een gerecht</label><input class="invoer" type="search" id="menu-zoek" placeholder="Bijvoorbeeld zuurvlees" autocomplete="off"></div>
+        <div class="veld menubalk__zoek"><label for="menu-zoek">Zoek een ${w.een}</label><input class="invoer" type="search" id="menu-zoek" placeholder="Bijvoorbeeld ${w.zoek}" autocomplete="off"></div>
         <div class="knoppen" role="group" aria-label="Ga naar een kaart">${kaarten.map((k) => `<button class="knop knop--klein knop--licht" type="button" data-naar="kaart-${esc(k.id)}">${esc(k.titel)}</button>`).join('')}</div>
         <p class="klein" role="status" data-zoek-teller></p>
       </div>
-      ${config.menuPdf ? `<p class="info"><span aria-hidden="true">ℹ</span><span>Pas je iets aan, dan verdwijnt de link naar de <strong>pdf van de papieren kaart</strong> van de site. Zo zien bezoekers nooit oude prijzen. ${hulp('De pdf is een kopie van de papieren kaart en verandert niet mee. Bezoekers kunnen de kaart op de site nog wel gewoon printen. Is er een nieuwe papieren kaart? Stuur de pdf dan naar de beheerder van de website.', 'Hoe zit het met de pdf?')}</span></p>` : ''}
+      ${drank ? '<p class="info"><span aria-hidden="true">ℹ</span><span>De <strong>bieren van de tap en uit de fridge</strong> pas je aan in Untappd. Op de site veranderen ze vanzelf mee.</span></p>' : ''}
+      ${config.menuPdf && !drank ? `<p class="info"><span aria-hidden="true">ℹ</span><span>Pas je iets aan, dan verdwijnt de link naar de <strong>pdf van de papieren kaart</strong> van de site. Zo zien bezoekers nooit oude prijzen. ${hulp('De pdf is een kopie van de papieren kaart en verandert niet mee. Bezoekers kunnen de kaart op de site nog wel gewoon printen. Is er een nieuwe papieren kaart? Stuur de pdf dan naar de beheerder van de website.', 'Hoe zit het met de pdf?')}</span></p>` : ''}
       ${kaarten.map((k) => `<section class="stapel" id="kaart-${esc(k.id)}" aria-labelledby="kt-${esc(k.id)}" data-kaart><h2 class="sectiekop" id="kt-${esc(k.id)}">${esc(k.titel)}</h2>${k.groepen.map(groep).join('')}</section>`).join('')}`;
     $('#menu-zoek', vak).addEventListener('input', zoek);
   };
@@ -89,7 +97,7 @@ export async function menuScherm(vak) {
     for (const li of $$('[data-zoek]', vak)) { li.hidden = Boolean(q) && !li.dataset.zoek.includes(q); if (!li.hidden) n++; }
     for (const s of $$('.menugroep', vak)) s.hidden = Boolean(q) && !$$('[data-zoek]', s).some((li) => !li.hidden);
     for (const s of $$('[data-kaart]', vak)) s.hidden = Boolean(q) && !$$('.menugroep', s).some((x) => !x.hidden);
-    $('[data-zoek-teller]', vak).textContent = !q ? '' : n ? `${n} ${n === 1 ? 'gerecht' : 'gerechten'} gevonden` : 'Geen gerecht gevonden. Probeer een ander woord.';
+    $('[data-zoek-teller]', vak).textContent = !q ? '' : n ? `${n} ${n === 1 ? w.een : w.meer} gevonden` : `Geen ${w.een} gevonden. Probeer een ander woord.`;
   };
   teken();
   const opnieuw = () => {
@@ -105,18 +113,19 @@ export async function menuScherm(vak) {
   if (staat.menuGroep) { const id = `groep-${staat.menuGroep}`; staat.menuGroep = null; setTimeout(() => naar(id, false), 0); }
 }
 
-function nietGevonden(vak, tekst) {
-  vak.innerHTML = `<div class="paginatitel"><h1>Niet gevonden</h1><p>${tekst}</p></div><p><a class="knop knop--rand" href="#/menukaart">Terug naar de menukaart</a></p>`;
+function nietGevonden(vak, tekst, w = ETEN) {
+  vak.innerHTML = `<div class="paginatitel"><h1>Niet gevonden</h1><p>${tekst}</p></div><p><a class="knop knop--rand" href="${w.thuis}">Terug naar de ${w.kaart}</a></p>`;
 }
 
 // ------------------------------------------------------------------------------------------------- gerecht
 export async function gerechtFormulier(vak, groepId, sub) {
   const alle = await itemsLijst('menukaart');
   const plek = menuPlek(groepId);
+  const w = woorden(plek);
   const rij = alle.find((r) => r.id === groepId);
   const nieuw = sub === 'nieuw';
   const origineel = nieuw ? null : rij?.data.items[Number(sub)];
-  if (!rij || !plek || (!nieuw && !origineel)) return nietGevonden(vak, 'Dit gerecht staat niet (meer) op deze plek. Misschien heeft iemand het net verplaatst of verwijderd.');
+  if (!rij || !plek || (!nieuw && !origineel)) return nietGevonden(vak, `Dit ${w.een} staat niet (meer) op deze plek. Misschien heeft iemand het net verplaatst of verwijderd.`, w);
   staat.menuGroep = groepId;
   const plankje = Boolean(plek.groep.plankje);
   const g = origineel || { naam: '' };
@@ -126,14 +135,14 @@ export async function gerechtFormulier(vak, groepId, sub) {
   vak.innerHTML = `<form class="formulier" novalidate data-formulier>
       <div class="formulier__velden">
         <div class="paginatitel">
-          <p class="terug"><a href="#/menukaart">← Menukaart</a></p>
-          <h1>${nieuw ? 'Nieuw gerecht' : esc(g.naam)}</h1>
+          <p class="terug"><a href="${w.thuis}">← ${w.titel}</a></p>
+          <h1>${nieuw ? `Nieuw ${w.een}` : esc(g.naam)}</h1>
           <p>Bij <strong>${esc(info.naam)}</strong></p>
         </div>
         <fieldset class="blok">
           <legend><span class="blok__nummer" aria-hidden="true">1</span> Wat is het?</legend>
           <div class="veld"><label for="naam">Naam</label>
-            <input type="text" class="invoer" id="naam" name="naam" maxlength="${LIMIET_MENU.naam + 20}" required placeholder="Bijvoorbeeld: Limburgs zuurvlees" value="${esc(g.naam)}">
+            <input type="text" class="invoer" id="naam" name="naam" maxlength="${LIMIET_MENU.naam + 20}" required placeholder="Bijvoorbeeld: ${w.naam}" value="${esc(g.naam)}">
             ${teller('naam', LIMIET_MENU.naam)}${fout('naam')}</div>
           <div class="veld"><label for="omschrijving">Omschrijving <span class="veld__optie">(mag leeg)</span> ${hulp('Wat zit erin of hoe wordt het geserveerd? Zet de belangrijkste dingen vooraan, gescheiden door komma’s.', 'Wat schrijf ik hier?')}</label>
             <textarea class="invoer invoer--kort" id="omschrijving" name="omschrijving" rows="3">${esc(g.omschrijving || '')}</textarea>
@@ -145,7 +154,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
             <input type="text" class="invoer invoer--prijs" inputmode="decimal" id="toeslag" name="toeslag" placeholder="0,50" value="${esc(prijsVeld(g.toeslag))}">${fout('toeslag')}</div>`
     : `<div class="keuzes" role="radiogroup" aria-label="Eén of meer prijzen">
             <label class="keuze"><input type="radio" name="hoeveel" value="een" ${g.prijzen?.length ? '' : 'checked'}><span><strong>Eén prijs</strong></span></label>
-            <label class="keuze"><input type="radio" name="hoeveel" value="meer" ${g.prijzen?.length ? 'checked' : ''}><span><strong>Meer prijzen</strong>Bijvoorbeeld klein en normaal, of hele en halve.</span></label>
+            <label class="keuze"><input type="radio" name="hoeveel" value="meer" ${g.prijzen?.length ? 'checked' : ''}><span><strong>Meer prijzen</strong>${w.prijzen}</span></label>
           </div>
           <div class="veld" data-een><label for="prijs">Prijs in euro</label>
             <input type="text" class="invoer invoer--prijs" inputmode="decimal" id="prijs" name="prijs" placeholder="16,50" value="${esc(prijsVeld(g.prijs))}">${fout('prijs')}</div>
@@ -153,27 +162,27 @@ export async function gerechtFormulier(vak, groepId, sub) {
             <p><button class="knop knop--tekst knop--klein" type="button" data-prijs-erbij>+ Prijs toevoegen</button></p></div>`}
         </fieldset>
         <fieldset class="blok">
-          <legend><span class="blok__nummer" aria-hidden="true">3</span> Tekens en tip</legend>
-          <div class="veld"><span class="veld__label" id="veg-label">Vegetarisch</span>
+          <legend><span class="blok__nummer" aria-hidden="true">3</span> ${w.drank ? 'Hartje en extra' : 'Tekens en tip'}</legend>
+          ${w.drank ? '' : `<div class="veld"><span class="veld__label" id="veg-label">Vegetarisch</span>
             <div class="keuzes keuzes--naast" role="radiogroup" aria-labelledby="veg-label">
               ${[['', 'Nee', ''], ['V', 'Ja', 'V'], ['V*', 'Kan ook vegetarisch', 'V*']].map(([w, t, l]) => `<label class="keuze"><input type="radio" name="veg" value="${w}" ${(g.veg || '') === w ? 'checked' : ''}><span><strong>${t}</strong>${l ? `Teken ${l}` : 'Geen teken'}</span></label>`).join('')}
-            </div></div>
-          <label class="schakel"><input type="checkbox" name="favoriet" ${g.favoriet ? 'checked' : ''}> Favoriet van het huis ${hulp('Zet een hartje bij het gerecht.', 'Wat doet favoriet?')}</label>
-          <label class="schakel"><input type="checkbox" name="streek" ${g.streek ? 'checked' : ''}> Lokaal recept ${hulp('Zet een locatiepin bij het gerecht.', 'Wat doet lokaal recept?')}</label>
-          <div class="veld"><label for="tip">Wijn- of biertip <span class="veld__optie">(mag leeg)</span></label>
-            <input type="text" class="invoer" id="tip" name="tip" maxlength="${LIMIET_MENU.tip + 20}" placeholder="Onze biertip: Wieëtsjaf Sanctus Fusion (huisbier)" value="${esc(g.tip || '')}">${fout('tip')}</div>
+            </div></div>`}
+          <label class="schakel"><input type="checkbox" name="favoriet" ${g.favoriet ? 'checked' : ''}> Favoriet van het huis ${hulp(`Zet een hartje bij het ${w.een}.`, 'Wat doet favoriet?')}</label>
+          ${w.drank ? '' : `<label class="schakel"><input type="checkbox" name="streek" ${g.streek ? 'checked' : ''}> Lokaal recept ${hulp('Zet een locatiepin bij het gerecht.', 'Wat doet lokaal recept?')}</label>`}
+          <div class="veld"><label for="tip">${w.drank ? 'Extra keuze' : 'Wijn- of biertip'} <span class="veld__optie">(mag leeg)</span></label>
+            <input type="text" class="invoer" id="tip" name="tip" maxlength="${LIMIET_MENU.tip + 20}" placeholder="${w.drank ? 'Met slagroom: +0,50' : 'Onze biertip: Wieëtsjaf Sanctus Fusion (huisbier)'}" value="${esc(g.tip || '')}">${fout('tip')}</div>
         </fieldset>
         <p class="info"><span aria-hidden="true">ℹ</span><span><strong>Allergenen</strong> vul je hier niet in. Op de site staat dat gasten met een allergie het bij het team moeten melden.</span></p>
-        ${nieuw ? '' : '<p><button class="knop knop--tekst" type="button" data-verwijder>Gerecht verwijderen</button></p>'}
+        ${nieuw ? '' : '<p><button class="knop knop--tekst" type="button" data-verwijder>${w.Een} verwijderen</button></p>'}
       </div>
       <aside class="voorbeeld" aria-label="Voorbeeld">
         <p class="voorbeeld__kop">Zo staat het op de kaart</p>
         <div data-voorbeeld></div>
       </aside>
       <div class="opslaanbalk">
-        <label class="schakel"><input type="checkbox" name="opKaart" ${wasVerborgen ? '' : 'checked'}> <span data-opkaart-tekst></span> ${hulp('Uit: het gerecht staat tijdelijk niet op de site, bijvoorbeeld omdat iets op is. Alles blijft hier bewaard en je zet het zo weer aan.', 'Wat doet Op de kaart?')}</label>
+        <label class="schakel"><input type="checkbox" name="opKaart" ${wasVerborgen ? '' : 'checked'}> <span data-opkaart-tekst></span> ${hulp(`Uit: het ${w.een} staat tijdelijk niet op de site, bijvoorbeeld omdat iets op is. Alles blijft hier bewaard en je zet het zo weer aan.`, 'Wat doet Op de kaart?')}</label>
         <button class="knop knop--licht alleen-smal" type="button" data-voorbeeld-knop>Voorbeeld</button>
-        <a class="knop knop--rand" href="#/menukaart">Annuleren</a>
+        <a class="knop knop--rand" href="${w.thuis}">Annuleren</a>
         <button class="knop" type="submit" data-opslaan>Opslaan</button>
       </div>
     </form>`;
@@ -181,12 +190,12 @@ export async function gerechtFormulier(vak, groepId, sub) {
   const form = $('[data-formulier]', vak);
   const bak = $('[data-prijzen]', vak);
   const prijsRegel = (p = {}) => `<div class="regel regel--prijs" data-prijs>
-      <input type="text" class="invoer" aria-label="Waarvoor, bijvoorbeeld klein" placeholder="klein" maxlength="${LIMIET_MENU.label}" data-p="label" value="${esc(p.label || '')}">
+      <input type="text" class="invoer" aria-label="Waarvoor, bijvoorbeeld ${w.labels[1]}" placeholder="${w.labels[1]}" maxlength="${LIMIET_MENU.label}" data-p="label" value="${esc(p.label || '')}">
       <input type="text" class="invoer invoer--prijs" inputmode="decimal" aria-label="Prijs in euro" placeholder="16,50" data-p="prijs" value="${esc(prijsVeld(p.prijs))}">
       <button class="knop knop--tekst knop--klein" type="button" data-weg aria-label="Weg: deze prijs">Weg</button>
     </div>`;
   if (bak) {
-    bak.innerHTML = (g.prijzen?.length ? g.prijzen : [{ label: 'normaal', prijs: g.prijs }, { label: 'klein' }]).map(prijsRegel).join('');
+    bak.innerHTML = (g.prijzen?.length ? g.prijzen : [{ label: w.labels[0], prijs: g.prijs }, { label: w.labels[1] }]).map(prijsRegel).join('');
     $('[data-prijs-erbij]', vak).addEventListener('click', () => { bak.insertAdjacentHTML('beforeend', prijsRegel()); $$('[data-prijs]', bak).at(-1).querySelector('input').focus(); bijwerken(); });
     bak.addEventListener('click', (e) => { const w = e.target.closest('[data-weg]'); if (w) { w.closest('[data-prijs]').remove(); bijwerken(); $('[data-prijs-erbij]', vak).focus({ preventScroll: true }); } });
   }
@@ -197,7 +206,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
     const uit = {
       naam: v('naam'), omschrijving: v('omschrijving'), tip: v('tip'),
       veg: form.querySelector('[name="veg"]:checked')?.value || '',
-      favoriet: form.elements.favoriet.checked, streek: form.elements.streek.checked, verborgen: !form.elements.opKaart.checked,
+      favoriet: form.elements.favoriet.checked, streek: Boolean(form.elements.streek?.checked), verborgen: !form.elements.opKaart.checked,
       ...(plankje ? { toeslag: leesPrijs(v('toeslag')) } : meer
         ? { prijzen: $$('[data-prijs]', bak).map((r) => ({ label: $('[data-p="label"]', r).value, prijs: leesPrijs($('[data-p="prijs"]', r).value) })) }
         : { prijs: leesPrijs(v('prijs')) }),
@@ -236,11 +245,11 @@ export async function gerechtFormulier(vak, groepId, sub) {
   const schoon = momentopname();
   staat.bewaker = () => vak.isConnected && momentopname() !== schoon;
   if (nieuw) form.elements.naam.focus({ preventScroll: true });
-  const klaar = (tekst, opties) => { staat.bewaker = null; staat.menuGroep = groepId; melding(tekst, opties); terugNaar('#/menukaart'); };
+  const klaar = (tekst, opties) => { staat.bewaker = null; staat.menuGroep = groepId; melding(tekst, opties); terugNaar(w.thuis); };
 
   // ---------- verwijderen
   $('[data-verwijder]', vak)?.addEventListener('click', async (e) => {
-    if (!(await bevestig({ titel: 'Gerecht verwijderen?', tekst: `‘${esc(g.naam)}’ verdwijnt van de menukaart. Is het alleen even op? Zet dan onderaan <strong>Op de kaart</strong> uit; dan blijft alles bewaard.`, ja: 'Verwijderen', gevaar: true }))) return;
+    if (!(await bevestig({ titel: `${w.Een} verwijderen?`, tekst: `‘${esc(g.naam)}’ verdwijnt van de ${w.kaart}. Is het alleen even op? Zet dan onderaan <strong>Op de kaart</strong> uit; dan blijft alles bewaard.`, ja: 'Verwijderen', gevaar: true }))) return;
     await bezig(e.target, 'Verwijderen…', async () => {
       try {
         let plaats = 0;
@@ -248,14 +257,14 @@ export async function gerechtFormulier(vak, groepId, sub) {
           plaats = d.items.findIndex((x) => vast(x) === vast(g));
           return plaats < 0 ? null : { ...d, items: d.items.filter((_, i) => i !== plaats) };
         });
-        if (!res.rij) throw eigenFout('Iemand anders heeft dit gerecht net aangepast of verwijderd. Kijk op de menukaart hoe het er nu staat.');
+        if (!res.rij) throw eigenFout(`Iemand anders heeft dit ${w.een} net aangepast of verwijderd. Kijk op de ${w.kaart} hoe het er nu staat.`);
         naarDeSite(`menukaart/${groepId}`, res.rij.bijgewerkt_op, info.naam);
         klaar(`‘${g.naam}’ is verwijderd.`, { actie: { tekst: 'Ongedaan maken', doe: async () => {
           try {
             const terug = await wijzigGroep(res.rij, (d) => ({ ...d, items: [...d.items.slice(0, plaats), g, ...d.items.slice(plaats)] }));
             naarDeSite(`menukaart/${groepId}`, terug.rij.bijgewerkt_op, info.naam);
             melding(`‘${g.naam}’ staat er weer.`);
-            if (location.hash === '#/menukaart') dispatchEvent(new CustomEvent('opnieuw-laden'));
+            if (location.hash === w.thuis) dispatchEvent(new CustomEvent('opnieuw-laden'));
           } catch (f) { meldFout(f); }
         } } });
       } catch (f) { meldFout(f); }
@@ -266,7 +275,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const o = lees();
-    const { fouten, waarschuwingen } = controleerGerecht(o, { plankje });
+    const { fouten, waarschuwingen } = controleerGerecht(o, { plankje, een: w.een, labels: w.labels });
     toonFouten(form, fouten);
     const aantal = Object.keys(fouten).length;
     if (aantal) {
@@ -274,7 +283,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
       melding(aantal === 1 ? 'Nog niet opgeslagen: er klopt nog één ding niet (zie rood).' : `Nog niet opgeslagen: er kloppen nog ${aantal} dingen niet (zie rood).`, { soort: 'fout', mist: true });
       return;
     }
-    if (nieuw && rij.data.items.length >= LIMIET_MENU.items) { melding(`Er passen maximaal ${LIMIET_MENU.items} gerechten in een groep.`, { soort: 'fout' }); return; }
+    if (nieuw && rij.data.items.length >= LIMIET_MENU.items) { melding(`Er passen maximaal ${LIMIET_MENU.items} ${w.meer} in een groep.`, { soort: 'fout' }); return; }
     if (rij.data.items.some((x) => x !== origineel && zelfdeGerecht(x.naam, o.naam))) waarschuwingen.push(`‘${o.naam}’ staat al in deze groep.`);
     if (!(await evenChecken(waarschuwingen))) return;
     await bezig($('[data-opslaan]', vak), 'Opslaan…', async () => {
@@ -288,7 +297,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
         let res = await wijzigGroep(rij, zet(true));
         if (res.pastNiet) {
           const h = res.pastNiet;
-          if (!(await bevestig({ titel: 'Iemand anders was ook bezig', tekst: `${esc(h.bijgewerkt_naam || 'Iemand anders')} heeft dit gerecht ${esc(wanneer(h.bijgewerkt_op))} ook aangepast of verwijderd. Bewaar je jouw versie, dan geldt die.`, ja: 'Mijn versie bewaren' }))) return;
+          if (!(await bevestig({ titel: 'Iemand anders was ook bezig', tekst: `${esc(h.bijgewerkt_naam || 'Iemand anders')} heeft dit ${w.een} ${esc(wanneer(h.bijgewerkt_op))} ook aangepast of verwijderd. Bewaar je jouw versie, dan geldt die.`, ja: 'Mijn versie bewaren' }))) return;
           res = await wijzigGroep(h, zet(false));
         }
         naarDeSite(`menukaart/${groepId}`, res.rij.bijgewerkt_op, info.naam);
@@ -361,6 +370,7 @@ async function ookElders(alle, groepId, oud, nieuw) {
 export async function groepFormulier(vak, groepId) {
   const rij = (await itemsLijst('menukaart')).find((r) => r.id === groepId);
   const plek = menuPlek(groepId);
+  const w = woorden(plek);
   if (!rij || !plek) return nietGevonden(vak, 'Deze groep staat niet op de menukaart.');
   staat.menuGroep = groepId;
   const d = rij.data;
@@ -370,13 +380,13 @@ export async function groepFormulier(vak, groepId) {
 
   vak.innerHTML = `<form class="stapel formulier--smal" novalidate data-formulier>
       <div class="paginatitel">
-        <p class="terug"><a href="#/menukaart">← Menukaart</a></p>
+        <p class="terug"><a href="${w.thuis}">← ${w.titel}</a></p>
         <h1>${esc(info.naam)}</h1>
         <p>Aangepast ${esc(wanneer(rij.bijgewerkt_op))}${rij.bijgewerkt_naam && rij.bijgewerkt_naam !== 'systeem' ? ` door ${esc(rij.bijgewerkt_naam)}` : ''}</p>
       </div>
       <fieldset class="blok">
         <legend>Volgorde</legend>
-        <p class="klein">Zet met de pijltjes de gerechten op volgorde.</p>
+        <p class="klein">Zet met de pijltjes de ${w.meer} op volgorde.</p>
         <ol class="volgorde" data-volgorde></ol>
         <p class="sr-only" role="status" data-verplaatst></p>
       </fieldset>
@@ -386,16 +396,16 @@ export async function groepFormulier(vak, groepId) {
       <fieldset class="blok">
         <legend>Titel en tekst</legend>
         <div class="veld"><label for="titel">Titel</label><input type="text" class="invoer" id="titel" name="titel" maxlength="${LIMIET_MENU.titel + 10}" required value="${esc(d.titel)}">${fout('titel')}</div>
-        ${plankje ? '' : `<div class="veld"><label for="intro">Tekst boven de gerechten <span class="veld__optie">(mag leeg)</span></label><textarea class="invoer invoer--kort" id="intro" name="intro" rows="2">${esc(d.intro || '')}</textarea>${fout('intro')}</div>`}
-        <div class="veld"><label for="noot">Tekst onder de gerechten <span class="veld__optie">(mag leeg)</span></label><textarea class="invoer invoer--kort" id="noot" name="noot" rows="2">${esc(d.noot || '')}</textarea>${fout('noot')}</div>
+        ${plankje ? '' : `<div class="veld"><label for="intro">Tekst boven de ${w.meer} <span class="veld__optie">(mag leeg)</span></label><textarea class="invoer invoer--kort" id="intro" name="intro" rows="2">${esc(d.intro || '')}</textarea>${fout('intro')}</div>`}
+        <div class="veld"><label for="noot">Tekst onder de ${w.meer} <span class="veld__optie">(mag leeg)</span></label><textarea class="invoer invoer--kort" id="noot" name="noot" rows="2">${esc(d.noot || '')}</textarea>${fout('noot')}</div>
       </fieldset>
-      <div class="opslaanbalk"><span></span><span class="knoppen"><a class="knop knop--rand" href="#/menukaart">Annuleren</a><button class="knop" type="submit" data-opslaan>Opslaan</button></span></div>
+      <div class="opslaanbalk"><span></span><span class="knoppen"><a class="knop knop--rand" href="${w.thuis}">Annuleren</a><button class="knop" type="submit" data-opslaan>Opslaan</button></span></div>
     </form>`;
   const form = $('[data-formulier]', vak);
   const lijst = $('[data-volgorde]', vak);
   const tekenVolgorde = () => {
     lijst.innerHTML = volgorde.map((i, n) => `<li><span class="volgorde__naam">${esc(d.items[i].naam)}${d.items[i].verborgen ? ' <span class="label label--concept">Tijdelijk van de kaart</span>' : ''}</span>
-      <span class="volgorde__knoppen"><button type="button" class="pijl" data-op="${n}" aria-label="${esc(d.items[i].naam)} omhoog" ${n ? '' : 'disabled'}>↑</button><button type="button" class="pijl" data-neer="${n}" aria-label="${esc(d.items[i].naam)} omlaag" ${n < volgorde.length - 1 ? '' : 'disabled'}>↓</button></span></li>`).join('') || '<li class="klein">Nog geen gerechten in deze groep.</li>';
+      <span class="volgorde__knoppen"><button type="button" class="pijl" data-op="${n}" aria-label="${esc(d.items[i].naam)} omhoog" ${n ? '' : 'disabled'}>↑</button><button type="button" class="pijl" data-neer="${n}" aria-label="${esc(d.items[i].naam)} omlaag" ${n < volgorde.length - 1 ? '' : 'disabled'}>↓</button></span></li>`).join('') || `<li class="klein">Nog geen ${w.meer} in deze groep.</li>`;
   };
   tekenVolgorde();
   lijst.addEventListener('click', (e) => {
@@ -444,7 +454,7 @@ export async function groepFormulier(vak, groepId) {
         staat.bewaker = null;
         staat.menuGroep = groepId;
         melding(`Opgeslagen. ‘${o.titel}’ staat binnen ongeveer 10 minuten bijgewerkt op de site.`);
-        terugNaar('#/menukaart');
+        terugNaar(w.thuis);
       } catch (f) { meldFout(f); }
     });
   });

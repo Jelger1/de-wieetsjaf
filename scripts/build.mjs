@@ -41,6 +41,7 @@ if (metaPixel && !integraties.consent?.actief) { console.error('Weigering: de Me
 if (new URL(basisUrl).pathname.replace(/\/$/, '') && integraties.bierkaart.modus === 'auto') integraties.bierkaart.modus = 'embed';
 const tijden = leesJson('data/openingstijden.json');
 const menu = leesJson('data/menukaart.json');
+const dranken = leesJson('data/drankenkaart.json');
 const agenda = leesJson('data/agenda.json');
 const evBestand = agenda.evenementen;
 // Inhoud uit het beheer (/beheer/), opgehaald door scripts/inhoud-ophalen.mjs. Staat iets daar (nog) niet in, dan geldt het databestand.
@@ -57,12 +58,12 @@ if (metInhoud) {
   else waarschuwingen.push('Beermonday staat niet in het beheer; data/agenda.json gebruikt.');
   if (inhoud.openingstijden) Object.assign(tijden, inhoud.openingstijden);
   else waarschuwingen.push('openingstijden staan niet in het beheer; data/openingstijden.json gebruikt.');
-  // Menukaart: gerechten en teksten per groep uit het beheer; de indeling en stijl blijven uit data/menukaart.json
+  // Menukaart en drankenkaart: gerechten, drankjes en teksten per groep uit het beheer; de indeling en stijl blijven uit data/
   let anders = false;
-  for (const g of menu.kaarten.flatMap((k) => k.groepen).filter((x) => !x.ref)) {
+  for (const [bestand, kaart] of [['menukaart', menu], ['drankenkaart', dranken]]) for (const g of kaart.kaarten.flatMap((k) => k.groepen).filter((x) => !x.ref)) {
     const nieuw = inhoud.menukaart?.[g.id];
-    if (!nieuw) { waarschuwingen.push(`menukaart: groep '${g.id}' staat niet in het beheer; data/menukaart.json gebruikt.`); continue; }
-    if (JSON.stringify(nieuw) !== JSON.stringify(groepNaarSite(g))) anders = true;
+    if (!nieuw) { waarschuwingen.push(`menukaart: groep '${g.id}' staat niet in het beheer; data/${bestand}.json gebruikt.`); continue; }
+    if (kaart === menu && JSON.stringify(nieuw) !== JSON.stringify(groepNaarSite(g))) anders = true;
     for (const k of ['titel', 'intro', 'noot', 'prijzen', 'items']) if (nieuw[k] === undefined) delete g[k]; else g[k] = nieuw[k];
   }
   // De pdf is de papieren kaart waar data/menukaart.json van is overgenomen. Wijkt de kaart op de site af, dan zou de
@@ -148,7 +149,7 @@ const css = minify(cssBron);
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
-const ctx = { site, basisUrl, integraties, tijden, menu, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, proef, testmodus, versie, inlineScript, vooruit, metaPixel };
+const ctx = { site, basisUrl, integraties, tijden, menu, dranken, agenda, arrangementen, beermonday, linkBestaat, bierkaart, vandaag, productie, proef, testmodus, versie, inlineScript, vooruit, metaPixel };
 
 // ------------------------------------------------------------- Uitvoer
 fs.rmSync(DIST, { recursive: true, force: true });

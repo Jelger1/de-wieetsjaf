@@ -136,3 +136,18 @@
   .gerecht--varianten .gerecht__oms { grid-row: 3; }
   .menukaart__gereedschap { padding: var(--s-4); gap: var(--s-3); }
 }
+
+/* Eten, drinken of bier: de drie kaarten naast elkaar onder de titel, op de telefoon over de hele breedte */
+.kaartwissel ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 26rem; padding: 0; list-style: none; border: 2px solid var(--c-olijf); border-radius: var(--r-label); overflow: hidden; }
+.kaartwissel li + li { border-left: 2px solid var(--c-olijf); }
+.kaartwissel a { display: grid; place-items: center; min-height: 44px; padding: 0.4rem 0.5rem; font-weight: 700; text-decoration: none; color: var(--c-olijf); transition: background-color var(--duur) var(--ease-uit); }
+.kaartwissel a:hover { background: var(--c-paneel); }
+.kaartwissel a[aria-current] { background: var(--c-olijf); color: var(--c-papier); }
+.kaartwissel a:focus-visible { outline-offset: -5px; }
+
+/* Drankenkaart */
+.legenda-regel { display: inline-flex; align-items: center; gap: var(--s-2); }
+.menudeel__onder { margin-top: var(--s-5); }
+.menudeel .menu-uitgelicht { margin-top: var(--s-7); max-width: 46rem; }
+.menu-uitgelicht[hidden] { display: none; }
+.is-gefilterd .menudeel__onder { display: none; }

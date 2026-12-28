@@ -1,0 +1,202 @@
+{
+ "_beheer": "LET OP: de site gebruikt de drankjes, prijzen en teksten uit het beheer (/beheer/, Menukaart > Drinken). Dit bestand bepaalt de indeling (kaarten, volgorde van de groepen) en is de terugval voor lokaal bouwen en de tests.",
+ "_uitleg": "De vaste drankenkaart. Bron: de drankenkaart 'winter' van Dé Wieëtsjaf (pdf van Micha, 28-12-2026). Zelfde opzet als data/menukaart.json. 'favoriet' = hartje op de kaart, 'tip' = de regel eronder (extra keuze met meerprijs), 'prijzen' = per glas en per fles. 'uitleg' = een blok met foto onder een onderdeel ('bij'), zolang er een drankje met het woord 'zoek' op de kaart staat. Redactionele correcties staan in docs/09-beheerhandleiding.md.",
+ "uitleg": [
+  { "id": "ube-latte", "bij": "winter", "zoek": "ube", "titel": "Wat is ube?", "tekst": "Ube is een paarse yam uit de Filipijnen. Daar komt de kleur van de latte vandaan. Hij is romig, zachtzoet en nét even anders dan je gewend bent. Voor zover wij weten schenkt niemand anders in de wijde omgeving hem.", "afbeelding": "ube-latte" }
+ ],
+ "versie": "winter 2026",
+ "bijgewerkt": "2026-12-28",
+ "kaarten": [
+  {
+   "id": "winter",
+   "titel": "Winter",
+   "groepen": [
+    {
+     "id": "winter-specials",
+     "titel": "Winter specials",
+     "noot": "Extra lekker met een stukje gebak uit onze gebaksvitrine!",
+     "items": [
+      { "naam": "Ube latte", "omschrijving": "Romige vanille, noten & zoet", "prijs": 6.5, "favoriet": true, "tip": "Dirty Ube Latte: +0,75" },
+      { "naam": "Hot Winter Aperol", "omschrijving": "Aperol, appel, sinaasappel, gember & kaneel", "prijs": 8, "favoriet": true },
+      { "naam": "Chai latte", "omschrijving": "Romige latte met warme chai-kruiden, kaneel & een vleugje vanille", "prijs": 5.5, "tip": "Dirty Chai Latte: +0,75. Met salted caramel en slagroom: +1,50" },
+      { "naam": "Ginger Beer Fizz", "omschrijving": "Ginger beer met ananassiroop van Monin, gember & munt", "prijs": 5.5, "tip": "Met een shotje Flaego Aged Vodka: +3,50" },
+      { "naam": "Lipton Peach Watermelon", "omschrijving": "Iced peach tea met watermeloensiroop van Monin, munt & sinaasappel", "prijs": 5.5, "tip": "Met een shotje Bacardi: +3,50" }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "warm",
+   "titel": "Warm",
+   "groepen": [
+    {
+     "id": "warme-dranken",
+     "titel": "Warme dranken",
+     "items": [
+      { "naam": "Koffie crème", "prijs": 3.1 },
+      { "naam": "Espresso", "prijs": 3.1 },
+      { "naam": "Ristretto", "prijs": 3.1 },
+      { "naam": "Doppio", "prijs": 3.25 },
+      { "naam": "Cappuccino of koffie verkeerd", "prijs": 3.25 },
+      { "naam": "Wiener melange", "prijs": 4 },
+      { "naam": "Latte macchiato", "prijs": 4.25, "tip": "Met siroop (caramel, vanille, hazelnoot of witte chocolade): +0,75" },
+      { "naam": "Thee", "omschrijving": "Van CommuniTea", "prijs": 3.1 },
+      { "naam": "Verse thee", "omschrijving": "Gember of munt", "prijs": 3.5 },
+      { "naam": "Verse gember & munt thee", "prijs": 3.75 },
+      { "naam": "Warme Chocomel", "prijs": 3.75, "tip": "Met slagroom: +0,50" },
+      { "naam": "Glühwein De Wieëtsjaf", "omschrijving": "Seizoensgebonden", "prijs": 4.5 }
+     ]
+    },
+    {
+     "id": "speciale-koffies",
+     "titel": "Speciale koffies",
+     "items": [
+      { "naam": "Limburgse coffee", "omschrijving": "Els", "prijs": 6 },
+      { "naam": "Italian coffee", "omschrijving": "Disaronno", "prijs": 6 },
+      { "naam": "Irish coffee", "omschrijving": "Whiskey", "prijs": 6 },
+      { "naam": "Spanish coffee", "omschrijving": "Licor 43", "prijs": 6 },
+      { "naam": "French coffee", "omschrijving": "Grand Marnier", "prijs": 6 }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fris",
+   "titel": "Fris",
+   "groepen": [
+    {
+     "id": "frisdranken",
+     "titel": "Frisdranken",
+     "items": [
+      { "naam": "Sourcy", "omschrijving": "Blauw of rood", "prijs": 3.1 },
+      { "naam": "San Pellegrino", "omschrijving": "Fles van 0,75 liter", "prijs": 7.5 },
+      { "naam": "Wieëtsjaf karaf", "omschrijving": "Plat of bruis", "prijs": 4 },
+      { "naam": "Pepsi Cola", "omschrijving": "Regular of Max", "prijs": 3.1 },
+      { "naam": "7-Up, Sisi of Rivella", "prijs": 3.25 },
+      { "naam": "Royal Club Cassis", "prijs": 3.25 },
+      { "naam": "Lipton Ice Tea", "omschrijving": "Regular, Green of Peach", "prijs": 3.25 },
+      { "naam": "Royal Club", "omschrijving": "Tonic, Ginger Ale of Bitter Lemon", "prijs": 3.25 },
+      { "naam": "Double Dutch", "omschrijving": "Tonic of Ginger Beer", "prijs": 3.75 },
+      { "naam": "Fentimans Rose Lemonade", "prijs": 4.75, "favoriet": true },
+      { "naam": "Crodino", "prijs": 3.5 },
+      { "naam": "Appelsap of jus d’orange", "prijs": 3.25 },
+      { "naam": "Chocomel of Fristi", "prijs": 3.5 }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bier",
+   "titel": "Bier",
+   "groepen": [
+    {
+     "id": "huisbier",
+     "titel": "Ons huisbier",
+     "items": [
+      { "naam": "Sanctus Fusion", "omschrijving": "IPA", "prijs": 7.5 },
+      { "naam": "Sanctus Equinox", "omschrijving": "Brown IPA. Donker en zacht, maar tegelijk lekker hoppig", "prijs": 7.5 }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wijn",
+   "titel": "Wijn",
+   "groepen": [
+    {
+     "id": "wijn-aperitief",
+     "titel": "Aperitief",
+     "items": [
+      { "naam": "Rosé Spumante, La Tordera", "omschrijving": "Een fruitige en frisse mousserende rosé", "prijzen": [{ "label": "glas", "prijs": 5.75 }, { "label": "fles", "prijs": 34.5 }], "favoriet": true },
+      { "naam": "Cava L’anae", "omschrijving": "Elegant, fruitig & licht kruidig", "prijzen": [{ "label": "glas", "prijs": 4.5 }, { "label": "fles", "prijs": 25.5 }] }
+     ]
+    },
+    {
+     "id": "wijn-wit",
+     "titel": "Wit",
+     "items": [
+      { "naam": "Paparuda Pinot Grigio", "omschrijving": "Levendig en sappig met tonen van appel & citrus", "prijzen": [{ "label": "glas", "prijs": 5.5 }, { "label": "fles", "prijs": 28.75 }] },
+      { "naam": "Dé Wieëtsjaf Chardonnay", "omschrijving": "Citrus, steenfruit, vanille, elegante frisheid", "prijzen": [{ "label": "glas", "prijs": 6.5 }, { "label": "fles", "prijs": 34.5 }] }
+     ]
+    },
+    {
+     "id": "wijn-rood",
+     "titel": "Rood",
+     "noot": "Meer weten over onze wijnen? Vraag naar onze wijnkaart.",
+     "items": [
+      { "naam": "Dé Wieëtsjaf Cabernet Sauvignon & Pinot Noir", "omschrijving": "Pruimen, kersen, zachte tannine, vol van smaak", "prijzen": [{ "label": "glas", "prijs": 6.5 }, { "label": "fles", "prijs": 34.5 }] },
+      { "naam": "Bodegas Briego Crianza", "omschrijving": "Krachtig, gelaagd met rijp zwart fruit, vanille & cacao", "prijzen": [{ "label": "glas", "prijs": 7 }, { "label": "fles", "prijs": 40 }], "favoriet": true }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cocktails",
+   "titel": "Cocktails",
+   "groepen": [
+    {
+     "id": "cocktails-signatures",
+     "titel": "Wieëtsjaf signatures",
+     "items": [
+      { "naam": "De Wieëtsjaf", "omschrijving": "Fris & fruitig: tequila, grapefruit, limoensap, grenadine en soda", "prijs": 9.5 },
+      { "naam": "Dark ’n Stormy De Wieëtsjaf", "omschrijving": "Fris & kruidig: rum, ginger beer, kaneel & limoensap", "prijs": 9 },
+      { "naam": "Passimoncello Spritz", "omschrijving": "Fris & fruitig: passievruchtlikeur met prosecco & bruiswater", "prijs": 9.5 }
+     ]
+    },
+    {
+     "id": "cocktails-spritz",
+     "titel": "Spritz",
+     "items": [
+      { "naam": "Elderflower Spritz", "omschrijving": "Vlierbloesemlikeur met prosecco, vlierbloesemsiroop & bruiswater", "prijs": 9.5 },
+      { "naam": "Lillet Rose Spritz", "omschrijving": "Lillet Rose met Fentimans Rose Lemonade, gin & citroen", "prijs": 9.5, "favoriet": true },
+      { "naam": "Aperol Spritz", "omschrijving": "Zoet, bitter & sprankelend", "prijs": 7.5 }
+     ]
+    },
+    {
+     "id": "cocktails-fris-fruitig",
+     "titel": "Fris & fruitig",
+     "items": [
+      { "naam": "Mojito", "omschrijving": "Rum, suiker, soda, limoensap & munt", "prijs": 8 },
+      { "naam": "Mai Tai", "omschrijving": "Rum, Peachtree, passievrucht & ananassap", "prijs": 8.5 },
+      { "naam": "Tequila Sunrise", "omschrijving": "Tequila, sinaasappelsap & grenadine", "prijs": 7.5 },
+      { "naam": "Gin Fizz", "omschrijving": "Gin, limoensap & bruiswater", "prijs": 8.25 }
+     ]
+    },
+    {
+     "id": "cocktails-zoet-tropisch",
+     "titel": "Zoet & tropisch",
+     "items": [
+      { "naam": "Pornstar Martini", "omschrijving": "Vodka, passievruchtsap & vanille", "prijs": 9 },
+      { "naam": "Espresso Martini", "omschrijving": "Vodka, espresso & Kahlúa", "prijs": 8.5, "favoriet": true },
+      { "naam": "Sex on the Beach", "omschrijving": "Vodka, Peachtree, sinaasappelsap & cranberrysap", "prijs": 8.5 }
+     ]
+    },
+    {
+     "id": "cocktails-strong",
+     "titel": "Strong cocktails",
+     "items": [
+      { "naam": "Long Island Iced Tea", "omschrijving": "Rum, gin, vodka, tequila, limoensap & cola", "prijs": 11.5 },
+      { "naam": "Thank God it’s Friday", "omschrijving": "Gin, tequila, vodka, grenadine, limoensap, sinaasappelsap & passievruchtsap", "prijs": 11.5 }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mocktails",
+   "titel": "Mocktails",
+   "groepen": [
+    {
+     "id": "mocktails-fizz",
+     "titel": "Mocktails & fizz",
+     "items": [
+      { "naam": "Shirley Temple", "omschrijving": "Grenadine, limoensap & ginger ale", "prijs": 7.5 },
+      { "naam": "Virgin Mojito", "omschrijving": "Suiker, limoensap & soda", "prijs": 7.5 },
+      { "naam": "Coconut Kiss", "omschrijving": "Ananas-appelsap, passievruchtsap & kokoscrème", "prijs": 8 },
+      { "naam": "Ginger Ale Fizz", "omschrijving": "Ginger ale, mangosiroop van Monin, gember & munt", "prijs": 5.5 },
+      { "naam": "Lindemans Kriek Mojito 0.0", "omschrijving": "Lindemans Kriek 0.0, mojitosiroop, munt & limoen", "prijs": 7.5 }
+     ]
+    }
+   ]
+  }
+ ]
+}

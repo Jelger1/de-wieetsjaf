@@ -368,12 +368,10 @@ test.describe('menukaart', () => {
     await expect(page.locator('.legenda')).toBeVisible();
   });
 
-  test('zoeken op ‘vegetarisch’ geeft hetzelfde als het vinkje; een uitgelicht drankje spreekt de lijst niet tegen', async ({ page }) => {
+  test('zoeken op ‘vegetarisch’ geeft hetzelfde als het vinkje', async ({ page }) => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const teller = page.locator('[data-menuteller]');
-    const uitgelicht = page.locator('.menu-uitgelicht');
-    await expect(uitgelicht).toBeVisible();
     await page.check('[data-menuveg]');
     const metVinkje = await teller.textContent();
     expect(metVinkje).toMatch(/^\d\d van/);
@@ -382,13 +380,6 @@ test.describe('menukaart', () => {
       await page.fill('[data-menuzoek]', woord);
       await expect(teller, woord).toHaveText(metVinkje);
     }
-    // De ube latte is geen gerecht: zoek je erop, dan zie je hem zonder ‘Geen gerechten gevonden’ erboven
-    await page.fill('[data-menuzoek]', 'ube latte');
-    await expect(uitgelicht).toBeVisible();
-    await expect(page.locator('[data-menuleeg]')).toBeHidden();
-    await expect(teller).toBeEmpty();
-    await page.fill('[data-menuzoek]', 'burger');
-    await expect(uitgelicht).toBeHidden();
   });
 
   test('zoeken op een allergie zegt eerlijk dat het zoekvak dat niet kan', async ({ page }) => {
@@ -407,15 +398,17 @@ test.describe('menukaart', () => {
     await expect(melding('allergie')).toBeHidden();
   });
 
-  test('zoeken op een drankje wijst naar de bierkaart, en gewone woorden vinden hun gerecht', async ({ page }) => {
+  test('zoeken op een drankje wijst naar de drankenkaart en de bierkaart, en gewone woorden vinden hun gerecht', async ({ page }) => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const drank = page.locator('[data-menumelding="drank"]');
-    for (const woord of ['bier', 'wijn']) {
+    for (const woord of ['bier', 'wijn', 'ube latte', 'mojito', 'cappuccino']) {
       await page.fill('[data-menuzoek]', woord);
       await expect(drank, woord).toBeVisible();
+      await expect(drank.getByRole('link', { name: 'drankenkaart' }), woord).toHaveAttribute('href', '/drankenkaart/');
       await expect(drank.getByRole('link', { name: 'bierkaart' }), woord).toHaveAttribute('href', '/bierkaart/');
       await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
+      await expect(page.locator('[data-menuteller]'), woord).toBeEmpty();
     }
     for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis']) {
       await page.fill('[data-menuzoek]', woord);
