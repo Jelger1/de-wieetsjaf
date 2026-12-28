@@ -162,18 +162,29 @@ test('een allergie of dieet krijgt altijd de uitleg, hoe je het ook tikt', () =>
     'Eiern', 'Hühnerei', 'Getreide', 'zeevruchten', 'seafood', 'Meeresfrüchte', 'niks met vis', 'alles behalve vis', "I don't eat fish", "can't eat nuts"]) assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
   for (const w of ['carbonara', 'koolvis', 'vette vis', 'zout', 'ketchup', 'latte', 'eigengemaakt', 'dieper', 'globe', 'pesto', 'celsius']) assert.notEqual(vraagOver(zoekwoorden(w)), 'allergie', w);
   assert.equal(vraagOver(zoekwoorden('diet coke'), 'drankje'), '');
+  assert.ok(vraagOver(zoekwoorden('cola zonder suiker'), 'drankje') === 'allergie' && !p('suikervrij', 'Virgin Mojito Suiker, limoensap & soda'));
   // 'Garnalenallergie' begint met garnalen, maar is geen vraag naar garnalen
-  for (const [w, t] of [['garnalenallergie', 'salade scampi garnalen'], ['visallergie', 'gerookte zalm vis'], ['vis-allergie', 'gerookte zalm vis'], ['notenallergie', 'kaasplateau noten'], ['lactose-intolerantie', 'lactose']]) assert.equal(p(w, t), false, w);
+  for (const [w, t] of [['garnalenallergie', 'salade scampi garnalen'], ['visallergie', 'gerookte zalm vis'], ['vis-allergie', 'gerookte zalm vis'], ['notenallergie', 'kaasplateau noten'], ['lactose-intolerantie', 'lactose'], ['visloos', 'zalm vis'], ['visovergevoeligheid', 'zalm vis'], ['garnaalloos', 'scampi garnalen']]) {
+    assert.equal(p(w, t), false, w);
+    assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
+  }
+  assert.equal(vraagOver(zoekwoorden('Zorgeloos'), 'bier'), ''); // zo kan een bier heten
 });
 
 test('vegetarisch, hoe je het ook zegt', () => {
   for (const w of ['ik ben vegetarisch', 'ik ben vegetariër', 'wij zijn vegetariërs', 'ik eet geen vlees', 'vegetarische opties', 'I am vegetarian', 'ich bin Vegetarier', 'ich esse kein Fleisch', 'vegatarisch', 'vegitarisch', 'wat kan ik vegetarisch eten', 'zonder vlees en vis', 'geen vlees of vis', 'zonder vis en vlees', 'kein Fleisch und kein Fisch'])
     assert.deepEqual(zonderVulling(zoekwoorden(w), 'gerecht'), ['vegetarisch'], w);
+  assert.deepEqual(zonderVulling(zoekwoorden('soep zonder vlees aub'), 'gerecht'), ['soep', 'vegetarisch']);
+  // Wat na 'geen vlees' komt, mag er ook niet in: dan de uitleg, en nooit juist die gerechten
+  for (const w of ['geen vlees of kaas', 'geen vlees, kaas', 'zonder vlees en kaas', 'ik eet geen vlees en kaas', 'no meat and cheese', 'kein Fleisch und Käse', 'geen vlees of vis of kaas', 'geen vlees en geen kaas', 'geen vis en vlees en kaas']) {
+    assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
+    assert.equal(zonderVulling(zoekwoorden(w), 'gerecht').every((x) => past(x, 'vega club sandwich roomkaas vegetarische vega veggie')), false, w);
+  }
   assert.ok(p('varkensvlees', 'Gegrilde varkenshaassaté') && p('kippenvlees', 'Pasta kip') && p('clubsandwich', 'Vega club sandwich') && p('zeevruchten', 'Gebakken coquille'));
 });
 
 test('ons eigen bier met een eis erbij', () => {
-  for (const w of ['sanctus alcoholvrij', 'alcoholvrije sanctus', 'sanctus zonder alcohol', 'sanctus 0.0', 'Sanctus alkoholfrei', 'glutenvrije sanctus', 'sanctus zonder gluten', 'sanctus 5%']) assert.equal(isEis(zoekwoorden(w)), true, w);
+  for (const w of ['sanctus alcoholvrij', 'alcoholvrije sanctus', 'sanctus zonder alcohol', 'sanctus 0.0', 'Sanctus alkoholfrei', 'glutenvrije sanctus', 'sanctus zonder gluten', 'sanctus 5%', 'sanctus nul', 'sanctus zero', 'sanctus 0.5']) assert.equal(isEis(zoekwoorden(w)), true, w);
   for (const w of ['sanctus', 'mag ik een sanctus', 'sanctus op fles', 'sanctus fusion', 'sanctus tap 5']) assert.equal(isEis(zoekwoorden(w)), false, w);
   assert.deepEqual(['fussion', 'equinix', 'mordex'].map((w) => huisbieren([w])), [['fusion'], ['equinox'], ['mordax']]); // zo tik je het al snel
   // Het streepje dat we zelf gebruiken voor 'een van deze woorden' werkt niet vanuit het zoekvak
@@ -183,6 +194,7 @@ test('ons eigen bier met een eis erbij', () => {
 test('nog meer gewone vragen', () => {
   const v = (vraag, tekst, kaart = 'bier') => zonderVulling(zoekwoorden(vraag), kaart).every((w) => past(w, normaliseer(tekst)));
   for (const w of ['zwaarste bier', 'wat is het zwaarste bier?', 'sterkste bier', 'hoog alcoholpercentage']) assert.ok(v(w, 'zwaar zware sterke'), w);
+  for (const w of ['wij willen een ipa', 'can I have an ipa', 'ipa options please']) assert.deepEqual(zonderVulling(zoekwoorden(w), 'bier'), ['ipa'], w);
   assert.ok(v('hot chocolate', 'Warme Chocomel', 'drankje') && !p('wein', 'weinig alcohol') && p('wein', 'Glühwein') && v('german beer', 'duitse'));
   assert.deepEqual(zonderVulling(zoekwoorden('bier met alcohol'), 'bier'), []); // dat is de hele kaart, niet de alcoholvrije groep
 });

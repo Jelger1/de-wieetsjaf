@@ -151,6 +151,9 @@ test('zit een Sanctus wel op de tap, dan zegt de kaart nooit dat hij er niet is'
   await vak.fill('fusion of mordax');
   await expect(fusion).toBeVisible();
   await expect(huisbier).toHaveText('Sanctus Mordax zit nu niet op de tap. Bij Sanctus lees je er meer over.');
+  await vak.fill('fusion of mordax op fles');
+  await expect(teller).toHaveText('Geen bier gevonden met al je woorden.');
+  await expect(huisbier).toBeVisible();
   await vak.fill('mordax');
   await expect(page.locator('.tapbier:not([hidden])')).toHaveCount(0);
   await expect(huisbier).toBeVisible();

@@ -93,7 +93,7 @@ function pasToe() {
   const vraagtVeg = alleenVeg || woorden.some((w) => /^veg/.test(w));
   if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');
   if (meldingen.zonderv) meldingen.zonderv.hidden = !vraagtVeg;
-  teller.textContent = !filtert || over ? '' : ruimer ? 'Geen bier gevonden met al je woorden. Dit is ons eigen bier:' : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
+  teller.textContent = !filtert || over ? '' : ruimer ? `Geen bier gevonden met al je woorden.${mist ? '' : ' Dit is ons eigen bier:'}` : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
   leegTekst.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
   leeg.hidden = n > 0 || Boolean(over) || bij === 'huisbier';
   // De gerechten komen dan meteen onder het zoekvak: foto's en ruimte gaan weg, bij zoeken ook de uitleg van de tekens
