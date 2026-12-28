@@ -67,6 +67,6 @@
     if (omzetten) fbq(...omzetten(e.detail));
   });
   // meten.js meet een kaartpagina al bij het laden, dus vóór de toestemming. Dan hier alsnog, voor deze pagina.
-  const kaart = location.pathname.match(/\/(menukaart|bierkaart)\/$/);
+  const kaart = location.pathname.match(/\/(menukaart|drankenkaart|bierkaart)\/$/);
   if (kaart) fbq(...naarMeta.kaart_bekeken({ kaart: kaart[1] }));
 })();

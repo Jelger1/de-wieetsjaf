@@ -233,7 +233,6 @@ export function pagina(ctx, p) {
   const og = ctx.basisUrl + (p.ogBeeld || '/assets/og/og-standaard.jpg');
   const config = {
     reserveren: ctx.integraties.reserveren,
-    bierkaart: ctx.integraties.bierkaart,
     bezoekcijfers: ctx.integraties.bezoekcijfers,
     consent: { ...ctx.integraties.consent, categorieen: ctx.integraties.consent.categorieen.filter((c) => c.inGebruik !== false) },
     tijden: { zaak: ctx.tijden.zaak, keuken: ctx.tijden.keuken, afwijkend: ctx.tijden.afwijkend },
@@ -244,7 +243,7 @@ export function pagina(ctx, p) {
   const metFotos = p.inhoud.includes('<a class="fotolink'); // fotoLink() gebruikt: dan hoort de fotokijker erbij
   const modules = ['main', ...(p.modules || []), ...(metFotos ? ['fotos'] : [])];
   return `<!doctype html>
-<html lang="nl"${ctx.testmodus ? ' data-testdata="true"' : ''}>
+<html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -278,7 +277,6 @@ ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringi
 </head>
 <body class="${p.bodyKlasse || ''}">
 <a class="skiplink" href="#inhoud">Naar de inhoud</a>
-${ctx.testmodus ? '<div class="melding melding--testdata" role="status" style="border-radius:0;text-align:center">Lokale testomgeving – niet publiceren</div>' : ''}
 ${kop(ctx, p.actief || p.pad, p.reserveerAnker)}
 <main id="inhoud" tabindex="-1"${metFotos ? ' data-fotos' : ''}>
 ${p.inhoud}

@@ -1,5 +1,5 @@
-// Menukaart en drankenkaart: zoeken (js/lib/menu-zoek.js), printknop en actieve sectie in de navigatie. Op de menukaart ook
-// het vegetarisch-filter en de verwijzing naar de drankenkaart; de drankenkaart heeft die onderdelen niet.
+// Menukaart, drankenkaart en bierkaart: zoeken (js/lib/menu-zoek.js), printknop en actieve sectie in de navigatie. Op de
+// menukaart ook het vegetarisch-filter en de verwijzing naar de drankenkaart; de andere twee hebben die onderdelen niet.
 import { normaliseer, zoekwoorden, vraagOver, past, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
 
 const kaart = document.querySelector('.menukaart');
@@ -12,7 +12,8 @@ const meldingen = Object.fromEntries([...document.querySelectorAll('[data-menume
 const { een = 'gerecht', meer = 'gerechten' } = gereedschap?.dataset || {};
 // De namen op de drankenkaart: wie op de menukaart 'mojito' of 'cappuccino' zoekt, krijgt de weg daarheen
 const dranken = zoekwoorden(gereedschap?.dataset.dranken || '');
-const gerechten = [...document.querySelectorAll('.menudeel .gerecht')];
+const RIJEN = '.menudeel :is(.gerecht, .tapbier)';
+let gerechten = [];
 const uitgelicht = [...document.querySelectorAll('.menu-uitgelicht')];
 const tabs = document.querySelector('.menunav__lijst');
 const links = [...document.querySelectorAll('.menunav__lijst a')];
@@ -22,12 +23,17 @@ const rustig = matchMedia('(prefers-reduced-motion: reduce)');
 const isVeg = (g) => Boolean(g.dataset.veg) || g.closest('.menugroep')?.dataset.vegGroep === 'true';
 // Je zoekt in het gerecht zelf en in de kopjes erboven: 'vis', 'tosti' of 'dessert' geeft dan die hele groep.
 // Typ je 'vegetarisch' of 'vega', dan krijg je hetzelfde als met het vinkje.
-gerechten.forEach((g) => {
-  const groep = g.closest('.menugroep')?.querySelector('h3');
-  const deel = g.closest('.menudeel');
-  const extra = [BIJ_ONDERDEEL[groep?.id], BIJ_ONDERDEEL[deel?.id], isVeg(g) && 'vegetarische vega veggie'];
-  g.dataset.zoekN = normaliseer([g.dataset.zoek || g.textContent, groep?.textContent, deel?.querySelector('.kaartkop__woord')?.textContent, ...extra].filter(Boolean).join(' '));
-});
+function verzamel() {
+  gerechten = [...document.querySelectorAll(RIJEN)];
+  gerechten.forEach((g) => {
+    const vak = g.closest('.menugroep');
+    const groep = vak?.querySelector('h3');
+    const deel = g.closest('.menudeel');
+    const extra = [BIJ_ONDERDEEL[vak?.id || groep?.id], BIJ_ONDERDEEL[deel?.id], isVeg(g) && 'vegetarische vega veggie'];
+    g.dataset.zoekN = normaliseer([g.dataset.zoek || g.textContent, groep?.textContent, deel?.querySelector('.kaartkop__woord')?.textContent, ...extra].filter(Boolean).join(' '));
+  });
+}
+verzamel();
 uitgelicht.forEach((u) => { u.dataset.zoekN = normaliseer(u.textContent); });
 
 let filterde = false;
@@ -41,10 +47,15 @@ function pasToe() {
     if (ok) n += 1;
   }
   document.querySelectorAll('.menugroep').forEach((gr) => { gr.hidden = ![...gr.querySelectorAll('.gerecht')].some((g) => !g.hidden); });
-  document.querySelectorAll('.menudeel').forEach((d) => { d.hidden = ![...d.querySelectorAll('.menugroep')].some((g) => !g.hidden); });
+  document.querySelectorAll('.menudeel').forEach((d) => { d.hidden = ![...d.querySelectorAll('.gerecht, .tapbier')].some((g) => !g.hidden); });
   // Een tab naar een deel dat nu weg is, doet niets: die gaat dus mee weg
   links.forEach((a) => { a.parentElement.hidden = Boolean(document.getElementById(a.hash.slice(1))?.hidden); });
   const filtert = woorden.length > 0 || alleenVeg;
+  // Kopjes die dicht zitten (bierkaart) gaan open zolang je zoekt, en daarna terug zoals je ze had
+  document.querySelectorAll('.menudeel details').forEach((d) => {
+    if (filtert) { d.dataset.was ??= d.open ? 'open' : 'dicht'; d.open = true; }
+    else if (d.dataset.was) { d.open = d.dataset.was === 'open'; delete d.dataset.was; }
+  });
   // Uitleg bij een drankje (zoals ube) staat er ook als je erop zoekt; anders gaat die weg
   uitgelicht.forEach((u) => { u.hidden = filtert && !woorden.every((w) => past(w, u.dataset.zoekN)); });
   // Zoekt iemand op pinda of gluten, dan zou '0 van 63' of 'niets gevonden' klinken als 'zit er niet in': zeg wat we wél weten
@@ -78,6 +89,8 @@ if (kaart && gereedschap && zoek) {
   veg?.addEventListener('change', pasToe);
   // Terug op deze pagina? Dan staat je zoekwoord er vaak nog: de lijst hoort daarbij te passen
   window.addEventListener('pageshow', () => { filterde = true; pasToe(); });
+  // De bierkaart zet soms een nieuwe lijst neer (js/modules/bierkaart.js)
+  document.addEventListener('kaart:nieuw', () => { verzamel(); pasToe(); });
   document.querySelector('[data-print]')?.addEventListener('click', () => {
     zoek.value = ''; if (veg) veg.checked = false; pasToe(); window.print();
   });
@@ -96,5 +109,5 @@ if ('IntersectionObserver' in window && links.length) {
   const obs = new IntersectionObserver((items) => {
     for (const it of items) if (it.isIntersecting) zetActief(it.target.id);
   }, { rootMargin: '-40% 0px -55% 0px' });
-  document.querySelectorAll('.menudeel, #allergenen').forEach((s) => obs.observe(s));
+  links.forEach((a) => { const s = document.getElementById(a.hash.slice(1)); if (s) obs.observe(s); });
 }

@@ -111,7 +111,9 @@
 .tapblok__kop { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); color: var(--c-creme); display: flex; align-items: baseline; gap: 0.25em; flex-wrap: wrap; }
 .tapblok__getal { color: var(--c-goud); font-size: 1.5em; line-height: 0.8; }
 .tapblok__tekst > p { max-width: 34rem; }
-.bierpreview:empty { display: none; }
+.tapblok__tekst > .tapblok__nu { list-style: none; padding: 0; margin-top: var(--s-1); display: grid; gap: var(--s-2); max-width: 34rem; }
+.tapblok__nu li { line-height: 1.35; font-size: var(--fs-sm); }
+.tapblok__nu strong { display: block; font-size: 1.0625rem; color: var(--c-creme); }
 
 /* --- Agenda --- */
 .agenda-blok__raster { display: grid; gap: var(--s-6) var(--s-8); }

@@ -1,30 +1,36 @@
-// Cloudflare Pages Function: GET /api/bierkaart
-// Instellen in Cloudflare (Pages > Settings > Variables and Secrets):
-//   UNTAPPD_API_EMAIL, UNTAPPD_API_TOKEN (secret, read-only token), UNTAPPD_MENU_ID
-//   optioneel: UNTAPPD_CACHE_SECONDEN (standaard 900), UNTAPPD_TIMEOUT_MS (8000)
-// Optioneel KV-namespace koppelen als binding 'BIERKAART_KV' voor de 'laatst goed'-terugval over deploys heen.
-import { bierkaart, geheugenCache } from '../../api/lib/untappd.mjs';
+// Cloudflare Pages Function: GET /api/bierkaart. Geeft de bieren uit Untappd in onze eigen vorm (js/lib/bier-regels.js).
+// Twee gebruikers: de bouw van de site (scripts/inhoud-ophalen.mjs) en de bierkaart zelf, die bij elk bezoek kijkt of er iets
+// gewisseld is (js/modules/bierkaart.js, met ?heb=<afdruk van de lijst die er al staat>).
+// Instellen in Cloudflare (Pages > Settings > Variables and Secrets, Production):
+//   UNTAPPD_API_EMAIL, UNTAPPD_API_TOKEN (allebei als secret; een sleutel die alleen kan lezen) en UNTAPPD_LOCATION_ID (22030)
+import { bierkaart, antwoordVoor } from '../../api/lib/untappd.mjs';
 
-const geheugen = geheugenCache();
+const KORT = 60; // seconden: hoe druk het ook is op de bierkaart, er gaat hooguit één vraag per minuut naar Untappd
+const geheugen = new Map(); // zolang deze server draait; daarachter de gedeelde cache van Cloudflare
 
-function kvCache(kv) {
-  return {
-    async get(k) { return kv.get(k, 'json'); },
-    async put(k, v, ttl) { await kv.put(k, JSON.stringify(v), { expirationTtl: Math.max(60, ttl) }); },
-  };
-}
-
-export async function onRequestGet({ env }) {
-  const cache = env.BIERKAART_KV ? kvCache(env.BIERKAART_KV) : geheugen;
-  const data = await bierkaart({ env, cache });
-  const ok = data.status === 'ok' || data.status === 'verouderd';
-  return new Response(JSON.stringify(data), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': ok ? 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' : 'no-store',
-      'X-Content-Type-Options': 'nosniff',
+export async function onRequestGet({ env, request }) {
+  const basis = new URL('/api/_bier/', request.url).href;
+  const cache = globalThis.caches?.default;
+  const bewaar = {
+    async lees(k) {
+      const hier = geheugen.get(k);
+      if (hier && hier.tot > Date.now()) return hier.tekst;
+      return (await cache?.match(basis + k))?.text() ?? null;
     },
+    async schrijf(k, tekst, seconden) {
+      if (geheugen.size > 20) geheugen.clear();
+      geheugen.set(k, { tekst, tot: Date.now() + seconden * 1000 });
+      await cache?.put(basis + k, new Response(tekst, { headers: { 'Cache-Control': `public, max-age=${seconden}` } }));
+    },
+  };
+  let data = JSON.parse(await bewaar.lees('nu').catch(() => null) || 'null');
+  if (!data) {
+    data = await bierkaart({ env, bewaar });
+    // Ook een storing onthouden we even: anders krijgt Untappd juist dan een vraag per bezoeker
+    await bewaar.schrijf('nu', JSON.stringify(data), KORT).catch(() => {});
+  }
+  return new Response(JSON.stringify(antwoordVoor(data, new URL(request.url).searchParams.get('heb'))), {
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' },
   });
 }
 

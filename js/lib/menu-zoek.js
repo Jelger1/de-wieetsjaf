@@ -1,4 +1,4 @@
-// Zoeken op de menukaart en de drankenkaart. Gasten tikken vaak een ander woord in dan er op de kaart staat ('patat',
+// Zoeken op de menukaart, de drankenkaart en de bierkaart. Gasten tikken vaak een ander woord in dan er op de kaart staat ('patat',
 // 'kindermenu', 'spa'), of ze zoeken iets waar de kaart geen antwoord op geeft: allergenen, of op de menukaart een drankje.
 // Zonder DOM, dus los te testen.
 
@@ -19,6 +19,16 @@ export const BIJ_ONDERDEEL = {
   'g-wijn-wit': 'witte wijn',
   'g-wijn-rood': 'rode wijn',
   mocktails: 'alcoholvrij alcoholvrije zonder alcohol',
+  // bierkaart (de kopjes komen uit Untappd)
+  tap: 'bier bieren tapbier van het vat',
+  fridge: 'bier bieren',
+  'g-sours': 'zuur zure',
+  'g-wit-weizen': 'witbier tarwebier',
+  'g-stout-porter': 'donker zwart',
+  'g-barrel-aged': 'vatgerijpt whisky',
+  'g-kriek-fruitbier': 'kersen fruitig zoet',
+  'g-om-te-delen': 'grote fles',
+  'g-alcoholarm-alcoholvrij': 'zonder alcohol 0.0 0,0 nul',
   // menukaart
   kids: 'kinderen kindermenu kinderkaart',
   desserts: 'toetjes nagerechten',
@@ -48,6 +58,9 @@ const OOK = {
   sinas: ['sisi'],
   gin: ['gin &', 'gin,', 'gin fizz'],
   bubbels: ['spumante', 'cava', 'prosecco'],
+  neipa: ['new england'],
+  dipa: ['double ipa', 'double new england'],
+  geuze: ['gueuze', 'lambiek'],
 };
 
 // Op de kaart staan geen allergenen. Wie op 'pinda' zoekt en 'geen gerechten gevonden' leest, kan denken dat er nergens

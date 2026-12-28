@@ -22,8 +22,8 @@ function sprongen(menu, k) {
   return `<ul class="springlijst menudeel__sprongen geen-print" aria-label="Onderdelen van ${esc(k.titel)}">${groepen.map((g) => `<li><a href="#g-${g.id}">${esc(g.titel)}</a></li>`).join('')}</ul>`;
 }
 
-function groep(menu, g, k) {
-  const opties = { allergenen: menu.allergenen?.geverifieerd === true };
+function groep(ctx, menu, g, k) {
+  const opties = { allergenen: menu.allergenen?.geverifieerd === true, zoekTip: menu === ctx.dranken };
   const items = itemsVan(menu, g);
   if (!items.length) return ''; // alles tijdelijk van de kaart (beheer)
   if (g.stijl === 'uitgelicht') {
@@ -53,7 +53,7 @@ export function menudeel(ctx, menu, k, { beeld = '', onder = '' } = {}) {
       ${beeld ? picture(beeld, { klasse: 'foto foto--43 menudeel__foto geen-print', sizes: '(min-width: 64rem) 14rem, 40vw' }) : ''}
     </header>
     ${sprongen(menu, k)}
-    <div class="menudeel__groepen">${k.groepen.map((g) => groep(menu, g, k))}</div>
+    <div class="menudeel__groepen">${k.groepen.map((g) => groep(ctx, menu, g, k))}</div>
     ${onder}
   </section>`;
 }

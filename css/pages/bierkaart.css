@@ -1,53 +1,35 @@
-/* Bierlijst (bierkaartpagina en voorproefje op de homepage) */
-.bierkaart__kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-5); }
-.bierkaart__gereedschap { display: grid; gap: var(--s-4); margin-bottom: var(--s-6); padding: var(--s-5); background: var(--c-paneel); border-radius: var(--r-paneel); }
-@media (min-width: 48rem) { .bierkaart__gereedschap { grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: end; } .bierkaart__gereedschap [data-bierteller] { grid-column: 1 / -1; } }
+/* Bierkaart: zelfde opzet als de menukaart en de drankenkaart (css/pages/menukaart.css), met de tap als genummerde lijst */
+.tapbieren { list-style: none; padding: 0; border-top: 1px solid var(--c-lijn); }
+.tapbier { display: grid; grid-template-columns: 2.75rem 3.5rem minmax(0, 1fr); gap: 0 var(--s-4); align-items: center; padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); break-inside: avoid; }
+.tapbier__nr { display: grid; justify-items: center; font-family: var(--f-display); font-size: 2.25rem; line-height: 1; padding-top: 0.08em; color: var(--c-oker-tekst); }
+.tapbier__nr:has(> :nth-child(4)) { font-size: 1.6rem; } /* hetzelfde bier op twee kranen */
+.tapbier__etiket { width: 3.5rem; height: 3.5rem; }
+.tapbier__etiket img { width: 100%; height: 100%; object-fit: contain; border-radius: var(--r-label); mix-blend-mode: multiply; }
+.tapbier__tekst p { margin: 0; }
+.tapbier__naam { font-weight: 700; font-size: 1.0625rem; line-height: 1.3; color: var(--c-olijf); text-wrap: balance; }
+.tapbier__wie, .tapbier__wat, .tapbier__prijs { font-size: var(--fs-sm); line-height: 1.4; }
+.tapbier__prijs { font-variant-numeric: tabular-nums; }
+@media (min-width: 64rem) { .tapbieren { columns: 2; column-gap: var(--s-8); border-top: 0; } }
+.biermerk { display: inline-block; padding: 0.05rem 0.4rem; border: 1.5px solid currentColor; border-radius: var(--r-label); font-size: 0.75rem; font-weight: 700; line-height: 1.45; white-space: nowrap; vertical-align: 0.1em; color: var(--c-oker-tekst); }
+.biermerk--huis { background: var(--c-olijf); border-color: var(--c-olijf); color: var(--c-papier); }
 
-.biersectie + .biersectie { margin-top: var(--s-7); }
-.biersectie__kop { display: inline-block; font-family: var(--f-tekst); font-size: 1.125rem; font-weight: 700; line-height: 1.25; padding: 0.3rem 0.8rem 0.25rem; border-radius: var(--r-label); background: var(--c-olijf); color: var(--c-papier) !important; margin-bottom: var(--s-3); }
-.donker .biersectie__kop { background: var(--c-creme); color: var(--c-bosgroen) !important; }
-.bieren { list-style: none; padding: 0; display: grid; }
-@media (min-width: 48rem) { .bierkaart .bieren { grid-template-columns: 1fr 1fr; column-gap: var(--s-7); } }
-.bier { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0 var(--s-3); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); align-items: start; }
-.donker .bier { border-color: rgb(245 230 197 / 0.18); }
-.bier__tap { font-family: var(--f-display); font-size: 1.6rem; line-height: 1; text-align: center; padding-top: 0.15rem; color: var(--c-goud); }
-.bierkaart .bier__tap { color: var(--c-oker-tekst); }
-.bier__naam { font-weight: 700; font-size: 1.0625rem; line-height: 1.3; }
-.bier__brouwerij, .bier__meta { font-size: var(--fs-sm); line-height: 1.4; }
-.bier__meta { opacity: 0.9; }
-.bier__prijs { grid-column: 2; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; margin-top: var(--s-1); font-weight: 600; }
-.bier__nieuw { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.1rem 0.4rem; border: 1.5px solid currentColor; border-radius: var(--r-label); vertical-align: 0.15em; margin-left: 0.25rem; }
-.bierbijgewerkt { margin-top: var(--s-5); }
-.bierleeg { display: grid; gap: var(--s-3); max-width: 38rem; }
-.donker .bierpreview .bier__naam { color: var(--c-creme); }
+/* De fridge: per soort een kopje. Dicht is de hele fridge één scherm op de telefoon; zoeken doet de kopjes vanzelf open. */
+.biergroepen { border-top: 1px solid var(--c-lijn); }
+.biergroep { display: block; border-bottom: 1px solid var(--c-lijn); scroll-margin-top: 4.5rem; }
+.biergroep summary { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding-block: var(--s-2); list-style: none; cursor: pointer; }
+.biergroep summary::-webkit-details-marker { display: none; }
+.biergroep__naam { font-family: var(--f-tekst); font-size: 1.1875rem; font-weight: 700; line-height: 1.25; color: var(--c-olijf); transition: color var(--duur) var(--ease-uit); }
+.biergroep summary:hover .biergroep__naam { color: var(--c-oker-tekst); }
+.biergroep__aantal { margin-left: auto; font-size: var(--fs-sm); white-space: nowrap; }
+.biergroep summary::after { content: ""; flex: none; width: 0.55em; height: 0.55em; margin-right: 0.2em; border-right: 2px solid; border-bottom: 2px solid; color: var(--c-olijf); transform: translateY(-0.15em) rotate(45deg); transition: transform var(--duur) var(--ease-uit); }
+.biergroep[open] summary::after { transform: translateY(0.1em) rotate(-135deg); }
+.biergroep__binnen { display: grid; gap: var(--s-4); padding: var(--s-2) 0 var(--s-6); }
+.biergroep .gerecht__oms { font-size: var(--fs-sm); margin-top: 0; }
+@media (min-width: 64rem) { .biergroep .gerechten { display: block; columns: 2; column-gap: var(--s-8); } .biergroep .gerecht { break-inside: avoid; margin-bottom: var(--s-4); } }
 
-.bierembed { margin-top: var(--s-6); display: grid; gap: var(--s-5); }
-.bierembed__kader { display: grid; gap: var(--s-5); justify-items: start; }
-.bierembed__kader p { max-width: var(--max-tekst); }
-@media (min-width: 60rem) { .bierembed__kader { grid-template-columns: auto 1fr; align-items: center; gap: var(--s-7); } }
-.bierembed__houder:not(:empty) { display: grid; }
-.bierembed__houder > * { grid-area: 1 / 1; }
-.bierembed__laadt { padding: var(--s-7) var(--s-5); font-weight: 600; text-align: center; }
-.bierembed__iframe { position: relative; width: 100%; height: min(85vh, 60rem); border: 0; border-radius: var(--r-kader); }
-.bierembed__iframe.is-geladen { background: #fff; }
-/* Telefoon: de lijst schermvullend, met een balk om te sluiten (js/modules/bierkaart.js) */
-.bier-open { overflow: hidden; }
-.bierscherm { width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--c-papier); color: var(--c-inkt); }
-.bierscherm[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.bierscherm__balk { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: max(var(--s-2), env(safe-area-inset-top)) var(--s-3) var(--s-2) var(--goot); }
-.bierscherm__balk h2 { font-size: 1.75rem; padding-top: 0.1em; }
-.bierscherm .bierembed__iframe { height: 100%; border-radius: 0; }
-.bierscherm__voet { padding: var(--s-2) var(--goot) max(var(--s-2), env(safe-area-inset-bottom)); border-top: 1px solid var(--c-lijn); }
-@media (prefers-reduced-motion: no-preference) { .bierscherm[open] { animation: scherm-op var(--duur-scherm) var(--ease-uit); } }
-@keyframes scherm-op { from { transform: translateY(2rem); opacity: 0; } }
 /* NIX18-regel (bierkaart, walk-in fridge): officieel logo (grijze variant) naast de slogan */
 .nix { display: flex; align-items: center; gap: var(--s-3); font-weight: 600; }
 .nix img { height: 1.5rem; width: auto; flex: none; }
 .sanctus .lenzen h3 { color: var(--c-creme); }
 .sanctus__bieren { margin-top: var(--s-4); }
 .wijn .foto img { object-position: 50% 100%; } /* het hele etiket in beeld, met onze naam */
-
-.biercijfers { list-style: none; padding: 0; display: grid; gap: var(--s-4); margin-bottom: var(--s-3); }
-@media (min-width: 40rem) { .biercijfers { grid-template-columns: repeat(3, 1fr); gap: var(--s-5); } }
-.biercijfers li { display: grid; gap: var(--s-1); border-top: var(--lijn-dik) solid var(--c-goud); padding-top: var(--s-3); }
-.biercijfers__getal { font-family: var(--f-display); font-size: clamp(3rem, 2rem + 3vw, 4.5rem); line-height: 0.9; color: var(--c-creme); }

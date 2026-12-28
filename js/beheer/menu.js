@@ -1,9 +1,11 @@
 // Menukaart en drankenkaart in het beheer: de hele kaart op één scherm, een formulier per gerecht of drankje (met voorbeeld)
-// en een formulier per groep (volgorde, titel en tekst). Eten en drinken werken precies hetzelfde; alleen de woorden verschillen. Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander
-// gerecht aanpassen, zitten elkaar niet in de weg (zie wijzigGroep).
+// en een formulier per groep (volgorde, titel en tekst). Eten en drinken werken precies hetzelfde; alleen de woorden
+// verschillen. Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander gerecht aanpassen, zitten
+// elkaar niet in de weg (zie wijzigGroep).
 import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
+import { normaliseer } from '../lib/menu-zoek.js';
 import { menuPlek, soortInfo } from './soorten.js';
 import { staat, terugNaar } from './staat.js';
 
@@ -68,11 +70,12 @@ export async function menuScherm(vak, { drank = false } = {}) {
           </div>
         </div>
         ${r.data.intro ? `<p class="klein">${esc(r.data.intro)}</p>` : ''}
-        ${r.data.items.length ? `<ul class="gerechtlijst">${r.data.items.map((i, n) => `<li data-zoek="${esc(`${i.naam} ${i.omschrijving || ''}`.toLowerCase())}">
+        ${r.data.items.length ? `<ul class="gerechtlijst">${r.data.items.map((i, n) => `<li data-zoek="${esc(normaliseer(`${i.naam} ${i.omschrijving || ''} ${i.tip || ''}`))}">
           <a class="gerechtrij${i.verborgen ? ' gerechtrij--weg' : ''}" href="#/menukaart/${id}/${n}">
             <span class="gerechtrij__naam">${esc(i.naam)} ${tekens(i)}</span>
             <span class="gerechtrij__prijs">${esc(prijsTekst(i)) || (g.plankje ? '' : '<span class="klein">geen prijs</span>')}</span>
             ${i.omschrijving ? `<span class="gerechtrij__oms">${esc(i.omschrijving)}</span>` : ''}
+            ${drank && i.tip ? `<span class="gerechtrij__oms gerechtrij__extra">${esc(i.tip)}</span>` : ''}
           </a></li>`).join('')}</ul>` : `<p class="klein">Nog geen ${w.meer}. Deze groep staat nu niet op de site.</p>`}
       </section>`;
     };
@@ -86,13 +89,14 @@ export async function menuScherm(vak, { drank = false } = {}) {
         <div class="knoppen" role="group" aria-label="Ga naar een kaart">${kaarten.map((k) => `<button class="knop knop--klein knop--licht" type="button" data-naar="kaart-${esc(k.id)}">${esc(k.titel)}</button>`).join('')}</div>
         <p class="klein" role="status" data-zoek-teller></p>
       </div>
-      ${drank ? '<p class="info"><span aria-hidden="true">ℹ</span><span>De <strong>bieren van de tap en uit de fridge</strong> pas je aan in Untappd. Op de site veranderen ze vanzelf mee.</span></p>' : ''}
+      ${drank ? '<p class="info"><span aria-hidden="true">ℹ</span><span>De <strong>bieren van de tap en uit de fridge</strong> pas je aan in Untappd; op de bierkaart veranderen ze vanzelf mee. Onze huisbieren (Sanctus) staan ook hieronder. Wordt daar de prijs anders? Pas hem dan hier ook aan.</span></p>' : ''}
+      ${drank && !kaarten.some((k) => k.groepen.some((g) => rijen[g.id])) ? '<p>De drankjes worden nog klaargezet. Kijk over een paar minuten opnieuw.</p>' : ''}
       ${config.menuPdf && !drank ? `<p class="info"><span aria-hidden="true">ℹ</span><span>Pas je iets aan, dan verdwijnt de link naar de <strong>pdf van de papieren kaart</strong> van de site. Zo zien bezoekers nooit oude prijzen. ${hulp('De pdf is een kopie van de papieren kaart en verandert niet mee. Bezoekers kunnen de kaart op de site nog wel gewoon printen. Is er een nieuwe papieren kaart? Stuur de pdf dan naar de beheerder van de website.', 'Hoe zit het met de pdf?')}</span></p>` : ''}
       ${kaarten.map((k) => `<section class="stapel" id="kaart-${esc(k.id)}" aria-labelledby="kt-${esc(k.id)}" data-kaart><h2 class="sectiekop" id="kt-${esc(k.id)}">${esc(k.titel)}</h2>${k.groepen.map(groep).join('')}</section>`).join('')}`;
     $('#menu-zoek', vak).addEventListener('input', zoek);
   };
   const zoek = () => {
-    const q = $('#menu-zoek', vak).value.trim().toLowerCase();
+    const q = normaliseer($('#menu-zoek', vak).value.trim());
     let n = 0;
     for (const li of $$('[data-zoek]', vak)) { li.hidden = Boolean(q) && !li.dataset.zoek.includes(q); if (!li.hidden) n++; }
     for (const s of $$('.menugroep', vak)) s.hidden = Boolean(q) && !$$('[data-zoek]', s).some((li) => !li.hidden);
@@ -173,7 +177,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
             <input type="text" class="invoer" id="tip" name="tip" maxlength="${LIMIET_MENU.tip + 20}" placeholder="${w.drank ? 'Met slagroom: +0,50' : 'Onze biertip: Wieëtsjaf Sanctus Fusion (huisbier)'}" value="${esc(g.tip || '')}">${fout('tip')}</div>
         </fieldset>
         <p class="info"><span aria-hidden="true">ℹ</span><span><strong>Allergenen</strong> vul je hier niet in. Op de site staat dat gasten met een allergie het bij het team moeten melden.</span></p>
-        ${nieuw ? '' : '<p><button class="knop knop--tekst" type="button" data-verwijder>${w.Een} verwijderen</button></p>'}
+        ${nieuw ? '' : `<p><button class="knop knop--tekst" type="button" data-verwijder>${w.Een} verwijderen</button></p>`}
       </div>
       <aside class="voorbeeld" aria-label="Voorbeeld">
         <p class="voorbeeld__kop">Zo staat het op de kaart</p>
@@ -264,7 +268,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
             const terug = await wijzigGroep(res.rij, (d) => ({ ...d, items: [...d.items.slice(0, plaats), g, ...d.items.slice(plaats)] }));
             naarDeSite(`menukaart/${groepId}`, terug.rij.bijgewerkt_op, info.naam);
             melding(`‘${g.naam}’ staat er weer.`);
-            if (location.hash === w.thuis) dispatchEvent(new CustomEvent('opnieuw-laden'));
+            if (location.hash === w.thuis) { staat.menuGroep = groepId; dispatchEvent(new CustomEvent('opnieuw-laden')); }
           } catch (f) { meldFout(f); }
         } } });
       } catch (f) { meldFout(f); }
@@ -312,6 +316,7 @@ export async function gerechtFormulier(vak, groepId, sub) {
  * Zuurvlees, saté, spareribs en de burger staan bij Lunch én Diner. Gaat zo'n gerecht even van de kaart (of er weer op),
  * of verandert de prijs, naam of tekst? Dan vragen of dat daar ook moet; alleen als het daar nog op de oude stand staat.
  * De naam komt als laatste: daaraan herkennen we het gerecht op de andere kaart. Geeft de groepen waar het ook van de kaart ging.
+ * Alleen eten met eten en drinken met drinken: 'De Wieëtsjaf' is een tosti én een cocktail.
  */
 async function ookElders(alle, groepId, oud, nieuw) {
   const naam = `‘${esc(oud.naam)}’`;
@@ -346,7 +351,7 @@ async function ookElders(alle, groepId, oud, nieuw) {
     },
   ].filter(Boolean);
   for (const v of vragen) {
-    const elders = alle.filter((r) => r.id !== groepId && !menuPlek(r.id)?.groep.plankje)
+    const elders = alle.filter((r) => r.id !== groepId && !menuPlek(r.id)?.groep.plankje && woorden(menuPlek(r.id)) === woorden(menuPlek(groepId)))
       .flatMap((r) => r.data.items.filter((x) => zelfdeGerecht(x.naam, oud.naam) && v.geldt(x)).map((x) => ({ r, x })));
     if (!elders.length) continue;
     const waar = elders.map(({ r }) => esc(soortInfo('menukaart', r.id, r.data).naam)).join(' en ');
@@ -371,7 +376,7 @@ export async function groepFormulier(vak, groepId) {
   const rij = (await itemsLijst('menukaart')).find((r) => r.id === groepId);
   const plek = menuPlek(groepId);
   const w = woorden(plek);
-  if (!rij || !plek) return nietGevonden(vak, 'Deze groep staat niet op de menukaart.');
+  if (!rij || !plek) return nietGevonden(vak, `Deze groep staat niet op de ${w.kaart}.`, w);
   staat.menuGroep = groepId;
   const d = rij.data;
   const plankje = Boolean(plek.groep.plankje);

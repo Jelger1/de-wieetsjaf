@@ -1,5 +1,5 @@
 // Meet welke cookies, lokale opslag en externe domeinen er in beeld komen.
-// LET OP: opent alleen de reserveringswidget en de Untappd-kaart; vult NIETS in en reserveert NIETS.
+// LET OP: opent alleen de reserveringswidget; vult NIETS in en reserveert NIETS.
 // Gebruik (met draaiende preview op :4321): node tests/meet-cookies.mjs
 import { chromium } from 'playwright';
 
@@ -33,7 +33,5 @@ console.log(`\nGuestplan-widget aanwezig na klik: ${widget}; URL nog op de site:
 await opslag('Na klik op Reserveren (widget geopend, niets ingevuld)');
 
 await p.goto(`${BASIS}/bierkaart/`, { waitUntil: 'networkidle' });
-const knop = p.locator('[data-bierembed-laad]');
-if (await knop.isVisible()) { await knop.click(); await p.waitForTimeout(4000); }
-await opslag('Na laden van de Untappd-kaart');
+await opslag('Na het bekijken van de bierkaart');
 await b.close();

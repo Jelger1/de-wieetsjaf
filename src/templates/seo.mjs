@@ -69,10 +69,12 @@ export function menuJsonLd(ctx, { menu = ctx.menu, naam = 'Menukaart', pad = '/m
     name: k.titel,
     ...(k.tijden ? { description: k.tijden } : {}),
     hasMenuItem: k.groepen.flatMap((g) => (g.items || []).map((i) => {
-      const prijs = i.prijs ?? i.prijzen?.[0]?.prijs;
+      // Twee prijzen (glas en fles, klein en normaal) zijn twee aanbiedingen met een naam
+      const aanbod = (prijs, name) => ({ '@type': 'Offer', ...(name ? { name } : {}), price: prijs.toFixed(2), priceCurrency: 'EUR' });
+      const prijzen = i.prijzen?.map((p) => aanbod(p.prijs, p.label));
       return {
         '@type': 'MenuItem', name: i.naam, ...(i.omschrijving ? { description: i.omschrijving } : {}),
-        ...(prijs != null ? { offers: { '@type': 'Offer', price: prijs.toFixed(2), priceCurrency: 'EUR' } } : {}),
+        ...(prijzen || i.prijs != null ? { offers: prijzen || aanbod(i.prijs) } : {}),
         ...(vegVan(i) === 'V' ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}),
       };
     })),

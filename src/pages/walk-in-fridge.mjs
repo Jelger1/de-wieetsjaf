@@ -5,8 +5,8 @@ import { fotoLink } from '../templates/fotos.mjs';
 
 // Landingspagina voor het onderdeel dat alleen Dé Wieëtsjaf heeft. Bronnen: menukaart 2026 (pagina 1 en 2:
 // 'Stap de fridge gerust binnen', 'meer dan 200 bieren en 50 wijnen', 'groot aanbod trappistenbieren',
-// 'wisseltaps & seizoensbieren') en de teamfoto's in de fridge. Er staat bewust GEEN lijst met flessen:
-// de voorraad wisselt en wordt niet centraal bijgehouden. De actuele kaart staat op /bierkaart/ (Untappd).
+// 'wisseltaps & seizoensbieren') en de teamfoto's in de fridge. Welke bieren er nu liggen, houdt de zaak bij in Untappd:
+// die lijst staat op /bierkaart/. Hier staat alleen het aantal.
 export default function walkInFridge(ctx) {
   const kruimel = [{ label: 'Walk-in fridge', href: '/walk-in-fridge/' }];
   const a = ctx.site.aanbod;
@@ -59,7 +59,7 @@ ${paginakop(ctx, {
       </div>
       <div class="fridge-aanbod__kolom">
         <h3>Wat ligt er nu?</h3>
-        <p>De actuele tap- en flessenlijst houden we bij in Untappd. Op de <a href="/bierkaart/">bierkaart</a> zie je wat er nu is.</p>
+        <p>Op dit moment staan er <strong>${ctx.bieren.fridge.aantal} bieren</strong> op onze lijst. Je vindt ze allemaal op de <a href="/bierkaart/#fridge">bierkaart</a>, met de prijs erbij.</p>
       </div>
     </div>
     <ul class="fridge-galerij">

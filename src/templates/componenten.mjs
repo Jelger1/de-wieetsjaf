@@ -2,6 +2,7 @@
 import { esc, html, fmtPrijs, fmtEuro, fmtBedrag, datumDelen, fmtDatum, picture, icoon, beeldPad, tijdMetPunt, hoofdletter } from '../lib/html.mjs';
 import { normaliseer } from '../../js/lib/menu-zoek.js';
 import { dagUitverkocht } from '../../js/lib/agenda-regels.js';
+import { SANCTUS } from '../../js/lib/bier-regels.js';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, fmtOpen, fmtTijd, terugkerendeData, komendeAfwijkingen, kopAfwijkend, keukenSamenvatting, keukenLatereDag } from '../../js/modules/tijden.js';
 
 /* ---------------------------------------------------------- Menukaart */
@@ -24,12 +25,13 @@ function prijsHtml(item) {
   return '';
 }
 
-export function gerecht(item, { allergenen = false } = {}) {
+/** zoekTip: zoek ook in de regel eronder. Op de drankenkaart staan daar extra keuzes ('Met slagroom'), op de menukaart wijntips. */
+export function gerecht(item, { allergenen = false, zoekTip = false } = {}) {
   const merken = [
     item.favoriet ? `<span class="gerecht__merk" title="Favoriet van het huis">${icoon('hart', 'merk-hart')}<span class="sr-only">Favoriet van het huis</span></span>` : '',
     item.streek ? `<span class="gerecht__merk" title="Lokaal recept">${icoon('pin', 'merk-pin')}<span class="sr-only">Lokaal recept</span></span>` : '',
   ].join('');
-  const zoek = [item.naam, item.omschrijving].filter(Boolean).join(' ').toLowerCase();
+  const zoek = [item.naam, item.omschrijving, zoekTip && item.tip].filter(Boolean).join(' ').toLowerCase();
   return html`<li class="gerecht${item.prijzen ? ' gerecht--varianten' : ''}" data-zoek="${esc(zoek)}" data-veg="${vegVan(item)}">
     <span class="gerecht__naam">${merken}${esc(item.naam)} ${vegTeken(vegVan(item))}</span>
     <span class="gerecht__prijs">${prijsHtml(item)}</span>
@@ -232,11 +234,6 @@ function offsetAmsterdam(iso) {
 }
 
 /* ---------------------------------------------------------- Sanctus-lenzen */
-export const SANCTUS = [
-  { id: 'fusion', naam: 'Sanctus Fusion', stijl: 'IPA', abv: '7,5%', smaak: 'Citrus, hop en tropisch fruit' },
-  { id: 'mordax', naam: 'Sanctus Mordax', stijl: 'Belgian Blond', abv: '6,5%', smaak: 'Vlierbloesem en szechuanpeper: licht, fris en tintelend' },
-  { id: 'equinox', naam: 'Sanctus Equinox', stijl: 'Brown IPA', abv: '8%', smaak: 'Donker, zacht en hoppig. Mout en hop in balans, zoals dag en nacht' },
-];
 
 export function lenzen({ kop = 'h3', compact = false } = {}) {
   return html`<ul class="lenzen${compact ? ' lenzen--compact' : ''}">

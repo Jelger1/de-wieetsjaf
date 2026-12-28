@@ -11,7 +11,6 @@
     "build": "node scripts/build.mjs",
     "build:productie": "node scripts/build.mjs --productie",
     "dev": "node scripts/dev-server.mjs --watch",
-    "dev:testdata": "node scripts/dev-server.mjs --watch --testdata",
     "images": "python scripts/afbeeldingen.py",
     "untappd:sync": "node scripts/untappd-sync.mjs",
     "test": "node scripts/build.mjs && playwright test",

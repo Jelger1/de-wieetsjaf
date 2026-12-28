@@ -16,9 +16,9 @@
      "titel": "Winter specials",
      "noot": "Extra lekker met een stukje gebak uit onze gebaksvitrine!",
      "items": [
-      { "naam": "Ube latte", "omschrijving": "Romige vanille, noten & zoet", "prijs": 6.5, "favoriet": true, "tip": "Dirty Ube Latte: +0,75" },
+      { "naam": "Ube latte", "omschrijving": "Smaken van romige vanille, noten & zoet", "prijs": 6.5, "favoriet": true, "tip": "Dirty Ube Latte: +0,75" },
       { "naam": "Hot Winter Aperol", "omschrijving": "Aperol, appel, sinaasappel, gember & kaneel", "prijs": 8, "favoriet": true },
-      { "naam": "Chai latte", "omschrijving": "Romige latte met warme chai-kruiden, kaneel & een vleugje vanille", "prijs": 5.5, "tip": "Dirty Chai Latte: +0,75. Met salted caramel en slagroom: +1,50" },
+      { "naam": "Chai latte", "omschrijving": "Romige latte met warme chai-kruiden, kaneel & een vleugje vanille", "prijs": 5.5, "tip": "Dirty Chai Latte: +0,75. Salted Caramel Chai Latte met slagroom: +1,50" },
       { "naam": "Ginger Beer Fizz", "omschrijving": "Ginger beer met ananassiroop van Monin, gember & munt", "prijs": 5.5, "tip": "Met een shotje Flaego Aged Vodka: +3,50" },
       { "naam": "Lipton Peach Watermelon", "omschrijving": "Iced peach tea met watermeloensiroop van Monin, munt & sinaasappel", "prijs": 5.5, "tip": "Met een shotje Bacardi: +3,50" }
      ]
@@ -91,7 +91,7 @@
    "groepen": [
     {
      "id": "huisbier",
-     "titel": "Ons huisbier",
+     "titel": "Onze huisbieren",
      "items": [
       { "naam": "Sanctus Fusion", "omschrijving": "IPA", "prijs": 7.5 },
       { "naam": "Sanctus Equinox", "omschrijving": "Brown IPA. Donker en zacht, maar tegelijk lekker hoppig", "prijs": 7.5 }
