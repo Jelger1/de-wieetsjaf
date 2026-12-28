@@ -11,19 +11,33 @@ export const NIEUW_DAGEN = 14;
 /** Tekst van buiten: zonder html en stuurtekens, en niet langer dan nodig */
 export function schoonTekst(v, max = 120) {
   if (v == null) return '';
+  const s = String(v);
   // eslint-disable-next-line no-control-regex
-  return String(v).replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  if (!/[<\u0000-\u001f\u007f]|[^\S ]| {2}|^ | $/.test(s)) return s.slice(0, max); // bijna altijd is er niets op te schonen
+  // eslint-disable-next-line no-control-regex
+  return s.replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 /** '서울브루어리ㅣSEOUL BREWERY' → 'SEOUL BREWERY': ons lettertype heeft alleen Latijnse letters. Staat er niets anders, dan blijft het zo. */
 const latijn = (s) => {
-  const kort = s.replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]+/gu, '').replace(/\s+/g, ' ').replace(/^[\s|ㅣ/·-]+|[\s|ㅣ/·-]+$/g, '');
-  return /\p{Script=Latin}{2}/u.test(kort) ? kort : s;
+  // Gewone letters herkennen we zonder de tabellen van alle schriften: die laden kost meer rekentijd dan de rest samen
+  const gewoon = /^[\u0020-\u024f‐-―‘-”…™]*$/.test(s);
+  const kort = (gewoon ? s : s.replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]+/gu, '').replace(/\s+/g, ' ')).replace(/^[\s|ㅣ/·-]+|[\s|ㅣ/·-]+$/g, '');
+  return (gewoon ? /[A-Za-zÀ-ÖØ-öø-ɏ]{2}/ : /\p{Script=Latin}{2}/u).test(kort) ? kort : s;
 };
 const getal = (v, min, max) => {
   const n = typeof v === 'string' && v.trim() ? Number(v.replace(',', '.')) : v;
   return typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 100) / 100 : null;
 };
-const dag = (v) => (Date.parse(v) ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date(v)) : '');
+/** De zomertijd begint en eindigt op de laatste zondag van maart en oktober, om 01.00 uur UTC */
+const laatsteZondag = (jaar, maand) => { const d = new Date(Date.UTC(jaar, maand + 1, 0, 1)); return d.setUTCDate(d.getUTCDate() - d.getUTCDay()); };
+/** De datum in Kerkrade, als JJJJ-MM-DD. Zelf uitgerekend: Intl.DateTimeFormat starten kost al de helft van de 10 ms die de gratis server per vraag krijgt. */
+export function dag(v) {
+  const t = Date.parse(v);
+  if (!t) return '';
+  const jaar = new Date(t).getUTCFullYear();
+  const zomer = t >= laatsteZondag(jaar, 2) && t < laatsteZondag(jaar, 9);
+  return new Date(t + (zomer ? 2 : 1) * 36e5).toISOString().slice(0, 10);
+}
 /** Alleen velden met een waarde */
 const gevuld = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)));
 

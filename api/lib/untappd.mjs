@@ -4,10 +4,11 @@
 // - De sleutel komt uit omgevingsvariabelen en verlaat de server nooit. Gebruik een sleutel die alleen kan lezen
 //   (Untappd: Settings > API Access Tokens > Read only).
 // - Alles wat in Untappd gepubliceerd staat, komt op de site. Een concept of een menu dat niet gepubliceerd is, niet.
-// - Eerst één lichte vraag: welke menu's zijn er en wanneer zijn ze veranderd? Alleen als daar iets nieuws in staat, halen we de
-//   bieren zelf op. Dat is netter voor Untappd, en hun bezoekcijfers tellen onze controle dan niet mee als bezoek. De datum van een
-//   menu verspringt bij elke wijziging aan een bier, prijs of kopje (nagekeken op 28-12-2026). Voor wat dat zou missen, zoals een
-//   nieuwe naam die Untappd zelf aan een bier geeft, halen we de bieren na een half uur hoe dan ook opnieuw op.
+// - Eerst één lichte vraag: welke menu's zijn er en wanneer zijn ze veranderd? Alleen van een menu dat veranderd is, halen we de
+//   bieren op. Dat is netter voor Untappd (hun bezoekcijfers tellen onze controle dan niet mee als bezoek), en het scheelt rekentijd:
+//   de fridge is ruim 700 kB en de gratis server van Cloudflare mag maar 10 ms rekenen per vraag. De datum van een menu verspringt
+//   bij elke wijziging aan een bier, prijs of kopje (nagekeken op 28-12-2026). Voor wat dat zou missen, zoals een nieuwe naam die
+//   Untappd zelf aan een bier geeft, halen we elk menu na een half uur hoe dan ook opnieuw op.
 import { menuUitUntappd, afdrukVan } from '../../js/lib/bier-regels.js';
 
 const API = 'https://business.untappd.com/api/v1';
@@ -39,13 +40,14 @@ export async function bierkaart({ env, bewaar, nu = Date.now() }) {
     if (!Array.isArray(lijst)) throw new Error('geen lijst met menu’s');
     const open = lijst.filter((m) => m && m.unpublished !== true && m.draft !== true && Number.isInteger(m.id)).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     if (!open.length) return { status: 'leeg' };
-    const versie = afdrukVan(open.map((m) => [m.id, m.updated_at, m.position]));
-    const eerder = await bewaar?.lees(versie).catch(() => null);
-    if (eerder) return JSON.parse(eerder);
-    const menus = (await Promise.all(open.map((m) => haal(`menus/${m.id}?full=true&source_name=${encodeURIComponent('Website (automatisch)')}`, c)))).map(menuUitUntappd).filter((m) => m.groepen.length);
-    const uit = { status: 'ok', opgehaald: new Date(nu).toISOString(), afdruk: afdrukVan(menus), menus };
-    await bewaar?.schrijf(versie, JSON.stringify(uit), BEWAAR).catch(() => {});
-    return uit;
+    const menus = (await Promise.all(open.map(async (m) => {
+      const sleutel = `menu-${m.id}-${afdrukVan([m.updated_at])}`;
+      try { const eerder = JSON.parse(await bewaar.lees(sleutel)); if (eerder) return eerder; } catch { /* niets bewaard */ }
+      const menu = menuUitUntappd(await haal(`menus/${m.id}?full=true&source_name=${encodeURIComponent('Website (automatisch)')}`, c));
+      await bewaar?.schrijf(sleutel, JSON.stringify(menu), BEWAAR).catch(() => {});
+      return menu;
+    }))).filter((m) => m.groepen.length);
+    return { status: 'ok', opgehaald: new Date(nu).toISOString(), afdruk: afdrukVan(menus), menus };
   } catch (fout) {
     return { status: 'fout', reden: fout.name === 'TimeoutError' ? 'duurde te lang' : [401, 403].includes(fout.status) ? 'geen toegang' : 'storing' };
   }

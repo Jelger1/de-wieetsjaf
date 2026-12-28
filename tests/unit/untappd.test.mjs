@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { root } from '../../src/lib/html.mjs';
 import { bierkaart, antwoordVoor, isIngesteld, leesConfig } from '../../api/lib/untappd.mjs';
-import { menuUitUntappd, controleerBierkaart, bierenVoorSite, afdrukVan, stijlNaam, maatNaam, plaatsNaam, abvTekst } from '../../js/lib/bier-regels.js';
+import { menuUitUntappd, controleerBierkaart, bierenVoorSite, afdrukVan, dag, stijlNaam, maatNaam, plaatsNaam, abvTekst } from '../../js/lib/bier-regels.js';
 import { tapRijen, fridgeGroepen, groepId } from '../../js/lib/bier-html.js';
 
 const ENV = { UNTAPPD_API_EMAIL: 'a@voorbeeld.nl', UNTAPPD_API_TOKEN: 'GEHEIM-TOKEN', UNTAPPD_LOCATION_ID: '22030' };
@@ -45,16 +45,30 @@ test('Untappd: alleen wat gepubliceerd is, op volgorde, en de sleutel komt nooit
   assert.equal(uit.afdruk, afdrukVan(uit.menus));
 });
 
-test('Untappd: is er niets veranderd, dan halen we de bieren niet opnieuw op; anders meteen wel', async (t) => {
+test('Untappd: is er niets veranderd, dan halen we de bieren niet opnieuw op; anders meteen alleen het menu dat veranderd is', async (t) => {
   const lijst = structuredClone(LIJST);
   const gevraagd = nepUntappd(t, { lijst });
-  const bewaar = geheugen();
-  const eerst = await bierkaart({ env: ENV, bewaar });
-  assert.deepEqual(await bierkaart({ env: ENV, bewaar }), eerst);
+  const bewaar = geheugen(); const nu = Date.now();
+  const eerst = await bierkaart({ env: ENV, bewaar, nu });
+  assert.deepEqual(await bierkaart({ env: ENV, bewaar, nu }), eerst);
   assert.equal(gevraagd.length, 4, 'de tweede keer alleen de korte vraag');
   lijst[0].updated_at = 'later';
   await bierkaart({ env: ENV, bewaar });
-  assert.equal(gevraagd.length, 7);
+  assert.deepEqual(gevraagd.slice(4), ['locations/22030/menus', 'menus/1?full=true'], 'wisselt er iets op de tap, dan blijft de grote fridge liggen');
+});
+
+test('Untappd: staat er iets kapots in wat we bewaard hebben, dan halen we het gewoon opnieuw op', async (t) => {
+  nepUntappd(t);
+  for (const lees of [async () => '{half', async () => null, async () => { throw new Error('stuk'); }]) {
+    const uit = await bierkaart({ env: ENV, bewaar: { lees, schrijf: async () => { throw new Error('vol'); } } });
+    assert.deepEqual([uit.status, uit.menus.length], ['ok', 2]);
+  }
+});
+
+test('de datum van een bier is die in Kerkrade, ook rond middernacht en bij zomertijd', () => {
+  const zo = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' });
+  for (const t of ['2026-12-28T22:59:59Z', '2026-12-28T23:00:00Z', '2027-03-28T00:59:00Z', '2027-03-28T01:00:00Z', '2027-06-30T21:59:00Z', '2027-06-30T22:00:00Z', '2027-10-31T00:30:00Z', '2027-10-31T23:00:00Z', '2027-12-31T23:30:00Z']) assert.equal(dag(t), zo.format(new Date(t)), t);
+  for (const t of [null, undefined, '', 'gisteren']) assert.equal(dag(t), '');
 });
 
 test('Untappd: zonder instellingen of bij een storing een nette melding zonder details', async (t) => {
