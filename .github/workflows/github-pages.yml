@@ -86,11 +86,10 @@ jobs:
         with:
           path: dist
 
-  # Testomgeving op Cloudflare Pages (https://wieetsjaf.pages.dev): op dezelfde momenten als de preview, dus ook na
-  # wijzigingen in het beheer. Bouwt met wieetsjaf.pages.dev als adres en blijft 'noindex'.
+  # De live site op Cloudflare Pages: https://www.wieetsjaf.nl. Op dezelfde momenten als de preview, dus ook na wijzigingen
+  # in het beheer. De kopie op wieetsjaf.pages.dev is 'noindex'.
   # Vereist eenmalig het geheim CLOUDFLARE_API_TOKEN (Settings > Secrets and variables > Actions): een Cloudflare-token
   # met alleen 'Account > Cloudflare Pages > Edit'. Zonder dat geheim slaat deze taak zichzelf over (de preview niet).
-  # Bij de livegang: hier --productie bouwen en SITE_URL weghalen (zie docs/10, punt 54).
   cloudflare:
     needs: controleren
     if: needs.controleren.outputs.nodig == 'true'
@@ -99,9 +98,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: 01309153cf023905f39b99d0a6a68429
       WRANGLER_SEND_METRICS: 'false'
-      # Livegang (docs/15-livegang.md, stap 3): zet dit op 'ja' zodra www.wieetsjaf.nl aan het Pages-project
-      # gekoppeld is. Dan wordt de site indexeerbaar gebouwd met www.wieetsjaf.nl als adres. De kopie op
-      # wieetsjaf.pages.dev blijft noindex (regel in _headers).
+      # 'ja' sinds de livegang op 24-12-2026: de site wordt indexeerbaar gebouwd met www.wieetsjaf.nl als adres. De kopie
+      # op wieetsjaf.pages.dev blijft noindex (regel in _headers).
       LIVE: 'ja'
     steps:
       - id: token
@@ -110,7 +108,7 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
             echo "aan=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Geen CLOUDFLARE_API_TOKEN ingesteld: de testomgeving op Cloudflare is niet bijgewerkt."
+            echo "::notice::Geen CLOUDFLARE_API_TOKEN ingesteld: de live site is niet bijgewerkt."
           fi
       - if: steps.token.outputs.aan == 'true'
         uses: actions/checkout@v5
