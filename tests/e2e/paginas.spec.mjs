@@ -122,12 +122,13 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('#wandelen .kader')).toContainText('Voordeel voor wandelaars');
 });
 
-test('nergens een woord midden in het woord afgebroken (alle pagina’s, 320–1440 px)', async ({ page }) => {
-  test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg; breedtes worden hier zelf gezet');
-  test.setTimeout(180_000);
-  await blokkeerExtern(page);
-  const fouten = [];
-  for (const breedte of [320, 360, 390, 414, 768, 1024, 1440]) {
+// Per breedte een eigen test: samen zijn het zo'n 175 pagina's, en zo lopen ze naast elkaar
+for (const breedte of [320, 360, 390, 414, 768, 1024, 1440]) {
+  test(`nergens een woord midden in het woord afgebroken op ${breedte} px (alle pagina’s)`, async ({ page }) => {
+    test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg; breedtes worden hier zelf gezet');
+    test.setTimeout(120_000);
+    await blokkeerExtern(page);
+    const fouten = [];
     await page.setViewportSize({ width: breedte, height: 900 });
     for (const pad of [...PADEN, '/werken-bij/', '/404/']) {
       await page.goto(pad);
@@ -156,11 +157,11 @@ test('nergens een woord midden in het woord afgebroken (alle pagina’s, 320–1
         }
         return uit;
       });
-      for (const g of gebroken) fouten.push(`${breedte}px ${pad} ${g}`);
+      for (const g of gebroken) fouten.push(`${pad} ${g}`);
     }
-  }
-  expect(fouten, 'Afgebroken woorden; geef de kop meer ruimte of een &shy; op een logische plek').toEqual([]);
-});
+    expect(fouten, 'Afgebroken woorden; geef de kop meer ruimte of een &shy; op een logische plek').toEqual([]);
+  });
+}
 
 // Het blok met de feestdagen is leeg als er niets aankomt. Daarom hier het echte blok met alle dagen die het beheer voorstelt.
 test('feestdagen: elke dagnaam uit het beheer blijft heel, ook op een smalle telefoon', async ({ page }) => {
