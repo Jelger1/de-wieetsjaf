@@ -316,9 +316,11 @@ test.describe('navigatie', () => {
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.locator('#hoofdnav').getByRole('link', { name: 'Menukaart', exact: true })).toBeVisible();
-    await expect(page.locator('#hoofdnav a[href="/drankenkaart/"]')).toBeVisible();
     // Openingstijden zonder JavaScript: in de voet (op mobiel staat de tabel niet dubbel op de homepage)
     await expect(page.locator('.site-voet__tijden')).toBeVisible();
+    // De lijstjes in het menu gaan zonder JavaScript niet open: de drankenkaart vind je dan via de pagina Menukaart
+    await page.goto('/menukaart/');
+    await expect(page.locator('main a[href^="/drankenkaart/"]').first()).toBeVisible();
     await ctx.close();
   });
 });
