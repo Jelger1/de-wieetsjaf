@@ -94,7 +94,7 @@ export function paginas(ctx) {
         omschrijving: 'De algemene voorwaarden van het loyaltyprogramma van Dé Wieëtsjaf in Kerkrade.',
         jsonld: [kruimelJsonLd(ctx, [{ label: 'Voorwaarden loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }])],
         inhoud: html`${paginakop(ctx, { titel: 'Voorwaarden loyalty&shy;programma', kruimel: [{ label: 'Voorwaarden loyaltyprogramma', href: '/voorwaarden/loyaltyprogramma/' }] })}
-<section class="sectie--krap"><div class="container"><div class="proza proza--regels stapel">${loyalty}</div></div></section>`,
+<section class="sectie--krap"><div class="container"><div class="proza proza--regels stapel"><p>Wil je je punten zien? <a href="${esc(ctx.site.spaarprogramma.inloggen)}" rel="noopener">Log in bij ${esc(ctx.site.spaarprogramma.naam)}</a>. Nog geen lid? <a href="${esc(ctx.site.spaarprogramma.aanmelden)}" rel="noopener">Meld je aan</a>.</p>${loyalty}</div></div></section>`,
       }),
     },
     {

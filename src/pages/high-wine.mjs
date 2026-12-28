@@ -37,6 +37,7 @@ ${paginakop(ctx, {
         <p class="hw-editie__datum">${esc(tijdMetPunt(volgende.datumTekst))}${volgende.prijs && !volgende.feiten?.some(([k]) => k === 'Prijs') ? ` · ${esc(volgende.prijs)}` : ''}</p>
         <p class="lead">${esc(volgende.omschrijving)}</p>
         <div class="knoppen reserveerplek" id="reserveren">${isUitverkocht(volgende) ? uitverkochtLabel() : diensten.map((d, i) => d.uitverkocht ? uitverkochtLabel(dagUitverkocht({ label: d.label })) : reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `high-wine-${i}` })).join('')}</div>
+        ${isUitverkocht(volgende) ? '' : `<p class="klein">Annuleer je tot ${s.reserveren.highWineGratisTot} dagen van tevoren, dan krijg je je aanbetaling terug. Daarna helaas niet meer.</p>`}
       </div>
       ${volgende.feiten ? `<dl class="feiten">${volgende.feiten.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     </article>

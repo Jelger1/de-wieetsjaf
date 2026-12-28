@@ -24,7 +24,7 @@ export function navigatie(ctx) {
     ] },
     { href: '/groepen/', label: 'Groepen', sub: [
       { href: '/groepen/#in-de-zaak', label: 'In de zaak', uitleg: 'Samen eten vanaf 10 personen' },
-      { href: '/de-zaal/', label: 'De zaal', uitleg: 'Eigen bar, van repetitie tot feest' },
+      { href: '/de-zaal/', label: 'De zaal', uitleg: `Repetitie of feest tot ${ctx.site.zaal.maxStaand} personen` },
       { href: '/de-kluis/', label: 'De Kluis', uitleg: `Vergaderen of feest tot ${ctx.site.kluis.maxPersonen} personen` },
     ] },
     { href: '/over-ons/', label: 'Over ons' },
@@ -188,6 +188,7 @@ function voet(ctx, pad = '', anker = null) {
             <li class="in-menu"><a href="/cadeaukaart/">Cadeaukaart</a></li>
             <li class="in-menu"><a href="/over-ons/">Over ons</a></li>
             <li><a href="/over-ons/#wandelen">Wandelen</a></li>
+            <li><a href="/cadeaukaart/#punten">Punten sparen</a></li>
             <li class="in-menu"><a href="/contact/">Contact</a></li>
             ${s.nieuwsbrief?.aanmelden ? '<li><a href="/agenda/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
             ${s.vacature?.open ? '<li><a href="/werken-bij/">Werken bij</a></li>' : ''}

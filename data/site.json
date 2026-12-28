@@ -65,9 +65,21 @@
     "techniek": "Scherm, speakers, wifi en airco die je zelf bedient",
     "vergaderen": { "koffieVlaai": 8.5, "lunchplank": 16.5 }
   },
+  "zaal": {
+    "_uitleg": "De zaal (/de-zaal/, /groepen/ en het aanvraagformulier). Van de eigenaar, 28-12-2026. De huur hangt af van het soort feest of vergadering, dus daar staat geen bedrag. Verandert maxStaand? Dan ook SOORTEN.zaal in api/lib/aanvraag.mjs, en de functie 'aanvraag' opnieuw plaatsen.",
+    "maxZittend": 45,
+    "maxStaand": 75
+  },
+  "spaarprogramma": {
+    "_uitleg": "Dé Wieëtsjaf Familie, het loyaltyprogramma van DISH. Loopt (eigenaar, 28-12-2026). Staat op /cadeaukaart/#punten en boven de voorwaarden.",
+    "naam": "Dé Wieëtsjaf Familie",
+    "aanmelden": "https://dewieetsjaf.dishloyalty.com/nl-nl/membership/register",
+    "inloggen": "https://dewieetsjaf.dishloyalty.com/nl-nl/member/login"
+  },
   "reserveren": {
-    "_uitleg": "Bevestigd door de eigenaar (15-12-2026). onlineMaxPersonen: tot en met dit aantal kan online; met meer personen graag bellen. aanbetaling: wat er gebeurt bij annuleren (gondels € 100 en kerstdiner € 25 p.p.).",
+    "_uitleg": "Bevestigd door de eigenaar (15-12-2026). onlineMaxPersonen: tot en met dit aantal kan online; met meer personen graag bellen. aanbetaling: wat er gebeurt bij annuleren (gondels € 100, kerstdiner € 25 p.p. en High Wine € 25 p.p.). highWineGratisTot: zoveel dagen van tevoren annuleer je een High Wine gratis (eigenaar, 28-12-2026).",
     "onlineMaxPersonen": 9,
+    "highWineGratisTot": 2,
     "aanbetaling": "Annuleer je tot 2 dagen van tevoren, dan krijg je de aanbetaling terug. Daarna helaas niet meer."
   },
   "vacature": {

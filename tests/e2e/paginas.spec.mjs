@@ -209,3 +209,20 @@ test('officieel NIX18-logo staat in de voet, op de bierkaart, de drankenkaart en
     await expect(img.locator('xpath=..')).toContainText(tekst);
   }
 });
+
+test('antwoorden van de eigenaar (28-12-2026): zaal, High Wine annuleren en punten sparen', async ({ page }) => {
+  await blokkeerExtern(page);
+  await page.goto('/groepen/');
+  await expect(page.locator('#zaal')).toContainText('Zittend tot 45');
+  await page.goto('/high-wine/');
+  await expect(page.locator('.highwine-data')).toContainText('Annuleer je tot 2 dagen van tevoren, dan krijg je je aanbetaling terug.');
+  await page.goto('/reserveren/');
+  await expect(page.locator('main')).toContainText('annuleer je gratis tot 2 dagen van tevoren');
+  await page.goto('/cadeaukaart/#punten');
+  const punten = page.locator('#punten');
+  await expect(punten.getByRole('link', { name: 'Bekijk je punten' })).toHaveAttribute('href', 'https://dewieetsjaf.dishloyalty.com/nl-nl/member/login');
+  await expect(punten.getByRole('link', { name: 'Word lid' })).toHaveAttribute('href', 'https://dewieetsjaf.dishloyalty.com/nl-nl/membership/register');
+  await punten.getByRole('link', { name: 'voorwaarden' }).click();
+  await expect(page).toHaveURL(/\/voorwaarden\/loyaltyprogramma\/$/);
+  await expect(page.locator('main').getByRole('link', { name: /Log in bij/ })).toBeVisible();
+});

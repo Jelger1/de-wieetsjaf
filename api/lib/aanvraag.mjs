@@ -35,7 +35,8 @@ export const SOORTEN = {
     naam: 'De zaal',
     onderwerp: 'Aanvraag De zaal',
     doelen: ['Feest', 'Repetitie', 'Vergadering of bijeenkomst', 'Iets anders'],
-    maxPersonen: 250, // het echte maximum van de zaal is nog niet bekend; tot dan dezelfde ruime grens als bij groepen
+    maxPersonen: 75, // eigenaar 28-12-2026: staand 75, zittend 45
+    teVeel: 'In de zaal passen maximaal 75 personen. Met meer mensen? Bel ons even.',
     knop: 'Vraag de zaal aan',
   },
   groep: {

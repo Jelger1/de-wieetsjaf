@@ -57,6 +57,6 @@
     { "van": "/menu", "naar": "/menukaart/" },
     { "van": "/lunch/", "naar": "/menukaart/#lunch" },
     { "van": "/kerst/", "naar": "/arrangementen/kerstmenu-2026/" },
-    { "van": "/loyalty/", "naar": "/voorwaarden/loyaltyprogramma/" }
+    { "van": "/loyalty/", "naar": "/cadeaukaart/#punten" }
   ]
 }

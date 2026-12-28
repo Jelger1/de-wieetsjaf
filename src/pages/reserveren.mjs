@@ -12,10 +12,15 @@ export default function reserveren(ctx) {
   // Alleen wat je apart boekt. Het wildmenu bijvoorbeeld hoort bij een gewone tafel.
   const speciaal = ctx.arrangementen.filter((x) => (!x.tot || x.tot >= ctx.vandaag) && !x.uitverkocht && eigenDiensten(x).length)
     .map((x) => ({ titel: x.titel, link: `/arrangementen/${x.id}/` }));
-  if (ctx.agenda.evenementen.some((e) => e.reeks === 'high-wine' && e.start.slice(0, 10) >= ctx.vandaag && !isUitverkocht(e))) speciaal.push({ titel: 'High Wine', link: '/high-wine/' });
+  const highWine = ctx.agenda.evenementen.some((e) => e.reeks === 'high-wine' && e.start.slice(0, 10) >= ctx.vandaag && !isUitverkocht(e));
+  if (highWine) speciaal.push({ titel: 'High Wine', link: '/high-wine/' });
   // Tot wanneer je een gondel gratis annuleert, staat in de tekst uit het beheer. Staat het er anders, dan valt de zin hier weg.
   const gondel = ctx.arrangementen.find((x) => x.id === GONDEL_ID && speciaal.some((sp) => sp.link.includes(GONDEL_ID)));
   const gratisTot = /tot (\d+) dagen van tevoren/.exec(JSON.stringify(gondel?.feiten || []))?.[1];
+  // Per termijn één zin: 'Een gondel of High Wine annuleer je gratis tot 2 dagen van tevoren.'
+  const perTermijn = new Map();
+  for (const [wat, dagen] of [['gondel', gratisTot], ['High Wine', highWine && s.reserveren.highWineGratisTot]]) if (dagen) perTermijn.set(String(dagen), [...(perTermijn.get(String(dagen)) || []), wat]);
+  const annuleren = [...perTermijn].map(([dagen, wat]) => ` Een ${wat.join(' of ')} annuleer je gratis tot ${dagen} dagen van tevoren.`).join('');
   // Zolang er feestdagen of andere afwijkende dagen aankomen: die tijden gaan voor, dus ze staan bovenaan de lijst
   const afwijkend = komendeAfwijkingen(ctx.tijden, ctx.vandaag);
   const naarTijden = (tekst) => `<a href="/contact/#feestdagen">${tekst}</a>`;
@@ -37,7 +42,7 @@ ${paginakop(ctx, { titel: 'Reserveer een tafel', lead: 'Kies je dag, tijd en aan
         ${letOp}
         <li>Zonder reservering ben je ook welkom. Wil je zeker zijn van een tafel? Reserveer dan.</li>
         <li>Allergieën of dieetwensen? Zet ze bij je reservering, dan houden we er rekening mee.</li>
-        <li>Verhinderd of iets wijzigen? Bel of mail ons. Een gewone tafel annuleren kan gewoon.${gratisTot ? ` Een gondel annuleer je gratis tot ${gratisTot} dagen van tevoren.` : ''}</li>
+        <li>Verhinderd of iets wijzigen? Bel of mail ons. Een gewone tafel annuleren kan gewoon.${annuleren}</li>
         ${speciaal.length ? `<li>Een arrangement reserveer je op zijn eigen pagina: ${opsomming(speciaal.map((x) => `<a href="${x.link}">${esc(x.titel)}</a>`))}.</li>` : ''}
         <li>Liever een eigen ruimte? Bekijk <a href="/de-zaal/">de zaal</a> en <a href="/de-kluis/">De Kluis</a>.</li>
       </ul>

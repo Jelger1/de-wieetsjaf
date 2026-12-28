@@ -45,6 +45,12 @@ test('controleer: aantal, keuze, tijd, telefoon en onbekend soort', () => {
   assert.equal(SOORTEN.kluis.maxPersonen, 25, 'De Kluis is voor 25 personen (eigenaar 15-12-2026)');
   assert.ok(!controleer({ ...goed, aantal: '25' }, NU).fouten.aantal, '25 mag');
   assert.match(controleer({ ...goed, aantal: '26' }, NU).fouten.aantal, /maximaal 25 personen.*De zaal/);
+  const site = JSON.parse(fs.readFileSync(new URL('../../data/site.json', import.meta.url), 'utf8'));
+  assert.deepEqual([site.zaal.maxZittend, site.zaal.maxStaand, SOORTEN.zaal.maxPersonen], [45, 75, 75], 'de zaal: zittend 45, staand 75 (eigenaar 28-12-2026)');
+  assert.equal(site.kluis.maxPersonen, SOORTEN.kluis.maxPersonen);
+  const zaal = (aantal) => controleer({ ...goed, soort: 'zaal', doel: 'Feest', aantal }, NU).fouten.aantal;
+  assert.ok(!zaal('75'));
+  assert.match(zaal('76'), /maximaal 75 personen.*Bel ons/);
   assert.match(controleer({ ...goed, soort: 'groep', doel: SOORTEN.groep.doelen[0], aantal: String(SOORTEN.groep.maxPersonen + 1) }, NU).fouten.aantal, /Bel ons/);
   // Een keuze die net van de site is (iemand had de pagina nog open), gaat gewoon door
   for (const doel of SOORTEN.groep.oudeDoelen) assert.deepEqual(controleer({ ...goed, soort: 'groep', doel }, NU).fouten, {});

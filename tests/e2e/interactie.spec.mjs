@@ -669,9 +669,12 @@ test.describe('nieuwe onderdelen (verbeterronde december 2026)', () => {
     await page.locator('.paginakop').getByRole('link', { name: 'Vraag de zaal aan' }).click();
     const blok = page.locator('#aanvragen [data-aanvraag-blok]');
     const datum = overDagen(65);
+    await expect(page.locator('.zaal-info')).toContainText(/Personen\s*Zittend tot 45, staand tot 75/);
     await page.fill('#za-datum', datum);
-    await page.fill('#za-aantal', '40');
+    await page.fill('#za-aantal', '80');
     await blok.getByRole('radio', { name: 'Repetitie' }).check();
+    await expect(blok.getByText('In de zaal passen maximaal 75 personen. Met meer mensen? Bel ons even.')).toBeVisible();
+    await page.fill('#za-aantal', '40');
     await page.fill('#za-naam', 'Koor Voorbeeld');
     await page.fill('#za-email', 'koor@voorbeeld.nl');
     await blok.getByRole('button', { name: 'Vraag de zaal aan' }).click();

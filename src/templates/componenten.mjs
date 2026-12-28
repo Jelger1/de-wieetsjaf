@@ -277,10 +277,10 @@ export { fmtEuro, fmtDatum };
  * De ids (#in-de-zaak staat bij de uitleg, #zaal en #kluis hier) zijn oude ankers van /groepen/ en blijven werken.
  */
 export function groepsplekken(ctx, { compact = false } = {}) {
-  const k = ctx.site.kluis;
+  const { kluis: k, zaal } = ctx.site;
   const plekken = [
     { id: 'zaak', naam: 'In de zaak', href: compact ? '/groepen/#in-de-zaak' : '#in-de-zaak', beeld: 'interieur-zaal', tekst: 'Samen eten in het restaurant, met gerechten om te delen.', knop: 'Zo werkt het', personen: 'Vanaf 10', prijs: 'Je betaalt wat je eet en drinkt', rolstoel: 'Ja', kort: 'Vanaf 10 personen. Je betaalt wat je eet en drinkt.' },
-    { id: 'zaal', naam: 'De zaal', href: '/de-zaal/', beeld: '360-zaal', tekst: 'Een aparte ruimte met eigen bar. Van repetitie tot feest.', knop: 'Bekijk de zaal', personen: 'In overleg', prijs: 'Op aanvraag', rolstoel: 'Ja', kort: 'Personen in overleg, prijs op aanvraag.' },
+    { id: 'zaal', naam: 'De zaal', href: '/de-zaal/', beeld: '360-zaal', tekst: 'Een aparte ruimte met eigen bar. Van repetitie tot feest.', knop: 'Bekijk de zaal', personen: `Zittend tot ${zaal.maxZittend}, staand tot ${zaal.maxStaand}`, prijs: 'Op aanvraag', rolstoel: 'Ja', kort: `Zittend tot ${zaal.maxZittend} personen, staand tot ${zaal.maxStaand}. Prijs op aanvraag.` },
     { id: 'kluis', naam: 'De Kluis', href: '/de-kluis/', beeld: '360-kluis', tekst: 'Vergaderen of een besloten feest in de oude bankkluis.', knop: 'Bekijk De Kluis', personen: `Tot ${k.maxPersonen}`, prijs: `${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken`, rolstoel: 'Nee, alleen met de trap', kort: `Tot ${k.maxPersonen} personen. Huur ${fmtBedrag(k.zaalhuur)}, gratis vanaf ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken. Alleen met de trap.` },
   ];
   return html`<ul class="plekken${compact ? ' plekken--compact' : ''}">
