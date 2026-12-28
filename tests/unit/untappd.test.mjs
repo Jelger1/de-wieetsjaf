@@ -22,14 +22,15 @@ const FRIDGE = { id: 2, name: 'Fridge', updated_at: '2026-12-18T13:00:00Z', sect
 const LIJST = [{ id: 1, updated_at: 'a', position: 1 }, { id: 2, updated_at: 'b', position: 0 }, { id: 3, updated_at: 'c', position: 2, draft: true }, { id: 4, updated_at: 'd', position: 3, unpublished: true }];
 
 /** Bootst Untappd na; geeft terug welke adressen er opgevraagd zijn */
-function nepUntappd(t, { lijst = LIJST, fout = null } = {}) {
+function nepUntappd(t, { lijst = LIJST, fout = null, leeg = [] } = {}) {
   const gevraagd = [];
   t.mock.method(globalThis, 'fetch', async (url, opties) => {
     gevraagd.push(String(url).replace('https://business.untappd.com/api/v1/', '').replace(/&source_name=.*/, ''));
     assert.equal(opties.headers.Authorization, `Basic ${btoa('a@voorbeeld.nl:GEHEIM-TOKEN')}`);
     if (fout) return new Response('nee', { status: fout });
     if (String(url).includes('/locations/')) return Response.json({ menus: lijst });
-    return Response.json({ menu: String(url).includes('/menus/1?') ? TAP : FRIDGE });
+    const menu = String(url).includes('/menus/1?') ? TAP : FRIDGE;
+    return Response.json({ menu: leeg.includes(menu.id) ? { ...menu, sections: [] } : menu });
   });
   return gevraagd;
 }
@@ -63,6 +64,15 @@ test('Untappd: staat er iets kapots in wat we bewaard hebben, dan halen we het g
     const uit = await bierkaart({ env: ENV, bewaar: { lees, schrijf: async () => { throw new Error('vol'); } } });
     assert.deepEqual([uit.status, uit.menus.length], ['ok', 2]);
   }
+});
+
+test('Untappd: komt een menu ineens leeg terug, dan onthouden we dat maar een minuut', async (t) => {
+  nepUntappd(t, { leeg: [2] });
+  const seconden = {};
+  const uit = await bierkaart({ env: ENV, bewaar: { lees: async () => null, schrijf: async (k, _tekst, s) => { seconden[k.split('-')[1]] = s; } } });
+  assert.deepEqual(uit.menus.map((m) => m.naam), ['Tap bieren']);
+  assert.equal(seconden[2], 60);
+  assert.ok(seconden[1] > 600);
 });
 
 test('de datum van een bier is die in Kerkrade, ook rond middernacht en bij zomertijd', () => {
@@ -147,6 +157,12 @@ test('op de site: tap op nummer, hetzelfde bier op twee kranen één keer, de fr
   // Zet iemand alles opnieuw in Untappd, dan is niet ineens de hele kaart 'nieuw'
   const alles = bierenVoorSite({ menus: [TAP, FRIDGE].map(menuUitUntappd) }, { vandaag: '2026-01-12' });
   assert.ok(alles.tap.bieren.every((b) => !b.nieuw));
+});
+
+test('één tapnummer bij een fles maakt van de fridge nog geen tap', () => {
+  const vergist = structuredClone(FRIDGE); vergist.sections[0].items[0].tap_number = '4';
+  const uit = bierenVoorSite({ menus: [menuUitUntappd({ menu: TAP }), menuUitUntappd({ menu: vergist })] }, { vandaag: '2026-12-28' });
+  assert.deepEqual([uit.tap.bieren.length, uit.fridge.aantal], [4, 2]);
 });
 
 test('ons eigen bier: overal hetzelfde percentage, ook als Untappd iets anders zegt', () => {

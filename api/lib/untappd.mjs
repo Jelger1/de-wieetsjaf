@@ -44,7 +44,8 @@ export async function bierkaart({ env, bewaar, nu = Date.now() }) {
       const sleutel = `menu-${m.id}-${afdrukVan([m.updated_at])}`;
       try { const eerder = JSON.parse(await bewaar.lees(sleutel)); if (eerder) return eerder; } catch { /* niets bewaard */ }
       const menu = menuUitUntappd(await haal(`menus/${m.id}?full=true&source_name=${encodeURIComponent('Website (automatisch)')}`, c));
-      await bewaar?.schrijf(sleutel, JSON.stringify(menu), BEWAAR).catch(() => {});
+      // Een leeg menu onthouden we maar kort: hapert Untappd even, dan staan de bieren er na een minuut weer
+      await bewaar?.schrijf(sleutel, JSON.stringify(menu), menu.groepen.length ? BEWAAR : 60).catch(() => {});
       return menu;
     }))).filter((m) => m.groepen.length);
     return { status: 'ok', opgehaald: new Date(nu).toISOString(), afdruk: afdrukVan(menus), menus };

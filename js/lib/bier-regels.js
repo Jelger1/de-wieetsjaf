@@ -94,8 +94,11 @@ export function controleerBierkaart(d) {
   return { opgehaald: d.opgehaald, afdruk: afdrukVan(d.menus), menus: d.menus };
 }
 
-/** Het menu van de bar: daar hebben de bieren een tapnummer */
-export const isTapMenu = (m) => m.groepen.some((g) => g.bieren.some((b) => b.tap));
+/** Het menu van de bar: daar hebben de meeste bieren een tapnummer. Eén vergissing in de fridge maakt daar dus nog geen tap van. */
+export const isTapMenu = (m) => {
+  const bieren = m.groepen.flatMap((g) => g.bieren);
+  return bieren.filter((b) => b.tap).length > bieren.length / 2;
+};
 
 // ------------------------------------------------------------------------------------------------ zoals het op de site staat
 const LANDEN = { Netherlands: '', Belgium: 'België', Germany: 'Duitsland', Luxembourg: 'Luxemburg', France: 'Frankrijk', Scotland: 'Schotland', England: 'Engeland', Ireland: 'Ierland', 'Northern Ireland': 'Noord-Ierland', Estonia: 'Estland', Latvia: 'Letland', Lithuania: 'Litouwen', Sweden: 'Zweden', Norway: 'Noorwegen', Denmark: 'Denemarken', Iceland: 'IJsland', Hungary: 'Hongarije', Austria: 'Oostenrijk', Switzerland: 'Zwitserland', 'Czech Republic': 'Tsjechië', Czechia: 'Tsjechië', Slovakia: 'Slowakije', Slovenia: 'Slovenië', Croatia: 'Kroatië', Poland: 'Polen', Romania: 'Roemenië', Bulgaria: 'Bulgarije', Greece: 'Griekenland', Ukraine: 'Oekraïne', Spain: 'Spanje', Italy: 'Italië', 'United States': 'Verenigde Staten', Brazil: 'Brazilië', Australia: 'Australië', 'New Zealand': 'Nieuw-Zeeland', 'South Korea': 'Zuid-Korea', 'South Africa': 'Zuid-Afrika' };
