@@ -401,15 +401,16 @@ select.invoer { appearance: none; background-image: linear-gradient(45deg, trans
 .feestdagen { background: var(--c-paneel); padding-block: var(--s-7); }
 .feestdagen__raster { display: grid; gap: var(--s-5); }
 .feestdagen__intro { display: grid; gap: var(--s-3); align-content: start; }
+/* Kolom met de dag: minstens zo breed als het langste woord, zodat 'Carnavalsmaandag' op de telefoon heel blijft */
 .feestdagen__lijst { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-lijn); }
-.feestdag { display: grid; grid-template-columns: 8.75rem 1fr; gap: 0 var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); line-height: 1.45; }
+.feestdag { display: grid; grid-template-columns: minmax(min-content, 9.5rem) 1fr; gap: 0 var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--c-lijn); line-height: 1.45; }
 .feestdag p { margin: 0; }
 .feestdag__dag > * { display: block; }
 .feestdag__dag > .sr-only { display: inline; }
 .feestdag__tijd { font-variant-numeric: tabular-nums; }
 @media (min-width: 48rem) {
   .feestdag { grid-template-columns: 22.5rem 1fr; padding-block: var(--s-4); }
-  .feestdag__dag { display: grid; grid-template-columns: 10rem 1fr; gap: var(--s-4); }
+  .feestdag__dag { display: grid; grid-template-columns: minmax(min-content, 10rem) 1fr; gap: var(--s-4); }
 }
 @media (min-width: 72rem) {
   .feestdagen { padding-block: var(--s-8); }

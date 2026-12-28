@@ -70,6 +70,14 @@ test('dicht: dan staat erbij wanneer we weer opengaan', () => {
   assert.equal(op('2027-02-01T12:00:00Z', dicht), 'Vandaag gesloten');
 });
 
+test('feestdagen: carnavalsdagen met dezelfde tijden heten samen Carnaval', () => {
+  const dagen = (zaak) => ['Carnavalszondag', 'Carnavalsmaandag', 'Carnavalsdinsdag'].map((label, i) => ({ datum: `2027-02-0${7 + i}`, label, zaak: zaak[i] }));
+  const namen = (...zaak) => komendeAfwijkingen({ ...tijden, afwijkend: dagen(zaak) }, '2027-01-15').map((x) => [x.start, x.eind, x.label]);
+  const open = ['12:00', '23:00'];
+  assert.deepEqual(namen(null, null, null), [['2027-02-07', '2027-02-09', 'Carnaval']]);
+  assert.deepEqual(namen(open, open, null), [['2027-02-07', '2027-02-08', 'Carnaval'], ['2027-02-09', '2027-02-09', 'Carnavalsdinsdag']]);
+});
+
 test('feestdagen: gelijke dagen samen, voorbije dagen weg, alleen volledige tijden naar Google', () => {
   const d = komendeAfwijkingen(tijden, '2026-12-24');
   assert.deepEqual(d.map((x) => [x.start, x.eind, x.label]), [

@@ -122,6 +122,7 @@ export function komendeAfwijkingen(data, vandaagIso, dagen = 30) {
 function voegLabelsSamen(labels) {
   labels = [...new Set(labels)]; // een periode heeft elke dag dezelfde naam
   const eind = labels.at(-1)?.split(' ').at(-1);
+  if (labels.length > 1 && labels.every((l) => /^carnavals/i.test(l))) return 'Carnaval'; // de datums staan ernaast
   if (labels.length < 2 || !labels.every((l) => l.includes(' ') && l.endsWith(` ${eind}`))) return labels.join(' & ');
   return `${labels.map((l) => l.slice(0, -eind.length - 1)).join(' & ')} ${eind}`;
 }
