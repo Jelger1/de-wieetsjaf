@@ -2,6 +2,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { paginas, volgFouten, blokkeerExtern } from './helpers.mjs';
+import { feestdagen } from '../../src/templates/componenten.mjs';
+import { feestdagenIn } from '../../js/lib/tijden-regels.js';
 
 const PADEN = paginas();
 
@@ -120,12 +122,13 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('#wandelen .kader')).toContainText('Voordeel voor wandelaars');
 });
 
-test('nergens een woord midden in het woord afgebroken (alle pagina’s, 320–1440 px)', async ({ page }) => {
-  test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg; breedtes worden hier zelf gezet');
-  test.setTimeout(180_000);
-  await blokkeerExtern(page);
-  const fouten = [];
-  for (const breedte of [320, 360, 390, 414, 768, 1024, 1440]) {
+// Per breedte een eigen test: samen zijn het zo'n 175 pagina's, en zo lopen ze naast elkaar
+for (const breedte of [320, 360, 390, 414, 768, 1024, 1440]) {
+  test(`nergens een woord midden in het woord afgebroken op ${breedte} px (alle pagina’s)`, async ({ page }) => {
+    test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg; breedtes worden hier zelf gezet');
+    test.setTimeout(120_000);
+    await blokkeerExtern(page);
+    const fouten = [];
     await page.setViewportSize({ width: breedte, height: 900 });
     for (const pad of [...PADEN, '/werken-bij/', '/404/']) {
       await page.goto(pad);
@@ -154,10 +157,36 @@ test('nergens een woord midden in het woord afgebroken (alle pagina’s, 320–1
         }
         return uit;
       });
-      for (const g of gebroken) fouten.push(`${breedte}px ${pad} ${g}`);
+      for (const g of gebroken) fouten.push(`${pad} ${g}`);
     }
+    expect(fouten, 'Afgebroken woorden; geef de kop meer ruimte of een &shy; op een logische plek').toEqual([]);
+  });
+}
+
+// Het blok met de feestdagen is leeg als er niets aankomt. Daarom hier het echte blok met alle dagen die het beheer voorstelt.
+test('feestdagen: elke dagnaam uit het beheer blijft heel, ook op een smalle telefoon', async ({ page }) => {
+  test.skip(!['chromium', 'mobiel-webkit'].includes(test.info().project.name), 'Chrome en Safari zijn genoeg; breedtes worden hier zelf gezet');
+  await blokkeerExtern(page);
+  await page.goto('/contact/');
+  const afwijkend = [...feestdagenIn(2027).map((f) => f.label), 'Nieuwjaarsreceptie'].map((label, i) => (
+    { datum: `2027-03-${String(i + 1).padStart(2, '0')}`, label, zaak: ['17:00', `${20 + (i % 3)}:00`], toelichting: i % 2 ? 'Muziek vanaf 18.00 uur' : '' }));
+  await page.evaluate((blok) => {
+    document.querySelectorAll('.feestdagen').forEach((el) => el.remove());
+    document.querySelector('main').insertAdjacentHTML('beforeend', blok);
+    return document.fonts.ready.then(() => true);
+  }, String(feestdagen({ tijden: { afwijkend }, vandaag: '2027-03-01' })));
+  await expect(page.locator('.feestdag')).toHaveCount(afwijkend.length);
+  const fouten = [];
+  for (const breedte of [320, 360, 390, 430, 768, 1440]) {
+    await page.setViewportSize({ width: breedte, height: 900 });
+    fouten.push(...await page.evaluate((b) => {
+      const regels = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+      const uit = [...document.querySelectorAll('.feestdag__dag strong')].filter((el) => !el.textContent.includes(' ') && regels(el) > 1).map((el) => `${b}px ${el.textContent}`);
+      if (document.documentElement.scrollWidth > innerWidth) uit.push(`${b}px schuift opzij`);
+      return uit;
+    }, breedte));
   }
-  expect(fouten, 'Afgebroken woorden; geef de kop meer ruimte of een &shy; op een logische plek').toEqual([]);
+  expect(fouten).toEqual([]);
 });
 
 test('officieel NIX18-logo staat in de voet, op de bierkaart en bij de walk-in fridge', async ({ page }) => {
