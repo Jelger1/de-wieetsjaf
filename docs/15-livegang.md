@@ -28,7 +28,14 @@ De nameservers, de mail en het kale domein wieetsjaf.nl blijven bij Versio. Alle
 
 **Terugdraaien:** verwijder de CNAME www en zet terug: A www `185.182.56.184` en AAAA www `2a0b:7280:200:0:428:98ff:fe00:d9f`. Dat werkt binnen ongeveer 10 minuten (de TTL van de CNAME). De oude TTL van 4 uur speelt daarbij geen rol; die zorgt alleen dat sommige bezoekers na het omzetten nog maximaal 4 uur de oude site zien.
 
-**Later (vóór 24-01-2027): nameservers naar Cloudflare** (stap 2). Dan verloopt het certificaat van wieetsjaf.nl op de oude server, en dat kan zich waarschijnlijk niet verlengen nu www ergens anders heen wijst. **Zet eerst in de Cloudflare-zone www ook om naar CNAME `wieetsjaf.pages.dev`**: daar staan nu nog de oude A- en AAAA-regel in.
+**Later (vóór 24-01-2027): nameservers naar Cloudflare** (stap 2). Dan verloopt het certificaat van wieetsjaf.nl op de oude server, en dat kan zich waarschijnlijk niet verlengen nu www ergens anders heen wijst. In deze volgorde (stand van 28-12-2026):
+
+1. Zet in de Cloudflare-zone www om naar CNAME `wieetsjaf.pages.dev`. Daar staan nu nog de oude A- en AAAA-regel in.
+2. Zet de twee regels van Google erbij: TXT `wieetsjaf.nl` met de waarde die in Versio achter `google-site-verification=` staat, en CNAME `l2a5wqwr2bum` naar `gv-xhvnbylhraqgxn.dv.googlehosted.com`. Ze zijn na het overnemen in Versio gezet, dus Cloudflare kent ze nog niet.
+3. Vergelijk alle regels nog één keer met Versio. Pas daarna vervang je bij Versio de drie nameservers door `blair.ns.cloudflare.com` en `glen.ns.cloudflare.com`.
+4. Kijk de site, www, het kale domein en de mail na. Het hostingpakket bij Versio blijft nodig: daar draait de mail.
+
+De mail van Cloudflare ‘wieetsjaf.nl is not benefiting from our network’ gaat hierover en is geen storing.
 
 ---
 

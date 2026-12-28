@@ -59,13 +59,11 @@ Elk gerecht:
 - Gerecht weghalen: verwijder het blok tussen `{ }` (let op de komma ervóór of erachter).
 - Werk ook `"bijgewerkt"` bij (datum).
 
-**Uitgelicht van de bar** (`"uitgelicht"` → `"items"`, nu: ube latte): specialiteiten die niet op de papieren kaart staan. Ze verschijnen op de menukaart onder de desserts, met foto, en zijn direct te linken via `/menukaart/#<id>` (bijv. `/menukaart/#ube-latte`).
-```json
-{ "id": "ube-latte", "titel": "Ube latte", "tekst": "…", "prijs": null, "afbeelding": "ube-latte" }
-```
+**Drankenkaart** (`data/drankenkaart.json`, live uit het beheer): dezelfde opbouw als de menukaart. Daar hoort ook **Uitgelicht van de bar** bij (`"uitgelicht"` → `"items"`, nu: ube latte): een drankje met foto en verhaal. De link is `/drankenkaart/#ube-latte`; `/menukaart/#ube-latte` brengt je daar vanzelf heen.
 - `"prijs"` mag `null` blijven zolang die niet bevestigd is; met een getal (bijv. `4.5`) verschijnt “€ 4,50” naast de titel.
 - `"afbeelding"` is een sleutel uit `data/afbeeldingen.json` (zie Foto’s).
-- Weghalen: het blok tussen `{ }` verwijderen. Een oude link ernaartoe komt dan gewoon bovenaan de menukaart uit.
+
+**Bierkaart:** komt uit Untappd, zie `03-untappd-integratie.md`. In het beheer van de site hoeft niemand iets te doen.
 
 **Allergenen:** pas tonen als de keuken ze heeft gecontroleerd.
 1. Laat de keuken `docs/allergenen-controlelijst.csv` invullen (een `x` per allergeen, plus naam en datum).

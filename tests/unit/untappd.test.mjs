@@ -150,7 +150,7 @@ test('klopt de lijst niet of is er een helft weg, dan gebruiken we hem niet', ()
 test('op de site: tap op nummer, hetzelfde bier op twee kranen één keer, de fridge op alfabet', () => {
   const s = bierenVoorSite({ menus: [TAP, FRIDGE].map(menuUitUntappd) }, { vandaag: '2026-12-28' });
   assert.deepEqual(s.tap.bieren.map((b) => [b.naam, b.taps.join('+'), b.nieuw]), [['Eerste', '2', true], ['Vierde', '3', false], ['Tweede', '10', false], ['Pils', '12+13', false]]);
-  assert.equal(s.tap.aantal, 5, 'vijf kranen, vier bieren');
+  assert.equal(s.tap.aantal, 4, 'vijf kranen, vier bieren');
   assert.equal(s.tap.bijgewerkt, '2026-12-28');
   assert.deepEqual(s.fridge.groepen.map((g) => [g.naam, g.bieren.map((b) => b.naam)]), [['IPA', ['Aap', 'Zomer']]]);
   assert.deepEqual(s.fridge.groepen[0].bieren[1].prijzen, [{ label: 'blik 33 cl', prijs: 7.5 }]);

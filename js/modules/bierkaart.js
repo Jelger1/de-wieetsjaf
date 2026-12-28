@@ -10,7 +10,31 @@ const fridge = document.querySelector('[data-bier-fridge]');
 const MINUUT = 60_000;
 let laatst = -MINUUT;
 
+// Wat iemand in beeld heeft, staat na het verversen nog op dezelfde plek, ook als er erboven een bier bij kwam of verdween
+function plekken() {
+  const keer = {}; // staat een naam twee keer in een groep, dan krijgt hij een nummer
+  return [...document.querySelectorAll('.tapbier, .biergroep summary, .biergroep[open] .gerecht, #sanctus, #wijn')].filter((e) => e.getClientRects().length).map((e) => {
+    const naam = e.id || `${e.closest('[id]').id} ${e.querySelector('.tapbier__naam, .biergroep__naam, .gerecht__naam').textContent}`;
+    keer[naam] = (keer[naam] || 0) + 1;
+    return [`${naam} ${keer[naam]}`, e.getBoundingClientRect()];
+  });
+}
+function houvast() {
+  const lijst = tap.getClientRects().length ? tap : fridge; // tijdens het zoeken kan de tap weg zijn
+  if (lijst.getBoundingClientRect().top >= 0) return () => {}; // nog boven aan de pagina
+  const inBeeld = plekken().filter(([, r]) => r.bottom > 0 && r.top < innerHeight);
+  return () => {
+    const nu = new Map(plekken());
+    // Op een breed scherm kan een bier naar de andere kolom schuiven: dan houden we het volgende in beeld vast
+    const [wat, was] = inBeeld.find(([naam, r]) => Math.abs((nu.get(naam)?.left ?? NaN) - r.left) < 2) || [];
+    if (!wat) return;
+    scrollBy({ top: nu.get(wat).top - was.top, behavior: 'instant' });
+    document.dispatchEvent(new CustomEvent('plek:hersteld')); // de kop mag hier niet van tevoorschijn komen (js/modules/kop.js)
+  };
+}
+
 function zet(lijst) {
+  const terug = houvast();
   const etiketten = new Set((tap.dataset.etiketten || '').split(' '));
   tap.innerHTML = tapRijen(lijst.tap.bieren, etiketten);
   // Kopjes die iemand al open had, blijven open (tijdens het zoeken staan ze allemaal open: dan telt hoe het ervoor was),
@@ -27,6 +51,7 @@ function zet(lijst) {
   const aanDeBar = document.querySelector('[data-bier-aan-de-bar]');
   if (aanDeBar) aanDeBar.hidden = lijst.tap.bieren.some((b) => b.prijzen);
   document.dispatchEvent(new CustomEvent('kaart:nieuw')); // het zoekvak kijkt opnieuw (js/modules/menukaart.js)
+  terug();
 }
 
 async function kijk() {

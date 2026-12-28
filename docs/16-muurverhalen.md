@@ -38,6 +38,8 @@ nummer of letter een antwoord via WhatsApp.
   E `vat-in-de-gang`, F `tekening`, G `groepsfoto`, H `vat` (fridge), I `cuvee` (en op welke plank de flessen liggen).
 - **Vragen, met een nummer:** 1 nieuw menu na 30 december, 2 nieuwe menukaart en allergenen, 3 vegetarische desserts en de mini pinsa,
   4 drankenkaart en ube latte, 5 inlog van Untappd, 6 de zaal (personen en huur), 7 High Wine annuleren, 8 loyaltyprogramma, 9 map met foto's.
+- **Al beantwoord op 28-12-2026:** 2 (nieuwe kaart na carnaval), 4 (drankenkaart), 5 (Untappd), 6 (de zaal), 7 (High Wine: 2 dagen) en 8 (loopt). 1 en 9 stuurt
+  Micha nog. Open: 3 en de foto's A tot en met I. Die staan op het gespreksblad `Ideeën website/Gesprek met Micha 28 december.pdf`.
 - **Al beantwoord op 27-12-2026:** Beermonday 4 januari (REX Brewing), nieuwjaarsdag (The Miners, vanaf 18.00 uur), High Wine (5 wijnen,
   5 gerechten) en KVV. De nieuwe stadsprins komt later (punt 69 in `10-openstaande-punten.md`).
 
@@ -46,7 +48,7 @@ nummer of letter een antwoord via WhatsApp.
 - **De zinnen horen.** Iemand uit Kerkrade spreekt ze in (telefoon is goed genoeg). Dan komt er op elk viltje een knop. Geen
   computerstem.
 - **Een plek op de homepage** in de carnavalstijd (carnaval is in 2027 van 7 tot en met 9 februari). Je komt nu bij de prinsenmuur via Over ons.
-- **Zoeken op etiket** in de bierkaart: later, daarvoor is de leessleutel van Untappd nodig.
+- **Zoeken op etiket** in de bierkaart: later. De leessleutel van Untappd is er sinds 28-12-2026.
 
 Afgevallen: het hek van De Kluis als uitnodiging (26-12-2026, geen goed idee gevonden).
 

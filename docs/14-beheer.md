@@ -127,4 +127,4 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 
 **Tests.** `tests/e2e/beheer.spec.mjs` test inloggen, de link uit de mail, de rondleiding, evenementen, Beermonday, arrangementen, menukaart, openingstijden, conflicten, verwijderen met ongedaan maken, terugzetten, team en toegankelijkheid. Supabase wordt daar nagebootst (`tests/e2e/beheer-nep.mjs`). De regels zelf: `tests/unit/agenda-regels`, `beermonday-regels`, `arrangement-regels`, `menu-regels` en `tijden-regels.test.mjs`.
 
-**Later uit te breiden** (zelfde opzet, nieuwe `soort` in `site_items`; zet die ook in `002-soorten.sql`): ‘Aan de bar’, een drankenkaart en vacatures.
+**Later uit te breiden** (zelfde opzet, nieuwe `soort` in `site_items`; zet die ook in `002-soorten.sql`): ‘Aan de bar’ (de uitgelichte drankjes) en vacatures. De drankenkaart staat er sinds 28-12-2026 in, bij de menukaart.

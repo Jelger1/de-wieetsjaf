@@ -11,6 +11,9 @@
 .tapbier__wie, .tapbier__wat, .tapbier__prijs { font-size: var(--fs-sm); line-height: 1.4; }
 .tapbier__prijs { font-variant-numeric: tabular-nums; }
 @media (min-width: 64rem) { .tapbieren { columns: 2; column-gap: var(--s-8); border-top: 0; } }
+@media (max-width: 17rem) { .tapbier { grid-template-columns: 2.25rem minmax(0, 1fr); align-items: start; } .tapbier__etiket { display: none; } } /* telefoon met de tekst op 200% */
+/* Zolang je zoekt, tellen de kopjes alleen wat er gevonden is: het aantal van de hele tap of fridge staat er dan niet naast */
+.pagina-bierkaart .is-gezocht .kaartkop__tijd { visibility: hidden; }
 .biermerk { display: inline-block; padding: 0.05rem 0.4rem; border: 1.5px solid currentColor; border-radius: var(--r-label); font-size: 0.75rem; font-weight: 700; line-height: 1.45; white-space: nowrap; vertical-align: 0.1em; color: var(--c-oker-tekst); }
 .biermerk--huis { background: var(--c-olijf); border-color: var(--c-olijf); color: var(--c-papier); }
 
@@ -27,6 +30,19 @@
 .biergroep__binnen { display: grid; gap: var(--s-4); padding: var(--s-2) 0 var(--s-6); }
 .biergroep .gerecht__oms { font-size: var(--fs-sm); margin-top: 0; }
 @media (min-width: 64rem) { .biergroep .gerechten { display: block; columns: 2; column-gap: var(--s-8); } .biergroep .gerecht { break-inside: avoid; margin-bottom: var(--s-4); } }
+
+/* Op papier: alleen de lijst, met alle kopjes open (js/modules/menukaart.js) */
+@media print {
+  .pagina-bierkaart :is(.sanctus, .wijn, .tapbier__etiket) { display: none !important; }
+  .tapbieren, .biergroep .gerechten { display: block; columns: 2; column-gap: 10mm; }
+  .tapbier { grid-template-columns: 9mm minmax(0, 1fr); padding-block: 1mm; }
+  .tapbier__nr { font-size: 14pt; color: #000; }
+  .tapbier__naam { font-size: 10pt; }
+  .biergroep summary { min-height: 0; padding-block: 2mm 1mm; break-after: avoid; }
+  .biergroep summary::after { display: none; }
+  .biergroep__binnen { display: block; padding: 0 0 2mm; }
+  .biermerk, .biermerk--huis { padding: 0 1mm; border: 1px solid #000; background: none; color: #000; font-size: 7pt; }
+}
 
 /* NIX18-regel (bierkaart, walk-in fridge): officieel logo (grijze variant) naast de slogan */
 .nix { display: flex; align-items: center; gap: var(--s-3); font-weight: 600; }
