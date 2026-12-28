@@ -9,6 +9,7 @@ const tap = document.querySelector('[data-bier-tap]');
 const fridge = document.querySelector('[data-bier-fridge]');
 const MINUUT = 60_000;
 let laatst = -MINUUT;
+let getikt = -Infinity; // wanneer er voor het laatst op een tab of een andere link binnen de pagina is getikt
 
 // Wat iemand in beeld heeft, staat na het verversen nog op dezelfde plek, ook als er erboven een bier bij kwam of verdween
 function plekken() {
@@ -21,14 +22,16 @@ function plekken() {
 }
 function houvast() {
   const lijst = tap.getClientRects().length ? tap : fridge; // tijdens het zoeken kan de tap weg zijn
-  if (lijst.getBoundingClientRect().top >= 0) return () => {}; // nog boven aan de pagina
+  // Nog boven aan de pagina, of net op weg naar een tab: dan is er niets vast te houden
+  if (lijst.getBoundingClientRect().top >= 0 || performance.now() - getikt < 1200) return () => {};
   const inBeeld = plekken().filter(([, r]) => r.bottom > 0 && r.top < innerHeight);
   return () => {
     const nu = new Map(plekken());
     // Op een breed scherm kan een bier naar de andere kolom schuiven: dan houden we het volgende in beeld vast
     const [wat, was] = inBeeld.find(([naam, r]) => Math.abs((nu.get(naam)?.left ?? NaN) - r.left) < 2) || [];
     if (!wat) return;
-    scrollBy({ top: nu.get(wat).top - was.top, behavior: 'instant' });
+    const verschil = nu.get(wat).top - was.top;
+    if (Math.abs(verschil) >= 1) scrollBy({ top: verschil, behavior: 'instant' });
     document.dispatchEvent(new CustomEvent('plek:hersteld')); // de kop mag hier niet van tevoorschijn komen (js/modules/kop.js)
   };
 }
@@ -72,4 +75,5 @@ if (vak && tap && fridge) {
   kijk();
   // Heb je de kaart nog open staan en kom je er later op terug, dan kijken we opnieuw
   document.addEventListener('visibilitychange', kijk);
+  document.addEventListener('click', ({ target }) => { if (target.closest?.('a[href^="#"]')) getikt = performance.now(); });
 }

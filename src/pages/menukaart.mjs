@@ -5,8 +5,11 @@ import { itemsVan, metInhoud, menudeel, kaartwissel } from '../templates/kaart.m
 import { menuJsonLd } from '../templates/seo.mjs';
 import { zoekwoorden } from '../../js/lib/menu-zoek.js';
 
+// Deze woorden zeggen los niets over een drankje: 'warme lunch' of 'rood vlees' hoort niet naar de drankenkaart te wijzen
+const GEWOON = new Set(('van met onze the its god club double strong dark hot warm warme winter verse speciale specials verkeerd limburgse italian irish spanish french'
+  + ' rood wit zoet fruitig tropisch').split(' '));
 /** Alle woorden uit de namen op de drankenkaart: zo wijst het zoekvak bij 'mojito' of 'cappuccino' naar die kaart */
-const drankwoorden = (d) => [...new Set(zoekwoorden(d.kaarten.flatMap((k) => k.groepen.flatMap((g) => [k.titel, g.titel, ...g.items.map((i) => i.naam)])).join(' ')))].filter((w) => w.length > 2 && !['van', 'met'].includes(w)).join(' ');
+const drankwoorden = (d) => [...new Set(zoekwoorden(d.kaarten.flatMap((k) => k.groepen.flatMap((g) => [k.titel, g.titel, ...g.items.map((i) => i.naam)])).join(' ')))].filter((w) => w.length > 2 && !GEWOON.has(w)).join(' ');
 
 const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails', kids: null, desserts: 'gerecht-dessert' };
 
@@ -44,7 +47,7 @@ ${paginakop(ctx, {
     <label class="filter"><input type="checkbox" data-menuveg><span>Vegetarisch</span></label>
     <div class="menukaart__uitkomst" aria-live="polite">
       <p class="klein" data-menuteller></p>
-      <p class="menukaart__leeg" data-menuleeg hidden>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</p>
+      <p class="menukaart__leeg" data-menuleeg hidden><span data-menuleeg-tekst>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</span> Zoek je een drankje? Kijk op de <a href="/drankenkaart/">drankenkaart</a> of de <a href="/bierkaart/">bierkaart</a>.</p>
       <p data-menumelding="vegkan" hidden>Bij V* maken we het gerecht vegetarisch als je erom vraagt.</p>
       ${zonderV.length ? `<p data-menumelding="zonderv" hidden>Bij de ${zonderV.join(' en ')} staat op onze kaart geen V. Vraag ons gerust wat vegetarisch is.</p>` : ''}
       <p data-menumelding="drank" hidden>Drankjes staan op de <a href="/drankenkaart/">drankenkaart</a>, met prijzen. De speciaalbieren vind je op de <a href="/bierkaart/">bierkaart</a>.</p>

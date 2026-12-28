@@ -93,6 +93,90 @@ test('zoeken: ook in kopjes die dicht zitten, en daarna staat alles weer zoals j
   expect(await aantallen.allTextContents()).toEqual(hele);
 });
 
+test('zoek je een ander drankje, of een Sanctus die niet op de tap zit, dan lees je waar je moet zijn', async ({ page }) => {
+  await blokkeerExtern(page);
+  const d = structuredClone(LIJST), tap = d.menus.find(isTapMenu).groepen[0];
+  tap.bieren = tap.bieren.filter((b) => !/sanctus/i.test(b.naam));
+  tap.bieren[0].naam = 'Proefbier Cola';
+  await server(page, { status: 'ok', ...controleerBierkaart(d) });
+  await page.goto('/bierkaart/');
+  await expect(page.locator('.tapbier', { hasText: 'Proefbier Cola' })).toBeVisible();
+  const vak = page.getByLabel(/Zoek een bier/), leeg = page.locator('[data-menuleeg]');
+  const elders = page.locator('[data-menumelding="elders"]'), huisbier = page.locator('[data-menumelding="huisbier"]');
+  await vak.fill('een glas cola');
+  await expect(page.locator('.tapbier', { hasText: 'Proefbier Cola' })).toBeVisible();
+  await expect(elders.getByRole('link', { name: 'drankenkaart' })).toBeVisible();
+  await vak.fill('tripel');
+  await expect(elders).toBeHidden();
+  await vak.fill('sanctus mordax');
+  await expect(leeg).toBeHidden();
+  await huisbier.getByRole('link', { name: 'Sanctus' }).evaluate((a) => a.click());
+  await expect(page.locator('#sanctus-titel')).toBeInViewport();
+  await vak.fill('');
+  await expect(huisbier).toBeHidden();
+});
+
+test('zit een Sanctus wel op de tap, dan zegt de kaart nooit dat hij er niet is', async ({ page }) => {
+  await blokkeerExtern(page);
+  const d = structuredClone(LIJST), tap = d.menus.find(isTapMenu).groepen[0];
+  tap.bieren = tap.bieren.filter((b) => !/sanctus/i.test(b.naam));
+  tap.bieren[0] = { ...tap.bieren[0], naam: 'Sanctus Fusion', abv: 7.5 };
+  await server(page, { status: 'ok', ...controleerBierkaart(d) });
+  await page.goto('/bierkaart/');
+  const fusion = page.locator('.tapbier', { hasText: 'Sanctus Fusion' }), huisbier = page.locator('[data-menumelding="huisbier"]');
+  await expect(fusion).toBeVisible();
+  const opDeTap = await page.locator('.tapbier').count();
+  const vak = page.getByLabel(/Zoek een bier/), leeg = page.locator('[data-menuleeg]'), teller = page.locator('[data-menuteller]');
+  for (const vraag of ['wat kost Sanctus Fusion?', 'heb je sanctus', 'sanctus fusion 7,5%']) {
+    await vak.fill(vraag);
+    await expect(teller, vraag).toHaveText('1 bier');
+    await expect(fusion, vraag).toBeVisible();
+    await expect(huisbier, vraag).toBeHidden();
+  }
+  // Met iets eromheen vind je hem ook. Hebben we dat zo niet, dan staat dat erbij
+  for (const [vraag, telt] of [['mag ik een sanctus', '1 bier'], ['Wieëtsjaf Sanctus Fusion', '1 bier'], ['sanctus op fles', 'Geen bier gevonden met al je woorden. Dit is ons eigen bier:']]) {
+    await vak.fill(vraag);
+    await expect(teller, vraag).toHaveText(telt);
+    await expect(fusion, vraag).toBeVisible();
+    await expect(leeg, vraag).toBeHidden();
+    await expect(huisbier, vraag).toBeHidden();
+  }
+  // Alcoholvrij of glutenvrij is een eis: dan is een gewone Sanctus geen antwoord
+  for (const vraag of ['sanctus alcoholvrij', 'alcoholvrije sanctus', 'sanctus 0.0', 'glutenvrije sanctus']) {
+    await vak.fill(vraag);
+    await expect(page.locator('.tapbier:not([hidden])'), vraag).toHaveCount(0);
+    await expect(/gluten/.test(vraag) ? page.locator('[data-menumelding="allergie"]') : leeg, vraag).toBeVisible();
+  }
+  // Van Mordax staat er met de naam erbij dat die er nu niet is
+  await vak.fill('fusion of mordax');
+  await expect(fusion).toBeVisible();
+  await expect(huisbier).toHaveText('Sanctus Mordax zit nu niet op de tap. Bij Sanctus lees je er meer over.');
+  await vak.fill('fusion of mordax op fles');
+  await expect(teller).toHaveText('Geen bier gevonden met al je woorden.');
+  await expect(huisbier).toBeVisible();
+  await vak.fill('mordax');
+  await expect(page.locator('.tapbier:not([hidden])')).toHaveCount(0);
+  await expect(huisbier).toBeVisible();
+  await expect(leeg).toBeHidden();
+  await vak.fill('wat voor bier hebben jullie?'); // dat is gewoon de hele kaart
+  await expect(huisbier).toBeHidden();
+  await expect(page.locator('.tapbier:not([hidden])')).toHaveCount(opDeTap);
+});
+
+test('tik je op een tab net als de nieuwe lijst binnenkomt, dan kom je gewoon bij dat deel uit', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // zodat de pagina er vloeiend heen schuift
+  await blokkeerExtern(page);
+  let laatGaan; const wacht = new Promise((r) => { laatGaan = r; });
+  await page.route('**/api/bierkaart**', async (r) => { await wacht; await r.fulfill({ json: gewisseld().antwoord }); });
+  await page.goto('/bierkaart/');
+  await page.evaluate(() => scrollTo({ top: document.querySelector('.tapbier').getBoundingClientRect().bottom + scrollY, behavior: 'instant' }));
+  await page.locator('.menunav__lijst a[href="#fridge"]').evaluate((a) => a.click());
+  await page.waitForTimeout(250);
+  laatGaan();
+  await expect(page.locator('.tapbier', { hasText: 'Proefbier' })).toHaveCount(1);
+  await expect.poll(() => page.locator('#fridge').evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(200);
+});
+
 test('een link naar een deel dat door het zoeken weg is, haalt je zoekwoord weg', async ({ page }) => {
   await blokkeerExtern(page);
   await page.goto('/bierkaart/');

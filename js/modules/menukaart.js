@@ -1,6 +1,6 @@
 // Menukaart, drankenkaart en bierkaart: zoeken (js/lib/menu-zoek.js), printknop en actieve sectie in de navigatie. Op de
 // menukaart ook het vegetarisch-filter en de verwijzing naar de drankenkaart; de andere twee hebben die onderdelen niet.
-import { normaliseer, zoekwoorden, zonderVulling, vraagOver, past, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
+import { normaliseer, zoekwoorden, zonderVulling, vraagOver, zoektAnders, huisbieren, isEis, mistHuisbier, past, ZEEVRUCHT, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
 
 const kaart = document.querySelector('.menukaart');
 const gereedschap = document.querySelector('[data-menugereedschap]');
@@ -41,13 +41,23 @@ uitgelicht.forEach((u) => { u.dataset.zoekN = normaliseer(u.textContent); });
 let filterde = false;
 function pasToe() {
   const getypt = zoekwoorden(zoek.value);
-  const woorden = zonderVulling(getypt, een);
+  let woorden = zonderVulling(getypt, een);
   const alleenVeg = Boolean(veg?.checked);
-  let n = 0;
-  for (const g of gerechten) {
-    const ok = woorden.every((w) => past(w, g.dataset.zoekN)) && (!alleenVeg || isVeg(g));
-    g.hidden = !ok;
-    if (ok) n += 1;
+  const pas = () => {
+    for (const g of gerechten) g.hidden = !woorden.every((w) => past(w, g.dataset.zoekN)) || (alleenVeg && !isVeg(g));
+    return gerechten.filter((g) => !g.hidden).length;
+  };
+  let n = pas();
+  // Bierkaart: vraagt iemand naar een van onze eigen bieren, dan vindt hij dat ook met iets erbij ('Sanctus op fles'). Dat dat er
+  // niet bij hoort, staat er dan boven
+  const opDeLijst = (w) => gerechten.some((g) => past(w, g.dataset.zoekN));
+  const eigen = meldingen.huisbier ? huisbieren(getypt) : [];
+  let ruimer = false;
+  if (!n && eigen.some(opDeLijst) && !isEis(getypt)) {
+    const soorten = eigen.filter((h) => h !== 'sanctus' && opDeLijst(h));
+    ruimer = woorden.some((w) => !huisbieren([w]).length);
+    woorden = [soorten.join('|') || 'sanctus'];
+    n = pas();
   }
   document.querySelectorAll('.menugroep').forEach((gr) => { gr.hidden = ![...gr.querySelectorAll('.gerecht')].some((g) => !g.hidden); });
   document.querySelectorAll('.menudeel').forEach((d) => { d.hidden = ![...d.querySelectorAll('.gerecht, .tapbier')].some((g) => !g.hidden); });
@@ -71,15 +81,21 @@ function pasToe() {
   // Zoekt iemand op pinda of gluten, dan zou '0 van 63' of 'niets gevonden' klinken als 'zit er niet in': zeg wat we wél weten
   // Hetzelfde voor drankjes: die staan op een andere kaart. Op de drankenkaart zelf is er niets te verwijzen.
   const drankje = meldingen.drank && n === 0 && woorden.some((w) => w.length > 2 && dranken.some((d) => d.startsWith(w)));
-  const vraag = vraagOver(getypt) || (drankje ? 'drank' : '');
+  const vraag = vraagOver(getypt, een) || (drankje ? 'drank' : '');
   const over = meldingen[vraag] ? vraag : '';
   for (const m of ['allergie', 'drank']) if (meldingen[m]) meldingen[m].hidden = over !== m;
+  if (!n && een === 'gerecht' && woorden.some((w) => ZEEVRUCHT.test(w))) meldingen.allergie.hidden = false;
+  // Alleen op de bierkaart: welk eigen bier er nu niet is, of waar je een ander drankje vindt
+  const mist = over ? '' : mistHuisbier(eigen, opDeLijst);
+  if (mist) meldingen.huisbier.querySelector('[data-huisbier]').textContent = mist;
+  const bij = mist ? 'huisbier' : meldingen.elders && !over && n && zoektAnders(getypt) ? 'elders' : '';
+  for (const m of ['elders', 'huisbier']) if (meldingen[m]) meldingen[m].hidden = bij !== m;
   const vraagtVeg = alleenVeg || woorden.some((w) => /^veg/.test(w));
   if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');
   if (meldingen.zonderv) meldingen.zonderv.hidden = !vraagtVeg;
-  teller.textContent = !filtert || over ? '' : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
+  teller.textContent = !filtert || over ? '' : ruimer ? `Geen bier gevonden met al je woorden.${mist ? '' : ' Dit is ons eigen bier:'}` : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
   leegTekst.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
-  leeg.hidden = n > 0 || Boolean(over);
+  leeg.hidden = n > 0 || Boolean(over) || bij === 'huisbier';
   // De gerechten komen dan meteen onder het zoekvak: foto's en ruimte gaan weg, bij zoeken ook de uitleg van de tekens
   kaart.classList.toggle('is-gefilterd', filtert);
   kaart.classList.toggle('is-gezocht', woorden.length > 0);
