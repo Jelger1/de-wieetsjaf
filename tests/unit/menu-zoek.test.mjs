@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normaliseer, zoekwoorden, zonderVulling, vraagOver, zoektAnders, huisbieren, mistHuisbier, past, ZEEVRUCHT, BIJ_ONDERDEEL } from '../../js/lib/menu-zoek.js';
+import { normaliseer, zoekwoorden, zonderVulling, vraagOver, zoektAnders, huisbieren, isEis, mistHuisbier, past, ZEEVRUCHT, BIJ_ONDERDEEL } from '../../js/lib/menu-zoek.js';
 import { bierenVoorSite } from '../../js/lib/bier-regels.js';
 
 const p = (woord, tekst) => past(normaliseer(woord), normaliseer(tekst));
@@ -155,6 +155,29 @@ test('wie iets niet mag eten, krijgt nooit juist die gerechten te zien', () => {
   for (const w of ['mosselen', 'oesters', 'kreeft', 'krab', 'inktvis', 'lobster', 'squid']) assert.ok(ZEEVRUCHT.test(w), w);
   // Vegetarisch kan de kaart wel beantwoorden
   for (const w of ['vleesvrij', 'vegetariër', 'Vegetarier', 'fleischlos', 'meat-free', 'vegetarian options']) assert.deepEqual(zonderVulling(zoekwoorden(w), 'gerecht'), ['vegetarisch'], w);
+});
+
+test('een allergie of dieet krijgt altijd de uitleg, hoe je het ook tikt', () => {
+  for (const w of ['nootje', 'eitje', 'pescotarisch', 'pescatarier', 'flexitariër', 'koolhydraatarm', 'low carb', 'keto', 'zoutarm', 'zoutloos', 'suikerarm', 'suikervrij', 'fructose', 'eiwit', 'kippenei', 'gelatine', 'islamitisch', 'Milchprodukte', 'celiakie', 'Zoeliakie', 'coliakie', 'coeliakie', 'coeliac', 'glutten', 'latose', 'intollerant', 'allegie', 'diet', 'plant based',
+    'Eiern', 'Hühnerei', 'Getreide', 'zeevruchten', 'seafood', 'Meeresfrüchte', 'niks met vis', 'alles behalve vis', "I don't eat fish", "can't eat nuts"]) assert.equal(vraagOver(zoekwoorden(w)), 'allergie', w);
+  for (const w of ['carbonara', 'koolvis', 'vette vis', 'zout', 'ketchup', 'latte', 'eigengemaakt', 'dieper', 'globe', 'pesto', 'celsius']) assert.notEqual(vraagOver(zoekwoorden(w)), 'allergie', w);
+  assert.equal(vraagOver(zoekwoorden('diet coke'), 'drankje'), '');
+  // 'Garnalenallergie' begint met garnalen, maar is geen vraag naar garnalen
+  for (const [w, t] of [['garnalenallergie', 'salade scampi garnalen'], ['visallergie', 'gerookte zalm vis'], ['vis-allergie', 'gerookte zalm vis'], ['notenallergie', 'kaasplateau noten'], ['lactose-intolerantie', 'lactose']]) assert.equal(p(w, t), false, w);
+});
+
+test('vegetarisch, hoe je het ook zegt', () => {
+  for (const w of ['ik ben vegetarisch', 'ik ben vegetariër', 'wij zijn vegetariërs', 'ik eet geen vlees', 'vegetarische opties', 'I am vegetarian', 'ich bin Vegetarier', 'ich esse kein Fleisch', 'vegatarisch', 'vegitarisch', 'wat kan ik vegetarisch eten', 'zonder vlees en vis', 'geen vlees of vis', 'zonder vis en vlees', 'kein Fleisch und kein Fisch'])
+    assert.deepEqual(zonderVulling(zoekwoorden(w), 'gerecht'), ['vegetarisch'], w);
+  assert.ok(p('varkensvlees', 'Gegrilde varkenshaassaté') && p('kippenvlees', 'Pasta kip') && p('clubsandwich', 'Vega club sandwich') && p('zeevruchten', 'Gebakken coquille'));
+});
+
+test('ons eigen bier met een eis erbij', () => {
+  for (const w of ['sanctus alcoholvrij', 'alcoholvrije sanctus', 'sanctus zonder alcohol', 'sanctus 0.0', 'Sanctus alkoholfrei', 'glutenvrije sanctus', 'sanctus zonder gluten', 'sanctus 5%']) assert.equal(isEis(zoekwoorden(w)), true, w);
+  for (const w of ['sanctus', 'mag ik een sanctus', 'sanctus op fles', 'sanctus fusion', 'sanctus tap 5']) assert.equal(isEis(zoekwoorden(w)), false, w);
+  assert.deepEqual(['fussion', 'equinix', 'mordex'].map((w) => huisbieren([w])), [['fusion'], ['equinox'], ['mordax']]); // zo tik je het al snel
+  // Het streepje dat we zelf gebruiken voor 'een van deze woorden' werkt niet vanuit het zoekvak
+  assert.deepEqual([zoekwoorden('friet||burger'), zoekwoorden('|')], [['friet', 'burger'], []]);
 });
 
 test('nog meer gewone vragen', () => {

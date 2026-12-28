@@ -398,7 +398,7 @@ test.describe('menukaart', () => {
       await expect(page.locator('[data-menuteller]'), woord).toBeEmpty();
     }
     // Wie geen vis of garnalen mag, krijgt niet juist die gerechten
-    for (const woord of ['visvrij', 'garnalenvrij', 'geen garnalen']) {
+    for (const woord of ['visvrij', 'garnalenvrij', 'geen garnalen', 'garnalenallergie', 'visallergie', 'niks met vis']) {
       await page.fill('[data-menuzoek]', woord);
       await expect(page.locator('.menudeel .gerecht:visible'), woord).toHaveCount(0);
     }
@@ -428,7 +428,7 @@ test.describe('menukaart', () => {
       await expect(page.locator('[data-menuleeg]'), woord).toBeVisible();
       await expect(drank, woord).toBeHidden();
     }
-    for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis', 'zoervleis', 'soep van de dag', 'menu van de dag', 'Suppe', 'chicken', 'zonder vlees', 'vegetarische gerechten']) {
+    for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis', 'zoervleis', 'soep van de dag', 'menu van de dag', 'Suppe', 'chicken', 'zonder vlees', 'vegetarische gerechten', 'ik ben vegetarisch', 'varkensvlees']) {
       await page.fill('[data-menuzoek]', woord);
       await expect.poll(() => page.locator('.menudeel .gerecht:visible').count(), woord).toBeGreaterThan(0);
       await expect(drank, woord).toBeHidden();

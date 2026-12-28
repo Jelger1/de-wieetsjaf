@@ -133,13 +133,21 @@ test('zit een Sanctus wel op de tap, dan zegt de kaart nooit dat hij er niet is'
     await expect(fusion, vraag).toBeVisible();
     await expect(huisbier, vraag).toBeHidden();
   }
-  // Met iets eromheen vind je hem ook, en van Mordax staat er met de naam erbij dat die er nu niet is
-  for (const vraag of ['mag ik een sanctus', 'Wieëtsjaf Sanctus Fusion', 'sanctus op fles']) {
+  // Met iets eromheen vind je hem ook. Hebben we dat zo niet, dan staat dat erbij
+  for (const [vraag, telt] of [['mag ik een sanctus', '1 bier'], ['Wieëtsjaf Sanctus Fusion', '1 bier'], ['sanctus op fles', 'Geen bier gevonden met al je woorden. Dit is ons eigen bier:']]) {
     await vak.fill(vraag);
+    await expect(teller, vraag).toHaveText(telt);
     await expect(fusion, vraag).toBeVisible();
     await expect(leeg, vraag).toBeHidden();
     await expect(huisbier, vraag).toBeHidden();
   }
+  // Alcoholvrij of glutenvrij is een eis: dan is een gewone Sanctus geen antwoord
+  for (const vraag of ['sanctus alcoholvrij', 'alcoholvrije sanctus', 'sanctus 0.0', 'glutenvrije sanctus']) {
+    await vak.fill(vraag);
+    await expect(page.locator('.tapbier:not([hidden])'), vraag).toHaveCount(0);
+    await expect(/gluten/.test(vraag) ? page.locator('[data-menumelding="allergie"]') : leeg, vraag).toBeVisible();
+  }
+  // Van Mordax staat er met de naam erbij dat die er nu niet is
   await vak.fill('fusion of mordax');
   await expect(fusion).toBeVisible();
   await expect(huisbier).toHaveText('Sanctus Mordax zit nu niet op de tap. Bij Sanctus lees je er meer over.');

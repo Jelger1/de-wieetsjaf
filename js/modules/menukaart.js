@@ -1,6 +1,6 @@
 // Menukaart, drankenkaart en bierkaart: zoeken (js/lib/menu-zoek.js), printknop en actieve sectie in de navigatie. Op de
 // menukaart ook het vegetarisch-filter en de verwijzing naar de drankenkaart; de andere twee hebben die onderdelen niet.
-import { normaliseer, zoekwoorden, zonderVulling, vraagOver, zoektAnders, huisbieren, mistHuisbier, past, ZEEVRUCHT, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
+import { normaliseer, zoekwoorden, zonderVulling, vraagOver, zoektAnders, huisbieren, isEis, mistHuisbier, past, ZEEVRUCHT, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
 
 const kaart = document.querySelector('.menukaart');
 const gereedschap = document.querySelector('[data-menugereedschap]');
@@ -48,11 +48,14 @@ function pasToe() {
     return gerechten.filter((g) => !g.hidden).length;
   };
   let n = pas();
-  // Bierkaart: vraagt iemand naar een van onze eigen bieren, dan vindt hij dat ook met iets eromheen ('mag ik een Sanctus')
+  // Bierkaart: vraagt iemand naar een van onze eigen bieren, dan vindt hij dat ook met iets erbij ('Sanctus op fles'). Dat dat er
+  // niet bij hoort, staat er dan boven
   const opDeLijst = (w) => gerechten.some((g) => past(w, g.dataset.zoekN));
   const eigen = meldingen.huisbier ? huisbieren(getypt) : [];
-  if (!n && eigen.some(opDeLijst)) {
+  let ruimer = false;
+  if (!n && eigen.some(opDeLijst) && !isEis(getypt)) {
     const soorten = eigen.filter((h) => h !== 'sanctus' && opDeLijst(h));
+    ruimer = woorden.some((w) => !huisbieren([w]).length);
     woorden = [soorten.join('|') || 'sanctus'];
     n = pas();
   }
@@ -90,7 +93,7 @@ function pasToe() {
   const vraagtVeg = alleenVeg || woorden.some((w) => /^veg/.test(w));
   if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');
   if (meldingen.zonderv) meldingen.zonderv.hidden = !vraagtVeg;
-  teller.textContent = !filtert || over ? '' : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
+  teller.textContent = !filtert || over ? '' : ruimer ? 'Geen bier gevonden met al je woorden. Dit is ons eigen bier:' : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
   leegTekst.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
   leeg.hidden = n > 0 || Boolean(over) || bij === 'huisbier';
   // De gerechten komen dan meteen onder het zoekvak: foto's en ruimte gaan weg, bij zoeken ook de uitleg van de tekens
