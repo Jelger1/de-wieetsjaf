@@ -315,7 +315,8 @@ test.describe('navigatie', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.locator('#hoofdnav a[href="/menukaart/"]')).toBeVisible();
+    await expect(page.locator('#hoofdnav').getByRole('link', { name: 'Menukaart', exact: true })).toBeVisible();
+    await expect(page.locator('#hoofdnav a[href="/drankenkaart/"]')).toBeVisible();
     // Openingstijden zonder JavaScript: in de voet (op mobiel staat de tabel niet dubbel op de homepage)
     await expect(page.locator('.site-voet__tijden')).toBeVisible();
     await ctx.close();
@@ -877,6 +878,9 @@ test('High Wine: elke editie met haar eigen Guestplan-diensten, de eerste groot 
     await expect(rijen.nth(i).getByRole('heading', { level: 4, name: e.titel })).toHaveCSS('font-family', /Bebas/);
     expect(await codes(rijen.nth(i))).toEqual(verwacht(e));
   }
+  // Ook wie via de agenda of Google op de datum zelf binnenkomt, leest bij de aanbetaling tot wanneer annuleren gratis is
+  await page.goto(`/agenda/${eerste.id}/`);
+  await expect(page.locator('main')).toContainText('Annuleer je tot 2 dagen van tevoren, dan krijg je je aanbetaling terug.');
 });
 
 test('evenement zonder reservering: geen reserveerknop, wel dat je gewoon binnenloopt', async ({ page }) => {

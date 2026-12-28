@@ -56,7 +56,8 @@ function bierUitUntappd(x) {
     plaats: schoonTekst(x.brewery_location, 80),
     land: schoonTekst(x.brewery_country, 40),
     stijl: schoonTekst(x.style, 80),
-    abv: getal(x.abv, 0.1, 80), // 0 betekent in Untappd vaak 'niet ingevuld', dus dan zeggen we er niets over
+    // 0 betekent in Untappd vaak 'niet ingevuld'. Dan geldt het percentage dat Untappd zelf kent; weet die het ook niet, dan zeggen we niets
+    abv: getal(x.abv, 0.1, 80) ?? getal(x.original_abv, 0.1, 80),
     prijzen,
     sinds: dag(x.created_at),
   });
@@ -152,7 +153,7 @@ const groepNaam = (naam) => naam.replace(/\bipa\b/gi, 'IPA');
 
 const TRAPPIST = /\b(la trappe|rochefort|westmalle|orval|chimay|zundert|tre fontane|tynt meadow)\b/i;
 /** Wat iemand intypt om dit bier te vinden, en wat er niet letterlijk bij staat */
-const zoekwoorden = (b) => [b.stijl, /^sour|lambic/i.test(b.stijl) && 'zuur', TRAPPIST.test(`${b.naam} ${b.brouwerij}`) && 'trappist', /\bcan\b/i.test(b.prijzen?.[0]?.maat) && 'blik', /limburg/i.test(b.plaats) && 'limburgs lokaal'].filter(Boolean).join(' ');
+const zoekwoorden = (b) => [b.stijl, /^sour|lambic/i.test(b.stijl) && 'zuur', TRAPPIST.test(`${b.naam} ${b.brouwerij}`) && 'trappist', /\bcan\b/i.test(b.prijzen?.[0]?.maat) && 'blik', /bottle/i.test(b.prijzen?.[0]?.maat) && 'fles', /limburg/i.test(b.plaats) && 'limburgs lokaal'].filter(Boolean).join(' ');
 
 function voorSite(b, grens) {
   const eigen = SANCTUS.find((s) => b.naam.toLowerCase().includes(s.naam.toLowerCase()));

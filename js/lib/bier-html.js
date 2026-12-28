@@ -5,7 +5,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const PUNT = '&nbsp;<span class="punt" aria-hidden="true"></span> '; // zelfde puntje als elders op de site (scripts/build.mjs)
 const euro = (n) => n.toFixed(2).replace('.', ',');
 const prijs = (b) => (b.prijzen || []).map((p) => `<span class="gerecht__variant">${p.label ? `<small>${esc(p.label)}</small> ` : ''}${euro(p.prijs)}</span>`).join('<span aria-hidden="true"> </span>');
-const zoektekst = (b) => esc([b.naam, b.brouwerij, b.stijl, b.zoek].filter(Boolean).join(' ').toLowerCase());
+const zoektekst = (b) => esc([b.naam, b.brouwerij, b.stijl, b.zoek, b.nieuw && 'nieuw'].filter(Boolean).join(' ').toLowerCase());
 const naam = (b) => `${esc(b.naam)}${b.nieuw ? ' <span class="biermerk">Nieuw</span>' : ''}${b.huis ? ' <span class="biermerk biermerk--huis">Ons eigen bier</span>' : ''}`;
 
 /** Een adres in de pagina voor een groep: 'Kriek & Fruitbier' → 'g-kriek-fruitbier' */
@@ -38,7 +38,7 @@ export function fridgeGroepen(groepen, open) {
       ${g.uitleg ? `<p class="menugroep__intro">${esc(g.uitleg)}</p>` : ''}
       <ul class="gerechten">${g.bieren.map((b) => `<li class="gerecht" data-zoek="${zoektekst(b)}">
         <span class="gerecht__naam">${naam(b)}</span>
-        <span class="gerecht__prijs">${prijs(b)}</span>
+        <span class="gerecht__prijs">${prijs(b) || '<small>Vraag de prijs</small>'}</span>
         <span class="gerecht__oms">${[b.brouwerij, b.stijl, b.abv].filter(Boolean).map(esc).join(PUNT)}</span>
       </li>`).join('')}</ul>
     </div>

@@ -1,6 +1,6 @@
 {
  "opgehaald": "2026-12-28T13:48:56.274Z",
- "afdruk": "4cbc3d9f6a8c131d",
+ "afdruk": "23bd00a7419ffcc8",
  "menus": [
   {
    "naam": "Op = Op",
@@ -1245,6 +1245,7 @@
        "plaats": "Haarlem, Noord-Holland",
        "land": "Netherlands",
        "stijl": "IPA - Brut",
+       "abv": 8.5,
        "prijzen": [
         {
          "maat": "330ml Can",

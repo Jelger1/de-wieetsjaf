@@ -67,7 +67,7 @@ function init(form) {
 
   form.querySelectorAll('[data-meegroeien]').forEach(meegroeien);
 
-  const velden = bewaakVelden(form, knop);
+  const velden = bewaakVelden(form);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

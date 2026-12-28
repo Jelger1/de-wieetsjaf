@@ -300,3 +300,6 @@ export function groepsplekken(ctx, { compact = false } = {}) {
     </li>`)}
   </ul>`;
 }
+
+/** De annuleerregel van High Wine: op de pagina zelf en bij elke datum in de agenda dezelfde zin. */
+export const highWineAnnuleren = (site) => `<p class="klein">Annuleer je tot ${site.reserveren.highWineGratisTot} dagen van tevoren, dan krijg je je aanbetaling terug. Daarna helaas niet meer.</p>`;

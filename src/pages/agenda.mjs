@@ -1,7 +1,7 @@
 import { esc, html, picture, fmtDatum, datumDelen, icoon, tijdMetPunt } from '../lib/html.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
-import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, isBinnenlopen, uitverkochtLabel, makerLink } from '../templates/componenten.mjs';
+import { komendeEvenementen, agendaRij, evenementJsonLd, datumBlokTekst, dagenTekst, isUitverkocht, isBinnenlopen, uitverkochtLabel, makerLink, highWineAnnuleren } from '../templates/componenten.mjs';
 import { terugkerendeData } from '../../js/modules/tijden.js';
 import { dagUitverkocht } from '../../js/lib/agenda-regels.js';
 import { nieuwsbriefBlok, nieuwsbriefAan } from '../templates/nieuwsbrief.mjs';
@@ -180,6 +180,7 @@ ${paginakop(ctx, { titel: esc(e.titel), lead: esc(tijdMetPunt(e.datumTekst || fm
         ${uitverkocht ? '' : `<div><dt>Reserveren</dt><dd>${binnenlopen ? 'Hoeft niet, je loopt gewoon binnen' : e.reserveren?.verplicht ? 'Verplicht. Vol is vol.' : 'Aanbevolen'}</dd></div>`}`}
         <div><dt>Waar</dt><dd>${esc(ctx.site.naam)}, ${esc(ctx.site.adres.straat)}, ${esc(ctx.site.adres.plaats)}</dd></div>
       </dl>
+      ${e.reeks === 'high-wine' && !uitverkocht ? highWineAnnuleren(ctx.site) : ''}
       ${e.reeks === 'high-wine' ? '<p class="klein">Meer over de opzet: <a href="/high-wine/">High Wine bij Dé Wieëtsjaf</a>.</p>' : ''}
       ${uitverkocht ? `<p class="uitverkocht-melding">${uitverkochtLabel()} Alle plaatsen zijn vergeven.</p>` : ''}
       <div class="knoppen reserveerplek" id="reserveren">

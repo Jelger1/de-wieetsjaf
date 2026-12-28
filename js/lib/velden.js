@@ -24,7 +24,7 @@ function zet(veld, melding) {
  *   controleer()  kijkt alles na; true als het formulier weg kan.
  *   toon(fouten)  toont meldingen van de server ({ veldnaam: zin }); true als er een veld bij hoorde.
  */
-export function bewaakVelden(form, knop) {
+export function bewaakVelden(form) {
   // Elk veld één keer: keuzeknoppen delen een naam
   const velden = [...new Map([...form.elements].filter((el) => el.name && regelVan(el)).map((el) => [el.name, el])).values()];
 
@@ -48,17 +48,24 @@ export function bewaakVelden(form, knop) {
     return true;
   };
 
-  // Klik je op de verstuurknop, dan nu nog geen melding: die zou de knop onder je vinger vandaan schuiven, en versturen
-  // kijkt alles na.
-  let gedrukt = false;
-  knop.addEventListener('pointerdown', () => { gedrukt = true; });
-  knop.addEventListener('click', () => { gedrukt = false; });
-  // Losgelaten naast de knop; even wachten, want op een telefoon verlies je het veld pas ná het loslaten
-  for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, () => { if (gedrukt) setTimeout(() => { gedrukt = false; }, 300); });
-  form.addEventListener('focusout', ({ target: veld }) => {
-    if (!velden.includes(veld) || veld.type === 'radio' || !veld.value || gedrukt) return;
-    const melding = foutVan(veld);
+  const meld = (veld) => {
+    const melding = veld.value && foutVan(veld);
     if (melding) zet(veld, melding);
+  };
+  // Terwijl je ergens drukt, wacht de melding tot je hebt losgelaten. Anders schuift hij wat je aanklikt (een keuze, de
+  // verstuurknop) onder je vinger vandaan en mis je je klik.
+  let drukt = false, straks;
+  const wachtend = new Set();
+  addEventListener('pointerdown', () => { drukt = true; clearTimeout(straks); }, true);
+  for (const soort of ['pointerup', 'pointercancel']) {
+    addEventListener(soort, () => {
+      clearTimeout(straks); // even wachten: op een telefoon verlies je het veld pas ná het loslaten
+      straks = setTimeout(() => { drukt = false; wachtend.forEach(meld); wachtend.clear(); }, 300);
+    }, true);
+  }
+  form.addEventListener('focusout', ({ target: veld }) => {
+    if (!velden.includes(veld) || veld.type === 'radio' || !veld.value) return;
+    if (drukt) wachtend.add(veld); else meld(veld);
   });
   form.addEventListener('input', ({ target }) => {
     const veld = velden.find((x) => x.name === target.name);

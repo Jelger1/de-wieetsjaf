@@ -113,6 +113,22 @@ test('een bier uit Untappd: zonder html, met een echte prijs, en zonder 0% als h
   assert.throws(() => menuUitUntappd({ error: 'x' }));
 });
 
+test('0% in het menu: dan het percentage dat Untappd zelf kent. Zoeken op fles en nieuw werkt, en zonder prijs staat dat er ook', () => {
+  const fles = { containers: [{ price: '8.05', currency: 'EUR', container_size: { name: '330ml Bottle' } }] };
+  const menu = menuUitUntappd({ menu: { name: 'Fridge', sections: [{ name: 'Ipa', items: [
+    bier(31, 'Dipa', { abv: '0.0', original_abv: '8.5', ...fles }), bier(32, 'Onbekend', { abv: '0.0', original_abv: '0.0', containers: [] }),
+    bier(33, 'Vers', { created_at: '2026-12-27T12:00:00Z', ...fles }),
+  ] }] } });
+  assert.deepEqual(menu.groepen[0].bieren.map((b) => b.abv).slice(0, 2), [8.5, undefined]);
+  const { fridge } = bierenVoorSite({ menus: [menuUitUntappd({ menu: TAP }), menu] }, { vandaag: '2026-12-28' });
+  const [dipa, onbekend, vers] = fridgeGroepen(fridge.groepen).split('<li ').slice(1);
+  assert.match(dipa, /8,5%/);
+  assert.match(dipa, /data-zoek="[^"]*fles/);
+  assert.match(onbekend, /Vraag de prijs/);
+  assert.doesNotMatch(dipa, /Vraag de prijs|data-zoek="[^"]*nieuw/);
+  assert.match(vers, /data-zoek="[^"]*nieuw/);
+});
+
 test('klopt de lijst niet of is er een helft weg, dan gebruiken we hem niet', () => {
   const goed = { opgehaald: 'x', menus: [TAP, FRIDGE].map(menuUitUntappd) };
   assert.equal(controleerBierkaart(goed).afdruk, afdrukVan(goed.menus));
