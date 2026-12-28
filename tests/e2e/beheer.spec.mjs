@@ -794,6 +794,66 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('drankenkaart: zoeken, een prijs aanpassen en een drankje verwijderen, los van het eten', async ({ page }) => {
+    await blokkeerExtern(page);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page);
+    const met = (naam) => db.items.filter((r) => r.soort === 'menukaart').flatMap((r) => r.data.items.filter((i) => i.naam === naam).map((i) => [r.id, i.prijs]));
+    await inloggen(page);
+    // Van eten naar drinken met de wissel bovenaan
+    await page.goto('/beheer/#/menukaart');
+    await page.getByRole('navigation', { name: 'Eten of drinken' }).getByRole('link', { name: 'Drinken' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Drankenkaart' })).toBeVisible();
+    await expect(page.getByText(/pas je aan in Untappd/)).toBeVisible();
+    // Zoeken: ook op de extra keuze, en zonder accenten
+    const zoek = page.getByLabel('Zoek een drankje');
+    await zoek.fill('salted caramel');
+    await expect(page.locator('.gerechtrij:visible')).toHaveCount(1);
+    await expect(page.locator('.gerechtrij:visible')).toContainText('Chai latte');
+    await zoek.fill('koffie creme');
+    await expect(page.locator('.gerechtrij:visible').first()).toContainText('Koffie crème');
+    await zoek.fill('');
+    // 'De Wieëtsjaf' is een cocktail én een tosti: een andere prijs voor de cocktail gaat niet over de tosti
+    const vooraf = met('De Wieëtsjaf');
+    expect(vooraf.length).toBe(2);
+    await page.getByRole('link', { name: /^De Wieëtsjaf/ }).click();
+    await expect(page.getByRole('group', { name: /Hartje en extra/ })).toBeVisible();
+    await page.locator('#prijs').fill('10');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘De Wieëtsjaf’/)).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(met('De Wieëtsjaf')).toEqual(vooraf.map(([id, prijs]) => [id, id.startsWith('cocktails') ? 10 : prijs]));
+    await expect(page).toHaveURL(/#\/drankenkaart$/); // terug bij de drankjes, niet bij het eten
+    // Een wijn heeft een prijs per glas en per fles
+    await page.getByRole('link', { name: /^Paparuda Pinot Grigio/ }).click();
+    await expect(page.getByRole('radio', { name: /Meer prijzen/ })).toBeChecked();
+    expect(await page.locator('[data-prijs]').evaluateAll((l) => l.map((r) => [...r.querySelectorAll('input')].map((i) => i.value)))).toEqual([['glas', '5,50'], ['fles', '28,75']]);
+    await page.getByRole('link', { name: 'Annuleren' }).click();
+    // Verwijderen en terug
+    await page.getByRole('link', { name: /^Mai Tai/ }).click();
+    await page.getByRole('button', { name: 'Drankje verwijderen' }).click();
+    await expect(page.getByRole('dialog')).toContainText('verdwijnt van de drankenkaart');
+    await page.getByRole('dialog').getByRole('button', { name: 'Verwijderen' }).click();
+    await expect(page.getByText('‘Mai Tai’ is verwijderd.')).toBeVisible();
+    expect(met('Mai Tai')).toEqual([]);
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+    await expect(page.getByRole('link', { name: /^Mai Tai/ })).toBeVisible();
+    expect(met('Mai Tai').length).toBe(1);
+    expect(fouten).toEqual([]);
+  });
+
+  test('drankenkaart: staan de drankjes nog niet klaar, dan zegt het beheer dat', async ({ page }) => {
+    await blokkeerExtern(page);
+    const db = await nepSupabase(page);
+    const dranken = new Set(JSON.parse(fs.readFileSync('data/drankenkaart.json', 'utf8')).kaarten.flatMap((k) => k.groepen.map((g) => g.id)));
+    db.items.splice(0, db.items.length, ...db.items.filter((r) => !dranken.has(r.id)));
+    await inloggen(page);
+    await page.goto('/beheer/#/drankenkaart');
+    await expect(page.getByText('De drankjes worden nog klaargezet. Kijk over een paar minuten opnieuw.')).toBeVisible();
+    await page.goto('/beheer/#/menukaart');
+    await expect(page.getByRole('link', { name: /^Limburgs zuurvlees/ }).first()).toBeVisible(); // het eten werkt gewoon door
+  });
+
   test('menukaart: nieuw gerecht, tijdelijk van de kaart, verwijderen en ongedaan maken', async ({ page }) => {
     await blokkeerExtern(page);
     const fouten = volgFouten(page);

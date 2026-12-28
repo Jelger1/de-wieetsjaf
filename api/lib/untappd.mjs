@@ -5,11 +5,13 @@
 //   (Untappd: Settings > API Access Tokens > Read only).
 // - Alles wat in Untappd gepubliceerd staat, komt op de site. Een concept of een menu dat niet gepubliceerd is, niet.
 // - Eerst één lichte vraag: welke menu's zijn er en wanneer zijn ze veranderd? Alleen als daar iets nieuws in staat, halen we de
-//   bieren zelf op. Dat is netter voor Untappd, en hun bezoekcijfers tellen onze controle dan niet mee als bezoek.
+//   bieren zelf op. Dat is netter voor Untappd, en hun bezoekcijfers tellen onze controle dan niet mee als bezoek. De datum van een
+//   menu verspringt bij elke wijziging aan een bier, prijs of kopje (nagekeken op 28-12-2026). Voor wat dat zou missen, zoals een
+//   nieuwe naam die Untappd zelf aan een bier geeft, halen we de bieren na een half uur hoe dan ook opnieuw op.
 import { menuUitUntappd, afdrukVan } from '../../js/lib/bier-regels.js';
 
 const API = 'https://business.untappd.com/api/v1';
-const BEWAAR = 6 * 60 * 60; // seconden
+const BEWAAR = 30 * 60; // seconden
 
 export function leesConfig(env = {}) {
   return { email: env.UNTAPPD_API_EMAIL || '', token: env.UNTAPPD_API_TOKEN || '', locatie: String(env.UNTAPPD_LOCATION_ID || '') };

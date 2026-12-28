@@ -303,6 +303,7 @@
   color: var(--c-inkt); /* ook in een donker blok: het veld zelf is altijd licht */
 }
 .invoer:focus-visible { outline-offset: 1px; }
+.invoer::placeholder { color: #6b6c64; opacity: 1; }
 .zoekveld { position: relative; }
 .zoekveld .icoon { position: absolute; left: 0.85rem; top: 50%; width: 1.15rem; height: 1.15rem; transform: translateY(-50%); color: var(--c-olijf); pointer-events: none; }
 .zoekveld .invoer { padding-left: 2.6rem; }

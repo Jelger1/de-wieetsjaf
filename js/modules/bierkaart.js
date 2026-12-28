@@ -13,8 +13,9 @@ let laatst = -MINUUT;
 function zet(lijst) {
   const etiketten = new Set((tap.dataset.etiketten || '').split(' '));
   tap.innerHTML = tapRijen(lijst.tap.bieren, etiketten);
-  // Kopjes die iemand al open had, blijven open, en wie met het toetsenbord op een kopje stond, staat daar nog
-  const open = new Set([...fridge.querySelectorAll('details[open]')].map((d) => d.id));
+  // Kopjes die iemand al open had, blijven open (tijdens het zoeken staan ze allemaal open: dan telt hoe het ervoor was),
+  // en wie met het toetsenbord op een kopje stond, staat daar nog
+  const open = new Set([...fridge.querySelectorAll('details')].filter((d) => (d.dataset.was ? d.dataset.was === 'open' : d.open)).map((d) => d.id));
   const bij = fridge.contains(document.activeElement) && document.activeElement.closest('details')?.id;
   fridge.innerHTML = fridgeGroepen(lijst.fridge.groepen, open);
   if (bij) document.getElementById(bij)?.querySelector('summary').focus({ preventScroll: true });
@@ -23,6 +24,8 @@ function zet(lijst) {
     const op = document.querySelector(`[data-bier-op="${deel}"]`);
     if (op && lijst[deel].bijgewerkt) op.textContent = dagTekst(lijst[deel].bijgewerkt);
   }
+  const aanDeBar = document.querySelector('[data-bier-aan-de-bar]');
+  if (aanDeBar) aanDeBar.hidden = lijst.tap.bieren.some((b) => b.prijzen);
   document.dispatchEvent(new CustomEvent('kaart:nieuw')); // het zoekvak kijkt opnieuw (js/modules/menukaart.js)
 }
 

@@ -8,6 +8,7 @@ const zoek = document.querySelector('[data-menuzoek]');
 const veg = document.querySelector('[data-menuveg]');
 const teller = document.querySelector('[data-menuteller]');
 const leeg = document.querySelector('[data-menuleeg]');
+const leegTekst = leeg?.querySelector('[data-menuleeg-tekst]') || leeg; // de verwijzing naar een andere kaart erachter blijft staan
 const meldingen = Object.fromEntries([...document.querySelectorAll('[data-menumelding]')].map((m) => [m.dataset.menumelding, m]));
 const { een = 'gerecht', meer = 'gerechten' } = gereedschap?.dataset || {};
 // De namen op de drankenkaart: wie op de menukaart 'mojito' of 'cappuccino' zoekt, krijgt de weg daarheen
@@ -68,7 +69,7 @@ function pasToe() {
   if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');
   if (meldingen.zonderv) meldingen.zonderv.hidden = !vraagtVeg;
   teller.textContent = !filtert || over ? '' : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : `${n} ${n === 1 ? een : meer}`;
-  leeg.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
+  leegTekst.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
   leeg.hidden = n > 0 || Boolean(over);
   // De gerechten komen dan meteen onder het zoekvak: foto's en ruimte gaan weg, bij zoeken ook de uitleg van de tekens
   kaart.classList.toggle('is-gefilterd', filtert);
@@ -106,8 +107,15 @@ function zetActief(id) {
   if (r.left < l.left || r.right > Math.min(l.right, innerWidth)) tabs.scrollTo({ left: tabs.scrollLeft + r.left - l.left - 16, behavior: rustig.matches ? 'auto' : 'smooth' });
 }
 if ('IntersectionObserver' in window && links.length) {
+  let gekozen = -Infinity;
   const obs = new IntersectionObserver((items) => {
+    if (performance.now() - gekozen < 1200) return;
     for (const it of items) if (it.isIntersecting) zetActief(it.target.id);
-  }, { rootMargin: '-40% 0px -55% 0px' });
+  }, { rootMargin: '-20% 0px -75% 0px' });
+  // Tik je op een tab, dan is die het, ook als dat deel te kort is om bovenaan te komen. Onderweg telt wat langskomt niet mee.
+  tabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('a');
+    if (tab) { gekozen = performance.now(); zetActief(tab.hash.slice(1)); }
+  });
   links.forEach((a) => { const s = document.getElementById(a.hash.slice(1)); if (s) obs.observe(s); });
 }

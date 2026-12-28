@@ -109,6 +109,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .hoofdnav__lijst a[aria-current="page"], .hoofdnav__lijst a[aria-current="true"] { border-bottom-color: var(--c-goud); color: var(--c-bosgroen); }
 .site-kop__acties { display: flex; align-items: center; gap: var(--s-3); }
 @media (min-width: 68.76rem) and (max-width: 80rem) { .hoofdnav__lijst { column-gap: var(--s-4); } .site-kop__binnen { gap: var(--s-4); } }
+@media (min-width: 68.76rem) and (max-width: 72rem) { .hoofdnav__lijst { column-gap: 0.7rem; } }
 .navknop { display: none; }
 
 /* Tot 1100 px (telefoon en tablet) een menuknop en de balk onderin: smaller past het hele menu niet op één regel.

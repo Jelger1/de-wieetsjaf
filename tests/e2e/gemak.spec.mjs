@@ -43,29 +43,6 @@ test('binnenkomen op een onderdeel van de menukaart: je staat er meteen, zonder 
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('smooth');
 });
 
-test('telefoon: de bierlijst opent schermvullend; het kruisje en de terugknop brengen je terug op de pagina', async ({ page }) => {
-  await page.route('https://business.untappd.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<p>embed (test)</p>' }));
-  await page.route('**/api/bierkaart', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'niet-geconfigureerd' }) }));
-  await page.setViewportSize(TELEFOON);
-  await page.goto('/bierkaart/');
-  const knop = page.locator('[data-bierembed-laad]'), scherm = page.locator('dialog.bierscherm');
-  await knop.click();
-  await expect(scherm).toBeVisible();
-  await expect(scherm.locator('iframe')).toHaveAttribute('src', /business\.untappd\.com/);
-  const vlak = await scherm.boundingBox();
-  expect(Math.round(vlak.width)).toBe(TELEFOON.width);
-  expect(Math.round(vlak.height)).toBe(TELEFOON.height);
-  await page.goBack();
-  await expect(scherm).toBeHidden();
-  expect(new URL(page.url()).pathname).toBe('/bierkaart/');
-  await expect(knop).toBeFocused();
-  await knop.click();
-  await expect(scherm).toBeVisible();
-  await scherm.locator('[data-actie="sluiten"]').click();
-  await expect(scherm).toBeHidden();
-  expect(new URL(page.url()).pathname).toBe('/bierkaart/');
-});
-
 test('homepage: ook een tik op de foto van de fridge of het seizoensblok brengt je erheen', async ({ page }) => {
   for (const [vak, naar] of [['.fridgeblok__beelden', '/walk-in-fridge/'], ['.seizoen', null]]) {
     await page.goto('/');

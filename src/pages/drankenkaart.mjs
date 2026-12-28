@@ -41,17 +41,17 @@ ${paginakop(ctx, {
   <div class="menukaart__gereedschap alleen-js" data-menugereedschap data-een="drankje" data-meer="drankjes">
     <div class="veld">
       <label for="menuzoek">Zoek een drankje</label>
-      <div class="zoekveld">${icoon('zoek')}<input class="invoer" id="menuzoek" type="search" autocomplete="off" placeholder="Bijvoorbeeld mojito of thee" data-menuzoek></div>
+      <div class="zoekveld">${icoon('zoek')}<input class="invoer" id="menuzoek" type="search" autocomplete="off" placeholder="Bijv. mojito of thee" data-menuzoek></div>
     </div>
     <div class="menukaart__uitkomst" aria-live="polite">
       <p class="klein" data-menuteller></p>
-      <p class="menukaart__leeg" data-menuleeg hidden>Geen drankjes gevonden. Probeer een ander woord.</p>
+      <p class="menukaart__leeg" data-menuleeg hidden><span data-menuleeg-tekst>Geen drankjes gevonden. Probeer een ander woord.</span> Zoek je een bier? Kijk op de <a href="/bierkaart/">bierkaart</a>.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Vraag het ons of bel ${tel}.</p>
     </div>
   </div>
-  <div class="menukaart__extra klein geen-print">
+  <div class="menukaart__extra klein">
     <p class="legenda-regel">${icoon('hart', 'merk-hart')} Favoriet van het huis</p>
-    <button class="linkknop alleen-js menukaart__print" type="button" data-print>Deze kaart printen</button>
+    <button class="linkknop alleen-js menukaart__print geen-print" type="button" data-print>Deze kaart printen</button>
   </div>
 
   ${kaarten.map((k) => menudeel(ctx, m, k, { beeld: BEELD[k.id], onder: ONDER[k.id]?.(k) || '' }))}

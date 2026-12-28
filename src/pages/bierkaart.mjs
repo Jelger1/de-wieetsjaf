@@ -34,11 +34,11 @@ ${paginakop(ctx, {
   <div class="menukaart__gereedschap alleen-js" data-menugereedschap data-een="bier" data-meer="bieren">
     <div class="veld">
       <label for="menuzoek">Zoek een bier, brouwerij of stijl</label>
-      <div class="zoekveld">${icoon('zoek')}<input class="invoer" id="menuzoek" type="search" autocomplete="off" placeholder="Bijvoorbeeld tripel of Rolduc" data-menuzoek></div>
+      <div class="zoekveld">${icoon('zoek')}<input class="invoer" id="menuzoek" type="search" autocomplete="off" placeholder="Bijv. tripel of Rolduc" data-menuzoek></div>
     </div>
     <div class="menukaart__uitkomst" aria-live="polite">
       <p class="klein" data-menuteller></p>
-      <p class="menukaart__leeg" data-menuleeg hidden>Geen bieren gevonden. Probeer een ander woord.</p>
+      <p class="menukaart__leeg" data-menuleeg hidden><span data-menuleeg-tekst>Geen bieren gevonden. Probeer een ander woord.</span> Zoek je wijn, fris of een cocktail? Kijk op de <a href="/drankenkaart/">drankenkaart</a>.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Vraag het ons of bel ${tel}.</p>
     </div>
   </div>
@@ -48,7 +48,7 @@ ${paginakop(ctx, {
       <h2 class="kaartkop" id="k-tap"><span class="kaartkop__woord">Tap</span><span class="kaartkop__tijd">${aantal('tap')} tappunten${bijgewerkt('tap')}</span></h2>
     </header>
     <ul class="tapbieren" data-bier-tap data-etiketten="${[...etiketten].join(' ')}">${tapRijen(tap.bieren, etiketten)}</ul>
-    ${tap.bieren.some((b) => b.prijzen) ? '' : '<p class="menudeel__onder">De prijzen van de tap hoor je aan de bar.</p>'}
+    <p class="menudeel__onder" data-bier-aan-de-bar${tap.bieren.some((b) => b.prijzen) ? ' hidden' : ''}>De prijzen van de tap hoor je aan de bar.</p>
   </section>
 
   <section class="menudeel" id="fridge" aria-labelledby="k-fridge">

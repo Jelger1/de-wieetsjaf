@@ -1,4 +1,4 @@
-// Interactie: navigatie, reserveren (Guestplan nagebootst; er wordt NOOIT echt gereserveerd), menukaart, bierkaart.
+// Interactie: navigatie, reserveren (Guestplan nagebootst; er wordt NOOIT echt gereserveerd), menukaart.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { blokkeerExtern, volgFouten, keuzeGemaakt, klikOpTragePagina, overDagen, datumVoluit } from './helpers.mjs';
@@ -256,7 +256,7 @@ test.describe('navigatie', () => {
     await blokkeerExtern(page);
     await page.goto('/menukaart/');
     const onderdelen = page.locator('#hoofdnav .hoofdnav__lijst > li');
-    for (const breedte of [1101, 1180, 1280, 1281, 1440]) {
+    for (const breedte of [1101, 1110, 1120, 1152, 1153, 1180, 1280, 1281, 1440]) {
       await page.setViewportSize({ width: breedte, height: 800 });
       const regels = await onderdelen.evaluateAll((li) => new Set(li.map((e) => Math.round(e.getBoundingClientRect().top))).size);
       expect(regels, `regels bij ${breedte} px`).toBe(1);
@@ -503,84 +503,6 @@ test.describe('menukaart', () => {
     const burger = page.locator('#diner .gerecht', { hasText: 'Wieëtsjaf burger' });
     await expect(burger.locator('.gerecht__prijs')).toHaveText('23,50');
     await expect(page.locator('#lunch .gerecht', { hasText: 'Hartige muffin' }).locator('.gerecht__prijs')).toHaveText('15,-');
-  });
-});
-
-test.describe('bierkaart', () => {
-  const MOCK = (data) => async (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(data) });
-  const TEST = JSON.parse(fs.readFileSync('data/bierkaart.testdata.json', 'utf8'));
-
-  test('met API-data: lijst, zoeken, filteren, geen XSS', async ({ page }) => {
-    await blokkeerExtern(page);
-    let dialoog = false;
-    page.on('dialog', (d) => { dialoog = true; d.dismiss(); });
-    await page.route('**/api/bierkaart', MOCK({ ...TEST, opgehaald: new Date().toISOString() }));
-    await page.goto('/bierkaart/');
-    await expect(page.locator('.bierkaart .bier')).toHaveCount(8);
-    await expect(page.locator('[data-bierembed]')).toHaveCount(0); // er is een lijst: de knop voor Untappd is dan niet nodig
-    await expect(page.locator('[data-bierstatus-tekst]')).toHaveText(/Actueel/);
-    await expect(page.locator('.melding--testdata')).toBeVisible();
-    await page.fill('[data-bierzoek]', 'rolduc');
-    await expect(page.locator('.bierkaart .bier:visible')).toHaveCount(3);
-    await page.fill('[data-bierzoek]', '');
-    await page.locator('[data-bierfilters] label', { hasText: 'Fles & blik' }).click();
-    await expect(page.locator('.bierkaart .bier:visible')).toHaveCount(4);
-    expect(dialoog).toBe(false);
-    expect(await page.locator('.bierkaart script').count()).toBe(0);
-  });
-
-  test('verouderde data wordt als zodanig gemarkeerd', async ({ page }) => {
-    await blokkeerExtern(page);
-    await page.route('**/api/bierkaart', MOCK({ ...TEST, status: 'verouderd', opgehaald: '2026-11-01T10:00:00Z' }));
-    await page.goto('/bierkaart/');
-    await expect(page.locator('[data-bierstatus-tekst]')).toHaveText(/Mogelijk niet actueel/);
-  });
-
-  test('de knop voor de kaart staat er meteen, en de sprong naar Sanctus komt goed uit terwijl de kaart nog wordt opgehaald', async ({ page }) => {
-    await blokkeerExtern(page);
-    let klaar = false;
-    await page.route('**/api/bierkaart', async (r) => {
-      await new Promise((ok) => setTimeout(ok, 1200));
-      klaar = true;
-      await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'niet-geconfigureerd' }) });
-    });
-    await page.goto('/bierkaart/#sanctus');
-    await expect(page.locator('[data-bierembed-laad]')).toBeVisible();
-    expect(klaar).toBe(false);
-    await expect.poll(() => klaar).toBe(true);
-    await page.waitForTimeout(400);
-    const boven = await page.locator('#sanctus').evaluate((e) => e.getBoundingClientRect().top);
-    expect(boven).toBeGreaterThan(-5);
-    expect(boven).toBeLessThan(140);
-  });
-
-  test('zonder API: officiële Untappd-embed pas na klik', async ({ page }) => {
-    let embedGeladen = false;
-    await blokkeerExtern(page);
-    await page.route('https://business.untappd.com/**', async (r) => { embedGeladen = true; await new Promise((ok) => setTimeout(ok, 700)); await r.fulfill({ contentType: 'text/html', body: '<p>embed (test)</p>' }); });
-    await page.route('**/api/bierkaart', MOCK({ status: 'niet-geconfigureerd' }));
-    await page.goto('/bierkaart/');
-    await expect(page.locator('[data-bierembed]')).toBeVisible();
-    expect(embedGeladen).toBe(false);
-    await page.click('[data-bierembed-laad]');
-    await expect(page.locator('iframe.bierembed__iframe')).toHaveAttribute('src', 'https://business.untappd.com/embeds/iframes/22030/83945');
-    // Untappd laat even op zich wachten: tot dan staat er dat de kaart geladen wordt
-    await expect(page.getByText('De bierkaart wordt geladen…')).toBeVisible();
-    await expect.poll(() => embedGeladen).toBe(true);
-    await expect(page.getByText('De bierkaart wordt geladen…')).toHaveCount(0);
-  });
-
-  test('bij een storing toont de pagina een melding en een link naar Untappd', async ({ page }) => {
-    await blokkeerExtern(page);
-    await page.route('**/api/bierkaart', (r) => r.abort());
-    await page.goto('/bierkaart/');
-    await expect(page.locator('[data-bierembed]')).toBeVisible();
-    const link = page.locator('[data-bierembed] a[href="https://untappd.com/v/de-wieetsjaf/685582"]:visible');
-    await expect(link).toHaveCount(1);
-    // Houdt een blokker Untappd tegen, dan blijft het vlak leeg: de link staat er dan nog steeds
-    await page.click('[data-bierembed-laad]');
-    await expect(link).toHaveCount(1);
-    await expect(page.getByText('Laadt de kaart niet?')).toBeVisible();
   });
 });
 

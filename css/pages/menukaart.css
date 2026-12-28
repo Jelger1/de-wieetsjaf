@@ -1,6 +1,6 @@
 /* Menukaart: de papieren kaart, maar dan leesbaar op elk scherm */
 .menunav { position: sticky; top: var(--kop-offset, 0px); transition: top var(--duur-scherm) var(--ease-uit); z-index: 15; background: var(--c-papier); border-bottom: 1px solid var(--c-lijn); }
-.menunav__rij { display: flex; align-items: center; gap: var(--s-6); }
+.menunav__rij { display: flex; align-items: center; gap: var(--s-6); min-height: 3.4rem; } /* ook zo hoog als er niets gevonden is */
 .menunav__lijst { flex: 1; min-width: 0; display: flex; gap: var(--s-5); list-style: none; padding: 0; overflow-x: auto; scrollbar-width: none; }
 .menunav__lijst::-webkit-scrollbar { display: none; }
 .menunav__lijst a { display: block; white-space: nowrap; padding: var(--s-3) 0; font-weight: 700; text-decoration: none; color: var(--c-olijf); border-bottom: var(--lijn-dik) solid transparent; }
@@ -78,7 +78,7 @@
 /* Printen: alleen de kaart zelf, compact in twee kolommen, met de uitleg over allergenen eronder */
 @media print {
   @page { margin: 12mm; }
-  .menunav, .js .alleen-js.menukaart__gereedschap, .site-kop, .site-voet, .actiebalk, .paginakop .kruimel, .menu-onder > :not(#allergenen) { display: none !important; }
+  .menunav, .js .alleen-js.menukaart__gereedschap, .site-kop, .site-voet, .actiebalk, .paginakop .kruimel, .pagina-menukaart:not(.pagina-drankenkaart) .menu-onder > :not(#allergenen) { display: none !important; }
   a::after { content: none !important; }
   body { font-size: 10pt; line-height: 1.3; }
   .container { width: auto; max-width: none; padding-inline: 0; }
@@ -150,4 +150,6 @@
 .menudeel__onder { margin-top: var(--s-5); }
 .menudeel .menu-uitgelicht { margin-top: var(--s-7); max-width: 46rem; }
 .menu-uitgelicht[hidden] { display: none; }
-.is-gefilterd .menudeel__onder { display: none; }
+.pagina-drankenkaart .menukaart__extra { align-items: center; margin-bottom: var(--s-7); }
+/* Drankenkaart en bierkaart hebben geen filter naast het zoekveld: dan mag dat de hele breedte */
+:is(.pagina-drankenkaart, .pagina-bierkaart) .menukaart__gereedschap { grid-template-columns: minmax(0, 1fr); }

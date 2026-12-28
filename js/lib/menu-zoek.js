@@ -10,7 +10,6 @@ export const zoekwoorden = (s) => normaliseer(s).split(/\s+/).filter(Boolean);
 export const BIJ_ONDERDEEL = {
   // drankenkaart
   winter: 'seizoen',
-  'g-warme-dranken': 'koffie thee',
   'g-speciale-koffies': 'koffie met alcohol',
   fris: 'frisdrank alcoholvrij alcoholvrije',
   bier: 'bieren biertje speciaalbier',
@@ -50,13 +49,24 @@ const OOK = {
   borrelplank: ['charcuterie', 'bittergarnituur'],
   water: ['sourcy', 'pellegrino', 'karaf'],
   spa: ['sourcy', 'pellegrino'],
+  sap: ['appelsap'],
+  sinaasappelsap: ['jus dorange'],
   ijsthee: ['ice tea', 'peach tea'],
   icetea: ['ice tea', 'peach tea'],
   sprite: ['7-up'],
   fanta: ['sisi'],
   coca: ['pepsi'],
+  zero: ['pepsi'],
+  light: ['pepsi'],
   sinas: ['sisi'],
-  gin: ['gin &', 'gin,', 'gin fizz'],
+  koffie: ['espresso', 'ristretto', 'doppio', 'cappuccino', 'melange', 'macchiato'],
+  cappucino: ['cappuccino'], // zo tik je het al snel
+  capuccino: ['cappuccino'],
+  capucino: ['cappuccino'],
+  chocolademelk: ['chocomel'],
+  chocomelk: ['chocomel'],
+  whisky: ['whiskey'],
+  whiskey: ['whisky'],
   bubbels: ['spumante', 'cava', 'prosecco'],
   neipa: ['new england'],
   dipa: ['double ipa', 'double new england'],
@@ -69,7 +79,8 @@ const ALLERGIE = new RegExp('allerg|intoleran|^(dieet|gluten|coeliak|lactose|mel
   + '|tarwe|soja|soya|ei$|eieren|eivrij|schaaldier|schelpdier|weekdier|selder|mosterd|sesam|sulfiet|zwavel|lupine|histamine|vegan|plantaardig|halal)');
 const DRANK = new Set(['drank', 'dranken', 'drankje', 'drankjes', 'drankenkaart', 'bier', 'bieren', 'biertje', 'biertjes', 'speciaalbier', 'bierkaart',
   'wijn', 'wijnen', 'wijnkaart', 'cocktail', 'cocktails', 'mocktail', 'mocktails', 'prosecco', 'champagne', 'gin', 'whisky', 'cola', 'fris', 'frisdrank',
-  'rose', 'port', 'spritz', 'aperol', 'whiskey', 'rum', 'likeur', 'alcoholvrij', 'alcoholvrije', 'koffie', 'cappuccino', 'espresso', 'thee', 'sanctus', 'mordax', 'equinox', 'fusion']);
+  'rose', 'port', 'spritz', 'aperol', 'whiskey', 'rum', 'likeur', 'alcoholvrij', 'alcoholvrije', 'koffie', 'cappuccino', 'cappucino', 'capuccino', 'capucino',
+  'espresso', 'thee', 'spa', 'sap', 'water', 'pils', 'pilsje', 'tripel', 'ipa', 'sanctus', 'mordax', 'equinox', 'fusion']);
 
 /** 'allergie', 'drank' of '': gaat de zoekvraag over iets wat niet op de kaart staat? */
 export function vraagOver(woorden) {
@@ -79,11 +90,15 @@ export function vraagOver(woorden) {
 
 const veilig = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const beginVanWoord = (w, tekst) => new RegExp(`(^|[^a-z0-9])${veilig(w)}`).test(tekst);
+// Deze woorden tellen alleen als heel woord: gin is geen ginger ale, spa geen Spanish coffee en sap geen saperavi
+const HEEL = new Set(['gin', 'spa', 'sap']);
+const heelWoord = (w, tekst) => new RegExp(`(^|[^a-z0-9])${veilig(w)}($|[^a-z0-9])`).test(tekst);
 
 /** Past één zoekwoord bij de (genormaliseerde) tekst van een gerecht? */
 export function past(woord, tekst) {
   // Een kort woord telt alleen aan het begin van een woord: 'vis' is geen ansjovis, 'ui' geen fruit. Ook 'cola' is geen rucola
-  if (woord.length <= 3 || DRANK.has(woord) ? beginVanWoord(woord, tekst) : tekst.includes(woord)) return true;
+  if (HEEL.has(woord)) { if (heelWoord(woord, tekst)) return true; }
+  else if (woord.length <= 3 || DRANK.has(woord) ? beginVanWoord(woord, tekst) : tekst.includes(woord)) return true;
   if (woord.length > 4 && woord.endsWith('s') && tekst.includes(woord.slice(0, -1))) return true; // burgers → burger
   return Object.entries(OOK).some(([sleutel, ook]) => (woord.startsWith(sleutel) || (woord.length > 3 && sleutel.startsWith(woord)))
     && ook.some((w) => tekst.includes(w)));
