@@ -155,10 +155,13 @@ export const abvTekst = (n) => (n ? `${String(n).replace('.', ',')}%` : '');
 const groepNaam = (naam) => naam.replace(/\bipa\b/gi, 'IPA');
 
 /** 'Belgisch bier': het land staat er als 'België', en bij Nederland staat er niets */
-const UIT = { Netherlands: 'nederlandse', Belgium: 'belgische', Germany: 'duitse', England: 'engelse', Scotland: 'schotse', Ireland: 'ierse' };
+const UIT = { Netherlands: 'nederlandse', Belgium: 'belgische', Germany: 'duitse', England: 'engelse', Scotland: 'schotse', Ireland: 'ierse', 'United States': 'amerikaanse', France: 'franse', Italy: 'italiaanse', Spain: 'spaanse', Sweden: 'zweedse', Norway: 'noorse', Denmark: 'deense', Poland: 'poolse', 'Czech Republic': 'tsjechische', Czechia: 'tsjechische', Austria: 'oostenrijkse', Hungary: 'hongaarse', Luxembourg: 'luxemburgse' };
 const TRAPPIST = /\b(la trappe|rochefort|westmalle|orval|chimay|zundert|tre fontane|tynt meadow)\b/i;
+// Wie 'donker', 'fruitig' of 'zwaar' intypt, bedoelt het bier zelf. Op de tap staan geen kopjes, dus dat hangt aan de stijl en het percentage
+const DONKER = /stout|porter|dubbel|quadrupel|brown|dark|dunkel|schwarz|oud bruin|scotch|doppelbock|bock - single/i;
+const FRUITIG = /fruit|kriek|framboise|smoothie/i;
 /** Wat iemand intypt om dit bier te vinden, en wat er niet letterlijk bij staat */
-const zoekwoorden = (b) => [b.stijl, /^sour|lambic/i.test(b.stijl) && 'zuur', TRAPPIST.test(`${b.naam} ${b.brouwerij}`) && 'trappist', /\bcan\b/i.test(b.prijzen?.[0]?.maat) && 'blik', /bottle/i.test(b.prijzen?.[0]?.maat) && 'fles', /limburg/i.test(b.plaats) && 'limburgs lokaal', UIT[b.land]].filter(Boolean).join(' ');
+const zoekwoorden = (b) => [b.stijl, DONKER.test(b.stijl) && !/white|golden/i.test(b.stijl) && 'donker', FRUITIG.test(b.stijl) && 'fruitig', b.abv >= 8 && 'zwaar zware sterke', /^sour|lambic/i.test(b.stijl) && 'zuur', TRAPPIST.test(`${b.naam} ${b.brouwerij}`) && 'trappist', /\bcan\b/i.test(b.prijzen?.[0]?.maat) && 'blik', /bottle/i.test(b.prijzen?.[0]?.maat) && 'fles', /limburg/i.test(b.plaats) && 'limburgs lokaal', UIT[b.land]].filter(Boolean).join(' ');
 
 function voorSite(b, grens) {
   const eigen = SANCTUS.find((s) => b.naam.toLowerCase().includes(s.naam.toLowerCase()));

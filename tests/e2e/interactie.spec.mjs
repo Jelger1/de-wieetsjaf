@@ -413,7 +413,13 @@ test.describe('menukaart', () => {
       await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
       await expect(page.locator('[data-menuteller]'), woord).toBeEmpty();
     }
-    for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis']) {
+    // Gewone woorden die ook op de drankenkaart staan, wijzen niet daarheen
+    for (const woord of ['warme lunch', 'rood vlees', 'hot dog']) {
+      await page.fill('[data-menuzoek]', woord);
+      await expect(page.locator('[data-menuleeg]'), woord).toBeVisible();
+      await expect(drank, woord).toBeHidden();
+    }
+    for (const woord of ['patat', 'hamburger', 'kindermenu', 'toetje', 'hoofdgerecht', 'vis', 'zoervleis', 'soep van de dag', 'zonder vlees', 'vegetarische gerechten']) {
       await page.fill('[data-menuzoek]', woord);
       await expect.poll(() => page.locator('.menudeel .gerecht:visible').count(), woord).toBeGreaterThan(0);
       await expect(drank, woord).toBeHidden();

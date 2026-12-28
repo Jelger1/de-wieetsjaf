@@ -50,6 +50,16 @@ test('drankenkaart: zoeken vindt drankjes, ook met andere woorden', async ({ pag
   await expect(page.locator('[data-menuleeg]')).toHaveText('Geen drankjes gevonden. Probeer een ander woord. Zoek je een bier? Kijk op de bierkaart.');
   await vak.fill('alcoholvrij bier'); // hier geen cola en mocktails
   await expect(page.locator('[data-menuleeg]')).toContainText('Kijk op de bierkaart');
+  // Met en zonder alcohol, en alles wat er te drinken is
+  await vak.fill('drank met alcohol');
+  await expect.poll(async () => (await zichtbaar()).join(' ')).toMatch(/Mojito/);
+  expect((await zichtbaar()).join(' ')).not.toMatch(/Pepsi|Virgin/);
+  await vak.fill('drankjes zonder alcohol');
+  await expect.poll(async () => (await zichtbaar()).join(' ')).toMatch(/Pepsi.*Virgin/);
+  const alles = await page.locator('.menudeel .gerecht').count();
+  await vak.fill('iets te drinken');
+  await expect.poll(async () => (await zichtbaar()).length).toBe(alles);
+  await expect(teller).toHaveText('');
   await vak.fill('zuurvlees');
   await expect(page.locator('[data-menuleeg]')).toBeVisible();
   await vak.fill('');

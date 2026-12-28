@@ -5,8 +5,11 @@ import { itemsVan, metInhoud, menudeel, kaartwissel } from '../templates/kaart.m
 import { menuJsonLd } from '../templates/seo.mjs';
 import { zoekwoorden } from '../../js/lib/menu-zoek.js';
 
+// Deze woorden zeggen los niets over een drankje: 'warme lunch' of 'rood vlees' hoort niet naar de drankenkaart te wijzen
+const GEWOON = new Set(('van met onze the its god thank friday sex beach long island club royal double dutch strong dark hot warm warme winter verse speciale specials verkeerd limburgse italian irish spanish french'
+  + ' rood wit zoet fruitig tropisch').split(' '));
 /** Alle woorden uit de namen op de drankenkaart: zo wijst het zoekvak bij 'mojito' of 'cappuccino' naar die kaart */
-const drankwoorden = (d) => [...new Set(zoekwoorden(d.kaarten.flatMap((k) => k.groepen.flatMap((g) => [k.titel, g.titel, ...g.items.map((i) => i.naam)])).join(' ')))].filter((w) => w.length > 2 && !['van', 'met'].includes(w)).join(' ');
+const drankwoorden = (d) => [...new Set(zoekwoorden(d.kaarten.flatMap((k) => k.groepen.flatMap((g) => [k.titel, g.titel, ...g.items.map((i) => i.naam)])).join(' ')))].filter((w) => w.length > 2 && !GEWOON.has(w)).join(' ');
 
 const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails', kids: null, desserts: 'gerecht-dessert' };
 

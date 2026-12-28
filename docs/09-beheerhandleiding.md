@@ -65,6 +65,13 @@ Elk gerecht:
 
 **Bierkaart:** komt uit Untappd, zie `03-untappd-integratie.md`. In het beheer van de site hoeft niemand iets te doen.
 
+**Zoeken op de drie kaarten** (`js/lib/menu-zoek.js`). Gasten typen vaak een ander woord dan er op de kaart staat. Vindt iemand iets niet, zet het woord er dan bij, met een regel in `tests/unit/menu-zoek.test.mjs`:
+
+- `OOK`: een ander woord voor hetzelfde. ‘Zoervleis’ vindt zuurvlees, ‘kwadrupel’ vindt quadrupel.
+- `BIJ_ONDERDEEL`: woorden bij een heel onderdeel. ‘Kinderen’ geeft het kopje Voor de kids.
+- `VULLING`: woorden die niets zeggen, zoals ‘een glas’. Op elke kaart horen daar ook de eigen woorden bij: ‘bier’ telt niet mee op de bierkaart, wel op de drankenkaart.
+- ‘Zwaar’ (vanaf 8%), ‘donker’ en ‘fruitig’ hangen aan het bier zelf: `zoekwoorden` in `js/lib/bier-regels.js`.
+
 **Allergenen:** pas tonen als de keuken ze heeft gecontroleerd.
 1. Laat de keuken `docs/allergenen-controlelijst.csv` invullen (een `x` per allergeen, plus naam en datum).
 2. `node scripts/allergenen-import.mjs` controleert de lijst.

@@ -1,6 +1,6 @@
 // Menukaart, drankenkaart en bierkaart: zoeken (js/lib/menu-zoek.js), printknop en actieve sectie in de navigatie. Op de
 // menukaart ook het vegetarisch-filter en de verwijzing naar de drankenkaart; de andere twee hebben die onderdelen niet.
-import { normaliseer, zoekwoorden, zonderVulling, vraagOver, past, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
+import { normaliseer, zoekwoorden, zonderVulling, vraagOver, bijBier, past, BIJ_ONDERDEEL } from '../lib/menu-zoek.js';
 
 const kaart = document.querySelector('.menukaart');
 const gereedschap = document.querySelector('[data-menugereedschap]');
@@ -74,12 +74,14 @@ function pasToe() {
   const vraag = vraagOver(getypt) || (drankje ? 'drank' : '');
   const over = meldingen[vraag] ? vraag : '';
   for (const m of ['allergie', 'drank']) if (meldingen[m]) meldingen[m].hidden = over !== m;
+  const bij = meldingen.elders && !over ? bijBier(getypt, n) : ''; // alleen op de bierkaart
+  for (const m of ['elders', 'huisbier']) if (meldingen[m]) meldingen[m].hidden = bij !== m;
   const vraagtVeg = alleenVeg || woorden.some((w) => /^veg/.test(w));
   if (meldingen.vegkan) meldingen.vegkan.hidden = !vraagtVeg || !gerechten.some((g) => !g.hidden && g.dataset.veg === 'V*');
   if (meldingen.zonderv) meldingen.zonderv.hidden = !vraagtVeg;
   teller.textContent = !filtert || over ? '' : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
   leegTekst.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
-  leeg.hidden = n > 0 || Boolean(over);
+  leeg.hidden = n > 0 || Boolean(over) || bij === 'huisbier';
   // De gerechten komen dan meteen onder het zoekvak: foto's en ruimte gaan weg, bij zoeken ook de uitleg van de tekens
   kaart.classList.toggle('is-gefilterd', filtert);
   kaart.classList.toggle('is-gezocht', woorden.length > 0);
