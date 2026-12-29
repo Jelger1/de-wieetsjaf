@@ -85,6 +85,17 @@ test('Chefsmenu: bij de menukaart en in het hoofdmenu, niet bij de arrangementen
   await expect(page.locator('.chefvlak')).toHaveCount(loopt ? 1 : 0);
   await expect(page.locator('#hoofdnav .submenu__vlak')).toHaveCount(loopt ? 1 : 0);
   if (!loopt) return;
+  // Zoeken op een gerecht ervan wijst de weg, maar nooit bij een allergie of met het vinkje Vegetarisch
+  const wijst = page.locator('[data-menumelding="chef"]');
+  for (const woord of ['chefsmenu', 'maandmenu', chef.menus[0].gangen[0][1]]) {
+    await page.fill('[data-menuzoek]', woord);
+    await expect(wijst, woord).toBeVisible();
+    await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
+  }
+  for (const woord of ['burger', 'zonder vis', 'c', '']) {
+    await page.fill('[data-menuzoek]', woord);
+    await expect(wijst, woord).toBeHidden();
+  }
   await page.locator('.chefvlak').getByRole('link').click();
   await expect(page).toHaveURL(/\/menukaart\/chefsmenu\/$/);
   for (const [, gerecht] of chef.menus[0].gangen) await expect(page.locator('.gangen')).toContainText(gerecht);

@@ -28,6 +28,9 @@ function chefvlak(a) {
   </aside>`;
 }
 
+/** De woorden van het Chefsmenu, voor het zoekvak: de gerechten met hun uitleg, en hoe mensen het menu noemen */
+const chefwoorden = (a) => ['chefsmenu chefmenu chef maandmenu menu van de maand', ...(a.menus?.[0]?.gangen || []).flatMap(([, ...rest]) => rest)].filter(Boolean).join(' ');
+
 export default function menukaart(ctx) {
   const m = ctx.menu;
   const kaarten = metInhoud(m);
@@ -66,6 +69,7 @@ ${paginakop(ctx, {
       <p class="menukaart__leeg" data-menuleeg hidden><span data-menuleeg-tekst>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</span> Zoek je een drankje? Kijk op de <a href="/drankenkaart/">drankenkaart</a> of de <a href="/bierkaart/">bierkaart</a>.</p>
       <p data-menumelding="vegkan" hidden>Bij V* maken we het gerecht vegetarisch als je erom vraagt.</p>
       ${zonderV.length ? `<p data-menumelding="zonderv" hidden>Bij de ${zonderV.join(' en ')} staat op onze kaart geen V. Vraag ons gerust wat vegetarisch is.</p>` : ''}
+      ${ctx.chefsmenu ? html`<p data-menumelding="chef" data-woorden="${esc(chefwoorden(ctx.chefsmenu))}" hidden>Dit vind je op het <a href="${arrPad(CHEFSMENU_ID)}">Chefsmenu</a>, ons menu van de maand.</p>` : ''}
       <p data-menumelding="drank" hidden>Drankjes staan op de <a href="/drankenkaart/">drankenkaart</a>, met prijzen. De speciaalbieren vind je op de <a href="/bierkaart/">bierkaart</a>.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Bel ons op ${tel} of zet het bij je reservering, dan houden we er rekening mee.</p>
     </div>

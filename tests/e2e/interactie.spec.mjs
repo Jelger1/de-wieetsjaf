@@ -365,6 +365,11 @@ test.describe('menukaart', () => {
     await expect(gerechten.first()).toBeInViewport();
     await expect(page.locator('.legenda')).toBeHidden();
     await expect(page.locator('.menudeel__foto:visible')).toHaveCount(0);
+    // Ook als er al gezocht was en je zelf weer naar boven ging, met het vlak van het Chefsmenu erboven
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.click('[data-menuzoek]');
+    await page.keyboard.type('s');
+    await expect(gerechten.first()).toBeInViewport();
     // Zoekveld leeg: alles is weer terug
     await zoek('');
     expect(await page.locator('.menunav__lijst li:visible').count()).toBeGreaterThan(4);
