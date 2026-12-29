@@ -84,6 +84,20 @@ test('de zaal en De Kluis: te vinden als ruimte om te huren, met dezelfde aantal
   for (const [naam, pad] of [['een zaal huren', '/de-zaal/'], ['vergaderen in een oude bankkluis', '/de-kluis/']]) await expect(page.locator('.held').getByRole('link', { name: naam })).toHaveAttribute('href', pad);
 });
 
+test('homepage: alleen de foto die je bovenaan ziet wordt alvast opgehaald (telefoon: de barman, breed scherm: de bar)', async ({ page }) => {
+  await blokkeerExtern(page);
+  for (const [breedte, hoogte, foto] of [[390, 844, 'sanctus-tap'], [820, 1180, 'interieur-bar'], [1280, 800, 'interieur-bar']]) {
+    await page.setViewportSize({ width: breedte, height: hoogte });
+    await page.goto('/');
+    const vooraf = await page.evaluate(() => [...document.querySelectorAll('link[rel="preload"][as="image"]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => l.getAttribute('imagesrcset')));
+    expect(vooraf, `${breedte} px`).toHaveLength(1);
+    expect(vooraf[0]).toContain(`/${foto}-`);
+    // Zelfde rij maten als bij de foto zelf, anders haalt de browser hem twee keer op
+    expect(await page.locator(`.held source[type="image/avif"][srcset*="/${foto}-"]`).getAttribute('srcset')).toBe(vooraf[0]);
+    await expect.poll(() => page.locator(`.held img[src*="/${foto}-"]`).evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+});
+
 test('404-pagina geeft status 404 met eigen opmaak', async ({ page }) => {
   const res = await page.goto('/deze-pagina-bestaat-niet/');
   expect(res.status()).toBe(404);

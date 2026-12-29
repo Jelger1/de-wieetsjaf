@@ -190,3 +190,11 @@ npm run test:unit
 npx playwright test            # start zelf een testserver op poort 4322
 node tests/schermen.mjs tests/screenshots 320,390,768,1440   # met draaiende preview (npm run dev)
 ```
+
+## Snelheid volgens Google (29-12-2026)
+
+Search Console meldt ‘LCP langer dan 2,5 s (mobiel)’ sinds 25-12-2026. Dat rapport rekent met echte bezoekers over de laatste 28 dagen, dus tot ongeveer 21 januari 2027 telt de oude WordPress-site nog mee.
+
+Zelf gemeten op de echte site (telefoon, traag 4G, 4× tragere processor): alle pagina’s onder de 2,5 s, behalve de homepage (2,4 tot 2,9 s). Oorzaak: ook de telefoon haalde eerst de foto van de bar op, die daar pas verderop staat. Nu haalt de telefoon alvast de barman op en een breed scherm de bar. In dezelfde proef op de eigen computer ging de homepage van 2,3 naar 1,45 s. Getest in `tests/e2e/paginas.spec.mjs`.
+
+Klik in Search Console pas na 22 januari op ‘Oplossing valideren’: Google kijkt dan 28 dagen mee, en één trage pagina is genoeg om af te keuren.
