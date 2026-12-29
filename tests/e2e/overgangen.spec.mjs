@@ -15,7 +15,7 @@ test('van een kaart naar de volgende pagina en weer terug, zonder fouten', async
   await page.goto('/groepen/');
   await kaart(page, 'De zaal').click(); // midden op de kaart, niet op de naam
   await expect(page).toHaveURL(/\/de-zaal\/$/);
-  await expect(page.locator('h1')).toHaveText('De zaal');
+  await expect(page.locator('h1')).toHaveText('Zaal huren in Kerkrade');
   // De grote foto heeft op elke pagina hooguit één naam, anders slaat de browser de overgang over
   expect(await page.locator('.vt-beeld').count()).toBeLessThanOrEqual(1);
   await page.waitForLoadState('load'); // Safari meldt een fout als je weggaat terwijl een script nog binnenkomt

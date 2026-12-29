@@ -3,6 +3,7 @@ import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 import { rondkijken } from '../templates/rondkijken.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
+import { ruimteJsonLd } from '../templates/seo.mjs';
 
 // De zaal: aparte ruimte met eigen bar, voor groepen, verenigingen en feesten.
 // Bevestigd door de opdrachtgever (24-12-2026): eigen bar, scherm en wifi; muziek regelt de gast zelf; bereikbaar met een
@@ -13,8 +14,8 @@ export default function deZaal(ctx) {
   const s = ctx.site;
   const inhoud = html`
 ${paginakop(ctx, {
-    titel: 'De zaal',
-    lead: `Een aparte ruimte met een eigen bar aan de Markt in Kerkrade, voor groepen tot ${s.zaal.maxStaand} personen. Van een repetitie met je koor tot een feest: er kan veel, altijd in overleg.`,
+    titel: 'Zaal huren in Kerkrade',
+    lead: `Zoek je een feestzaal, of een ruimte om te vergaderen of te repeteren? De zaal van Dé Wieëtsjaf ligt aan de Markt in Kerkrade, heeft een eigen bar en is er voor groepen tot ${s.zaal.maxStaand} personen.`,
     kruimel,
     extra: '<p class="knoppen"><a class="knop" href="#aanvragen">Vraag de zaal aan</a></p>',
   })}
@@ -34,7 +35,7 @@ ${paginakop(ctx, {
         <div><dt>Personen</dt><dd>Zittend tot ${s.zaal.maxZittend}, staand tot ${s.zaal.maxStaand}</dd></div>
         <div><dt>Huur</dt><dd>Hangt af van het soort feest of vergadering. Na je aanvraag hoor je wat het kost</dd></div>
         <div><dt>Aanwezig</dt><dd>Een eigen bar, een scherm en wifi</dd></div>
-        <div><dt>Waarvoor</dt><dd>Van repetities tot feesten. Heb je iets anders in gedachten? Vraag het ons</dd></div>
+        <div><dt>Waarvoor</dt><dd>Een verjaardag of ander feest, een vergadering of bijeenkomst, een repetitie van je koor of vereniging. Iets anders in gedachten? Vraag het ons</dd></div>
         <div><dt>Muziek</dt><dd>Regel je zelf</dd></div>
         <div><dt>Tijden</dt><dd>In overleg</dd></div>
         <div><dt>Rolstoel</dt><dd>De zaal is bereikbaar met een rolstoel</dd></div>
@@ -61,10 +62,10 @@ ${paginakop(ctx, {
 
   return pagina(ctx, {
     pad: '/de-zaal/',
-    titel: 'Zaal huren in Kerkrade',
-    omschrijving: `Zaal huren aan de Markt in Kerkrade: eigen bar, scherm en wifi. Zittend tot ${s.zaal.maxZittend} personen, staand tot ${s.zaal.maxStaand}. Van repetitie tot feest, bereikbaar met een rolstoel.`,
+    titel: 'Zaal huren in Kerkrade: feest of vergadering',
+    omschrijving: `Zaal huren aan de Markt in Kerkrade, met eigen bar, scherm en wifi. Zittend tot ${s.zaal.maxZittend} personen, staand tot ${s.zaal.maxStaand}. Voor een feest, vergadering of repetitie.`,
     inhoud,
-    jsonld: [kruimelJsonLd(ctx, kruimel)],
+    jsonld: [kruimelJsonLd(ctx, kruimel), ruimteJsonLd(ctx, 'zaal')],
     bodyKlasse: 'pagina-zaal',
     modules: ['aanvraag', 'rondkijken'],
     reserveerAnker: { href: '#aanvragen', tekst: 'De zaal aanvragen', kort: 'Aanvragen' },

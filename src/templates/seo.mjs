@@ -3,6 +3,36 @@ import { schemaOpeningHours, schemaAfwijkend } from '../../js/modules/tijden.js'
 import { vegVan } from './componenten.mjs';
 import { MAKER } from './layout.mjs';
 
+const kenmerk = (name, value = true) => ({ '@type': 'LocationFeatureSpecification', name, value });
+const adres = (s) => ({
+  '@type': 'PostalAddress', streetAddress: s.adres.straat, postalCode: s.adres.postcode,
+  addressLocality: s.adres.plaats, addressRegion: s.adres.regio, addressCountry: s.adres.land,
+});
+
+// De twee ruimtes om te huren. Alles hieronder staat ook zichtbaar op de pagina zelf.
+const RUIMTES = {
+  zaal: (s) => ({
+    pad: '/de-zaal/', type: 'EventVenue', naam: `De zaal van ${s.naam}`, personen: s.zaal.maxStaand, beeld: 'zaal-tafel',
+    tekst: `Zaal te huur aan de Markt in Kerkrade, voor een feest, vergadering of repetitie. Zittend tot ${s.zaal.maxZittend} personen, staand tot ${s.zaal.maxStaand}. Met een eigen bar, een scherm en wifi.`,
+    kenmerken: [kenmerk('Eigen bar'), kenmerk('Scherm'), kenmerk('Wifi'), kenmerk('Rolstoeltoegankelijk')],
+  }),
+  kluis: (s) => ({
+    pad: '/de-kluis/', type: ['MeetingRoom', 'EventVenue'], naam: `De Kluis van ${s.naam}`, personen: s.kluis.maxPersonen, beeld: 'kluis-hek',
+    tekst: `Vergaderruimte in een oude bankkluis in Kerkrade, ook voor een proeverij, een besloten etentje of een feest. Tot ${s.kluis.maxPersonen} personen. Met scherm, speakers, wifi en airco.`,
+    kenmerken: [kenmerk('Scherm'), kenmerk('Speakers'), kenmerk('Wifi'), kenmerk('Airco'), kenmerk('Rolstoeltoegankelijk', s.bereikbaarheid.kluisRolstoel)],
+  }),
+};
+function ruimte(ctx, id) {
+  const s = ctx.site, r = RUIMTES[id](s);
+  return {
+    '@type': r.type, '@id': `${ctx.basisUrl}${r.pad}#ruimte`, name: r.naam, description: r.tekst, url: `${ctx.basisUrl}${r.pad}`,
+    image: `${ctx.basisUrl}/assets/images/${r.beeld}-800.webp`, address: adres(s), telephone: s.telefoon.e164,
+    maximumAttendeeCapacity: r.personen, amenityFeature: r.kenmerken,
+    containedInPlace: { '@type': ['Restaurant', 'BarOrPub'], '@id': `${ctx.basisUrl}/#restaurant`, name: s.naam, url: `${ctx.basisUrl}/` },
+  };
+}
+export const ruimteJsonLd = (ctx, id) => ({ '@context': 'https://schema.org', ...ruimte(ctx, id) });
+
 export function restaurantJsonLd(ctx) {
   const s = ctx.site;
   const j = {
@@ -18,10 +48,7 @@ export function restaurantJsonLd(ctx) {
     foundingDate: String(s.sinds),
     image: [`${ctx.basisUrl}/assets/images/interieur-bar-800.webp`, `${ctx.basisUrl}/assets/images/interieur-neon-800.webp`],
     logo: `${ctx.basisUrl}/assets/brand/apple-touch-icon.png`,
-    address: {
-      '@type': 'PostalAddress', streetAddress: s.adres.straat, postalCode: s.adres.postcode,
-      addressLocality: s.adres.plaats, addressRegion: s.adres.regio, addressCountry: s.adres.land,
-    },
+    address: adres(s),
     geo: { '@type': 'GeoCoordinates', latitude: s.geo.lat, longitude: s.geo.lng },
     openingHoursSpecification: schemaOpeningHours(ctx.tijden),
     ...(schemaAfwijkend(ctx.tijden, ctx.vandaag).length ? { specialOpeningHoursSpecification: schemaAfwijkend(ctx.tijden, ctx.vandaag) } : {}),
@@ -36,7 +63,8 @@ export function restaurantJsonLd(ctx) {
       result: { '@type': 'FoodEstablishmentReservation', name: `Tafel reserveren bij ${s.naam}` },
     },
   };
-  if (s.bereikbaarheid?.zaakRolstoel) j.amenityFeature = [{ '@type': 'LocationFeatureSpecification', name: 'Rolstoeltoegankelijk', value: true }];
+  j.amenityFeature = [...(s.bereikbaarheid?.zaakRolstoel ? [kenmerk('Rolstoeltoegankelijk')] : []), kenmerk('Terras')];
+  j.containsPlace = Object.keys(RUIMTES).map((id) => { const r = ruimte(ctx, id); return { '@type': r['@type'], '@id': r['@id'], name: r.name, url: r.url, maximumAttendeeCapacity: r.maximumAttendeeCapacity }; });
   if (s.juridisch.statutaireNaam) j.legalName = s.juridisch.statutaireNaam;
   if (s.juridisch.kvkNummer) j.identifier = { '@type': 'PropertyValue', propertyID: 'KvK', value: s.juridisch.kvkNummer };
   if (s.juridisch.btwId) j.vatID = s.juridisch.btwId;

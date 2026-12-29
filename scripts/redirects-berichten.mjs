@@ -9,6 +9,17 @@ const paden = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1])
 
 // Volgorde = prioriteit
 const REGELS = [
+  [/reserver/, '/reserveren/'],
+  [/nieuwe-locatie|verhuizen|markt-nummer-49|markt-47|verbouwing|bereikbaar$|gesloten|afgesloten|zaken-aan/, '/contact/'],
+  [/wandeltip/, '/over-ons/#wandelen'],
+  [/10-jaar|trots-op-ons-team|horeca-cafe-top|beste-cafe|bedankt-tom/, '/over-ons/'],
+  [/teambuilding/, '/groepen/'],
+  [/sjtadsprins|^\/casper-i\//, '/prinsen/'],
+  [/wijnkaart|onze-wijnen/, '/drankenkaart/#wijn'],
+  [/zoeken-een-nieuwe-collega/, '/werken-bij/'],
+  [/kombuch|cocktail|spritz|stormy|gluhwein|lonewolf-gin|latte|lokale-koffie|glas-bubbels/, '/drankenkaart/'],
+  [/weizen|pilsener|blonde-non|limoncello-blond|heb-jij-m-al-geproefd/, '/bierkaart/'],
+  [/tiramisu|taart|tosti|benedict|tartaar|kabeljauw|tomahawk|ribs|curry|smoothie|borrelvriend|sweetest|food-is-art|vol-lekkers/, '/menukaart/'],
   [/beermonday|beer-monday/, '/agenda/beermonday/'],
   [/vacature|personeel-gezocht|werken/, '/werken-bij/'],
   [/kluis|vergader/, '/de-kluis/'],

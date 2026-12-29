@@ -18,13 +18,27 @@ export default function groepen(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Groepen',
-    lead: 'Met collega’s, je vereniging of de hele familie? Kies waar je wilt zitten: in de zaak, in de zaal of in De Kluis.',
+    lead: 'Samen eten, vergaderen of een feest geven in Kerkrade? Kies waar je wilt zitten: in de zaak, in de zaal of in De Kluis.',
     kruimel,
   })}
 
 <section class="sectie groep-plekken" aria-label="Waar kun je zitten met een groep?">
   <div class="container">
     ${groepsplekken(ctx)}
+  </div>
+</section>
+
+<section class="sectie groep-keuze" aria-labelledby="keuze-titel">
+  <div class="container stapel">
+    <h2 id="keuze-titel">Welke plek past bij jullie?</h2>
+    <dl class="feiten">
+      <div><dt>Etentje of zakelijke lunch</dt><dd>In de zaak</dd></div>
+      <div><dt>Verjaardag of ander feest</dt><dd>De zaal, staand tot ${s.zaal.maxStaand} personen. Zijn jullie met maximaal ${s.kluis.maxPersonen}? Dan kan het ook in De Kluis</dd></div>
+      <div id="bedrijven"><dt>Personeelsfeest of borrel</dt><dd>In de zaak, of in een eigen ruimte: de zaal of De Kluis</dd></div>
+      <div><dt>Vergadering of training</dt><dd>De Kluis, tot ${s.kluis.maxPersonen} personen, met scherm en speakers. Zijn jullie met meer? Dan de zaal, zittend tot ${s.zaal.maxZittend}</dd></div>
+      <div><dt>Bier- of wijnproeverij</dt><dd>De Kluis</dd></div>
+      <div><dt>Repetitie van je koor of vereniging</dt><dd>De zaal</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -38,7 +52,6 @@ ${paginakop(ctx, {
         <li>Allergieën of dieetwensen? Geef ze vooraf door, dan houden we er rekening mee.</li>
         <li>Online reserveren kan tot en met ${s.reserveren.onlineMaxPersonen} personen. Zijn jullie met ${s.reserveren.onlineMaxPersonen + 1} of meer? Bel ons, of vraag een plek aan met het formulier hieronder.</li>
       </ul>
-      <p id="bedrijven">Met je bedrijf? Een personeelsfeest, een zakelijke lunch of een borrel met het team kan ook.</p>
       <div class="knoppen"><a class="knop" href="#aanvragen">Vraag een plek aan</a></div>
     </div>
     ${fotoLink('gasten', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 24rem, 90vw' })}
@@ -73,8 +86,8 @@ ${paginakop(ctx, {
 
   return pagina(ctx, {
     pad: '/groepen/',
-    titel: 'Groepen: samen eten, zaal of Kluis',
-    omschrijving: 'Met een groep naar Dé Wieëtsjaf in Kerkrade: samen eten in de zaak vanaf 10 personen, een feest in de zaal of vergaderen in De Kluis, de oude bankkluis.',
+    titel: 'Groepen in Kerkrade: eten, feest, vergaderen',
+    omschrijving: 'Met een groep naar Dé Wieëtsjaf in Kerkrade: samen eten vanaf 10 personen, een feest in de zaal of vergaderen in De Kluis. Vergelijk de drie plekken.',
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-groepen',

@@ -68,6 +68,13 @@ function redirects() {
   if (!fs.existsSync(f)) return new Map();
   return new Map(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((r) => { const [van, naar, code] = r.split(/\s+/); return [van, { naar, code: Number(code) || 301 }]; }));
 }
+/** Net als Cloudflare: eerst de vaste regel, anders de eerste regel met een sterretje die past. */
+function redirectVoor(p) {
+  const alle = redirects();
+  if (alle.has(p)) return alle.get(p);
+  for (const [van, doel] of alle) if (van.includes('*')) { const [begin, eind] = van.split('*'); if (p.startsWith(begin) && p.endsWith(eind) && p.length >= begin.length + eind.length) return doel; }
+  return null;
+}
 
 /** Een bestand dat net wordt vervangen, mag één pagina missen maar niet de server laten stoppen. */
 const mislukt = (res) => (fout) => {
@@ -145,7 +152,7 @@ async function antwoord(req, res) {
     return res.end(JSON.stringify(antwoordVoor(data, url.searchParams.get('heb'))));
   }
 
-  const r = redirects().get(p);
+  const r = redirectVoor(p);
   if (r) { res.writeHead(r.code, { Location: r.naar }); return res.end(); }
 
   let bestand = path.join(DIST, p);
