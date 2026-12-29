@@ -1140,6 +1140,45 @@ test.describe('beheer', () => {
     expect(fouten).toEqual([]);
   });
 
+  test('Chefsmenu: staat bij de menukaart, niet bij de arrangementen, en krijgt elke maand nieuwe gangen', async ({ page }) => {
+    await blokkeerExtern(page);
+    const klok = Date.parse('2027-01-08T10:00:00+01:00');
+    await page.clock.setFixedTime(klok);
+    const fouten = volgFouten(page);
+    const db = await nepSupabase(page, { klok: () => klok });
+    const rij = db.items.find((r) => r.soort === 'arrangement' && r.id === 'chefsmenu');
+    rij.data = { ...rij.data, tot: '2027-01-07' };
+    await inloggen(page);
+    await page.goto('/beheer/#/arrangementen');
+    await expect(page.getByRole('heading', { level: 1, name: 'Arrangementen' })).toBeVisible();
+    await expect(page.locator('.item', { hasText: 'Chefsmenu' })).toHaveCount(0);
+    // De laatste dag was gisteren: dat staat erbij, en het formulier zegt wat je moet doen
+    await page.goto('/beheer/#/menukaart');
+    const vak = page.locator('.menugroep', { has: page.getByRole('heading', { name: 'Chefsmenu' }) });
+    await expect(vak).toContainText('Voorbij, staat niet op de site');
+    await vak.getByRole('link', { name: 'Aanpassen' }).click();
+    await expect(page).toHaveURL(/#\/menukaart\/chefsmenu$/);
+    await expect(page.locator('[data-nav="menukaart"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByText('dus dit menu staat niet meer op de site')).toBeVisible();
+    await page.getByLabel('Naam van het gerecht').first().fill('Gerookte zalm');
+    await page.getByLabel('Prijs p.p.').fill('49,50');
+    await page.locator('#tot').fill('2027-02-04');
+    await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+    await expect(page.getByText(/Opgeslagen\. ‘Chefsmenu’/)).toBeVisible();
+    await expect(page).toHaveURL(/#\/menukaart$/);
+    await expect(vak).toContainText('tot en met 4 februari 2027. Gerookte zalm');
+    const nu = db.items.find((r) => r.soort === 'arrangement' && r.id === 'chefsmenu').data;
+    expect([nu.tot, nu.menus[0].prijs, nu.menus[0].gangen[0][1]]).toEqual(['2027-02-04', 49.5, 'Gerookte zalm']);
+    // Op de drankenkaart staat het niet, en een oude link komt bij hetzelfde formulier uit
+    await page.goto('/beheer/#/drankenkaart');
+    await expect(page.getByRole('heading', { level: 1, name: 'Drankenkaart' })).toBeVisible();
+    await expect(vak).toHaveCount(0);
+    await page.goto('/beheer/#/arrangementen/chefsmenu');
+    await expect(page).toHaveURL(/#\/menukaart\/chefsmenu$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Chefsmenu' })).toBeVisible();
+    expect(fouten).toEqual([]);
+  });
+
   // Safari liet de klik vallen als het formulier tijdens die klik de tekst op de knop verving
   test('vanuit een tekstvak meteen op Opslaan klikken werkt bij elk formulier', async ({ page }) => {
     await blokkeerExtern(page);
@@ -1149,7 +1188,7 @@ test.describe('beheer', () => {
     await inloggen(page);
     for (const [pad, veld, waarde, soort, id] of [
       ['agenda/wine-in-bloom-2027', '#titel', 'Wine in Bloom!', 'agenda', 'wine-in-bloom-2027'],
-      ['arrangementen/chefsmenu', '#titel', 'Wildmenu!', 'arrangement', 'chefsmenu'],
+      ['menukaart/chefsmenu', '#titel', 'Chefsmenu!', 'arrangement', 'chefsmenu'],
       ['beermonday', '#kort', 'Een brouwerij komt langs.', 'beermonday', 'beermonday'],
       ['menukaart/voorgerechten/0', '#naam', 'Proefgerecht', 'menukaart', 'voorgerechten'],
       ['openingstijden', '[name="zaak-di-tot"]', '23:30', 'openingstijden', 'openingstijden'],

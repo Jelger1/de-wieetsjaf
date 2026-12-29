@@ -50,7 +50,6 @@ ${paginakop(ctx, {
       <h2 class="kaartkop" id="k-tap"><span class="kaartkop__woord">Tap</span><span class="kaartkop__tijd">${aantal('tap')} bieren${bijgewerkt('tap')}</span></h2>
     </header>
     <ul class="tapbieren" data-bier-tap data-etiketten="${[...etiketten].join(' ')}">${tapRijen(tap.bieren, etiketten)}</ul>
-    <p class="menudeel__onder" data-bier-aan-de-bar${tap.bieren.some((b) => b.prijzen) ? ' hidden' : ''}>De prijzen van de tap hoor je aan de bar.</p>
   </section>
 
   <section class="menudeel" id="fridge" aria-labelledby="k-fridge">

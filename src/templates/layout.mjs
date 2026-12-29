@@ -3,7 +3,7 @@ import { esc, html, icoon, picture, woordmerk } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
 import { fotosKijker } from './fotos.mjs';
-import { periodeTekst } from '../../js/lib/arrangement-regels.js';
+import { periodeTekst, CHEFSMENU_ID, arrPad } from '../../js/lib/arrangement-regels.js';
 
 // Hoofdmenu: wat bezoekers het vaakst zoeken. Drie onderdelen hebben een lijstje eronder (sub): eten en drinken, wat er nu
 // te boeken is en waar je met een groep kunt zitten. De naam zelf is altijd een gewone link naar het overzicht, dus ook zonder
@@ -14,6 +14,7 @@ export function navigatie(ctx) {
     { href: '/menukaart/', label: 'Menukaart', sub: [
       { href: '/menukaart/', label: 'Eten', uitleg: 'Lunch, diner, borrel en desserts' },
       { href: '/drankenkaart/', label: 'Drinken', uitleg: 'Koffie, fris, wijn en cocktails' },
+      ...(ctx.chefsmenu ? [{ href: arrPad(CHEFSMENU_ID), label: ctx.chefsmenu.titel, uitleg: 'Menu van de maand', eind: ctx.chefsmenu.tot, vlak: true }] : []),
     ] },
     { href: '/bierkaart/', label: 'Bierkaart' },
     { href: '/walk-in-fridge/', label: 'Walk-in fridge' },
@@ -38,13 +39,15 @@ const extraLinks = (ctx) => [
   { href: '/cadeaukaart/', label: 'Cadeaukaart' },
 ];
 
-/** 'page' = deze pagina, 'true' = een pagina die hieronder valt (De Kluis hoort bij Groepen) */
-function staat(item, actief) {
+/** 'page' = deze pagina, 'true' = een pagina die hieronder valt (De Kluis hoort bij Groepen). In een lijstje telt alleen het onderdeel zelf: op
+    /menukaart/chefsmenu/ is dat het Chefsmenu, niet ook 'Eten' (/menukaart/). */
+function staat(item, actief, rij = []) {
   if (actief === item.href) return ' aria-current="page"';
+  if (rij.some((x) => x.href === actief)) return '';
   if (item.href === '/' || item.href.includes('#')) return '';
   return actief?.startsWith(item.href) || item.sub?.some((x) => !x.href.includes('#') && actief?.startsWith(x.href)) ? ' aria-current="true"' : '';
 }
-const navLink = (item, actief) => `<a href="${item.href}"${staat(item, actief)}>${esc(item.label)}</a>`;
+const navLink = (item, actief, rij) => `<a href="${item.href}"${staat(item, actief, rij)}>${esc(item.label)}</a>`;
 const eind = (item) => (item.eind ? ` data-eind="${esc(item.eind)}"` : '');
 const PIJL = '<svg aria-hidden="true" focusable="false" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 4 4 4-4"/></svg>';
 
@@ -53,9 +56,9 @@ function kopItem(item, actief) {
   if (!item.sub) return `<li>${navLink(item, actief)}</li>`;
   const id = `sub-${item.href.replace(/\W/g, '')}`;
   return `<li class="hoofdnav__groep" data-submenu>${navLink(item, actief)}<button class="hoofdnav__pijl" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Toon wat er onder ${esc(item.label)} staat">${PIJL}</button>
-        <ul class="submenu" id="${id}">${item.sub.map((x) => `<li${eind(x)}><a href="${x.href}"${staat(x, actief)}><span class="submenu__naam">${esc(x.label)}</span>${x.uitleg ? `<span class="submenu__uitleg">${esc(x.uitleg)}</span>` : ''}</a></li>`).join('')}</ul></li>`;
+        <ul class="submenu" id="${id}">${item.sub.map((x) => `<li${x.vlak ? ' class="submenu__vlak"' : ''}${eind(x)}><a href="${x.href}"${staat(x, actief, item.sub)}><span class="submenu__naam">${esc(x.label)}</span>${x.uitleg ? `<span class="submenu__uitleg">${esc(x.uitleg)}</span>` : ''}</a></li>`).join('')}</ul></li>`;
 }
-const mobielItem = (item, actief, i) => `<li style="--i:${i}">${navLink(item, actief)}${item.sub ? `<ul class="navpaneel__sub">${item.sub.map((x) => `<li${eind(x)}>${navLink(x, actief)}</li>`).join('')}</ul>` : ''}</li>`;
+const mobielItem = (item, actief, i) => `<li style="--i:${i}">${navLink(item, actief)}${item.sub ? `<ul class="navpaneel__sub">${item.sub.map((x) => `<li${eind(x)}>${navLink(x, actief, item.sub)}</li>`).join('')}</ul>` : ''}</li>`;
 
 export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'knop', service = null, bron = '', aria = '' } = {}) {
   const g = ctx.integraties.reserveren.guestplan;

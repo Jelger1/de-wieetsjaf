@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { root, leesJson, registreerBeelden } from '../src/lib/html.mjs';
 import { nuInKerkrade, fmtBereik, terugkerendeData } from '../js/modules/tijden.js';
 import { groepNaarSite } from '../js/lib/menu-regels.js';
-import { samenvoegen, uitBestand } from '../js/lib/arrangement-regels.js';
+import { samenvoegen, uitBestand, CHEFSMENU_ID, arrPad } from '../js/lib/arrangement-regels.js';
 import { controleerBierkaart, bierenVoorSite } from '../js/lib/bier-regels.js';
 import { MAKER } from '../src/templates/layout.mjs';
 import { metPrinsen } from '../src/lib/proef.mjs';
@@ -73,13 +73,16 @@ const vandaag = process.env.BOUWDATUM || nuInKerkrade().iso;
 // gondelpagina (kop, video, foto's) komt altijd uit data/arrangementen.json.
 const arrBestand = leesJson('data/arrangementen.json').items;
 const alleArrangementen = samenvoegen(arrBestand, inhoud?.arrangementen ?? arrBestand.filter((a) => a.actief !== false).map(uitBestand));
-const arrangementen = alleArrangementen.filter((a) => !a.tot || a.tot >= vandaag || a.archiveren);
+const speciaal = alleArrangementen.filter((a) => !a.tot || a.tot >= vandaag || a.archiveren);
+// Het Chefsmenu hoort bij de menukaart, niet tussen de arrangementen. 'speciaal' is alles bij elkaar.
+const chefsmenu = speciaal.find((a) => a.id === CHEFSMENU_ID && (!a.tot || a.tot >= vandaag)) || null;
+const arrangementen = speciaal.filter((a) => a.id !== CHEFSMENU_ID);
 const beermonday = terugkerendeData(agenda.terugkerend.find((t) => t.id === 'beermonday'), vandaag, 1).length > 0;
 // Links die iemand in het beheer invult, kunnen naar een arrangement of evenement gaan dat intussen van de site is
 const linkBestaat = (href) => {
   const [, soort, id] = String(href || '').match(/^\/(arrangementen|agenda)\/([^/#]+)/) || [];
   if (!id) return Boolean(href);
-  if (soort === 'arrangementen') return arrangementen.some((a) => a.id === id);
+  if (soort === 'arrangementen') return speciaal.some((a) => a.id === id);
   return id === 'beermonday' ? beermonday : agenda.evenementen.some((e) => e.id === id && (e.eindOnbekend ? e.start : (e.eind || e.start)).slice(0, 10) >= vandaag);
 };
 
@@ -146,7 +149,7 @@ const css = minify(cssBron);
 const jsBestanden = fs.readdirSync(path.join(root, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f.replace(/\\/g, '/')}`);
 const versie = crypto.createHash('sha1').update(css + jsBestanden.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('') + JSON.stringify(integraties)).digest('hex').slice(0, 10);
 
-const ctx = { site, basisUrl, integraties, tijden, menu, dranken, agenda, arrangementen, beermonday, linkBestaat, bieren, vandaag, productie, proef, versie, inlineScript, vooruit, metaPixel };
+const ctx = { site, basisUrl, integraties, tijden, menu, dranken, agenda, arrangementen, chefsmenu, speciaal, beermonday, linkBestaat, bieren, vandaag, productie, proef, versie, inlineScript, vooruit, metaPixel };
 
 // ------------------------------------------------------------- Uitvoer
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -280,12 +283,13 @@ for (const r of [...redirects.regels, ...berichten]) {
   if (naar !== r.naar) waarschuwingen.push(`redirect ${r.van}: doel ${r.naar} bestaat niet (meer), nu naar ${naar}.`);
   redirectRegels.push(`${r.van} ${naar} ${r.code || 301}`);
 }
-// Een arrangement dat van de site is (voorbij of uitgezet): bezoekers met een oude link naar het overzicht. Tijdelijk
+// Een arrangement dat van de site is (voorbij of uitgezet): bezoekers met een oude link naar het overzicht (het Chefsmenu: naar
+// de menukaart). Tijdelijk
 // (302), want volgend jaar kan hetzelfde adres weer een pagina zijn.
 const alVan = new Set(redirectRegels.map((r) => r.split(' ')[0]));
 for (const id of new Set([...arrBestand, ...alleArrangementen].map((a) => a.id))) {
-  const pad = `/arrangementen/${id}/`;
-  if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} /arrangementen/ 302`);
+  const pad = arrPad(id);
+  if (!bestaat.has(pad) && !alVan.has(pad)) redirectRegels.push(`${pad} ${pad.replace(`${id}/`, '')} 302`);
 }
 // Hetzelfde voor een evenement dat voorbij is of van de site is gehaald.
 for (const id of new Set([...evBestand, ...agenda.evenementen].map((e) => e.id))) {

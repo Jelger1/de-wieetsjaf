@@ -29,6 +29,18 @@
 .menukaart__leeg { font-weight: 600; }
 @media (min-width: 40rem) { .menukaart__gereedschap { grid-template-columns: 1fr auto; } .menukaart__gereedschap .filter span { min-height: 48px; } .menukaart__uitkomst { grid-column: 1 / -1; } }
 
+/* Het Chefsmenu als eigen vlak boven de kaart; het hele vlak is de link (.titellink) */
+.chefvlak { position: relative; display: grid; gap: var(--s-4) var(--s-6); align-items: center; padding: var(--s-5); margin-bottom: var(--s-5); border-radius: var(--r-paneel); }
+.chefvlak__titel { font-size: var(--fs-h2); margin-bottom: var(--s-1); }
+.chefvlak p { max-width: 50rem; }
+.chefvlak p + p { margin-top: var(--s-2); }
+.chefvlak .knop { justify-self: start; }
+@media (hover: hover) {
+  .chefvlak.kaart:hover .titellink { color: var(--c-goud); }
+  .chefvlak.kaart:hover .knop { background: var(--c-creme); border-color: var(--c-creme); }
+}
+@media (min-width: 40rem) { .chefvlak { grid-template-columns: 1fr auto; } }
+
 .legenda { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); font-size: var(--fs-sm); margin-bottom: var(--s-7); }
 .legenda div { display: flex; align-items: center; gap: var(--s-2); }
 .legenda dt { display: inline-flex; }

@@ -51,8 +51,6 @@ function zet(lijst) {
     const op = document.querySelector(`[data-bier-op="${deel}"]`);
     if (op && lijst[deel].bijgewerkt) op.textContent = dagTekst(lijst[deel].bijgewerkt);
   }
-  const aanDeBar = document.querySelector('[data-bier-aan-de-bar]');
-  if (aanDeBar) aanDeBar.hidden = lijst.tap.bieren.some((b) => b.prijzen);
   document.dispatchEvent(new CustomEvent('kaart:nieuw')); // het zoekvak kijkt opnieuw (js/modules/menukaart.js)
   terug();
 }

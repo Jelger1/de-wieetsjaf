@@ -6,6 +6,7 @@ import { soortInfo } from './soorten.js';
 import { status, terugkerendeData } from '../modules/tijden.js';
 import { dagenLos } from '../lib/tijden-regels.js';
 import { siteVorm } from '../lib/beermonday-regels.js';
+import { CHEFSMENU_ID } from '../lib/arrangement-regels.js';
 
 const groet = () => {
   const uur = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Amsterdam' }));
@@ -24,7 +25,7 @@ export async function overzicht(vak) {
   const gerechten = menu.flatMap((r) => r.data.items || []);
   const even = gerechten.filter((g) => g.verborgen).length;
   const nu = tijden[0] ? status({ ...tijden[0].data, afwijkend: dagenLos(tijden[0].data.afwijkend || []) }, 'zaak').tekst : '';
-  const arrOnline = arr.filter((r) => r.op_site && (!r.data.tot || r.data.tot >= vandaag)).length;
+  const arrOnline = arr.filter((r) => r.id !== CHEFSMENU_ID && r.op_site && (!r.data.tot || r.data.tot >= vandaag)).length;
   const bmSite = bm[0] && siteVorm(bm[0].data);
   const [bmEerste] = bmSite ? terugkerendeData(bmSite, vandaag, 1) : [];
   const dagMaand = (iso) => { const k = datumKort(iso); return `${k.dag} ${k.maand}`; };
@@ -226,6 +227,7 @@ const VRAGEN = [
   ['Ik heb iets per ongeluk verwijderd of aangepast', 'Geen paniek. Op het <a href="#/">Overzicht</a> staan de laatste wijzigingen. Klik daar op <strong>Vorige versie terugzetten</strong>, of op <strong>Terugzetten</strong> als je iets had verwijderd.'],
   ['Hoe pas ik een gerecht, drankje of prijs aan?', 'Ga naar <a href="#/menukaart">Menukaart</a> en kies bovenaan <strong>Eten</strong> of <strong>Drinken</strong>. Klik op het gerecht of drankje en verander de prijs, naam of tekst. Staat hetzelfde gerecht op de lunch- én de dinerkaart, dan vraagt het beheer of dat daar ook moet.'],
   ['Hoe pas ik de bieren aan?', 'De bieren van de tap en uit de fridge pas je aan in Untappd, zoals je gewend bent. Op de bierkaart van de site veranderen ze vanzelf mee, binnen een paar minuten. Onze huisbieren (Sanctus) staan ook op de drankenkaart. Wordt daar de prijs anders? Pas hem dan hier ook aan, bij <strong>Menukaart</strong> en dan <strong>Drinken</strong>.'],
+  ['Hoe zet ik een nieuw Chefsmenu op de site?', 'Ga naar <a href="#/menukaart">Menukaart</a> en klik bovenaan bij het <strong>Chefsmenu</strong> op <strong>Aanpassen</strong>. Zet de nieuwe gangen erin, pas de korte tekst aan en kies de nieuwe laatste dag. Na die dag gaat het menu vanzelf van de site.'],
   ['Een gerecht of drankje is even op', 'Open het op de <a href="#/menukaart">Menukaart</a>, zet onderaan <strong>Op de kaart</strong> uit en sla op. Alles blijft bewaard; later zet je het zo weer aan.'],
   ['Hoe geef ik door dat we op een feestdag dicht zijn?', 'Ga naar <a href="#/openingstijden">Openingstijden</a> en klik bij <em>Snel toevoegen</em> op de feestdag. Kies <strong>Gesloten</strong> of <strong>Open</strong> en sla op. Zet de dag ook dicht in Guestplan en in het Google Bedrijfsprofiel: die twee veranderen niet vanzelf mee.'],
   ['Waarom staat de pdf van de menukaart niet op de site?', 'De pdf is een kopie van de papieren kaart en staat alleen op de site als alles erop klopt. Verander je iets aan de kaart op de site, dan gaat de pdf er vanzelf af. Bezoekers kunnen de kaart op de site altijd printen. Is er een nieuwe papieren kaart? Stuur de pdf naar de beheerder van de website.'],

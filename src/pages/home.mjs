@@ -2,7 +2,7 @@ import { esc, html, picture, icoon, hoofdletter } from '../lib/html.mjs';
 import { pagina, reserveerKnop } from '../templates/layout.mjs';
 import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, kaartLatereDag, kaartkopTijd, feestdagen, komendeEvenementen, agendaRij, lenzen, naadlogo, isUitverkocht, uitverkochtLabel, groepsplekken } from '../templates/componenten.mjs';
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
-import { GONDEL_ID, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
+import { GONDEL_ID, arrPad, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
 import { nieuwOpDeTap } from './bierkaart.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
@@ -27,7 +27,7 @@ export default function home(ctx) {
   const kaartkop = (id, naam) => `<p class="kaartkop"><span class="kaartkop__woord" aria-hidden="true">${naam}</span>${kaartkopTijd(ctx.tijden, id)}</p>
         <h3 class="sr-only">${naam}${ctx.tijden.kaarten[id] ? `, ${kaartTijd(ctx.tijden, id)}` : ''}${kaartLatereDag(ctx.tijden, id) ? `, ${kaartLatereDag(ctx.tijden, id)}` : ''}</h3>`;
   const agenda = komendeEvenementen(ctx).filter((e) => !isUitverkocht(e)).slice(0, 4);
-  const seizoen = ctx.arrangementen.find((x) => x.uitgelicht && x.afbeeldingen?.[0] && (!x.tot || x.tot >= ctx.vandaag));
+  const seizoen = ctx.speciaal.find((x) => x.uitgelicht && x.afbeeldingen?.[0] && (!x.tot || x.tot >= ctx.vandaag));
   const seizoenKop = seizoen && (seizoen.kop || kopDelen(seizoen.titel));
   const seizoenTot = seizoen?.tot && !/t\/m|tot en met/i.test(seizoen.kort) ? ` ${periodeTekst(seizoen.tot)}.` : '';
 
@@ -38,7 +38,7 @@ export default function home(ctx) {
       <h1 class="blokkop" id="held-titel"><span>Welkom bij</span><span>Dé Wieëtsjaf</span></h1>
       <p class="status held__status" data-status="zaak" hidden></p>
       <ul class="reeks"><li><a href="/menukaart/#lunch">Lunch</a></li><li><a href="/menukaart/#diner">Diner</a></li><li><a href="/menukaart/#borrel">Borrel</a></li><li><a href="/de-zaal/">Feestzaal</a></li></ul>
-      <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en je bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen.</p>
+      <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en jouw bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen.</p>
       <div class="knoppen">
         ${reserveerKnop(ctx, { bron: 'home-held' })}
         <a class="knop knop--rand" href="/menukaart/">Bekijk de menukaart</a>
@@ -77,7 +77,7 @@ ${feestdagen(ctx, { zone: 'home-feestdagen' })}
 ${seizoen ? html`
 <section class="seizoen naadblok donker" aria-labelledby="seizoen-titel" data-overgang data-meetzone="home-seizoen"${seizoen.tot ? ` data-eind="${esc(seizoen.tot)}"` : ''}>
   ${picture(seizoen.afbeeldingen[0], { klasse: 'naadblok__foto', sizes: '(min-width: 60rem) 66vw, 100vw' })}
-  <a class="fotodoel naadblok__doel" href="/arrangementen/${seizoen.id}/" tabindex="-1" aria-hidden="true"></a>
+  <a class="fotodoel naadblok__doel" href="${arrPad(seizoen.id)}" tabindex="-1" aria-hidden="true"></a>
   <div class="naadblok__band">
     ${naadlogo('naadblok__logo')}
     <div class="container container--smal naadblok__tekst">
@@ -85,11 +85,11 @@ ${seizoen ? html`
       <p class="lead">${esc(seizoen.kort)}${seizoenTot}</p>
       <div class="knoppen naadblok__knoppen">
         ${seizoen.uitverkocht ? uitverkochtLabel() : seizoen.opties?.length
-          ? `<a class="knop" href="/arrangementen/${seizoen.id}/#kiezen">Kies en reserveer</a>`
+          ? `<a class="knop" href="${arrPad(seizoen.id)}#kiezen">Kies en reserveer</a>`
           : (seizoen.reserveren?.diensten ?? [{ label: 'Reserveer', service: seizoen.reserveren?.guestplanService }])
             .map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `home-seizoen-${i}` }))}
       </div>
-      ${seizoen.opties?.length ? '' : `<a class="tekstlink seizoen__meer" href="/arrangementen/${seizoen.id}/">${seizoen.menus?.length ? 'Bekijk het menu' : 'Alle details'}</a>`}
+      ${seizoen.opties?.length ? '' : `<a class="tekstlink seizoen__meer" href="${arrPad(seizoen.id)}">${seizoen.menus?.length ? 'Bekijk het menu' : 'Alle details'}</a>`}
     </div>
     ${seizoen.id === GONDEL_ID ? `<div class="seizoen__bergen" aria-hidden="true">${icoon('bergen', 'bergen')}</div>` : ''}
   </div>

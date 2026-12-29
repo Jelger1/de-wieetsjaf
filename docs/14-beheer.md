@@ -112,6 +112,7 @@ Iemand weg? Klik bij die persoon op **Toegang intrekken**. Wat diegene heeft aan
 
 **Arrangementen en Beermonday: het beheer is leidend.** Alleen arrangementen die in het beheer op de site staan, komen op de live site; `data/arrangementen.json` en `data/agenda.json` zijn er voor lokale bouw en tests.
 - Uit `data/arrangementen.json` blijft gelden hoe de gondelpagina eruitziet: `kop`, `held` (video), `afbeeldingen` en `archiveren`. Verandert de titel in het beheer, dan maakt de site zelf een kop van twee delen. De gondels (`alpine-gondel-dining`) kun je uitzetten, niet verwijderen (regel in de database).
+- **Chefsmenu** (menu van de maand): wordt bewaard als arrangement met id `chefsmenu`, maar staat op de site en in het beheer bij de menukaart (`CHEFSMENU_ID` en `arrPad` in `js/lib/arrangement-regels.js`). Er is er altijd één: voor een nieuwe maand pas je de gangen en de laatste dag aan. Na de laatste dag verdwijnen de pagina, het vlak op de menukaart en de regel in het hoofdmenu vanzelf.
 - Uit `data/agenda.json` blijven de video’s en de regel (elke eerste maandag) van Beermonday gelden.
 - Staat een arrangement uit of is het verwijderd, dan stuurt zijn webadres door naar `/arrangementen/` (302). Knoppen en links ernaartoe verdwijnen vanzelf.
 

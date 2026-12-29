@@ -2,7 +2,7 @@ import { esc, html, picture, fmtEuro } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, passendeTitel, passendeOmschrijving, eigenReservering } from '../templates/layout.mjs';
 import { naadlogo, uitverkochtLabel } from '../templates/componenten.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
-import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
+import { GONDEL_ID, CHEFSMENU_ID, arrPad, periodeTekst } from '../../js/lib/arrangement-regels.js';
 
 const actueel = (ctx, a) => !a.tot || a.tot >= ctx.vandaag;
 
@@ -109,8 +109,11 @@ ${paginakop(ctx, { titel: 'Arrangementen', lead: `Speciale menu’s en uitjes, v
 }
 
 export function paginas(ctx) {
-  return ctx.arrangementen.filter((a) => actueel(ctx, a) || a.archiveren).map((a) => {
-    const kruimel = [{ label: 'Arrangementen', href: '/arrangementen/' }, { label: a.titel, href: `/arrangementen/${a.id}/` }];
+  return ctx.speciaal.filter((a) => actueel(ctx, a) || a.archiveren).map((a) => {
+    const pad = arrPad(a.id);
+    const isChef = a.id === CHEFSMENU_ID;
+    const thuis = isChef ? { label: 'Menukaart', href: '/menukaart/' } : { label: 'Arrangementen', href: '/arrangementen/' };
+    const kruimel = [thuis, { label: a.titel, href: pad }];
     const verlopen = !actueel(ctx, a);
     const isGondel = a.id === GONDEL_ID;
     const diensten = a.reserveren?.diensten;
@@ -120,7 +123,11 @@ export function paginas(ctx) {
       ? diensten.map((d, i) => reserveerKnop(ctx, { tekst: d.label, klasse: i ? 'knop knop--rand' : 'knop', service: d.service, bron: `arr-${a.id}-${i}` })).join('')
       : reserveerKnop(ctx, { tekst: 'Reserveer', service: a.reserveren?.guestplanService, bron: `arr-${a.id}` }));
     // Op de gondelpagina staat het aantal personen al bij elke keuze; dan niet nog een keer in de lijst
-    const regels = (a.feiten || []).filter(([k]) => !(isGondel && a.opties?.length && k === 'Gezelschap'));
+    // Het Chefsmenu wisselt elke maand: de periode komt vanzelf uit de laatste dag, dus die hoeft niemand nog eens in te vullen
+    const regels = [
+      ...(isChef && a.tot && !(a.feiten || []).some(([k]) => k === 'Wanneer') ? [['Wanneer', periodeTekst(a.tot)]] : []),
+      ...(a.feiten || []).filter(([k]) => !(isGondel && a.opties?.length && k === 'Gezelschap')),
+    ];
     const feiten = regels.length ? `<dl class="feiten">${regels.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
     const inhoud = html`
 ${isGondel ? html`
@@ -180,15 +187,16 @@ ${a.plank ? html`
       ${feiten}
       <div class="knoppen reserveerplek" id="reserveren">${reserveer}<a class="knop knop--rand" href="tel:${ctx.site.telefoon.e164}">Of bel ${esc(ctx.site.telefoon.weergave)}</a></div>
       ${verlopen ? '' : '<p class="klein">Allergieën of dieetwensen? Geef ze door bij je reservering.</p>'}
+      ${isChef ? '<p><a href="/menukaart/">Bekijk ook onze menukaart</a></p>' : ''}
     </div>
   </div>
 </section>`}`;
 
     return {
-      pad: `/arrangementen/${a.id}/`,
+      pad,
       html: pagina(ctx, {
-        pad: `/arrangementen/${a.id}/`,
-        actief: '/arrangementen/',
+        pad,
+        actief: isChef ? pad : '/arrangementen/',
         titel: isGondel ? 'Alpine Gondel: borrelen of dineren in Kerkrade' : passendeTitel(a.titel, a.ondertitel, `${a.titel} in Kerkrade`),
         omschrijving: passendeOmschrijving(`${a.kort} ${ctx.site.naam}, ${ctx.site.adres.straat}, Kerkrade.`, a.kort),
         inhoud,

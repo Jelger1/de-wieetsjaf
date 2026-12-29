@@ -3,7 +3,7 @@ import { config } from './api.js';
 import { verschilMenu } from '../lib/menu-regels.js';
 import { verschilTijden } from '../lib/tijden-regels.js';
 import { verschilBeermonday } from '../lib/beermonday-regels.js';
-import { verschilArr } from '../lib/arrangement-regels.js';
+import { verschilArr, CHEFSMENU_ID, arrPad } from '../lib/arrangement-regels.js';
 
 /** Plek van een menugroep: { groep, kaart }. De salades staan bij Diner en worden bij Lunch herhaald (ref); kaart.drank = drankenkaart. */
 export function menuPlek(id) {
@@ -21,6 +21,9 @@ export function soortInfo(soort, id, data) {
   }
   if (soort === 'openingstijden') return { naam: 'Openingstijden', wat: 'de openingstijden', route: '#/openingstijden', site: `${config.basis}/contact/#openingstijden`, verschil: verschilTijden };
   if (soort === 'beermonday') return { naam: 'Beermonday', wat: 'Beermonday', route: '#/beermonday', site: `${config.basis}/agenda/beermonday/`, verschil: verschilBeermonday };
-  if (soort === 'arrangement') return { naam: titel, wat: 'dit arrangement', route: `#/arrangementen/${encodeURIComponent(id)}`, site: `${config.basis}/arrangementen/${encodeURIComponent(id)}/`, verschil: verschilArr };
+  if (soort === 'arrangement') {
+    const chef = id === CHEFSMENU_ID;
+    return { naam: titel, wat: chef ? 'het Chefsmenu' : 'dit arrangement', route: `#/${chef ? 'menukaart' : 'arrangementen'}/${encodeURIComponent(id)}`, site: `${config.basis}${arrPad(encodeURIComponent(id))}`, verschil: verschilArr };
+  }
   return { naam: titel, wat: 'dit evenement', route: `#/agenda/${encodeURIComponent(id)}`, site: `${config.basis}/agenda/${encodeURIComponent(id)}/`, verschil: () => '' };
 }

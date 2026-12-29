@@ -2,13 +2,13 @@
 // indeling (twee keuzes met prijs en reserveerknoppen, de Alpenplank); alle andere arrangementen hebben menu's met gangen.
 import { config, item as haalItem, itemsLijst, itemToevoegen, itemOpslaan, itemVerwijderen, agendaLijst, naarDeSite, onderweg, foutTekst } from './api.js';
 import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, datumKort, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
-import { GONDEL_ID, LIMIET_ARR, arrNaarOpslag, controleerArr, restantenArr, periodeTekst } from '../lib/arrangement-regels.js';
+import { GONDEL_ID, CHEFSMENU_ID, arrPad, LIMIET_ARR, arrNaarOpslag, controleerArr, restantenArr, periodeTekst } from '../lib/arrangement-regels.js';
 import { leesPrijs, prijsVeld } from '../lib/menu-regels.js';
 import { maakId } from '../lib/agenda-regels.js';
 import { fotoSrc, fotoVan, kiesFoto } from './foto.js';
 import { staat, terugNaar } from './staat.js';
 
-const opSiteUrl = (id) => `${config.basis}/arrangementen/${encodeURIComponent(id)}/`;
+const opSiteUrl = (id) => `${config.basis}${arrPad(encodeURIComponent(id))}`;
 const fout = (naam) => `<p class="veld__fout" data-fout-voor="${naam}" hidden></p>`;
 const teller = (naam, max) => `<span class="veld__teller" data-teller="${naam}" data-max="${max}" aria-live="off"></span>`;
 const optie = '<span class="veld__optie">(mag leeg)</span>';
@@ -21,7 +21,7 @@ const opVolgorde = (a, b) => Number(Boolean(b.data.uitgelicht)) - Number(Boolean
 
 // -------------------------------------------------------------------------------------------------- lijst
 export async function arrangementenScherm(vak) {
-  const rijen = await itemsLijst('arrangement');
+  const rijen = (await itemsLijst('arrangement')).filter((r) => r.id !== CHEFSMENU_ID); // dat staat bij de menukaart
   const teken = () => {
     const vandaag = vandaagIso();
     const loopt = (r) => !r.data.tot || r.data.tot >= vandaag;
@@ -33,7 +33,7 @@ export async function arrangementenScherm(vak) {
     vak.innerHTML = `<div class="paginatitel">
         <h1>Arrangementen</h1>
         <a class="knop" href="#/arrangementen/nieuw"><span aria-hidden="true">+</span> Nieuw arrangement</a>
-        <p>Speciale menu’s en uitjes, zoals de gondels en het kerstmenu. Na de laatste dag verdwijnen ze vanzelf van de site.</p>
+        <p>Speciale menu’s en uitjes, zoals de gondels en het kerstmenu. Na de laatste dag verdwijnen ze vanzelf van de site. Het Chefsmenu pas je aan bij de <a href="#/menukaart">Menukaart</a>.</p>
       </div>
       <section aria-labelledby="online-titel" class="stapel">
         <h2 id="online-titel" class="sectiekop">Op de site <span class="teller">${online.length}</span></h2>
@@ -143,12 +143,14 @@ export async function arrangementFormulier(vak, id, params) {
   }
   const bron = !id && params.get('kopie') ? alle.find((r) => r.id === params.get('kopie')) : null;
   const gondel = id === GONDEL_ID;
+  const chef = id === CHEFSMENU_ID;
+  const thuis = chef ? '#/menukaart' : '#/arrangementen';
   const vandaag = vandaagIso();
   const d = rij ? rij.data : bron ? { ...bron.data, tot: '', uitgelicht: false, uitverkocht: false } : { titel: '', kort: '', menus: [{ titel: '', gangen: [] }], reserveren: {} };
   const wasOpSite = Boolean(rij?.op_site);
   const voorbij = Boolean(rij?.data.tot && rij.data.tot < vandaag);
   let foto = { afbeelding: d.afbeelding || '', info: d.afbeeldingInfo || null };
-  const bijAgenda = rij ? agenda.filter((r) => String(r.data.link || '').includes(`/arrangementen/${rij.id}/`) && String(r.data.eind || r.data.start).slice(0, 10) >= vandaag) : [];
+  const bijAgenda = rij ? agenda.filter((r) => String(r.data.link || '').includes(arrPad(rij.id)) && String(r.data.eind || r.data.start).slice(0, 10) >= vandaag) : [];
   let nummer = 0;
   let blok = 0;
   const kop = (tekst, uitleg = '') => `<legend><span class="blok__nummer" aria-hidden="true">${++blok}</span> ${tekst} ${uitleg}</legend>`;
@@ -189,11 +191,12 @@ export async function arrangementFormulier(vak, id, params) {
   vak.innerHTML = `<form class="formulier" novalidate data-formulier>
       <div class="formulier__velden">
         <div class="paginatitel">
-          <p class="terug"><a href="#/arrangementen">← Arrangementen</a></p>
+          <p class="terug"><a href="${thuis}">← ${chef ? 'Menukaart' : 'Arrangementen'}</a></p>
           <h1>${rij ? esc(d.titel) : bron ? 'Kopie van een arrangement' : 'Nieuw arrangement'}</h1>
           ${rij ? `<p>Aangepast ${esc(wanneer(rij.bijgewerkt_op))}${rij.bijgewerkt_naam && rij.bijgewerkt_naam !== 'systeem' ? ` door ${esc(rij.bijgewerkt_naam)}` : ''}${rij.op_site && !voorbij ? ` · <a href="${esc(opSiteUrl(rij.id))}" target="_blank" rel="noopener">Bekijk op de site ↗</a>` : ''}</p>` : ''}
           ${bron ? '<p>Alle teksten en menu’s staan er al in. Pas de titel en de laatste dag aan, en kijk of de prijzen en de Guestplan-code nog kloppen.</p>' : ''}
-          ${voorbij ? '<p class="melding">Dit arrangement is voorbij en niet meer te boeken. Loopt het toch door? Kies dan hieronder een nieuwe laatste dag.</p>' : ''}
+          ${chef ? `<p>Het menu van de maand. ${voorbij ? '' : 'Een nieuw menu? '}Zet hieronder de nieuwe gangen erin en kies een nieuwe laatste dag.</p>` : ''}
+          ${voorbij ? `<p class="melding">${chef ? 'De laatste dag is voorbij, dus dit menu staat niet meer op de site.' : 'Dit arrangement is voorbij en niet meer te boeken. Loopt het toch door? Kies dan hieronder een nieuwe laatste dag.'}</p>` : ''}
         </div>
         <p class="info"><span aria-hidden="true">ℹ</span><span>Dit verandert alleen de <strong>website</strong>. Een nieuwe prijs, aanbetaling of laatste dag pas je ook aan in Guestplan.</span></p>
         ${bijAgenda.length ? `<p class="info"><span aria-hidden="true">ℹ</span><span>Dit hoort bij ${bijAgenda.map((r) => `<a href="#/agenda/${encodeURIComponent(r.id)}">${esc(r.data.titel)}</a>`).join(' en ')} in de agenda. Verandert de prijs of raakt het uitverkocht? Pas het daar dan ook aan.</span></p>` : ''}
@@ -257,13 +260,13 @@ export async function arrangementFormulier(vak, id, params) {
       <div class="opslaanbalk">
         <label class="schakel"><input type="checkbox" name="opSite" ${rij ? (rij.op_site ? 'checked' : '') : 'checked'}> <span data-opsite-tekst></span> ${hulp('Aan: iedereen ziet het op de site (meestal binnen 10 minuten). Uit: het is een concept dat alleen het team ziet.', 'Wat doet Op de site?')}</label>
         <button class="knop knop--licht alleen-smal" type="button" data-voorbeeld-knop>Voorbeeld</button>
-        <a class="knop knop--rand" href="#/arrangementen">Annuleren</a>
+        <a class="knop knop--rand" href="${thuis}">Annuleren</a>
         <button class="knop" type="submit" data-opslaan></button>
       </div>
     </form>`;
   const form = $('[data-formulier]', vak);
   const menus = $('[data-menus]', vak);
-  if (menus) menus.innerHTML = (d.menus || []).map((m, i) => menuBlok(m, !rij && i === 0)).join('');
+  if (menus) menus.innerHTML = (d.menus || []).map((m, i) => menuBlok(m, (!rij || chef) && i === 0)).join('');
 
   // ---------- lezen
   const v = (n) => form.elements[n]?.value ?? '';
@@ -428,7 +431,7 @@ export async function arrangementFormulier(vak, id, params) {
         staat.bewaker = null;
         melding(opSite ? `Opgeslagen. ‘${data.titel}’ staat binnen ongeveer 10 minuten ${wasOpSite ? 'bijgewerkt ' : ''}op de site.`
           : wasOpSite ? `Opgeslagen als concept. ‘${data.titel}’ verdwijnt binnen ongeveer 10 minuten van de site.` : `Opgeslagen als concept. Alleen het team ziet ‘${data.titel}’.`);
-        terugNaar('#/arrangementen');
+        terugNaar(thuis);
       } catch (f) { console.error(f); melding(foutTekst(f), { soort: 'fout' }); }
     });
   });

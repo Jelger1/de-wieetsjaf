@@ -45,6 +45,7 @@
 .gangen__titel { font-size: var(--fs-h2); margin-bottom: var(--s-2); }
 .gangen__prijs { color: var(--c-oker-tekst); font-weight: 600; }
 .gangen__lijst { list-style: none; padding: 0; margin-top: var(--s-6); display: grid; gap: var(--s-5); border-top: 1px solid var(--c-goud); padding-top: var(--s-6); }
+.gangen__lijst:first-child { margin-top: 0; padding-top: 0; border-top: 0; } /* geen naam of prijs erboven: dan ook geen streep */
 .gangen__label { display: block; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--c-oker-tekst); }
 .gangen__naam { display: block; font-family: var(--f-display); font-size: var(--fs-h3); color: var(--c-olijf); line-height: 1.05; margin-top: 0.15rem; }
 .gangen__oms { display: block; margin-top: 0.2rem; }
