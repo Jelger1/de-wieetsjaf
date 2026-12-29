@@ -45,8 +45,8 @@ export default function home(ctx) {
       </div>
     </div>
     <div class="held__beeld">
-      ${picture('interieur-bar', { klasse: 'foto foto--43 held__foto', sizes: '(min-width: 64rem) 36rem, (min-width: 48rem) 48vw, 100vw', laden: 'eager' })}
-      ${picture('sanctus-tap', { klasse: 'foto foto--45 foto--scheur held__foto2', sizes: '(min-width: 48rem) 14rem, 100vw', laden: 'eager', prioriteit: true })}
+      ${picture('interieur-bar', { klasse: 'foto foto--43 held__foto', sizes: '(min-width: 64rem) 36rem, (min-width: 48rem) 48vw, 100vw' })}
+      ${picture('sanctus-tap', { klasse: 'foto foto--45 foto--scheur held__foto2', sizes: '(min-width: 48rem) 14rem, 62vw', laden: 'eager', prioriteit: true })}
       ${naadlogo('held__logo', { laden: 'eager' })}
     </div>
   </div>
@@ -178,6 +178,9 @@ ${agenda.length ? html`
     inhoud,
     jsonld: [websiteJsonLd(ctx), restaurantJsonLd(ctx)],
     bodyKlasse: 'pagina-home',
-    preload: '<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/images/interieur-bar-400.avif 400w, /assets/images/interieur-bar-800.avif 800w" imagesizes="(min-width: 64rem) 36rem, 100vw" fetchpriority="high">',
+    // De grootste foto bovenaan verschilt: op de telefoon de barman, op een breed scherm de bar. Haal alleen die alvast op, anders
+    // wacht de telefoon op een foto die pas verderop staat. '62vw' = bewust niet scherper dan nodig (LCP, zie docs/08).
+    preload: `<link rel="preload" as="image" type="image/avif" media="(max-width: 47.99rem)" imagesrcset="/assets/images/sanctus-tap-480.avif 480w, /assets/images/sanctus-tap-800.avif 800w, /assets/images/sanctus-tap-1200.avif 1200w" imagesizes="62vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(min-width: 48rem)" imagesrcset="/assets/images/interieur-bar-400.avif 400w, /assets/images/interieur-bar-800.avif 800w" imagesizes="(min-width: 64rem) 36rem, 48vw" fetchpriority="high">`,
   });
 }
