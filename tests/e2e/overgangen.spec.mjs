@@ -67,7 +67,7 @@ test('duurt een pagina even, dan zie je dat aan de link waar je op klikte', asyn
   await page.goto('/groepen/');
   const link = kaart(page, 'De Kluis').getByRole('link', { name: 'De Kluis', exact: true });
   expect((await klikOpTragePagina(page, link, '/de-kluis/')).bezig).toBe('true');
-  await expect(page.locator('h1')).toHaveText('De Kluis');
+  await expect(page.locator('h1')).toHaveText('De Kluis huren in Kerkrade');
 });
 
 for (const rustig of [false, true]) {

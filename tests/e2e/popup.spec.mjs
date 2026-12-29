@@ -72,9 +72,10 @@ test.describe('popup voor de nieuwsbrief', () => {
     await expect(popup(page)).toHaveClass(/is-binnen/);
   });
 
-  test('Escape sluit hem', async ({ page }) => {
+  test('Escape sluit hem, en dan blijft hij ook weg als je meteen doorklikt', async ({ page }) => {
     await toon(page);
     await page.keyboard.press('Escape');
+    expect(await bewaard(page)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await page.clock.runFor(500);
     await expect(popup(page)).toHaveCount(0);
   });
