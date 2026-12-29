@@ -113,7 +113,7 @@ Het team kan nu zelf evenementen beheren op `/beheer/` (zie `14-beheer.md`).
 
 | # | Wat | Wie |
 |---|---|---|
-| 66 | **Vragen voor Micha** (27-12-2026): negen vragen (1 tot en met 9) en negen foto’s (A tot en met I), als appje en als pdf: `Ideeën website/Voor Micha/Vragen voor Micha.pdf`. Welk nummer en welke letter waarbij hoort, staat in `16-muurverhalen.md`. Na de antwoorden bij de foto’s mogen de gouden stippen live | Micha |
+| 66 | **Vragen voor Micha** (vernieuwd 29-12-2026): één blad van twee bladzijdes, alles optioneel: `Ideeën website/Voor Micha/Vragen voor Micha.pdf`. Nieuw: hij mag 3 tot 5 Kerkraadse spreuken insturen voor de viltjes (`data/kerkraads.json`). Welk nummer en welke letter waarbij hoort, staat in `16-muurverhalen.md`. Na de antwoorden bij de foto’s mogen de gouden stippen live; de meeste verhalen kloppen ook zonder antwoord | Micha |
 | 67 | ~~**Contact met KVV** over de prinsenmuur~~ ✔ is geregeld (opdrachtgever, 27-12-2026). Wil iemand er liever niet bij staan, dan kan dat (zie `16-muurverhalen.md`, 'Bijhouden') | – |
 | 68 | ~~**Kerkraadse viltjes op Over ons**~~ ✔ live sinds 26-12-2026, zonder geluid. **Nog doen:** de makers van het woordenboek een berichtje sturen (in hun colofon staat dat ze dat netjes vinden). Inspreken komt later | Opdrachtgever |
 | 69 | **Nieuwe stadsprins** (wordt uitgeroepen op zondag 3 januari 2027): naam en foto erbij zetten, zie `16-muurverhalen.md`, ‘Bijhouden’ | JelgersDesign |
