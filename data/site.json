@@ -87,7 +87,8 @@
     "open": false
   },
   "nieuwsbrief": {
-    "_uitleg": "aanmelden: true toont het aanmeldformulier (Over ons, agenda) met dubbele bevestiging via Supabase en Resend (zie data/integraties.json en docs/09, ‘Nieuwsbrief’). Bij false staan daar alleen de links naar Instagram en Facebook.",
-    "aanmelden": true
+    "_uitleg": "aanmelden: true toont het aanmeldformulier (Over ons, agenda) met dubbele bevestiging via Supabase en Resend (zie data/integraties.json en docs/09, ‘Nieuwsbrief’). Bij false staan daar alleen de links naar Instagram en Facebook. popup: true laat na een tijdje een kaart met het formulier onderin beeld komen (één keer per 60 dagen, zie js/modules/nieuwsbrief-popup.js en docs/09).",
+    "aanmelden": true,
+    "popup": true
   }
 }

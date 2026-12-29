@@ -11,6 +11,7 @@ import { initAgenda } from './modules/agenda.js';
 import { initMeten } from './modules/meten.js';
 import { herkomst } from './modules/herkomst.js';
 import { initBezoekcijfers } from './modules/bezoekcijfers.js';
+import { initNieuwsbriefPopup } from './modules/nieuwsbrief-popup.js';
 
 const config = leesConfig();
 
@@ -30,6 +31,7 @@ initOpeningsstatus(config);
 initAgenda(config);
 initMeten();
 initBezoekcijfers(config.bezoekcijfers);
+initNieuwsbriefPopup();
 
 if (config.consent?.actief) {
   const vraag = import('./modules/consent.js').then((m) => m.initConsent(config.consent));

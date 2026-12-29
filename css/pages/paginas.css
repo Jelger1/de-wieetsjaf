@@ -167,6 +167,43 @@
 .nb-klaar { color: var(--c-inkt); max-width: 36rem; }
 .nb-social { margin-top: var(--s-2); }
 
+/* Popup voor de nieuwsbrief (js/modules/nieuwsbrief-popup.js): een kaart onderin, boven de balk met Bel, Route en Reserveer.
+   De rest van de pagina blijft bruikbaar. */
+.nb-popup {
+  position: fixed; z-index: 25; right: var(--s-2); left: var(--s-2); bottom: calc(var(--balk-hoogte) + env(safe-area-inset-bottom) + var(--s-2));
+  max-width: 25rem; margin-left: auto; max-height: calc(100dvh - var(--balk-hoogte) - var(--s-7)); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-4); border: 1px solid rgb(245 230 197 / 0.28); border-radius: var(--r-paneel); box-shadow: 0 10px 36px rgb(17 39 27 / 0.34);
+  container-type: inline-size; opacity: 0; transform: translateY(1.5rem);
+  transition: opacity var(--duur-weg) var(--ease-in), transform var(--duur-weg) var(--ease-in);
+}
+.nb-popup.is-binnen { opacity: 1; transform: none; transition: opacity var(--duur-scherm) var(--ease-uit), transform var(--duur-scherm) var(--ease-uit); }
+@media (min-width: 68.76rem) { .nb-popup { right: var(--s-5); bottom: var(--s-5); padding: var(--s-5); } }
+.nb-popup [hidden] { display: none; }
+.nb-popup__form, .nb-popup__klaar { display: grid; gap: var(--s-3); font-size: var(--fs-sm); line-height: 1.45; }
+.nb-popup p { margin: 0; }
+.nb-popup .kop-3 { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; color: var(--c-creme); padding-right: 2.5rem; }
+.nb-popup .kop-3 + p { margin-top: calc(-1 * var(--s-1)); }
+.nb-popup__regel { display: grid; gap: var(--s-3) var(--s-2); }
+@container (min-width: 18.5rem) {
+  /* De melding staat onder het veld en de knop samen, zodat de knop naast het veld blijft */
+  .nb-popup__regel { grid-template-columns: minmax(0, 1fr) auto; align-items: end; row-gap: 0; }
+  .nb-popup__regel .veld { display: contents; }
+  .nb-popup__regel label { grid-area: 1 / 1 / auto / span 2; margin-bottom: var(--s-1); font-weight: 700; }
+  .nb-popup__regel .invoer { grid-area: 2 / 1; }
+  .nb-popup__regel .knop { grid-area: 2 / 2; }
+  .nb-popup__regel .veld__fout { grid-area: 3 / 1 / auto / span 2; margin-top: var(--s-2); }
+}
+.nb-popup__regel .knop { padding-inline: 1.1rem; }
+.nb-popup__klein { font-size: var(--fs-xs); color: #d9d0b8; } /* 10:1 op bosgroen */
+.nb-popup__klaar { justify-items: start; overflow-wrap: anywhere; }
+.nb-popup__klaar:focus { outline: none; }
+.nb-popup__klaar.is-binnen { animation: uitslag-in var(--duur-scherm) var(--ease-uit); }
+.nb-popup__sluit { position: absolute; top: 0.3rem; right: 0.3rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-label); background: none; color: var(--c-creme); cursor: pointer; transition: color var(--duur); }
+.nb-popup__sluit .icoon { width: 1.25rem; height: 1.25rem; }
+.nb-popup__sluit:active { transform: scale(0.92); }
+@media (hover: hover) { .nb-popup__sluit:hover { color: var(--c-goud); } }
+@media print { .nb-popup { display: none; } }
+
 /* Contact */
 .contact__raster { display: grid; gap: var(--s-7); }
 @media (min-width: 48rem) { .contact__raster { grid-template-columns: 1fr 1fr; } }

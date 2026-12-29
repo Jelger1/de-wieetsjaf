@@ -3,6 +3,7 @@ import { esc, html, icoon, picture, woordmerk } from '../lib/html.mjs';
 import { WEEKVOLGORDE, DAGNAMEN, fmtBereik, komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
 import { keukenSamenvatting } from './componenten.mjs';
 import { fotosKijker } from './fotos.mjs';
+import { nieuwsbriefPopup } from './nieuwsbrief.mjs';
 import { periodeTekst, CHEFSMENU_ID, arrPad } from '../../js/lib/arrangement-regels.js';
 
 // Hoofdmenu: wat bezoekers het vaakst zoeken. Drie onderdelen hebben een lijstje eronder (sub): eten en drinken, wat er nu
@@ -285,7 +286,7 @@ ${kop(ctx, p.actief || p.pad, p.reserveerAnker)}
 <main id="inhoud" tabindex="-1"${metFotos ? ' data-fotos' : ''}>
 ${p.inhoud}
 ${metFotos ? fotosKijker() : ''}</main>
-${voet(ctx, p.pad, p.reserveerAnker)}
+${voet(ctx, p.pad, p.reserveerAnker)}${nieuwsbriefPopup(ctx, p)}
 ${ctx.metaPixel ? `<script type="text/plain" data-consent="marketing" data-src="/js/meta-pixel.js?v=${ctx.versie}" data-pixel="${esc(ctx.metaPixel.id)}" data-domeinen="${esc((ctx.metaPixel.domeinen || []).join(','))}"></script>
 ` : ''}${modules.map((m) => `<script type="module" src="/js/${m === 'main' ? 'main' : `modules/${m}`}.js?v=${ctx.versie}"></script>`).join('\n')}
 </body>

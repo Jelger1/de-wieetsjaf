@@ -15,7 +15,7 @@
 | Vaste weekavond als eigen merk | Beermonday met eigen pagina, eerstvolgende editie groot |
 | Arrangement: formule, prijs, dagen, boekknop | /high-wine/ toont de formule; prijs en data volgen zodra bekend (punt 30) |
 | Eerlijk over beperkingen | Open punten 28 (bereikbaarheid De Kluis) en 32 (afrekenen in de fridge) |
-| Vermijden: verouderde live-lijsten, splashpagina’s, pop-ups, banners boven de hero | Bierkaart toont ‘mogelijk niet actueel’ bij oude data; geen pop-ups, geen splash, geen banners |
+| Vermijden: verouderde live-lijsten, splashpagina’s, pop-ups, banners boven de hero | Bierkaart toont ‘mogelijk niet actueel’ bij oude data; geen splash, geen banners. Sinds 29-12-2026 wel één kaart onderin voor de nieuwsbrief, op zijn vroegst na 20 seconden (zie 09) |
 
 Niet overgenomen: ‘drie USP-kaarten’ op de homepage (voorstel uit het onderzoek). Dat is precies het generieke kaartenraster dat we wilden vermijden; de drie kenmerken krijgen elk een eigen blok in een eigen opbouw.
 

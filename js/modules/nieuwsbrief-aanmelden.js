@@ -1,4 +1,4 @@
-// Aanmelden voor de nieuwsbrief (onder de agenda). Verstuurt naar data-endpoint: de Supabase-functie
+// Aanmelden voor de nieuwsbrief (onder de agenda en in de popup). Verstuurt naar data-endpoint: de Supabase-functie
 // nieuwsbrief-aanmelden op de echte site, /api/nieuwsbrief-aanmelden lokaal (verstuurt niets).
 // De server stuurt een mail met een bevestigingslink; pas na die bevestiging staat iemand op de lijst.
 import { bewaakVelden } from '../lib/velden.js';
@@ -13,7 +13,7 @@ function toon(el) {
   el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
-function init(form) {
+export function initAanmelden(form) {
   const blok = form.closest('[data-nb-blok]');
   const fout = form.querySelector('[data-nb-fout]');
   const knop = form.querySelector('button[type="submit"]');
@@ -67,4 +67,4 @@ function init(form) {
   });
 }
 
-document.querySelectorAll('form[data-nb-aanmelden]').forEach(init);
+document.querySelectorAll('form[data-nb-aanmelden]').forEach(initAanmelden);
