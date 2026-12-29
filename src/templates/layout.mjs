@@ -26,7 +26,7 @@ export function navigatie(ctx) {
     ] },
     { href: '/groepen/', label: 'Groepen', sub: [
       { href: '/groepen/#in-de-zaak', label: 'In de zaak', uitleg: 'Samen eten vanaf 10 personen' },
-      { href: '/de-zaal/', label: 'De zaal', uitleg: `Repetitie of feest tot ${ctx.site.zaal.maxStaand} personen` },
+      { href: '/de-zaal/', label: 'De zaal', uitleg: `Zaal huren tot ${ctx.site.zaal.maxStaand} personen` },
       { href: '/de-kluis/', label: 'De Kluis', uitleg: `Vergaderen of feest tot ${ctx.site.kluis.maxPersonen} personen` },
     ] },
     { href: '/over-ons/', label: 'Over ons' },
@@ -180,8 +180,8 @@ function voet(ctx, pad = '', anker = null) {
           <h2>Groepen</h2>
           <ul>
             <li><a href="/groepen/">Met een groep</a></li>
-            <li><a href="/de-zaal/">De zaal</a></li>
-            <li><a href="/de-kluis/">De Kluis</a></li>
+            <li><a href="/de-zaal/">Zaal huren</a></li>
+            <li><a href="/de-kluis/">Vergaderen in De Kluis</a></li>
           </ul>
         </div>
         <div>

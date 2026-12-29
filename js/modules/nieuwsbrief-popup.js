@@ -49,7 +49,7 @@ export function initNieuwsbriefPopup() {
     setTimeout(() => weg.remove(), 200); // css: --duur-weg
     if (hadFocus) document.getElementById('inhoud')?.focus({ preventScroll: true });
   };
-  const toets = (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) sluit(); };
+  const toets = (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) { bewaarGezien(); sluit(); } };
 
   async function toon() {
     // Het formulier is hetzelfde als onder de agenda, met dezelfde controle en dezelfde bevestigingsmail

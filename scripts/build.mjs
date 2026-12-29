@@ -279,6 +279,9 @@ const naarBestaand = (doel) => {
 const redirectRegels = [];
 for (const r of [...redirects.regels, ...berichten]) {
   if (bestaat.has(r.van)) { waarschuwingen.push(`redirect ${r.van} vervalt: dat pad is een pagina.`); continue; }
+  // Cloudflare stuurt ook door als er op dat adres een pagina staat. Een regel met een sterretje boven een pagina vervalt dus.
+  const onder = r.van.includes('*') && [...bestaat].find((p) => p.startsWith(r.van.split('*')[0]));
+  if (onder) { waarschuwingen.push(`redirect ${r.van} vervalt: daaronder valt de pagina ${onder}.`); continue; }
   const naar = naarBestaand(r.naar);
   if (naar !== r.naar) waarschuwingen.push(`redirect ${r.van}: doel ${r.naar} bestaat niet (meer), nu naar ${naar}.`);
   redirectRegels.push(`${r.van} ${naar} ${r.code || 301}`);

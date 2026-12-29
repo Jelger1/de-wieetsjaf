@@ -51,6 +51,39 @@ for (const pad of PADEN) {
   });
 }
 
+test('oude adressen uit Google: naar de pagina waar het over gaat, ook losse bijlagen onder een oud bericht', async ({ request }) => {
+  for (const [van, naar] of [
+    ['/direct-online-reserveren/', '/reserveren/'], ['/terras-reserveringen/', '/reserveren/'], ['/tijdelijk-nieuwe-locatie/', '/contact/'],
+    ['/onze-kerst-bierboom/', '/bierkaart/'], ['/deconstructed-tiramisu-de-wieetsjaf/', '/menukaart/'], ['/maurits-i-sjtadsprins-va-kirchroa-2026/', '/prinsen/'],
+    ['/menukaart/menukaart-2026-zomer-10/', '/menukaart/'], ['/menukaart/attachment/4/', '/menukaart/'], ['/verenigingen/logo-sjun-jek/', '/groepen/#verenigingen'],
+    ['/gratis-parkeren-kerkrade-centrum/gratis-parkeren-kerkrade-centrum/', '/contact/#parkeren'], ['/zaal-mogelijkheden/foto/', '/de-zaal/'],
+    ['/category/menukaart/page/2/', '/menukaart/'], ['/tag/cadeaubon/', '/cadeaukaart/'], ['/category/beermonday/', '/agenda/beermonday/'], ['/tag/kerkrade/', '/agenda/'],
+  ]) {
+    const r = await request.get(van, { maxRedirects: 0 });
+    expect([r.status(), r.headers().location], van).toEqual([301, naar]);
+  }
+  // Een regel met een sterretje mag nooit een echte pagina wegsturen
+  for (const pad of PADEN) expect((await request.get(pad, { maxRedirects: 0 })).status(), pad).toBe(200);
+});
+
+test('de zaal en De Kluis: te vinden als ruimte om te huren, met dezelfde aantallen op de pagina en in de gegevens voor Google', async ({ page }) => {
+  await blokkeerExtern(page);
+  const site = JSON.parse(fs.readFileSync('data/site.json', 'utf8'));
+  for (const [pad, titel, personen] of [['/de-zaal/', /^Zaal huren in Kerkrade/, site.zaal.maxStaand], ['/de-kluis/', /^Vergaderlocatie in Kerkrade/, site.kluis.maxPersonen]]) {
+    await page.goto(pad);
+    await expect(page).toHaveTitle(titel);
+    await expect(page.locator('h1')).toContainText('huren in Kerkrade');
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t)).find((j) => [j['@type']].flat().includes('EventVenue'));
+    expect(ld.maximumAttendeeCapacity).toBe(personen);
+    expect(ld.containedInPlace['@id']).toMatch(/\/#restaurant$/);
+    await expect(page.locator('.paginakop .lead')).toContainText(`${personen} personen`);
+  }
+  await page.goto('/');
+  const zaak = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t)).find((j) => j.containsPlace);
+  expect(zaak.containsPlace.map((r) => new URL(r.url).pathname)).toEqual(['/de-zaal/', '/de-kluis/']);
+  for (const [naam, pad] of [['een zaal huren', '/de-zaal/'], ['vergaderen in een oude bankkluis', '/de-kluis/']]) await expect(page.locator('.held').getByRole('link', { name: naam })).toHaveAttribute('href', pad);
+});
+
 test('404-pagina geeft status 404 met eigen opmaak', async ({ page }) => {
   const res = await page.goto('/deze-pagina-bestaat-niet/');
   expect(res.status()).toBe(404);

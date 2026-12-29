@@ -185,7 +185,7 @@ test.describe('navigatie', () => {
     await expect(sub.getByRole('link', { name: 'De Kluis' })).toBeVisible();
     await sub.getByRole('link', { name: 'De zaal' }).click();
     await expect(page).toHaveURL(/\/de-zaal\/$/);
-    await expect(page.locator('h1')).toHaveText('De zaal');
+    await expect(page.locator('h1')).toHaveText('Zaal huren in Kerkrade');
     await expect(page.locator('#navpaneel .navpaneel__sub a[aria-current="page"]')).toHaveText('De zaal');
   });
 

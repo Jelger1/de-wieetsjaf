@@ -1,6 +1,6 @@
 {
  "_uitleg": "Automatisch gegenereerd door scripts/redirects-berichten.mjs uit de oude post-sitemap (299 berichten). Niet met de hand bewerken; pas de regels in het script aan.",
- "gegenereerd": "2026-12-14",
+ "gegenereerd": "2026-12-29",
  "regels": [
   {
    "van": "/onze-terras-aanbieding/",
@@ -29,10 +29,6 @@
   {
    "van": "/christmas-party/",
    "naar": "/agenda/"
-  },
-  {
-   "van": "/onze-kerst-bierboom/",
-   "naar": "/arrangementen/"
   },
   {
    "van": "/serious-request-jam-sessions/",
@@ -108,7 +104,7 @@
   },
   {
    "van": "/brand-ongefilterd-pilsener/",
-   "naar": "/agenda/"
+   "naar": "/bierkaart/"
   },
   {
    "van": "/disco-classics-party-halfvasten-editie/",
@@ -148,15 +144,15 @@
   },
   {
    "van": "/horeca-cafe-top-100/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/10-jaar-de-wieetsjaf/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/beste-cafe-van-nederland-plek-94/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/jef-jaas-alaaf-2018/",
@@ -188,11 +184,11 @@
   },
   {
    "van": "/10-jaar-wieetsjaf/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/wieetsjaf-10-jaar-blizzert-en-kevin-s/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/dit-weekend-is-feest/",
@@ -200,11 +196,11 @@
   },
   {
    "van": "/wij-bestaan-10-jaar/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/brand-weizen/",
-   "naar": "/agenda/"
+   "naar": "/bierkaart/"
   },
   {
    "van": "/de-bock-is-terug/",
@@ -315,16 +311,12 @@
    "naar": "/agenda/"
   },
   {
-   "van": "/spaarkaart/",
-   "naar": "/agenda/"
-  },
-  {
    "van": "/sjiek-wa-1-x-11-joar/",
    "naar": "/agenda/"
   },
   {
    "van": "/american-spanish-ribs/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/de-blonde-non-abdij-bier/",
@@ -336,7 +328,7 @@
   },
   {
    "van": "/onbeperkt-vasteloavends-spare-ribs/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/de-vasteloavendswieetsjaf-jeet-blauw-wies/",
@@ -352,7 +344,7 @@
   },
   {
    "van": "/vanaf-1-juni-open-op-reservering/",
-   "naar": "/contact/"
+   "naar": "/reserveren/"
   },
   {
    "van": "/covid-regels/",
@@ -384,11 +376,11 @@
   },
   {
    "van": "/food-is-art/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/huisgemaakte-tiramisu/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/verse-salade/",
@@ -408,7 +400,7 @@
   },
   {
    "van": "/gesloten-tot-6-april-2020/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/feest-avond-4x11-jaar-36e-regiment/",
@@ -416,11 +408,11 @@
   },
   {
    "van": "/jouw-nieuwe-borrelvriend/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/limoncello-blond/",
-   "naar": "/agenda/"
+   "naar": "/bierkaart/"
   },
   {
    "van": "/tafeldecoratie/",
@@ -432,10 +424,6 @@
   },
   {
    "van": "/besluit-aankomend-carnavalsseizoen/",
-   "naar": "/agenda/"
-  },
-  {
-   "van": "/zaal-mogelijkheden/",
    "naar": "/agenda/"
   },
   {
@@ -452,7 +440,7 @@
   },
   {
    "van": "/wij-passen-een-aantal-zaken-aan/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/de-bouw-van-de-huisjes/",
@@ -484,7 +472,7 @@
   },
   {
    "van": "/overheerlijke-tostis/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/ons-assortiment-online-bestellen/",
@@ -511,15 +499,7 @@
    "naar": "/bierkaart/"
   },
   {
-   "van": "/terras-reserveringen/",
-   "naar": "/agenda/"
-  },
-  {
    "van": "/alweer-6-maanden-geen-gasten/",
-   "naar": "/agenda/"
-  },
-  {
-   "van": "/direct-online-reserveren/",
    "naar": "/agenda/"
   },
   {
@@ -528,15 +508,15 @@
   },
   {
    "van": "/trots-op-ons-team/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/een-mijlpaal-op-weg-naar-markt-47/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/taart-actie/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/een-super-nieuwjaar/",
@@ -560,27 +540,27 @@
   },
   {
    "van": "/de-markt-wordt-afgesloten/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/wij-gaan-verhuizen/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/tijdelijk-nieuwe-locatie/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/afscheid-van-de-wieetsjaf-op-markt-nummer-49/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/teambuilding/",
-   "naar": "/agenda/"
+   "naar": "/groepen/"
   },
   {
    "van": "/voortgang-verbouwing/",
-   "naar": "/agenda/"
+   "naar": "/contact/"
   },
   {
    "van": "/carnaval-is-weer-voorbij/",
@@ -612,11 +592,11 @@
   },
   {
    "van": "/smoothie-smoothie-bowls/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/curry-a-la-les/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/oudste-speciaal-bier-van-nederland/",
@@ -628,11 +608,11 @@
   },
   {
    "van": "/latte-macchiato/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/chocolade-taart/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/bock-bier/",
@@ -644,7 +624,7 @@
   },
   {
    "van": "/lokale-koffie/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/beer-monday/",
@@ -664,7 +644,7 @@
   },
   {
    "van": "/gluhwein/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/stadsbrouwerij-maastricht/",
@@ -676,7 +656,7 @@
   },
   {
    "van": "/louter-kombucha/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/vacature/",
@@ -692,7 +672,7 @@
   },
   {
    "van": "/louter-kombucho/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/dr-kolsje-jong-oes-kirchroa/",
@@ -700,7 +680,7 @@
   },
   {
    "van": "/blonde-non-barrel-aged/",
-   "naar": "/agenda/"
+   "naar": "/bierkaart/"
   },
   {
    "van": "/brouwerij-ter-dolen/",
@@ -712,7 +692,7 @@
   },
   {
    "van": "/lonewolf-gin-en-fentimans-rose-lemonade/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/zondagochtend-ontbijttijd-bij-de-wieetsjaf/",
@@ -724,7 +704,7 @@
   },
   {
    "van": "/een-heerlijke-cocktail/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/kersthuisjes-arrangementen/",
@@ -740,7 +720,7 @@
   },
   {
    "van": "/casper-i/",
-   "naar": "/agenda/"
+   "naar": "/prinsen/"
   },
   {
    "van": "/werken-bij-de-wieetsjaf/",
@@ -764,7 +744,7 @@
   },
   {
    "van": "/heb-jij-m-al-geproefd/",
-   "naar": "/agenda/"
+   "naar": "/bierkaart/"
   },
   {
    "van": "/pinkstermaandag-mercato-foodstands/",
@@ -800,11 +780,11 @@
   },
   {
    "van": "/wij-zoeken-een-nieuwe-collega/",
-   "naar": "/agenda/"
+   "naar": "/werken-bij/"
   },
   {
    "van": "/bedankt-tom/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/"
   },
   {
    "van": "/maandmenu-september-25/",
@@ -816,7 +796,7 @@
   },
   {
    "van": "/wandeltip/",
-   "naar": "/agenda/"
+   "naar": "/over-ons/#wandelen"
   },
   {
    "van": "/kerst-bij-de-wieetsjaf/",
@@ -841,10 +821,6 @@
   {
    "van": "/champagnemasterclass-high-wine-sommeliers-edition/",
    "naar": "/high-wine/"
-  },
-  {
-   "van": "/ze-zijn-er-weer-onze-kerst-cadeaubonnen/",
-   "naar": "/arrangementen/"
   },
   {
    "van": "/beermonday-1-december-2025/",
@@ -888,7 +864,7 @@
   },
   {
    "van": "/deconstructed-tiramisu-de-wieetsjaf/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/onze-vernieuwde-menukaart/",
@@ -900,7 +876,7 @@
   },
   {
    "van": "/maurits-i-sjtadsprins-va-kirchroa-2026/",
-   "naar": "/agenda/"
+   "naar": "/prinsen/"
   },
   {
    "van": "/vasteloavends-honger/",
@@ -928,7 +904,7 @@
   },
   {
    "van": "/koffie-taart-altijd-een-goed-idee/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/voor-de-lekkerste-drankjes-kijk-je-bij-ons/",
@@ -967,10 +943,6 @@
    "naar": "/agenda/"
   },
   {
-   "van": "/nieuw-chefsmenu/",
-   "naar": "/menukaart/"
-  },
-  {
    "van": "/brouwerij-buitenaards/",
    "naar": "/bierkaart/"
   },
@@ -980,7 +952,7 @@
   },
   {
    "van": "/tomahawk-is-weer-terug/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/burger-met-heuvelland-angus/",
@@ -992,7 +964,7 @@
   },
   {
    "van": "/een-tafel-vol-lekkers/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/nieuwe-maand-meanssss-nieuw-menu/",
@@ -1012,7 +984,7 @@
   },
   {
    "van": "/eggs-benedict/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/sanctus-mordax/",
@@ -1020,11 +992,11 @@
   },
   {
    "van": "/absolute-favoriet-brioche-steak-tartaar/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/a-spritz-a-day-keeps-the-pain-away/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/een-wine-dine-is-nooit-een-slecht-idee/",
@@ -1036,7 +1008,7 @@
   },
   {
    "van": "/een-goed-glas-bubbels/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/hops-wine-pavilion-tijdens-wmc-2026/",
@@ -1044,7 +1016,7 @@
   },
   {
    "van": "/de-wieetsjaf-sweetest/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/heb-je-onze-nieuwe-menukaart-al-gezien-en-geproefd/",
@@ -1060,7 +1032,7 @@
   },
   {
    "van": "/gebakken-kabeljauw/",
-   "naar": "/agenda/"
+   "naar": "/menukaart/"
   },
   {
    "van": "/vrijdagmiddagborrel-bij-het-wmv-paviljoen/",
@@ -1091,10 +1063,6 @@
    "naar": "/menukaart/"
   },
   {
-   "van": "/ons-nieuwe-maandmenu-is-er/",
-   "naar": "/menukaart/"
-  },
-  {
    "van": "/nieuw-menu/",
    "naar": "/menukaart/"
   },
@@ -1108,7 +1076,7 @@
   },
   {
    "van": "/dark-n-stormy-de-wieetsjaf/",
-   "naar": "/agenda/"
+   "naar": "/drankenkaart/"
   },
   {
    "van": "/wieetsjaf-campfire-sessions-met-tessa-dennis/",

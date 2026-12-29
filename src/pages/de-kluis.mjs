@@ -4,6 +4,7 @@ import { keukenSamenvatting } from '../templates/componenten.mjs';
 import { aanvraagFormulier } from '../templates/aanvraag.mjs';
 import { rondkijken } from '../templates/rondkijken.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
+import { ruimteJsonLd } from '../templates/seo.mjs';
 
 // De Kluis: zakelijke propositie (vergaderen, proeverij, groepsuitje, besloten feest).
 // Feiten (aantal personen, zaalhuur, techniek, prijzen voor een vergadering) staan in data/site.json → kluis,
@@ -18,8 +19,8 @@ export default function deKluis(ctx) {
   const k = s.kluis;
   const inhoud = html`
 ${paginakop(ctx, {
-    titel: 'De Kluis',
-    lead: 'Vergaderen, proeven of samen eten in de oude bankkluis van de Rabobank, onder Dé Wieëtsjaf aan de Markt in Kerkrade.',
+    titel: 'De Kluis huren in Kerkrade',
+    lead: `Een bijzondere vergaderlocatie: de oude bankkluis van de Rabobank, in de kelder van Dé Wieëtsjaf aan de Markt. Ook voor een proeverij, een besloten etentje of een feest, tot ${k.maxPersonen} personen.`,
     kruimel,
     extra: '<p class="knoppen"><a class="knop" href="#aanvragen" data-meet="kluis_interesse">Vraag De Kluis aan</a></p>',
   })}
@@ -38,7 +39,7 @@ ${paginakop(ctx, {
       <h2 id="kluis-titel">Een echte <span class="accent streep">bankkluis</span></h2>
       <p class="lead">De bank is vertrokken, de kluis in de kelder is gebleven. Daar zit je met je gezelschap samen aan tafel, apart van de zaak.</p>
       <dl class="feiten">
-        <div><dt>Geschikt voor</dt><dd>Een vergadering, een proeverij, een groepsuitje of een besloten feest</dd></div>
+        <div><dt>Geschikt voor</dt><dd>Een vergadering of training, een proeverij, een besloten etentje (private dining), een groepsuitje of een feest</dd></div>
         <div><dt>Gezelschap</dt><dd>Tot ${k.maxPersonen} personen</dd></div>
         <div><dt>Opstelling</dt><dd>De tafels staan standaard in een U. Liever anders? Dan zetten we ze neer zoals jij wilt</dd></div>
         <div><dt>Huur</dt><dd>${fmtBedrag(k.zaalhuur)} als je samen minder dan ${fmtBedrag(k.zaalhuurOnder)} aan eten en drinken besteedt. Daarboven betaal je alleen wat je eet en drinkt</dd></div>
@@ -69,10 +70,10 @@ ${paginakop(ctx, {
 
   return pagina(ctx, {
     pad: '/de-kluis/',
-    titel: 'De Kluis: vergaderen in een oude bankkluis',
-    omschrijving: `Vergaderen, proeven of een besloten feest in de oude Rabobank-kluis onder Dé Wieëtsjaf in Kerkrade. Tot ${k.maxPersonen} personen, met scherm, wifi en airco.`,
+    titel: 'Vergaderlocatie in Kerkrade: De Kluis',
+    omschrijving: `Vergaderruimte in een oude bankkluis aan de Markt in Kerkrade. Tot ${k.maxPersonen} personen, met scherm, wifi en airco. Ook voor een proeverij, besloten etentje of feest.`,
     inhoud,
-    jsonld: [kruimelJsonLd(ctx, kruimel)],
+    jsonld: [kruimelJsonLd(ctx, kruimel), ruimteJsonLd(ctx, 'kluis')],
     bodyKlasse: 'pagina-kluis',
     modules: ['aanvraag', 'rondkijken'],
     reserveerAnker: { href: '#aanvragen', tekst: 'De Kluis aanvragen', kort: 'Aanvragen' },

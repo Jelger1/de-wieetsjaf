@@ -38,7 +38,7 @@ export default function home(ctx) {
       <h1 class="blokkop" id="held-titel"><span>Welkom bij</span><span>Dé Wieëtsjaf</span></h1>
       <p class="status held__status" data-status="zaak" hidden></p>
       <ul class="reeks"><li><a href="/menukaart/#lunch">Lunch</a></li><li><a href="/menukaart/#diner">Diner</a></li><li><a href="/menukaart/#borrel">Borrel</a></li><li><a href="/de-zaal/">Feestzaal</a></li></ul>
-      <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en jouw bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen.</p>
+      <p class="lead">Restaurant en speciaalbiercafé in het oude Rabobank-gebouw aan de Markt in Kerkrade. Je eet hier lunch of diner, en jouw bier kies je zelf: loop de walk-in fridge in, met ${esc(a.bieren)} bieren en ${esc(a.wijnen)} wijnen. Je kunt hier ook <a href="/de-zaal/">een zaal huren</a> of <a href="/de-kluis/">vergaderen in een oude bankkluis</a>.</p>
       <div class="knoppen">
         ${reserveerKnop(ctx, { bron: 'home-held' })}
         <a class="knop knop--rand" href="/menukaart/">Bekijk de menukaart</a>
@@ -163,7 +163,7 @@ ${agenda.length ? html`
 <section class="sectie vlak groepenblok" aria-labelledby="groepen-titel" data-meetzone="home-groepen">
   <div class="container">
     <div class="groepenblok__kop">
-      <h2 id="groepen-titel">Met een groep</h2>
+      <h2 id="groepen-titel">Zaal huren of met een groep eten</h2>
       <p class="lead">Een etentje, vergadering, repetitie of feest? Kies waar je wilt zitten.</p>
     </div>
     ${groepsplekken(ctx, { compact: true })}
@@ -174,7 +174,7 @@ ${agenda.length ? html`
   return pagina(ctx, {
     pad: '/',
     titel: 'Dé Wieëtsjaf | Restaurant & speciaalbier in Kerkrade',
-    omschrijving: `Lunch, diner en speciaalbier in het oude Rabobank-gebouw aan de Markt in Kerkrade. Walk-in fridge met ${a.bieren} bieren, ${a.tappunten} tappunten en De Kluis.`,
+    omschrijving: `Restaurant aan de Markt in Kerkrade. Lunch, diner en ${a.bieren} bieren in de walk-in fridge. Ook een zaal om te huren en vergaderen in een oude bankkluis.`,
     inhoud,
     jsonld: [websiteJsonLd(ctx), restaurantJsonLd(ctx)],
     bodyKlasse: 'pagina-home',
