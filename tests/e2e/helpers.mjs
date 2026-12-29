@@ -26,15 +26,15 @@ export async function blokkeerExtern(page) {
 }
 
 /**
- * Bezoeker die de cookiemelding al heeft beantwoord (alles geweigerd), zodat de melding
- * de pagina niet afdekt. Gebruik: test.use({ storageState: keuzeGemaakt() }).
+ * Bezoeker die de cookiemelding al heeft beantwoord (alles geweigerd) en de popup voor de nieuwsbrief al zag,
+ * zodat die de pagina niet afdekken. Gebruik: test.use({ storageState: keuzeGemaakt() }).
  * Pagina's als eerste bezoek (melding open) test paginas.spec.mjs.
  */
-export function keuzeGemaakt(origin = 'http://localhost:4322') {
+export function keuzeGemaakt(origin = 'http://localhost:4322', { popup = false } = {}) {
   const { consent } = JSON.parse(fs.readFileSync('data/integraties.json', 'utf8'));
   const keuzes = Object.fromEntries(consent.categorieen.map((c) => [c.id, false]));
   const waarde = JSON.stringify({ versie: consent.versie || 1, keuzes, datum: '2026-12-17T00:00:00.000Z' });
-  return { cookies: [], origins: [{ origin, localStorage: [{ name: 'wieetsjaf-toestemming', value: waarde }] }] };
+  return { cookies: [], origins: [{ origin, localStorage: [{ name: 'wieetsjaf-toestemming', value: waarde }, ...(popup ? [] : [{ name: 'wieetsjaf-nieuwsbrief', value: 'aangemeld' }])] }] };
 }
 
 /**

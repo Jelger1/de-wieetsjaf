@@ -354,6 +354,17 @@ Vaste test: `tests/e2e/meta-pixel.spec.mjs` (ook met een nagebootst Guestplan-ev
 - **Lokaal testen:** `npm run dev` verstuurt niets en slaat niets op; de bevestigingsmail komt als html in `.cache/nieuwsbrief/` en elke geldige code geeft lokaal ‘welkom’.
 - **Aanmeldingen bekijken:** in Supabase → Table Editor → `nieuwsbrief_aanmeldingen` (of `nieuwsbrief_contacten` met bron ‘website’).
 
+### Popup voor de nieuwsbrief
+
+Een kaart onderin beeld met hetzelfde formulier, alleen het e-mailadres. De pagina blijft gewoon bruikbaar. Aan of uit: `data/site.json` → `nieuwsbrief.popup`.
+
+- **Wanneer:** na 20 seconden op de eerste pagina van een bezoek, op een volgende pagina na 8 seconden. De tijd telt pas na de cookiekeuze en alleen als de pagina in beeld is.
+- **Wacht** zolang iemand typt, het menu, een foto of een 360°-foto open heeft, of de telefoon gekanteld houdt. Wie op Reserveer klikt, krijgt hem op die pagina niet meer.
+- **Eén keer:** gezien of weggeklikt is 60 dagen stil, aangemeld is voorgoed stil. Dat staat in de browser van de bezoeker (`wieetsjaf-nieuwsbrief`, zie ook de pagina Cookies).
+- **Nooit** voor wie via een link in de nieuwsbrief binnenkomt, en niet op Reserveren, de agenda, De Kluis, de zaal, Groepen, de gondelpagina en de juridische pagina’s.
+- **Zelf bekijken:** open de site in een privévenster, kies bij de cookiemelding en wacht 20 seconden.
+- Techniek: `js/modules/nieuwsbrief-popup.js`, regels in `js/lib/popup-regels.js`, tekst in `src/templates/nieuwsbrief.mjs`.
+
 ## Meertaligheid (later)
 
 De site is nu Nederlands. Voor Duits en Engels: teksten per taal in `data/` (bijv. `menukaart.de.json`) en een taalmap (`/de/`, `/en/`) in de bouwstap. Laat vertalingen controleren door een moedertaalspreker: er worden **geen** automatische vertalingen gepubliceerd.
