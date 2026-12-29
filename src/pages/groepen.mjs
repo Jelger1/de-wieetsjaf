@@ -32,8 +32,8 @@ ${paginakop(ctx, {
   <div class="container stapel">
     <h2 id="keuze-titel">Welke plek past bij jullie?</h2>
     <dl class="feiten">
-      <div><dt>Etentje of zakelijke lunch</dt><dd>In de zaak</dd></div>
-      <div><dt>Verjaardag of ander feest</dt><dd>De zaal, staand tot ${s.zaal.maxStaand} personen. Zijn jullie met maximaal ${s.kluis.maxPersonen}? Dan kan het ook in De Kluis</dd></div>
+      <div><dt>Etentje of zakelijke lunch</dt><dd>In de zaak. Liever een eigen ruimte? In de zaal en De Kluis kun je ook eten</dd></div>
+      <div><dt>Verjaardag, babyshower of ander feest</dt><dd>De zaal, staand tot ${s.zaal.maxStaand} personen. Zijn jullie met maximaal ${s.kluis.maxPersonen}? Dan kan het ook in De Kluis</dd></div>
       <div id="bedrijven"><dt>Personeelsfeest of borrel</dt><dd>In de zaak, of in een eigen ruimte: de zaal of De Kluis</dd></div>
       <div><dt>Vergadering of training</dt><dd>De Kluis, tot ${s.kluis.maxPersonen} personen, met scherm en speakers. Zijn jullie met meer? Dan de zaal, zittend tot ${s.zaal.maxZittend}</dd></div>
       <div><dt>Bier- of wijnproeverij</dt><dd>De Kluis</dd></div>

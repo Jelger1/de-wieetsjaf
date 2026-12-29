@@ -13,7 +13,7 @@ const adres = (s) => ({
 const RUIMTES = {
   zaal: (s) => ({
     pad: '/de-zaal/', type: 'EventVenue', naam: `De zaal van ${s.naam}`, personen: s.zaal.maxStaand, beeld: 'zaal-tafel',
-    tekst: `Zaal te huur aan de Markt in Kerkrade, voor een feest, vergadering of repetitie. Zittend tot ${s.zaal.maxZittend} personen, staand tot ${s.zaal.maxStaand}. Met een eigen bar, een scherm en wifi.`,
+    tekst: `Zaal te huur aan de Markt in Kerkrade, voor een feest, vergadering of repetitie. Zittend tot ${s.zaal.maxZittend} personen, staand tot ${s.zaal.maxStaand}. Met een eigen bar, een scherm en wifi. Eten kan ook.`,
     kenmerken: [kenmerk('Eigen bar'), kenmerk('Scherm'), kenmerk('Wifi'), kenmerk('Rolstoeltoegankelijk')],
   }),
   kluis: (s) => ({

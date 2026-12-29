@@ -8,7 +8,8 @@ import { ruimteJsonLd } from '../templates/seo.mjs';
 // De zaal: aparte ruimte met eigen bar, voor groepen, verenigingen en feesten.
 // Bevestigd door de opdrachtgever (24-12-2026): eigen bar, scherm en wifi; muziek regelt de gast zelf; bereikbaar met een
 // rolstoel; gebruik en tijden in overleg. Van de eigenaar (28-12-2026): zittend 45 en staand 75 personen, en de huur hangt af van
-// het soort feest of vergadering. De aantallen staan in data/site.json → zaal.
+// het soort feest of vergadering. Op 29-12-2026: in de zaal (en De Kluis) kun je ook eten, met verschillende mogelijkheden, en een babyshower
+// kan af en toe. De aantallen staan in data/site.json → zaal.
 export default function deZaal(ctx) {
   const kruimel = [{ label: 'Groepen', href: '/groepen/' }, { label: 'De zaal', href: '/de-zaal/' }];
   const s = ctx.site;
@@ -35,7 +36,8 @@ ${paginakop(ctx, {
         <div><dt>Personen</dt><dd>Zittend tot ${s.zaal.maxZittend}, staand tot ${s.zaal.maxStaand}</dd></div>
         <div><dt>Huur</dt><dd>Hangt af van het soort feest of vergadering. Na je aanvraag hoor je wat het kost</dd></div>
         <div><dt>Aanwezig</dt><dd>Een eigen bar, een scherm en wifi</dd></div>
-        <div><dt>Waarvoor</dt><dd>Een verjaardag of ander feest, een vergadering of bijeenkomst, een repetitie van je koor of vereniging. Iets anders in gedachten? Vraag het ons</dd></div>
+        <div><dt>Eten</dt><dd>Kan ook in de zaal, er zijn verschillende mogelijkheden. Zet je wensen in je aanvraag</dd></div>
+        <div><dt>Waarvoor</dt><dd>Een verjaardag, babyshower of ander feest, een vergadering of bijeenkomst, een repetitie van je koor of vereniging. Iets anders in gedachten? Vraag het ons</dd></div>
         <div><dt>Muziek</dt><dd>Regel je zelf</dd></div>
         <div><dt>Tijden</dt><dd>In overleg</dd></div>
         <div><dt>Rolstoel</dt><dd>De zaal is bereikbaar met een rolstoel</dd></div>
@@ -50,7 +52,7 @@ ${paginakop(ctx, {
     <div class="stapel">
       <h2 id="aanvraag-titel">De zaal aanvragen</h2>
       <p class="lead">Je krijgt meteen een mail dat je aanvraag binnen is. Daarna nemen we contact met je op.</p>
-      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', datumUitleg: 'Elke week of maand? Kies de eerste datum en zet de rest bij Wensen.', wensenVoorbeeld: 'Bijvoorbeeld: elke dinsdagavond, scherm nodig' })}
+      ${aanvraagFormulier(ctx, { soort: 'zaal', id: 'za', datumUitleg: 'Elke week of maand? Kies de eerste datum en zet de rest bij Wensen.', wensenVoorbeeld: 'Bijvoorbeeld: eten erbij, scherm nodig, elke dinsdagavond' })}
     </div>
     <aside class="kader kluis-aanvraag__bel">
       <p class="kader__kop">Liever even bellen?</p>
