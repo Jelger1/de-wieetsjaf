@@ -37,7 +37,7 @@ De bouw maakt `dist/_redirects` (Cloudflare Pages/Netlify-formaat) uit:
 | `/info/` (was 404) | `/contact/` |
 | `/wijnkaart/` | `/bierkaart/#wijn` |
 | `/kerstmenu-2026/`, `/kerst-samen-natuurlijk/` | `/arrangementen/kerstmenu-2026/` |
-| `/chefsmenu-november-2026/` | `/arrangementen/chefsmenu/` |
+| `/chefsmenu-november-2026/`, `/arrangementen/chefsmenu/`, `/chefsmenu/` | `/menukaart/chefsmenu/` (302: is er even geen Chefsmenu, dan naar `/menukaart/`) |
 | `/impressie/`, `/links/` | `/over-ons/` |
 | `/wandelingen/` | `/over-ons/#wandelen` |
 | `/nieuwsbrief/`, `/nieuwsbrief-bevestiging/` (MailPoet) | `/agenda/#nieuwsbrief` |

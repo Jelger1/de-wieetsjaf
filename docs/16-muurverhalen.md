@@ -31,7 +31,13 @@ Alle 80 prinsen hebben een portret. De opdrachtgever gaf op 26-12-2026 akkoord o
 
 ## Vragenlijst voor Micha
 
-`Ideeën website/Voor Micha/Vragen voor Micha.pdf`, vernieuwd op 27-12-2026. Dezelfde vragen gaan ook als appje. Micha stuurt per
+**Nieuw blad sinds 29-12-2026** (`Ideeën website/Voor Micha/Vragen voor Micha.pdf`), korter en alles optioneel, met eigen nummers:
+1 prijs Chefsmenu en wijn, 2 menu na 7 januari, 3 annuleren in Guestplan, 4 allergenen, 5 vegetarische desserts, 6 lunchplankje,
+7 prijs Sanctus, 8 wijnkaart en terras, en 3 tot 5 Kerkraadse spreuken voor de viltjes. Foto's: A `regiment`, B `gedicht`,
+C `oorkonde`, D `kist`, E `vat-in-de-gang`, F `vat`. Antwoorden uitlezen: `python gesprek-lees.py "<pdf>"` in `.cache/vragenlijst/`.
+De spreuken van Micha hoeven niet in het woordenboek te staan (opdrachtgever, 29-12-2026).
+
+Het vorige blad was van 27-12-2026. Dezelfde vragen gaan ook als appje. Micha stuurt per
 nummer of letter een antwoord via WhatsApp.
 
 - **Foto's, met een letter** (de stip in `data/stippen.json` staat erachter): A `regiment`, B `gedicht`, C `kist`, D `oorkonde`,

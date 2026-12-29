@@ -1,5 +1,6 @@
 // Alle pagina's: laden zonder fouten, SEO-basis, toegankelijkheid (axe), geen overflow, geen cookies.
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { paginas, volgFouten, blokkeerExtern, keuzeGemaakt } from './helpers.mjs';
 import { feestdagen } from '../../src/templates/componenten.mjs';
@@ -69,6 +70,36 @@ test('oude URL’s worden doorgestuurd (301)', async ({ request }) => {
   // Een evenement zonder eigen pagina (voorbij of van de site): naar de agenda, en tijdelijk
   const oud = await request.get('/agenda/volkstoneel-menu-2026/', { maxRedirects: 0 });
   expect([oud.status(), oud.headers().location]).toEqual([302, '/agenda/']);
+});
+
+test('Chefsmenu: bij de menukaart en in het hoofdmenu, niet bij de arrangementen; voorbij? dan nergens', async ({ browser, request }) => {
+  const page = await (await browser.newContext({ storageState: keuzeGemaakt() })).newPage();
+  await blokkeerExtern(page);
+  const chef = JSON.parse(fs.readFileSync('data/arrangementen.json', 'utf8')).items.find((a) => a.id === 'chefsmenu');
+  const loopt = PADEN.includes('/menukaart/chefsmenu/');
+  const oud = await request.get('/arrangementen/chefsmenu/', { maxRedirects: 0 });
+  expect([oud.status(), oud.headers().location]).toEqual([302, loopt ? '/menukaart/chefsmenu/' : '/menukaart/']);
+  await page.goto('/arrangementen/');
+  await expect(page.locator('main')).not.toContainText(chef.titel);
+  await page.goto('/menukaart/');
+  await expect(page.locator('.chefvlak')).toHaveCount(loopt ? 1 : 0);
+  await expect(page.locator('#hoofdnav .submenu__vlak')).toHaveCount(loopt ? 1 : 0);
+  if (!loopt) return;
+  // Zoeken op een gerecht ervan wijst de weg, maar nooit bij een allergie of met het vinkje Vegetarisch
+  const wijst = page.locator('[data-menumelding="chef"]');
+  for (const woord of ['chefsmenu', 'maandmenu', chef.menus[0].gangen[0][1]]) {
+    await page.fill('[data-menuzoek]', woord);
+    await expect(wijst, woord).toBeVisible();
+    await expect(page.locator('[data-menuleeg]'), woord).toBeHidden();
+  }
+  for (const woord of ['burger', 'zonder vis', 'c', '']) {
+    await page.fill('[data-menuzoek]', woord);
+    await expect(wijst, woord).toBeHidden();
+  }
+  await page.locator('.chefvlak').getByRole('link').click();
+  await expect(page).toHaveURL(/\/menukaart\/chefsmenu\/$/);
+  for (const [, gerecht] of chef.menus[0].gangen) await expect(page.locator('.gangen')).toContainText(gerecht);
+  await expect(page.locator('#hoofdnav [aria-current="page"]')).toHaveCount(1); // alleen het Chefsmenu, niet ook 'Eten'
 });
 
 test('alle interne links werken', async ({ page, request }) => {

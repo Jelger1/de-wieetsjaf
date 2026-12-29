@@ -101,7 +101,7 @@ export function feestdagen(ctx, { id = '', zone = '', gewoon = '/contact/#openin
   <div class="container feestdagen__raster">
     <div class="feestdagen__intro">
       <h2 class="feestdagen__kop">${esc(kop)}</h2>
-      <p>Op de andere dagen gelden de <a href="${gewoon}">gewone openingstijden</a>.</p>
+      <p>Op de andere dagen gelden de <a href="${gewoon}">reguliere openingstijden</a>.</p>
     </div>
     <ul class="feestdagen__lijst">
       ${dagen.map((d) => {

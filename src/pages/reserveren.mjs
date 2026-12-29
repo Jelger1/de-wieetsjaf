@@ -2,16 +2,16 @@ import { esc, html, picture, opsomming } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd, reserveerKnop, eigenDiensten } from '../templates/layout.mjs';
 import { isUitverkocht } from '../templates/componenten.mjs';
 import { komendeAfwijkingen, kopAfwijkend } from '../../js/modules/tijden.js';
-import { GONDEL_ID } from '../../js/lib/arrangement-regels.js';
+import { GONDEL_ID, arrPad } from '../../js/lib/arrangement-regels.js';
 
 export default function reserveren(ctx) {
   const kruimel = [{ label: 'Reserveren', href: '/reserveren/' }];
   const s = ctx.site;
   const g = ctx.integraties.reserveren.guestplan;
   const max = s.reserveren.onlineMaxPersonen;
-  // Alleen wat je apart boekt. Het wildmenu bijvoorbeeld hoort bij een gewone tafel.
-  const speciaal = ctx.arrangementen.filter((x) => (!x.tot || x.tot >= ctx.vandaag) && !x.uitverkocht && eigenDiensten(x).length)
-    .map((x) => ({ titel: x.titel, link: `/arrangementen/${x.id}/` }));
+  // Alleen wat je apart boekt. Het Chefsmenu bijvoorbeeld hoort bij een gewone tafel.
+  const speciaal = ctx.speciaal.filter((x) => (!x.tot || x.tot >= ctx.vandaag) && !x.uitverkocht && eigenDiensten(x).length)
+    .map((x) => ({ titel: x.titel, link: arrPad(x.id) }));
   const highWine = ctx.agenda.evenementen.some((e) => e.reeks === 'high-wine' && e.start.slice(0, 10) >= ctx.vandaag && !isUitverkocht(e));
   if (highWine) speciaal.push({ titel: 'High Wine', link: '/high-wine/' });
   // Tot wanneer je een gondel gratis annuleert, staat in de tekst uit het beheer. Staat het er anders, dan valt de zin hier weg.

@@ -289,47 +289,44 @@
     },
     {
       "id": "chefsmenu",
-      "titel": "Wildmenu",
-      "ondertitel": "Hert, duif en wild zwijn, t/m 30 december",
+      "titel": "Chefsmenu",
+      "ondertitel": "Menu van de maand",
       "actief": true,
       "uitgelicht": false,
-      "vanaf": "2026-11-01",
-      "tot": "2026-12-30",
-      "kort": "Het wildmenu van de chef loopt door tot en met 30 december: pastrami van hert, duif, wild zwijn en een dessert met cranberry.",
-      "_status": "Eigenaar 15-12-2026: het wildmenu loopt door t/m 30 december. De prijs is nog niet bekend.",
+      "tot": "2027-01-07",
+      "kort": "Het menu van de maand van onze chef: vier gangen met roodbaars, aardpeer, hert en pure chocolade.",
+      "_status": "Micha 29-12-2026: dit menu loopt tot 7 januari. Hoort bij de menukaart, niet bij de arrangementen. Nog open: prijs van het menu, prijs van de wijn, foto.",
       "feiten": [
         [
-          "Wanneer",
-          "Tot en met woensdag 30 december 2026"
+          "Wijn bij het hoofdgerecht",
+          "Bodegas Briego, een Crianza uit Ribera del Duero in Spanje"
         ]
       ],
       "prijs": null,
-      "_let_op": "Prijs van het chefsmenu staat niet op de huidige site. Aanvullen.",
       "menus": [
         {
-          "titel": "Wildmenu",
+          "titel": "Chefsmenu",
           "prijs": null,
-          "noot": "Laat je verrassen door de smaken van het seizoen.",
           "gangen": [
             [
-              "",
-              "Pastrami van hert",
-              "Pompoen, dadel, kweepeer, knolselderij"
+              "Voorgerecht",
+              "Roodbaars",
+              "Gemarineerd in kimchi en langzaam gegaard, met chimichurri van gember, bosui en knoflook, gemberkaviaar, dressing van yuzu en miso en een gemberkletskop"
             ],
             [
-              "",
-              "Duif",
-              "Pastinaak, portobello, aardpeer"
+              "Tussengerecht",
+              "Velouté van aardpeer",
+              "Met schuim van beurre noisette"
             ],
             [
-              "",
-              "Wild zwijn",
-              "Paddenstoelenrisotto, pecorino"
+              "Hoofdgerecht",
+              "Duo van hert",
+              "Biefstuk en stoof, met stoofpeertje, groene kool, pastinaak, aardappeldonut en jachtsaus"
             ],
             [
-              "",
-              "Cranberry",
-              "Hangop, chocolade, gember"
+              "Dessert",
+              "Panna cotta van pure chocolade",
+              "Karamel met kaneel en steranijs, yoghurtcrumble, koffie-ijs en bloedsinaasappel als gel, krokant en meringue"
             ]
           ]
         }
@@ -338,9 +335,9 @@
         "via": "guestplan"
       },
       "afbeeldingen": [
-        "chefsmenu"
+        "interieur-zaal"
       ],
-      "bron": "wieetsjaf.nl/chefsmenu-november-2026 (13 nov. 2026)",
+      "bron": "Micha, 29-12-2026",
       "archiveren": false
     }
   ]

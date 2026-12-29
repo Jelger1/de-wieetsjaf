@@ -1,7 +1,7 @@
 // Regels voor de arrangementen uit het beheer (ook de gondels met Bites & Drinks). Gedeeld door de beheerpagina
 // (browser), het ophalen en bouwen (scripts/) en de tests. Geen DOM.
 //
-// Eén rij per arrangement in de database (site_items, soort 'arrangement', id = webadres /arrangementen/<id>/):
+// Eén rij per arrangement in de database (site_items, soort 'arrangement', id = webadres, zie arrPad):
 //   { titel, ondertitel?, kort, tekst?, prijs?, tot?, uitgelicht?, uitverkocht?, afbeelding?, afbeeldingInfo?,
 //     menus?: [{ titel, prijs?, noot?, gangen: [[label, naam, omschrijving]] }], feiten?: [[naam, waarde]],
 //     reserveren: { via, guestplanService?, diensten?: [{ label, service }] } }
@@ -10,6 +10,11 @@
 import { isDatum, GUESTPLAN_CODE, verkeerdeDagen, lijktOp, wasErAl, dubbeleCodes, heeftOudJaar } from './agenda-regels.js';
 
 export const GONDEL_ID = 'alpine-gondel-dining';
+// Het Chefsmenu (menu van de maand) wordt net zo bewaard als een arrangement, maar hoort op de site en in het beheer bij de
+// menukaart. Er is er altijd maar één: voor een nieuwe maand pas je hetzelfde menu aan.
+export const CHEFSMENU_ID = 'chefsmenu';
+/** Adres van de pagina op de site */
+export const arrPad = (id) => (id === CHEFSMENU_ID ? '/menukaart/chefsmenu/' : `/arrangementen/${id}/`);
 export const LIMIET_ARR = { titel: 60, ondertitel: 60, kort: 220, tekst: 1500, prijs: 70, menus: 6, gangen: 14, gang: 90, label: 40, waarde: 320, punt: 180, alinea: 400, notitie: 1000 };
 
 const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];

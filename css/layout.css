@@ -104,6 +104,11 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .hoofdnav__lijst .submenu a { display: grid; gap: 0.1rem; padding: 0.625rem 0.75rem; border: 0; border-radius: var(--r-label); }
 .hoofdnav__lijst .submenu a:hover { background: var(--c-paneel); }
 .submenu__uitleg { font-weight: 400; color: var(--c-inkt); }
+/* Chefsmenu: een eigen vlak in het lijstje onder Menukaart */
+.submenu__vlak { margin-top: var(--s-2); }
+.hoofdnav__lijst .submenu__vlak a { background: var(--c-olijf); color: var(--c-papier); }
+.hoofdnav__lijst .submenu__vlak a:hover { background: var(--c-bosgroen); }
+.submenu__vlak .submenu__uitleg { color: inherit; }
 .submenu a[aria-current="page"] .submenu__naam { text-decoration: underline; text-decoration-color: var(--c-goud); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
 @media (max-width: 68.75rem) { .submenu { display: none; } }
 .hoofdnav__lijst a[aria-current="page"], .hoofdnav__lijst a[aria-current="true"] { border-bottom-color: var(--c-goud); color: var(--c-bosgroen); }

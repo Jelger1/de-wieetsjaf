@@ -7,6 +7,7 @@ import { overzicht, account, hulpScherm, rondleiding } from './schermen.js';
 import { agendaLijstScherm, agendaFormulier } from './agenda.js';
 import { beermondayScherm } from './beermonday.js';
 import { arrangementenScherm, arrangementFormulier } from './arrangementen.js';
+import { CHEFSMENU_ID } from '../lib/arrangement-regels.js';
 import { menuScherm, gerechtFormulier, groepFormulier } from './menu.js';
 import { tijdenScherm } from './tijden.js';
 import { teamScherm } from './team.js';
@@ -151,9 +152,11 @@ async function scherm({ focus = false } = {}) {
     else if (deel === 'agenda') await agendaFormulier(vak, sub === 'nieuw' ? null : decodeURIComponent(sub), r.params);
     else if (deel === 'beermonday') await beermondayScherm(vak);
     else if (deel === 'arrangementen' && !sub) await arrangementenScherm(vak);
+    else if (deel === 'arrangementen' && sub === CHEFSMENU_ID) { location.replace(`#/menukaart/${CHEFSMENU_ID}`); return; }
     else if (deel === 'arrangementen') await arrangementFormulier(vak, sub === 'nieuw' ? null : decodeURIComponent(sub), r.params);
     else if (deel === 'menukaart' && !sub) await menuScherm(vak);
     else if (deel === 'drankenkaart') await menuScherm(vak, { drank: true });
+    else if (deel === 'menukaart' && sub === CHEFSMENU_ID) await arrangementFormulier(vak, CHEFSMENU_ID, r.params); // wordt bewaard als arrangement, hoort bij de menukaart
     else if (deel === 'menukaart' && !sub2) await groepFormulier(vak, decodeURIComponent(sub));
     else if (deel === 'menukaart') await gerechtFormulier(vak, decodeURIComponent(sub), sub2);
     else if (deel === 'openingstijden') await tijdenScherm(vak);

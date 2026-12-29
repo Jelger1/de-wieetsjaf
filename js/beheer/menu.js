@@ -3,10 +3,11 @@
 // verschillen. Elke groep is één rij in de database; twee mensen die in dezelfde groep een ander gerecht aanpassen, zitten
 // elkaar niet in de weg (zie wijzigGroep).
 import { config, itemsLijst, itemOpslaan, naarDeSite, onderweg, foutTekst } from './api.js';
-import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
+import { esc, $, $$, hulp, melding, bevestig, evenChecken, venster, wanneer, vandaagIso, bezig, toonFouten, naarRood, zetTekst } from './ui.js';
 import { LIMIET_MENU, leesPrijs, prijsVeld, fmtPrijs, prijsTekst, introPlankje, gerechtNaarOpslag, groepNaarOpslag, controleerGerecht, controleerGroep, zelfdeGerecht, zelfdePrijs } from '../lib/menu-regels.js';
 import { normaliseer } from '../lib/menu-zoek.js';
 import { menuPlek, soortInfo } from './soorten.js';
+import { CHEFSMENU_ID, periodeTekst } from '../lib/arrangement-regels.js';
 import { staat, terugNaar } from './staat.js';
 
 /** Een gerecht staat op de menukaart, een drankje op de drankenkaart. */
@@ -44,10 +45,25 @@ const tekens = (g) => [
   g.verborgen ? '<span class="label label--concept">Tijdelijk van de kaart</span>' : '',
 ].join(' ');
 
+/** Het Chefsmenu boven de menukaart: één menu, dat elke maand wisselt (js/beheer/arrangementen.js heeft het formulier) */
+function chefKaart(r, bezigNaarSite, vandaag) {
+  if (!r) return '';
+  const { titel, tot, menus } = r.data;
+  const voorbij = Boolean(tot && tot < vandaag);
+  const label = bezigNaarSite ? '<span class="label label--bezig">Onderweg naar de site</span>' : voorbij ? '<span class="label label--concept">Voorbij, staat niet op de site</span>' : r.op_site ? '<span class="label label--site">Op de site</span>' : '<span class="label label--concept">Concept</span>';
+  return `<section class="kaart menugroep" aria-labelledby="chef-titel">
+    <div class="groepkop"><h2 class="sectiekop" id="chef-titel">${esc(titel)}</h2>${label}
+      <div class="knoppen groepkop__acties"><a class="knop knop--klein" href="#/menukaart/${CHEFSMENU_ID}">Aanpassen<span class="sr-only">: ${esc(titel)}</span></a></div></div>
+    <p class="klein">${esc(['Menu van de maand', periodeTekst(tot).toLowerCase()].filter(Boolean).join(', '))}. ${esc((menus?.[0]?.gangen || []).map((g) => g[1]).join(', '))}</p>
+  </section>`;
+}
+
 // --------------------------------------------------------------------------------------------- de hele kaart
 export async function menuScherm(vak, { drank = false } = {}) {
   const w = drank ? DRINKEN : ETEN;
-  const rijen = Object.fromEntries((await itemsLijst('menukaart')).map((r) => [r.id, r]));
+  const [groepen, arr] = await Promise.all([itemsLijst('menukaart'), drank ? [] : itemsLijst('arrangement')]);
+  const rijen = Object.fromEntries(groepen.map((r) => [r.id, r]));
+  const chef = arr.find((r) => r.id === CHEFSMENU_ID);
   const kaarten = (config.menukaart || []).filter((k) => Boolean(k.drank) === drank);
   const teken = () => {
     const bezigNaarSite = new Set(onderweg().map((o) => o.sleutel));
@@ -84,6 +100,7 @@ export async function menuScherm(vak, { drank = false } = {}) {
         <p>Klik op een ${w.een} om de naam, tekst of prijs aan te passen. Je wijziging staat meestal binnen 10 minuten op de site.</p>
       </div>
       <nav class="wissel" aria-label="Eten of drinken">${[ETEN, DRINKEN].map((x) => `<a href="${x.thuis}"${x === w ? ' aria-current="page"' : ''}>${x.drank ? 'Drinken' : 'Eten'}</a>`).join('')}</nav>
+      ${chefKaart(chef, bezigNaarSite.has(`arrangement/${CHEFSMENU_ID}`), vandaagIso())}
       <div class="menubalk">
         <div class="veld menubalk__zoek"><label for="menu-zoek">Zoek een ${w.een}</label><input class="invoer" type="search" id="menu-zoek" placeholder="Bijvoorbeeld ${w.zoek}" autocomplete="off"></div>
         <div class="knoppen" role="group" aria-label="Ga naar een kaart">${kaarten.map((k) => `<button class="knop knop--klein knop--licht" type="button" data-naar="kaart-${esc(k.id)}">${esc(k.titel)}</button>`).join('')}</div>

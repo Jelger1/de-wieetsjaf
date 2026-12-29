@@ -4,6 +4,7 @@ import { vegVan, keukenSamenvatting, keukenLatereDag } from '../templates/compon
 import { itemsVan, metInhoud, menudeel, kaartwissel } from '../templates/kaart.mjs';
 import { menuJsonLd } from '../templates/seo.mjs';
 import { zoekwoorden } from '../../js/lib/menu-zoek.js';
+import { CHEFSMENU_ID, arrPad, periodeTekst } from '../../js/lib/arrangement-regels.js';
 
 // Deze woorden zeggen los niets over een drankje: 'warme lunch' of 'rood vlees' hoort niet naar de drankenkaart te wijzen
 const GEWOON = new Set(('van met onze the its god club double strong dark hot warm warme winter verse speciale specials verkeerd limburgse italian irish spanish french'
@@ -12,6 +13,23 @@ const GEWOON = new Set(('van met onze the its god club double strong dark hot wa
 const drankwoorden = (d) => [...new Set(zoekwoorden(d.kaarten.flatMap((k) => k.groepen.flatMap((g) => [k.titel, g.titel, ...g.items.map((i) => i.naam)])).join(' ')))].filter((w) => w.length > 2 && !GEWOON.has(w)).join(' ');
 
 const BEELD = { lunch: 'lunchplank', diner: 'gerecht-wild', borrel: 'cocktails', kids: null, desserts: 'gerecht-dessert' };
+
+/** Vlak boven de kaart met het Chefsmenu: wat eet je, tot wanneer en waar staat het hele menu. Is het voorbij, dan staat er niets. */
+function chefvlak(a) {
+  if (!a) return '';
+  const gerechten = (a.menus?.[0]?.gangen || []).map(([, naam]) => naam);
+  return html`<aside class="chefvlak kaart donker geen-print" aria-labelledby="chef-titel"${a.tot ? ` data-eind="${esc(a.tot)}"` : ''}>
+    <div>
+      <h2 class="chefvlak__titel" id="chef-titel"><a class="titellink" href="${arrPad(CHEFSMENU_ID)}">${esc(a.titel)}</a></h2>
+      <p class="chefvlak__wat"><strong>Menu van de maand</strong>${a.tot ? ` · ${periodeTekst(a.tot).replace('Tot en met', 't/m').replace(/ \d{4}$/, '')}` : ''}${a.prijs ? ` · ${esc(a.prijs)}` : ''}</p>
+      ${gerechten.length ? `<p>${gerechten.map(esc).join(' · ')}</p>` : ''}
+    </div>
+    <span class="knop" aria-hidden="true">Bekijk het menu</span>
+  </aside>`;
+}
+
+/** De woorden van het Chefsmenu, voor het zoekvak: de gerechten met hun uitleg, en hoe mensen het menu noemen */
+const chefwoorden = (a) => ['chefsmenu chefmenu chef maandmenu menu van de maand', ...(a.menus?.[0]?.gangen || []).flatMap(([, ...rest]) => rest)].filter(Boolean).join(' ');
 
 export default function menukaart(ctx) {
   const m = ctx.menu;
@@ -39,6 +57,7 @@ ${paginakop(ctx, {
 </nav>
 
 <div class="container menukaart">
+  ${chefvlak(ctx.chefsmenu)}
   <div class="menukaart__gereedschap alleen-js" data-menugereedschap data-dranken="${esc(drankwoorden(ctx.dranken))}">
     <div class="veld">
       <label for="menuzoek">Zoek een gerecht</label>
@@ -50,6 +69,7 @@ ${paginakop(ctx, {
       <p class="menukaart__leeg" data-menuleeg hidden><span data-menuleeg-tekst>Geen gerechten gevonden. Probeer een ander woord of zet het filter uit.</span> Zoek je een drankje? Kijk op de <a href="/drankenkaart/">drankenkaart</a> of de <a href="/bierkaart/">bierkaart</a>.</p>
       <p data-menumelding="vegkan" hidden>Bij V* maken we het gerecht vegetarisch als je erom vraagt.</p>
       ${zonderV.length ? `<p data-menumelding="zonderv" hidden>Bij de ${zonderV.join(' en ')} staat op onze kaart geen V. Vraag ons gerust wat vegetarisch is.</p>` : ''}
+      ${ctx.chefsmenu ? html`<p data-menumelding="chef" data-woorden="${esc(chefwoorden(ctx.chefsmenu))}" hidden>Dit vind je op het <a href="${arrPad(CHEFSMENU_ID)}">Chefsmenu</a>, ons menu van de maand.</p>` : ''}
       <p data-menumelding="drank" hidden>Drankjes staan op de <a href="/drankenkaart/">drankenkaart</a>, met prijzen. De speciaalbieren vind je op de <a href="/bierkaart/">bierkaart</a>.</p>
       <p data-menumelding="allergie" hidden><strong>Allergie of dieet?</strong> Dit zoekvak kijkt alleen naar de woorden op de kaart, niet naar allergenen. Bel ons op ${tel} of zet het bij je reservering, dan houden we er rekening mee.</p>
     </div>

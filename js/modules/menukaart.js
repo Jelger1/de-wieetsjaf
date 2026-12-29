@@ -37,8 +37,9 @@ function verzamel() {
 }
 verzamel();
 uitgelicht.forEach((u) => { u.dataset.zoekN = normaliseer(u.textContent); });
+const chef = normaliseer(meldingen.chef?.dataset.woorden || ''); // wat er op het Chefsmenu staat, dat een eigen pagina heeft
 
-let filterde = false;
+/** Laat alleen zien wat bij je zoekwoord en het vinkje past. Geeft terug of er nu iets gefilterd is. */
 function pasToe() {
   const getypt = zoekwoorden(zoek.value);
   let woorden = zonderVulling(getypt, een);
@@ -95,15 +96,17 @@ function pasToe() {
   if (meldingen.zonderv) meldingen.zonderv.hidden = !vraagtVeg;
   teller.textContent = !filtert || over ? '' : ruimer ? `Geen bier gevonden met al je woorden.${mist ? '' : ' Dit is ons eigen bier:'}` : een === 'gerecht' || !n ? `${n} van ${gerechten.length} ${meer}` : tel(n);
   leegTekst.textContent = `Geen ${meer} gevonden. Probeer een ander woord${alleenVeg ? ' of zet het filter uit' : ''}.`;
-  leeg.hidden = n > 0 || Boolean(over) || bij === 'huisbier';
+  // Wie 'hert' of 'chefsmenu' typt, hoort dat het op het Chefsmenu staat, ook als de gewone kaart het niet heeft
+  const opChef = Boolean(meldingen.chef) && !over && !alleenVeg && woorden.some((w) => w.length > 2) && woorden.every((w) => past(w, chef));
+  if (meldingen.chef) meldingen.chef.hidden = !opChef;
+  leeg.hidden = n > 0 || Boolean(over) || opChef || bij === 'huisbier';
   // De gerechten komen dan meteen onder het zoekvak: foto's en ruimte gaan weg, bij zoeken ook de uitleg van de tekens
   kaart.classList.toggle('is-gefilterd', filtert);
   kaart.classList.toggle('is-gezocht', woorden.length > 0);
-  if (filtert && !filterde) toonResultaat();
-  filterde = filtert;
+  return filtert;
 }
 
-/** Valt het eerste resultaat buiten beeld (of achter het toetsenbord), schuif het zoekvak dan één keer naar boven. */
+/** Valt het eerste resultaat buiten beeld (of achter het toetsenbord), schuif het zoekvak dan naar boven. Staat het daar al, dan gebeurt er niets. */
 function toonResultaat() {
   const eerste = [leeg, ...Object.values(meldingen), ...gerechten, ...uitgelicht].find((g) => !g.hidden);
   const onder = window.visualViewport ? visualViewport.offsetTop + visualViewport.height : innerHeight;
@@ -113,10 +116,11 @@ function toonResultaat() {
 const wis = () => { zoek.value = ''; if (veg) veg.checked = false; pasToe(); };
 
 if (kaart && gereedschap && zoek) {
-  zoek.addEventListener('input', pasToe);
-  veg?.addEventListener('change', pasToe);
+  const opInvoer = () => { if (pasToe()) toonResultaat(); };
+  zoek.addEventListener('input', opInvoer);
+  veg?.addEventListener('change', opInvoer);
   // Terug op deze pagina? Dan staat je zoekwoord er vaak nog: de lijst hoort daarbij te passen
-  window.addEventListener('pageshow', () => { filterde = true; pasToe(); });
+  window.addEventListener('pageshow', pasToe);
   // De bierkaart zet soms een nieuwe lijst neer (js/modules/bierkaart.js)
   document.addEventListener('kaart:nieuw', () => { verzamel(); pasToe(); });
   // Een link naar een deel dat door het zoeken weg is: dan gaat je zoekwoord eraf, anders doet de link niets

@@ -84,7 +84,7 @@ export function toonVergeten(app, email = '') {
         kaart(app, `<h1 class="inlog__titel">Kijk in je mail</h1>
           <div class="vink" aria-hidden="true"></div>
           <p>Hoort <strong>${esc(email)}</strong> bij het team, dan staat er binnen een paar minuten een mail van ‘Dé Wieëtsjaf website’ in je inbox. Klik op de knop in die mail.</p>
-          <p class="inlog__klein">Niets ontvangen? Kijk ook bij spam of ‘Reclame’. Nog steeds niets? Vraag de beheerder om je opnieuw uit te nodigen.</p>
+          <p class="inlog__klein">Niets ontvangen? Kijk ook bij spam of ‘Reclame’. Nog steeds niets? Dan hoort je account misschien bij een ander e-mailadres van je. Probeer dat, of vraag de beheerder om je opnieuw uit te nodigen.</p>
           <p class="inlog__links"><a href="#/">Terug naar inloggen</a></p>`);
       } catch (err) { fout.textContent = err.message.startsWith('HTTP') ? foutTekst(err) : err.message; fout.hidden = false; }
     });
