@@ -122,19 +122,35 @@
 /* Zonder JavaScript ook maximaal drie evenementen op de homepage */
 .agenda[data-max="3"] > li:nth-child(n+4) { display: none; }
 
-/* --- Wandelen: afstand, naam en looptijd; de hele regel is de link --- */
-.wandellijst { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-lijn); }
-.wandellijst li { border-bottom: 1px solid var(--c-lijn); }
-.wandellijst a { display: grid; grid-template-columns: 4.75rem 1fr; gap: 0 var(--s-4); align-items: baseline; padding-block: var(--s-4); text-decoration: none; transition: color var(--duur); }
-.wandellijst__km { grid-row: span 2; align-self: center; font-family: var(--f-display); font-size: 1.75rem; line-height: 1; color: var(--c-olijf); white-space: nowrap; }
-.wandellijst__naam { font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.05; }
-.wandellijst__tijd { font-size: var(--fs-sm); font-weight: 600; color: var(--c-olijf); }
-.wandellijst a:active { color: var(--c-oker-tekst); }
-@media (hover: hover) { .wandellijst a:hover { color: var(--c-oker-tekst); } }
-@media (min-width: 48rem) {
-  .wandellijst a { grid-template-columns: 6.5rem 1fr auto; column-gap: var(--s-5); }
-  .wandellijst__km { grid-row: auto; align-self: baseline; }
+/* --- Wandelen: eigen blok met een grote foto, ongeveer één scherm hoog. Telefoon en tablet: foto boven, routes eronder. --- */
+.wandelblok { position: relative; background: var(--c-bosgroen); }
+.wandelblok__beeld { position: relative; }
+.wandelblok__foto { display: block; }
+.wandelblok__foto img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.wandelblok__bron { position: absolute; right: 0; bottom: 0; margin: 0; padding: 0.3rem 0.6rem; background: var(--c-bosgroen); color: var(--c-creme); font-size: var(--fs-xs); line-height: 1.4; }
+.wandelblok__bron a { font-weight: 400; }
+.wandelblok__kaart { display: grid; gap: var(--s-4); padding-block: var(--s-6) var(--s-7); }
+.wandelblok__kaart h2 { font-size: 2.75rem; }
+.wandelblok__kaart p { margin: 0; }
+.wandellijst { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(245 230 197 / 0.25); }
+.wandellijst li { border-bottom: 1px solid rgb(245 230 197 / 0.25); }
+.wandellijst a { position: relative; display: grid; grid-template-columns: 4.25rem 1fr; gap: 0.1rem var(--s-4); padding: var(--s-3) 1.4rem var(--s-3) 0; text-decoration: none; color: var(--c-creme); transition: color var(--duur); }
+.wandellijst__km { grid-row: span 2; align-self: center; font-family: var(--f-display); font-size: 1.5rem; line-height: 1; color: var(--c-goud); white-space: nowrap; font-weight: 400; }
+.wandellijst__naam { font-family: var(--f-display); font-size: 1.5rem; line-height: 1.05; font-weight: 400; }
+.wandellijst__tijd { font-size: var(--fs-sm); font-weight: 400; }
+.wandellijst a::after { content: ""; position: absolute; right: 0.2rem; top: 50%; width: 0.55rem; height: 0.55rem; border: solid var(--c-goud); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); transition: translate var(--duur) var(--ease-uit); }
+.wandellijst a:active { color: var(--c-goud); }
+@media (hover: hover) { .wandellijst a:hover { color: var(--c-goud); } .wandellijst a:hover::after { translate: 0.2rem 0; } }
+@media (min-width: 48rem) and (max-width: 63.99rem) { .wandelblok__foto img { aspect-ratio: 2 / 1; object-position: 50% 45%; } }
+@media (min-width: 64rem) {
+  .wandelblok { display: grid; align-items: center; min-height: clamp(38rem, calc(100svh - 4.8rem), 56rem); overflow: hidden; }
+  .wandelblok__beeld { position: absolute; inset: 0; }
+  .wandelblok__foto img { height: 100%; aspect-ratio: auto; position: absolute; inset: 0; object-position: 50% 0; } /* het dak blijft in beeld */
+  .wandelblok__binnen { position: relative; pointer-events: none; }
+  .wandelblok__kaart { width: 27rem; margin-block: var(--s-5); padding: var(--s-6); background: var(--c-bosgroen); pointer-events: auto; }
 }
+/* Lage laptop: iets compacter, dan past het hele blok in één scherm */
+@media (min-width: 64rem) and (max-height: 48rem) { .wandelblok { min-height: calc(100svh - 4.8rem); } .wandelblok__kaart { gap: var(--s-3); margin-block: var(--s-4); padding: var(--s-5); } .wandellijst a { padding-block: 0.5rem; } }
 
 /* --- Seizoen: naadblok (zie components.css) met bergen onderaan de groene band --- */
 /* Liggende foto, op telefoon en tablet niet zo hoog (4:3 en 3:2), zodat de kop eronder snel in beeld komt */

@@ -161,14 +161,18 @@ ${agenda.length ? html`
   </div>
 </section>` : ''}
 
-<section class="sectie agenda-blok" aria-labelledby="wandelen-titel" data-meetzone="home-wandelen">
-  <div class="container agenda-blok__raster">
-    <div class="agenda-blok__kop">
-      <h2 id="wandelen-titel">Wandelen vanaf de Markt</h2>
-      <p>Vier gratis routes. Je begint bij ons en komt aan het eind weer bij ons uit, voor koffie, een lunch of een koud biertje.</p>
-      <p><a class="tekstlink" href="/wandelen/">Alles over wandelen</a></p>
+<section class="wandelblok donker" aria-labelledby="wandelen-titel" data-meetzone="home-wandelen">
+  <div class="wandelblok__beeld">
+    ${picture('kasteel-erenstein', { klasse: 'wandelblok__foto', sizes: '100vw' })}
+    <p class="wandelblok__bron">Kasteel Erenstein. Foto: <a href="https://commons.wikimedia.org/wiki/File:Kasteel_erenstein_kerkrade.jpg" rel="noopener">Marco Delnoij / EOSfoto.nl</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl" rel="license noopener">CC BY 4.0</a></p>
+  </div>
+  <div class="container wandelblok__binnen">
+    <div class="wandelblok__kaart">
+      <h2 id="wandelen-titel">Wandelen in Kerkrade</h2>
+      <p>Vier gratis routes die bij ons op de Markt beginnen en eindigen. Kies er een en bekijk hoe je loopt.</p>
+      <ul class="wandellijst">${routesNu(ctx).map((r) => `<li><a href="${r.href}"><span class="wandellijst__km">${r.km}&nbsp;km</span><span class="wandellijst__naam">${esc(r.naam)}</span><span class="wandellijst__tijd">ongeveer ${looptijd(r.minuten)}</span></a></li>`)}</ul>
+      <p class="knoppen"><a class="knop" href="/wandelen/">Bekijk de wandelroutes</a></p>
     </div>
-    <ul class="wandellijst">${routesNu(ctx).map((r) => `<li><a href="${r.href}"><span class="wandellijst__km">${r.km}&nbsp;km</span><span class="wandellijst__naam">${esc(r.naam)}</span><span class="wandellijst__tijd">ongeveer ${looptijd(r.minuten)}</span></a></li>`)}</ul>
   </div>
 </section>
 

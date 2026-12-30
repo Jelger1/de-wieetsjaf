@@ -1023,5 +1023,31 @@
   "fallback": "wijnen-300.jpg",
   "ratio": 0.6696,
   "alias": "wijnen"
+ },
+ "kasteel-erenstein": {
+  "varianten": [
+   {
+    "w": 480,
+    "h": 320
+   },
+   {
+    "w": 800,
+    "h": 533
+   },
+   {
+    "w": 1200,
+    "h": 800
+   },
+   {
+    "w": 1800,
+    "h": 1200
+   },
+   {
+    "w": 2400,
+    "h": 1600
+   }
+  ],
+  "fallback": "kasteel-erenstein-480.jpg",
+  "ratio": 1.5
  }
 }
