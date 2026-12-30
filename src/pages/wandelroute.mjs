@@ -17,7 +17,7 @@ function pijlen(r) {
 }
 
 export async function paginas(ctx) {
-  return wandelroutes(ctx).map((r) => {
+  return wandelroutes().map((r) => {
     const { w, h, route } = r.kaart; const pad = `/wandelen/${r.slug}/`; const lijn = `M${route.map((p) => p.join(' ')).join('L')}`;
     const plek = ([x, y]) => `left:${(x / w * 100).toFixed(2)}%;top:${(y / h * 100).toFixed(2)}%`;
     const kruimel = [{ label: 'Wandelen', href: '/wandelen/' }, { label: r.naam, href: pad }];
@@ -77,11 +77,11 @@ ${paginakop(ctx, {
   </div>
 </section>`;
     return {
-      pad, geenSitemap: true, redirectDoel: true,
+      pad,
       html: pagina(ctx, {
-        pad, titel: `${r.naam}: wandelroute van ${r.km} km in Kerkrade`,
-        omschrijving: `Wandelroute van ${r.km} km door Kerkrade, met kaart en stappen op je telefoon of als pdf om te printen. Begint en eindigt aan de Markt bij Dé Wieëtsjaf.`,
-        inhoud, noindex: true, jsonld: [kruimelJsonLd(ctx, kruimel)], bodyKlasse: 'pagina-wandelroute', modules: ['wandelroute'],
+        pad, titel: `${r.naam}: wandelroute in Kerkrade`,
+        omschrijving: r.omschrijving,
+        inhoud, jsonld: [kruimelJsonLd(ctx, kruimel)], bodyKlasse: 'pagina-wandelroute', modules: ['wandelroute'],
       }),
     };
   });

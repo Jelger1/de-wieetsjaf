@@ -1,0 +1,259 @@
+{
+ "nummer": 1723,
+ "slug": "anstelvallei",
+ "naam": "Anstelvallei en Kasteel Erenstein",
+ "minuten": 145,
+ "zwaarte": "Heuvelachtig, met trappen",
+ "papier": "Twee A4’tjes: voorop de kaart, daarna alle stappen in grote letters. Handig als je je telefoon in je zak wilt houden.",
+ "intro": "De langste route. Je loopt door het Hambos en de Anstelvallei, langs Kasteel Erenstein, Hoeve Nieuw Ehrenstein en helemaal rond stuwmeer Cranenweyer.",
+ "omschrijving": "Wandeling van 10,2 km in Kerkrade: door de Anstelvallei, langs Kasteel Erenstein en rond stuwmeer Cranenweyer. Volg de route op je telefoon of print hem.",
+ "km": "10,2",
+ "stappen": [
+  {
+   "i": 0,
+   "t": "Ga met je rug naar onze deur naar **rechts**, de Einderstraat in. Op het kruispunt bij de paaltjes loop je **rechtdoor** omhoog."
+  },
+  {
+   "i": 8,
+   "t": "Steek de doorgaande weg over en ga meteen **rechts**, de Deken Quodbachlaan in. Volg 700 meter het klinkerpad, dat na 100 meter een grindpad wordt."
+  },
+  {
+   "i": 47,
+   "t": "Ga bij de vier paaltjes **rechts** het fietspad omlaag, met links een uitkijkpunt."
+  },
+  {
+   "i": 53,
+   "t": "Loop beneden **rechtdoor** de stoep omhoog, met de doorgaande weg links van je."
+  },
+  {
+   "i": 56,
+   "t": "Steek na 50 meter bij de wegwijzer **links** de doorgaande weg en het spoor over.",
+   "kop": "Over de ijzeren bol bij het spoor",
+   "w": "Dit is een bolkoker. Die werd van 1948 tot 1965 gebruikt in een papierfabriek in Maastricht."
+  },
+  {
+   "i": 59,
+   "t": "Loop de zijweg links voorbij en neem meteen daarna de brede stenen trap met leuning omhoog, het Hambos in."
+  },
+  {
+   "i": 65,
+   "t": "Ga boven bij de ingang van de begraafplaats **links** de asfaltweg omhoog."
+  },
+  {
+   "i": 69,
+   "t": "Ga vóór de hoge Mariakapel **rechts** de asfaltweg omlaag. Loop het pad rechts omhoog voorbij."
+  },
+  {
+   "i": 72,
+   "t": "Waar de asfaltweg naar links buigt, ga jij **rechts** het brede bospad omlaag. Loop voorbij de Tempel **rechtdoor** omlaag.",
+   "kop": "Test de echo in de Tempel",
+   "w": "Deze ronde schuilhut is uit 1938. Ga precies in het midden staan en stamp met je voet. Dan hoor je een echo!"
+  },
+  {
+   "i": 82,
+   "t": "Loop de trap van kasseien af en steek beneden heel voorzichtig de doorgaande weg over. Loop rechts van het bord Park Gravenrode **rechtdoor** het grindpad af."
+  },
+  {
+   "i": 87,
+   "t": "Ga beneden, vóór de vijver, **rechts** en loop over het houten vlonderpad omhoog."
+  },
+  {
+   "i": 96,
+   "t": "Ga boven, bij de parkeerplaats van station Kerkrade Centrum, **links** het trappenpad af.",
+   "kop": "Over het grote wiel bij het museum",
+   "w": "Aan de overkant zie je een schachtwiel. Met zo’n wiel gingen mijnwerkers en kolen omhoog en omlaag."
+  },
+  {
+   "i": 98,
+   "t": "Loop beneden **rechtdoor**. Neem de brede trap naar beneden en loop daarna weer **rechtdoor**.",
+   "kop": "Over het oude klooster",
+   "w": "Je ziet het vroegere St. Elisabethklooster uit 1877. Eerst was het een ziekenhuis. In de volksmond heet het Sjtieft."
+  },
+  {
+   "i": 132,
+   "t": "Ga op de brede driesprong **links** omlaag en neem even verder het trapje of het grindpad naar beneden."
+  },
+  {
+   "i": 135,
+   "t": "Ga beneden **links** het fietspad omlaag en steek de Anstelerbeek over."
+  },
+  {
+   "i": 139,
+   "t": "Steek bij de verkeerslichten **rechts** de doorgaande weg en de asfaltweg over. Loop bij het grote kunstwerk Waterorgel **rechtdoor** de brede klinkerweg op.",
+   "kop": "Over de Brughof",
+   "w": "Links zie je straks de grote Hoeve Brughof uit 1713. Nu is het een hotel."
+  },
+  {
+   "i": 146,
+   "t": "Ga na 100 meter, tegenover de inrit van het hotel, **rechts** het grindpad door het park omlaag."
+  },
+  {
+   "i": 147,
+   "t": "Ga midden in het park bij de zitbanken **links** het brede grindpad op. Loop voorbij de ronde vijver **rechtdoor**."
+  },
+  {
+   "i": 152,
+   "t": "Ga vóór de kasteelgracht, bij het borstbeeld, **links** naar de uitgang van het park, met de gracht rechts van je.",
+   "kop": "Over Kasteel Erenstein",
+   "w": "Hier stond al in de 14e eeuw een kasteel. In 1708 brandden de stallen en de graanschuur af. Het gebouw dat je nu ziet, met de kapel en de hoektorens, is uit 1722."
+  },
+  {
+   "i": 158,
+   "t": "Ga door het hoge ijzeren hek het park uit en loop **rechts** over de brede klinkerweg, met de kasteelhoeve rechts van je."
+  },
+  {
+   "i": 162,
+   "t": "Ga na 100 meter **rechts** de smalle asfaltweg omlaag en meteen daarna **links** het grindpad af."
+  },
+  {
+   "i": 168,
+   "t": "Ga beneden bij de vijver de houten brug over. Loop het pad links omhoog voorbij en ga meteen daarna **rechts** over het vlonderpad."
+  },
+  {
+   "i": 173,
+   "t": "Ga op de T-splitsing **rechts** het grindpad omlaag."
+  },
+  {
+   "i": 174,
+   "t": "Ga op de driesprong **links** de asfaltweg omhoog. Loop op de volgende driesprong **rechtdoor** verder omhoog."
+  },
+  {
+   "i": 180,
+   "t": "Ga na 150 meter boven bij de wegwijzer **links** de asfaltweg omlaag, richting de Botanische tuin."
+  },
+  {
+   "i": 182,
+   "t": "Ga na 100 meter bij de houten afsluitboom **rechts** door de doorgang het bospad op. Na 250 meter kom je rechts langs een uitkijkpunt."
+  },
+  {
+   "i": 202,
+   "t": "Ga op de T-splitsing, met links een vlonderpad, **rechts** de bosweg op. Na 50 meter buigt die naar **links** omhoog en wordt het een graspad."
+  },
+  {
+   "i": 211,
+   "t": "Ga boven bij de afsluitboom **links** omhoog, over het graspad of de asfaltweg."
+  },
+  {
+   "i": 213,
+   "t": "Waar de asfaltweg naar rechts omlaag buigt, ga je **rechts** het smalle grindpad af, met de weg en de lindebomen links van je."
+  },
+  {
+   "i": 218,
+   "t": "Loop bij de grote parkeerplaats de weg links voorbij en ga **rechtdoor** de smalle asfaltweg omlaag. Hoeve Nieuw Ehrenstein is links van je.",
+   "kop": "Over Hoeve Nieuw Ehrenstein",
+   "w": "De boerderij is uit 1753. Het klokje boven op het dak is uit 1807."
+  },
+  {
+   "i": 233,
+   "t": "Ga beneden op de T-splitsing bij de zitbank en de wegwijzer **links** de smalle asfaltweg op."
+  },
+  {
+   "i": 237,
+   "t": "Loop op de driesprong **rechtdoor** omhoog."
+  },
+  {
+   "i": 241,
+   "t": "Waar de asfaltweg naar links omhoog buigt, loop je **rechtdoor** het bospad op. Loop het pad rechts voorbij."
+  },
+  {
+   "i": 243,
+   "t": "Ga op de driesprong bij de paaltjes **rechts** het pad omlaag. Rechts zie je straks het stuwmeer. Neem geen zijpaden.",
+   "kop": "Over de Cranenweyer",
+   "w": "Dit is het enige stuwmeer van Nederland. Het ligt er om wateroverlast bij zware regen te voorkomen. De naam komt van de kraanvogels die hier vroeger uitrustten, toen het nog een moeras was."
+  },
+  {
+   "i": 257,
+   "t": "Ga op de T-splitsing **rechts** de bosweg op. Neem geen zijpaden."
+  },
+  {
+   "i": 274,
+   "t": "Ga na 400 meter, vlak vóór de grote kei en de smalle asfaltweg, **rechts** het bospad op."
+  },
+  {
+   "i": 280,
+   "t": "Ga op het kruispunt bij de grote platte kei **rechts** de smalle weg op. Na 150 meter kom je langs de stuw. Meteen daarna staat rechts een bank met uitzicht over het meer."
+  },
+  {
+   "i": 288,
+   "t": "De weg wordt een bospad omhoog. Ga vlak daarna **schuin rechts** het pad met de boomwortels op, met het stuwmeer rechts beneden."
+  },
+  {
+   "i": 295,
+   "t": "Loop **rechtdoor** de bosweg op. Volg die lang, omhoog en omlaag, met het meer rechts van je. Onderweg buigt de weg naar **rechts**."
+  },
+  {
+   "i": 326,
+   "t": "Bij de twee zitbanken aan het meer buigt het pad naar **links** omhoog. Steek na 50 meter de smalle asfaltweg over en loop **rechtdoor**, met het meer rechts van je."
+  },
+  {
+   "i": 345,
+   "t": "Loop na 400 meter het pad rechts naar de brug **voorbij** en ga **rechtdoor**, met de beek rechts van je. Na 150 meter ga je een brug over. Dan is de beek links van je."
+  },
+  {
+   "i": 369,
+   "t": "Steek de smalle asfaltweg over en loop **rechtdoor** het grindpad op, met de kasteelgracht rechts van je."
+  },
+  {
+   "i": 376,
+   "t": "Loop voorbij het kasteel op de driesprong **rechtdoor** en ga na 15 meter **links** over de stapstenen de beek over. Te nat? Neem dan op de driesprong links de brug en ga meteen **rechts**."
+  },
+  {
+   "i": 379,
+   "t": "Ga bij de zitbank **rechts** het pad op, dat door het bos omhoog gaat. Loop op het kruispunt met rechts een houten brug **rechtdoor** verder omhoog."
+  },
+  {
+   "i": 390,
+   "t": "Steek boven voorzichtig **links** de doorgaande weg over. Loop bij lantaarnpaal 2642 **rechtdoor** het smalle grindpad op, dat naar links buigt."
+  },
+  {
+   "i": 395,
+   "t": "Ga bij het fietspad **links** omhoog en loop **rechtdoor** de verlichte tunnel in."
+  },
+  {
+   "i": 399,
+   "t": "Ga meteen na de tunnel **links** het klinkerpad op en dan meteen **rechts** het asfaltpad omlaag, naar de vijver."
+  },
+  {
+   "i": 402,
+   "t": "Ga op de driesprong **links**, met de vijver rechts van je. Loop op de volgende driesprong **rechtdoor**."
+  },
+  {
+   "i": 410,
+   "t": "Ga vlak daarna op de driesprong **links** omhoog, met het grote kunstwerk Steigerende rechts van je. Neem geen zijpaden.",
+   "kop": "Over de witte pijpen bij de vijver",
+   "w": "Na 250 meter zie je rechts bij een vijver vier witte pijpen. In de volksmond heet dit kunstwerk D’r sjparjel: de asperge."
+  },
+  {
+   "i": 419,
+   "t": "Loop boven op het kruispunt met de boom in het midden **rechtdoor** omhoog, langs de speeltuin."
+  },
+  {
+   "i": 421,
+   "t": "Ga bij het grote grindplein **rechts**, met het grasveld rechts van je."
+  },
+  {
+   "i": 432,
+   "t": "Steek voorbij de fontein bij het zebrapad de doorgaande weg over en loop de trap met mozaïek op. Steek boven de asfaltweg over en loop **rechtdoor** het brede tegelpad op, met de Rodahal rechts van je."
+  },
+  {
+   "i": 438,
+   "t": "Ga vóór het hoge, kleurrijke kunstwerk Viva la Vida **links** en meteen **schuin rechts**, langs het beeldje D’r Träoteman, de parkeerplaats over.",
+   "kop": "Over Viva la Vida",
+   "w": "Het beeld van de Spaanse kunstenaar Juan Ripollés is 11 meter hoog en gemaakt van glasvezel. Viva la Vida betekent: leve het leven."
+  },
+  {
+   "i": 441,
+   "t": "Ga in de linkerhoek, bij de halfronde flat, **links** de Verdipassage in."
+  },
+  {
+   "i": 445,
+   "t": "Ga op het kruispunt bij het Heilig Hartbeeld **rechts** de winkelstraat in. Steek op de Markt, bij het beeld van de mijnwerker, het plein **rechtdoor** over.",
+   "kop": "Over D’r Joep",
+   "w": "De bronzen mijnwerker met zijn lamp staat sinds 1957 op de Markt. Iedereen noemt hem D’r Joep."
+  },
+  {
+   "i": 450,
+   "t": "Loop **schuin links**. Rechts van het beeld van de nar zit Dé Wieëtsjaf. Je bent er weer!"
+  }
+ ]
+}

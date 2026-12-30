@@ -1,0 +1,305 @@
+{
+ "nummer": 1820,
+ "slug": "speurtocht",
+ "naam": "Speurtocht voor kinderen",
+ "minuten": 80,
+ "zwaarte": "Heuvelachtig, met trappen",
+ "papier": "Twee A4’tjes: de kaart met alle stappen, en een blad met de 25 vragen voor de kinderen. De antwoorden staan er ook op.",
+ "intro": "Met 25 vragen voor onderweg, voor kinderen van de basisschool. Je loopt door het stadspark, langs Kasteel Erenstein en over bospaadjes door het Hambos.",
+ "omschrijving": "Gratis speurtocht voor kinderen in Kerkrade: 4,9 km met 25 vragen, langs Kasteel Erenstein en door het Hambos. Volg hem op je telefoon of print hem.",
+ "km": "4,9",
+ "stappen": [
+  {
+   "i": 0,
+   "t": "Ga met je rug naar onze deur **rechtdoor** het Marktplein over, langs het grote standbeeld, de winkelstraat in.",
+   "v": [
+    [
+     "Hoe heet het grote standbeeld?",
+     "Het Mijnwerkersmonument"
+    ],
+    [
+     "Hoe noemen de mensen in Kerkrade dit beeld?",
+     "D’r Joep"
+    ]
+   ]
+  },
+  {
+   "i": 1,
+   "t": "Ga op het kruispunt bij het Heilig Hartbeeld en de zittende muzikant **links**, de Verdipassage in.",
+   "v": [
+    [
+     "Welk instrument heeft de muzikant vast?",
+     "Een gitaar"
+    ]
+   ]
+  },
+  {
+   "i": 3,
+   "t": "Steek **schuin links** de parkeerplaats en de asfaltweg over, naar het hoge, kleurrijke kunstwerk Viva la Vida. Ga er achter langs en dan **rechts** het tegelpad omlaag, langs de Rodahal."
+  },
+  {
+   "i": 5,
+   "t": "Steek aan het eind de asfaltweg over en loop **rechtdoor** de trap met leuning af. Steek beneden bij het zebrapad de doorgaande weg over."
+  },
+  {
+   "i": 7,
+   "t": "Loop **rechtdoor** het stadspark in.",
+   "v": [
+    [
+     "Links staat een blauwe paal. Wat kun je daar doen?",
+     "Water uit de Limburgse kraan drinken"
+    ],
+    [
+     "Hier staat ook een groot infobord. Wat is de titel?",
+     "Beleef Kerkrade"
+    ]
+   ]
+  },
+  {
+   "i": 19,
+   "t": "Volg het pad als het naar **links** buigt, langs de speeltuin.",
+   "v": [
+    [
+     "Rechts staat het monument Nieuw Begin. Van wie heeft Kerkrade dat gekregen?",
+     "Van Industriebouw Kerkrade"
+    ],
+    [
+     "Naast het monument ligt een bloemperk. Voor wie is de witte anjer een symbool?",
+     "Voor de Nederlandse veteranen"
+    ]
+   ]
+  },
+  {
+   "i": 21,
+   "t": "Loop bij de dierenweide **rechtdoor** omlaag, met de dieren rechts van je. Neem geen zijpaden.",
+   "v": [
+    [
+     "Wat mag je hier niet doen, omdat het slecht is voor de dieren?",
+     "De dieren voeren"
+    ]
+   ]
+  },
+  {
+   "i": 27,
+   "t": "Ga beneden, vóór de vijver en bij het grote kunstwerk Steigerende, **links** omlaag.",
+   "v": [
+    [
+     "Voor wie zijn de bloemen hier belangrijk?",
+     "Voor bijen, vlinders en vogels"
+    ]
+   ]
+  },
+  {
+   "i": 30,
+   "t": "Ga op de volgende T-splitsing **rechts** omlaag, met de vijver rechts van je."
+  },
+  {
+   "i": 32,
+   "t": "Ga op de driesprong **links** omhoog en op de T-splitsing weer **links**. Je loopt nu het park uit."
+  },
+  {
+   "i": 35,
+   "t": "Ga meteen **rechts** over de stoep de verlichte tunnel in.",
+   "v": [
+    [
+     "Waar ga je naartoe als je door deze tunnel loopt? Kijk op de wegwijzer.",
+     "Naar Kasteel Erenstein en GaiaPark"
+    ]
+   ]
+  },
+  {
+   "i": 37,
+   "t": "Loop na de tunnel **rechtdoor** over het klinkerpad omlaag. Ga vlak na de wegwijzer **schuin rechts** het bospaadje af."
+  },
+  {
+   "i": 41,
+   "t": "Steek aan het eind voorzichtig de doorgaande weg over en ga **rechts** het brede bospad omlaag. Blijf 250 meter op dit pad."
+  },
+  {
+   "i": 56,
+   "t": "Ga tegenover de zitbank, vlak voordat het pad naar links buigt, **links** over de stapstenen de beek over en dan **rechts** het smalle pad op. Te nat? Blijf op het grindpad en ga na de brug meteen **rechts**."
+  },
+  {
+   "i": 59,
+   "t": "Loop op het kruispunt bij de brug **rechtdoor**, met de kasteelgracht links van je."
+  },
+  {
+   "i": 66,
+   "t": "Ga bij de smalle asfaltweg **links** de brug over en loop omhoog."
+  },
+  {
+   "i": 71,
+   "t": "Ga boven **links** de brede klinkerweg op, met de kasteelhoeve links van je.",
+   "v": [
+    [
+     "Voor je zie je een gebouw van dierenpark GaiaZOO. Wat staat er op de gevel?",
+     "Welkom in de Anstelvallei"
+    ],
+    [
+     "Meteen links staat een infobord. Over welk park gaat het?",
+     "Over Park Gravenrode"
+    ]
+   ]
+  },
+  {
+   "i": 73,
+   "t": "Ga na 100 meter **links** door het grote hek het kasteelpark in en meteen **rechts** het grindpad af. Ga dan **links** naar de lage muur. Daar zie je het kasteel goed.",
+   "v": [
+    [
+     "Bij het hek hangt een groen bordje. Van wie is dat?",
+     "Van de gemeente Kerkrade"
+    ],
+    [
+     "Wanneer ging ridder Adel van Ederen hier wonen?",
+     "Rond 1350"
+    ],
+    [
+     "Wanneer is de Franse tuin aangelegd?",
+     "In 2007"
+    ]
+   ]
+  },
+  {
+   "i": 81,
+   "t": "Ga aan het eind van de muur bij het borstbeeld **rechts** omhoog. Loop **rechtdoor** door het midden van het park, voorbij de ronde vijver.",
+   "v": [
+    [
+     "Van wie is het borstbeeld?",
+     "Van beeldhouwer Gabriël Grupello"
+    ],
+    [
+     "In welk jaar overleed Grupello?",
+     "In 1730"
+    ]
+   ]
+  },
+  {
+   "i": 88,
+   "t": "Ga op de T-splitsing bij de zitbanken **rechts** het grindpad omhoog. Ga boven **links** de brede klinkerweg omlaag."
+  },
+  {
+   "i": 92,
+   "t": "Steek aan het eind bij de oversteekplaats de twee rijbanen over, en dan bij de verkeerslichten de doorgaande weg. Loop **rechtdoor**.",
+   "v": [
+    [
+     "Je komt langs een bordje op een zuil. Hoe heet het?",
+     "D’r Bril"
+    ]
+   ]
+  },
+  {
+   "i": 96,
+   "t": "Ga vlak na de weg bij het bordje in het Kerkraads **links** het tegelpad omlaag, met het fietspad links van je. Beneden steek je de beek over."
+  },
+  {
+   "i": 99,
+   "t": "Waar het pad na 50 meter naar links buigt, ga je bij het verbodsbord **rechts** de trap op. Volg het **rechter** smalle bospad omhoog.",
+   "v": [
+    [
+     "Wie mag hier niet rijden?",
+     "Fietsers en bromfietsers"
+    ]
+   ]
+  },
+  {
+   "i": 102,
+   "t": "Ga op de T-splitsing **rechts**. Blijf 400 meter op het bospad, dat op en neer gaat. Rechts zie je straks het oude klooster uit 1877."
+  },
+  {
+   "i": 129,
+   "t": "Ga op de splitsing **rechts** en loop het trappenpad op. Loop bijna boven het pad links **voorbij**."
+  },
+  {
+   "i": 142,
+   "t": "Ga op de volgende splitsing **links** het trappenpad op."
+  },
+  {
+   "i": 145,
+   "t": "Ga boven **rechts** het vlonderpad omlaag.",
+   "v": [
+    [
+     "Welk treinstation zie je hier links?",
+     "Kerkrade Centrum"
+    ]
+   ]
+  },
+  {
+   "i": 154,
+   "t": "Ga beneden bij de vijver **links** omhoog."
+  },
+  {
+   "i": 156,
+   "t": "Steek boven heel voorzichtig de doorgaande weg over. Loop **rechtdoor** de trap met leuning op en verder **rechtdoor** het bospad omhoog.",
+   "v": [
+    [
+     "Rechts staan twee infoborden. Door welk bos heb je net gelopen?",
+     "Het Hambos"
+    ]
+   ]
+  },
+  {
+   "i": 166,
+   "t": "Je komt rechts langs de Tempel, een ronde schuilhut. Ga in het midden staan en spring: je hoort een echo!",
+   "v": [
+    [
+     "Uit welk jaar is deze schuilhut?",
+     "1938"
+    ]
+   ]
+  },
+  {
+   "i": 174,
+   "t": "Ga op de brede driesprong **links** de asfaltweg omhoog. Vóór de hoge Mariakapel buigt de weg scherp naar **links**.",
+   "v": [
+    [
+     "Uit welk jaar is deze kapel?",
+     "1937"
+    ]
+   ]
+  },
+  {
+   "i": 181,
+   "t": "Ga vóór de ingang van de begraafplaats **rechts** en loop het trappenpad af."
+  },
+  {
+   "i": 188,
+   "t": "Loop beneden **rechtdoor** het spoor over. Ga meteen daarna **links** het klinkerpad op, langs twee oude machines, met het spoor links van je."
+  },
+  {
+   "i": 194,
+   "t": "Loop aan het eind **rechtdoor** over het fietspad.",
+   "v": [
+    [
+     "Welk museum zie je voor je?",
+     "Het Discovery Museum"
+    ]
+   ]
+  },
+  {
+   "i": 197,
+   "t": "Steek vlak vóór de koepel **rechts** de doorgaande weg over en ga **links** het klinkerpad met leuning omhoog."
+  },
+  {
+   "i": 200,
+   "t": "Ga boven **links** het grindpad op, met de huizen rechts van je. Neem geen zijwegen."
+  },
+  {
+   "i": 212,
+   "t": "Loop aan het eind van het grindpad langs huisnummer 17 omlaag. Ga beneden op de T-splitsing **links**."
+  },
+  {
+   "i": 220,
+   "t": "Steek meteen daarna de doorgaande weg over en loop **rechtdoor** de Einderstraat in.",
+   "v": [
+    [
+     "Hoe hard mag je hier rijden?",
+     "30 kilometer per uur"
+    ]
+   ]
+  },
+  {
+   "i": 224,
+   "t": "Loop op het kruispunt bij de paaltjes **rechtdoor** omhoog. Boven op de Markt zit Dé Wieëtsjaf links. Je bent er weer!"
+  }
+ ]
+}

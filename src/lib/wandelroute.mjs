@@ -1,14 +1,12 @@
-// Uitgeschreven wandelroutes met eigen kaart. De routes zijn van Wandelgids Euregio en beschermd: zolang de maker geen
-// toestemming heeft gegeven, staan de gegevens alleen op deze computer (.cache/wandelproef/, niet in git) en maakt alleen
-// een lokale proefbouw de pagina's. Zie docs/10 punt 79.
+// Uitgeschreven wandelroutes met eigen kaart (data/wandelroutes/). De routes zijn van Wandelgids Euregio en staan hier met
+// toestemming van de maker (30-12-2026). Naam, routenummer en link naar Wandelgids Euregio blijven er altijd bij. Zie docs/10 punt 79.
 import fs from 'node:fs';
 import path from 'node:path';
 import { gelopen } from '../../js/lib/route-volgen.js';
 
-export const ROUTEMAP = '.cache/wandelproef';
+export const ROUTEMAP = 'data/wandelroutes';
 
-export function wandelroutes(ctx) {
-  if (!ctx.proef || process.env.SITE_URL || !fs.existsSync(ROUTEMAP)) return [];
+export function wandelroutes() {
   return fs.readdirSync(ROUTEMAP).filter((f) => /^\d+-stappen\.json$/.test(f)).map((f) => {
     const r = JSON.parse(fs.readFileSync(path.join(ROUTEMAP, f), 'utf8'));
     const k = JSON.parse(fs.readFileSync(path.join(ROUTEMAP, `${r.nummer}-route.json`), 'utf8'));

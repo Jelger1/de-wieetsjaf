@@ -1,0 +1,151 @@
+{
+ "nummer": 1760,
+ "slug": "mijnroute",
+ "naam": "Mijnroute",
+ "km": "5",
+ "minuten": 75,
+ "zwaarte": "Heuvelachtig, met trappen",
+ "intro": "Je loopt langs Schacht Nulland, het Discovery Museum en de Tempel, en over bospaadjes door het Hambos.",
+ "omschrijving": "Wandeling van 5 km door Kerkrade, langs Schacht Nulland, het Discovery Museum en door het Hambos. Volg de Mijnroute op je telefoon of print hem.",
+ "stappen": [
+  {
+   "i": 0,
+   "t": "Ga met je rug naar onze deur naar **rechts**, de Einderstraat in. Op het kruispunt bij de paaltjes loop je **rechtdoor** omhoog."
+  },
+  {
+   "i": 9,
+   "t": "Steek de doorgaande weg over en ga meteen **rechts**, de Deken Quodbachlaan in. Volg het klinkerpad, dat na 100 meter een grindpad wordt."
+  },
+  {
+   "i": 44,
+   "t": "Je ziet rechts vier paaltjes bij een fietspad naar beneden. Loop daar **voorbij**, en ook voorbij het tegelpad erna."
+  },
+  {
+   "i": 52,
+   "t": "Let op: ga tegenover huisnummer 12, bij het bord ‘voetpad’, **rechts** het graspad af. Het buigt meteen naar links."
+  },
+  {
+   "i": 59,
+   "t": "Loop bij het speeltuintje **rechtdoor** over het gras."
+  },
+  {
+   "i": 62,
+   "t": "Ga bij de grote zwerfsteen **rechts**, langs huisnummer 132. Na 100 meter ga je tegenover nummer 120 weer **rechts**, langs het garagebedrijf."
+  },
+  {
+   "i": 67,
+   "t": "Steek de Domaniale Mijnstraat en het fietspad over en loop **rechtdoor**. Ga dan meteen **links** het pad door de bosstrook omhoog, en daarna **links** de smalle asfaltweg omhoog."
+  },
+  {
+   "i": 79,
+   "t": "Ga vlak vóór Schacht Nulland, met de kolenwagentjes, **rechts** de brede stenen trap op. Boven loop je **rechtdoor**.",
+   "kop": "Over Schacht Nulland",
+   "w": "Deze schacht hoorde bij de Domaniale Mijn, de oudste steenkolenmijn van Nederland, en zorgde voor frisse lucht onder de grond. Oud-mijnwerkers maakten er een museum van. Kijk op schachtnulland.nl wanneer je naar binnen kunt."
+  },
+  {
+   "i": 85,
+   "t": "Voorbij de grote elektriciteitskasten, vóór het appartementengebouw, ga je **rechts** de trap af. Volg het bospad."
+  },
+  {
+   "i": 91,
+   "t": "Na 50 meter ga je op de driesprong **links** de trap op. Loop boven **rechtdoor** tussen de twee flats door."
+  },
+  {
+   "i": 93,
+   "t": "Ga aan het eind van de straat **rechts**. Loop de Maria Gorettistraat rechts voorbij."
+  },
+  {
+   "i": 97,
+   "t": "Ga op de driesprong bij de Annastraat **rechts**, bij het bord ‘voetpad’, het grindpad af."
+  },
+  {
+   "i": 105,
+   "t": "Beneden ga je **links** het brede bospad op. Blijf op dit pad."
+  },
+  {
+   "i": 123,
+   "t": "Vóór de losloopplek voor honden ga je **rechts** de smalle asfaltweg op. Op de driesprong meteen daarna loop je **rechtdoor**.",
+   "kop": "Over de speer langs het pad",
+   "w": "Op deze plek haalden mensen in de 12e eeuw al steenkool uit de grond, voor de monniken van Rolduc. Er is ook een vuistbijl van zo’n 60.000 jaar oud gevonden."
+  },
+  {
+   "i": 132,
+   "t": "Beneden steek je bij het zebrapad de Domaniale Mijnstraat over, met de rotonde links van je. Steek daarna **links** bij het zebrapad de Stationsstraat over."
+  },
+  {
+   "i": 141,
+   "t": "Loop **rechtdoor** de brede stenen trap op. Boven ga je **rechts** het bospad op, tot aan het treinhaltetje."
+  },
+  {
+   "i": 151,
+   "t": "Steek bij het Discovery Museum **links** het spoor over.",
+   "kop": "Over de ijzeren bol bij het spoor",
+   "w": "Rechts staat een bolkoker. Die werd van 1948 tot 1965 gebruikt in een papierfabriek in Maastricht."
+  },
+  {
+   "i": 155,
+   "t": "Loop de zijweg links voorbij en ga meteen daarna **links** de betonnen trap met leuning op."
+  },
+  {
+   "i": 161,
+   "t": "Boven ga je **links** de smalle asfaltweg omhoog. Die buigt bij de Mariakapel naar rechts en gaat dan omlaag."
+  },
+  {
+   "i": 169,
+   "t": "Waar de asfaltweg scherp naar links gaat, ga jij **rechts** de bosweg af. Voorbij de Tempel loop je **rechtdoor** omlaag, tot en met de trap van kasseien.",
+   "kop": "Test de echo in de Tempel",
+   "w": "Deze ronde schuilhut is uit 1938. Ga precies in het midden staan en stamp met je voet. Dan hoor je een echo!"
+  },
+  {
+   "i": 181,
+   "t": "Steek heel voorzichtig de doorgaande weg over. Loop rechts van het bord Park Gravenrode **rechtdoor** het grindpad af."
+  },
+  {
+   "i": 184,
+   "t": "Beneden, vóór de vijver, ga je **rechts** en loop je over het houten vlonderpad omhoog."
+  },
+  {
+   "i": 193,
+   "t": "Boven, bij de parkeerplaats van station Kerkrade Centrum, ga je **links** de trap af.",
+   "kop": "Over het grote wiel bij het museum",
+   "w": "Aan de overkant zie je een schachtwiel. Met zo’n wiel gingen mijnwerkers en kolen omhoog en omlaag."
+  },
+  {
+   "i": 195,
+   "t": "Beneden loop je **rechtdoor**. Neem de brede trap naar beneden en loop daarna weer **rechtdoor**.",
+   "kop": "Over het oude klooster",
+   "w": "Links zie je het vroegere St. Elisabethklooster uit 1877. Eerst was het een ziekenhuis. In de volksmond heet het Sjtieft."
+  },
+  {
+   "i": 233,
+   "t": "Loop op de brede driesprong **rechtdoor** omhoog. Ga bij de doorgaande weg **rechts** over de stoep, door de tunnel."
+  },
+  {
+   "i": 239,
+   "t": "Steek bij de rotonde **rechtdoor** de Caspar Sprokelstraat over. Ga meteen daarna, vóór het bordje ‘Zone 30’, **rechts** het grindpad op.",
+   "kop": "Over het kunstwerk op de rotonde",
+   "w": "Het heet Vibrazione en is gemaakt van marmer uit Carrara. In de volksmond is het de tandenstoker."
+  },
+  {
+   "i": 253,
+   "t": "Ga boven, vóór Sportcentrum Vie, **links** en loop om het gebouw heen, langs het zwembad."
+  },
+  {
+   "i": 259,
+   "t": "Ga bij de hoofdingang van Vie **links** de klinkerweg omhoog, met de parkeergarage rechts van je.",
+   "kop": "Wat stond hier vroeger?",
+   "w": "Op deze plek stond van 1914 tot 2016 het St. Jozefziekenhuis."
+  },
+  {
+   "i": 261,
+   "t": "Loop boven bij de stenen trappen **rechtdoor** tussen de paaltjes door, langs het beeld D’r Buuttereedner."
+  },
+  {
+   "i": 263,
+   "t": "Steek op de Markt het plein **schuin rechts** over. Rechts van het beeld van de nar zit Dé Wieëtsjaf. Je bent er weer!",
+   "kop": "Over D’r Joep",
+   "w": "De bronzen mijnwerker met zijn lamp staat sinds 1957 op de Markt. Iedereen noemt hem D’r Joep."
+  }
+ ],
+ "papier": "De kaart en alle stappen passen op één vel, voor en achter. Handig als je je telefoon in je zak wilt houden."
+}

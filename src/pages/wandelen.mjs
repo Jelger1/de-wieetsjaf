@@ -5,47 +5,22 @@ import { keukenSamenvatting } from '../templates/componenten.mjs';
 import { wandelroutes } from '../lib/wandelroute.mjs';
 import { STANDAARD_VERTREK, terugOm, vertrektijden } from '../../js/lib/wandel-regels.js';
 
-// Wandelroutes van Wandelgids Euregio die je bij Dé Wieëtsjaf kunt beginnen (30-12-2026, nagekeken in de routebeschrijvingen).
-// De teksten, kaarten en routes zijn beschermd (auteursrecht en databankenrecht van de maker): hier dus alleen eigen woorden,
-// afstand en tijd, en links naar zijn bestanden. Neem niets over zonder zijn toestemming.
-// 'punt': het punt in de beschrijving waar je begint als je bij Dé Wieëtsjaf start. Zonder punt begint de route bij de deur.
-// De beschrijving eindigt dan op de parkeerplaats waar hij ook begint ('parkeerplaats'): daar loop je verder met punt 1.
-// 'minuten': de looptijd uit de beschrijving (2.25 uur = 2 uur en 25 minuten).
-const ROUTES = [
-  {
-    nummer: 1820, slug: 'speurtocht', naam: 'Speurtocht voor kinderen', km: '4,9', minuten: 80,
-    tekst: 'Met vragen voor onderweg, voor kinderen van de basisschool. Je loopt door het stadspark, langs Kasteel Erenstein en door het Hambos, en steekt een beek over via stapstenen.',
-    pdf: 'https://e.pcloud.link/publink/show?code=XZCtfiZNqS93X5iVHhuXIinjnMEB0yuQ417', kaart: '200002019-67c0667c08/1820',
-  },
-  {
-    nummer: 1760, slug: 'mijnroute', naam: 'Mijnroute', km: '5', minuten: 75,
-    tekst: 'Je komt langs Schacht Nulland en het Discovery Museum, en loopt over bospaadjes door het Hambos.',
-    pdf: 'https://e.pcloud.link/publink/show?code=XZD3BiZt3b0at6mJqzQOYHgx5EIl58dlgJX', kaart: '200001959-2885228854/1760',
-  },
-  {
-    nummer: 1651, slug: 'stuwmeer-en-hambos', naam: 'Stuwmeer en Hambos', km: '8,7', minuten: 120, punt: 5, parkeerplaats: 'bij Hoeve Nieuw Ehrenstein',
-    tekst: 'Je loopt door het stadspark, langs Kasteel Erenstein en stuwmeer Cranenweyer, en door het Hambos weer omhoog naar de Markt.',
-    pdf: 'https://e.pcloud.link/publink/show?code=XZGy2iZzuYzFUo9vnpvQKW15jAOO7gFMShk', kaart: '200001847-a30eaa30eb/1651',
-  },
-  {
-    nummer: 1723, slug: 'anstelvallei', naam: 'Anstelvallei en Kasteel Erenstein', km: '10,3', minuten: 145, punt: 6, parkeerplaats: 'bij Kasteel Erenstein',
-    tekst: 'De langste route. Je loopt door het Hambos en de Anstelvallei, langs Kasteel Erenstein, Hoeve Nieuw Ehrenstein en stuwmeer Cranenweyer.',
-    pdf: 'https://e.pcloud.link/publink/show?code=XZPiBiZb5RuME7DucFqL1yloG070X08VoMV', kaart: '200001920-03caa03cac/1723',
-  },
-];
+// Wandelroutes van Wandelgids Euregio die je bij Dé Wieëtsjaf begint en eindigt, van kort naar lang. Afstand, looptijd, kaart
+// en stappen staan per route in data/wandelroutes/ (met toestemming van de maker, zie src/lib/wandelroute.mjs).
+const TEKSTEN = {
+  1820: 'Met 25 vragen voor onderweg, voor kinderen van de basisschool. Je loopt door het stadspark, langs Kasteel Erenstein en door het Hambos, en steekt een beek over via stapstenen.',
+  1760: 'Je komt langs Schacht Nulland en het Discovery Museum, en loopt over bospaadjes door het Hambos.',
+  1651: 'Je loopt door het stadspark, langs Kasteel Erenstein en stuwmeer Cranenweyer, en door het Hambos weer omhoog naar de Markt.',
+  1723: 'De langste route. Je loopt door het Hambos en de Anstelvallei, langs Kasteel Erenstein, Hoeve Nieuw Ehrenstein en stuwmeer Cranenweyer.',
+};
+const VOLGORDE = [1820, 1760, 1651, 1723];
 export const looptijd = (m) => `${Math.floor(m / 60)} uur${m % 60 ? ` en ${m % 60} minuten` : ''}`;
-const LANGSTE = Math.max(...ROUTES.map((r) => r.minuten));
-const KAARTEN = 'https://1f6650393b.clvaw-cdnwnd.com/ba8cc7f01bc7c757b29ecfd7029b5ac5/';
 const WANDELGIDS = 'https://www.wandelgidseuregio.nl/';
 
-/** De routes zoals de site ze toont. Een route met een eigen pagina begint altijd bij de deur en heeft de afstand van daaruit;
-    dan is ‘begin bij punt 5’ niet meer nodig. 'href': de eigen pagina, of anders de plek in de lijst op /wandelen/. */
-export function routesNu(ctx) {
-  const eigen = new Map(wandelroutes(ctx).map((r) => [r.nummer, r]));
-  return ROUTES.map((r) => {
-    const e = eigen.get(r.nummer);
-    return e ? { ...r, km: e.km, minuten: e.minuten, punt: 0, eigen: true, href: `/wandelen/${e.slug}/` } : { ...r, href: `/wandelen/#${r.slug}` };
-  });
+/** De routes in volgorde, met de tekst en het adres van de eigen pagina */
+export function routesNu() {
+  const alle = new Map(wandelroutes().map((r) => [r.nummer, r]));
+  return VOLGORDE.map((n) => ({ ...alle.get(n), tekst: TEKSTEN[n], href: `/wandelen/${alle.get(n).slug}/` }));
 }
 
 /** Verplicht bij de foto van Kasteel Erenstein (CC BY 4.0) */
@@ -53,13 +28,12 @@ export const FOTOCREDIT = '<a href="https://commons.wikimedia.org/wiki/File:Kast
 
 export default function wandelen(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }, { label: 'Wandelen', href: '/wandelen/' }];
-  // Routes met een eigen pagina en pdf (nu alleen in een lokale proefbouw, tot de maker toestemming geeft)
-  const routes = routesNu(ctx);
-  const tijden = vertrektijden(ctx.tijden.keuken, LANGSTE);
+  const routes = routesNu();
+  const tijden = vertrektijden(ctx.tijden.keuken, Math.max(...routes.map((r) => r.minuten)));
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Wandelen in Kerkrade',
-    lead: `Vier gratis wandelroutes van ${routes[0].km} tot ${routes.at(-1).km} km, langs Kasteel Erenstein, stuwmeer Cranenweyer en door het Hambos. Je begint en eindigt bij Dé Wieëtsjaf op de Markt.`,
+    lead: `Vier gratis wandelroutes van ${routes[0].km} tot ${routes.at(-1).km} km, langs Kasteel Erenstein, stuwmeer Cranenweyer en door het Hambos. Je begint en eindigt bij Dé Wieëtsjaf op de Markt. Volg de route op je telefoon of print hem.`,
     kruimel,
     klasse: 'paginakop--wandelen',
     beeld: 'kasteel-erenstein',
@@ -82,12 +56,10 @@ ${paginakop(ctx, {
           <p class="route__maat"><strong>${r.km} km</strong>, ongeveer ${looptijd(r.minuten)}</p>
           <p class="route__terug">Vertrek om <span data-vertrek>${STANDAARD_VERTREK.replace(':', '.')}</span>&nbsp;uur, <strong>terug rond <span data-terug="${r.minuten}">${terugOm(STANDAARD_VERTREK, r.minuten)}</span>&nbsp;uur</strong></p>
           <p>${esc(r.tekst)}</p>
-          ${r.punt ? `<p>Begin bij punt ${r.punt} van de beschrijving: daar sta je bij ons op de Markt. De beschrijving eindigt op de parkeerplaats ${esc(r.parkeerplaats)}. Loop daar verder met punt 1, dan kom je weer bij ons uit.</p>` : ''}
         </div>
         <p class="knoppen route__links">
-          ${r.eigen ? `<a class="knop" href="${r.href}">Bekijk de route<span class="sr-only"> ${esc(r.naam)}</span></a>
-          <a class="knop knop--rand" href="/assets/wandelen/${r.slug}.pdf" download="Wandelroute ${esc(r.naam)} - Dé Wieëtsjaf.pdf">Printen (pdf)<span class="sr-only">, ${esc(r.naam)}</span></a>` : `<a class="knop" href="${r.pdf}" rel="noopener">Beschrijving<span class="sr-only"> van ${esc(r.naam)} (pdf)</span></a>
-          <a class="knop knop--rand" href="${KAARTEN}${r.kaart}.html" rel="noopener">Kaart<span class="sr-only"> van ${esc(r.naam)}</span></a>`}
+          <a class="knop" href="${r.href}">Bekijk de route<span class="sr-only"> ${esc(r.naam)}</span></a>
+          <a class="knop knop--rand" href="/assets/wandelen/${r.slug}.pdf" download="Wandelroute ${esc(r.naam)} - Dé Wieëtsjaf.pdf">Printen (pdf)<span class="sr-only">, ${esc(r.naam)}</span></a>
         </p>
       </li>`)}
     </ul>
@@ -100,7 +72,7 @@ ${paginakop(ctx, {
     <p><strong>Paden:</strong> je loopt over straten, bospaden en trappen, en het gaat op en neer. Stevige schoenen zijn handig.</p>
     <p><strong>Kinderwagen of rolstoel:</strong> daarvoor zijn deze routes niet geschikt, omdat er in alle vier trappen zitten.</p>
     <p><strong>Auto en trein:</strong> parkeren kan op het Kerkplein, 2&nbsp;minuten lopen. Station Kerkrade Centrum is ongeveer 9&nbsp;minuten lopen. <a href="/contact/">Meer over parkeren en de bus</a></p>
-    <p><strong>Gps:</strong> de routes zijn gemaakt door <a href="${WANDELGIDS}" rel="noopener">Wandelgids Euregio</a>. Daar vind je ze ook voor je gps, onder nummer ${ROUTES.slice(0, -1).map((r) => r.nummer).join(', ')} en ${ROUTES.at(-1).nummer}.</p>
+    <p><strong>Gps:</strong> de routes zijn gemaakt door <a href="${WANDELGIDS}" rel="noopener">Wandelgids Euregio</a>. Daar vind je ze ook voor je gps, onder nummer ${VOLGORDE.slice(0, -1).join(', ')} en ${VOLGORDE.at(-1)}.</p>
   </div></div>
 </section>
 
@@ -124,7 +96,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/wandelen/',
     titel: 'Wandelen in Kerkrade: 4 gratis wandelroutes',
-    omschrijving: `Vier gratis wandelroutes in Kerkrade, van ${routes[0].km} tot ${routes.at(-1).km} km: langs Kasteel Erenstein en stuwmeer Cranenweyer. Met een speurtocht voor kinderen.`,
+    omschrijving: `Vier gratis wandelroutes in Kerkrade, van ${routes[0].km} tot ${routes.at(-1).km} km: op je telefoon te volgen of om te printen. Met een speurtocht voor kinderen.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-wandelen',
