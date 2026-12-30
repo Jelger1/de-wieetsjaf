@@ -191,7 +191,7 @@ function voet(ctx, pad = '', anker = null) {
             ${ctx.beermonday ? '<li class="in-menu"><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
             <li class="in-menu"><a href="/cadeaukaart/">Cadeaukaart</a></li>
             <li class="in-menu"><a href="/over-ons/">Over ons</a></li>
-            <li><a href="/over-ons/#wandelen">Wandelen</a></li>
+            <li><a href="/wandelen/">Wandelen</a></li>
             <li><a href="/cadeaukaart/#punten">Punten sparen</a></li>
             <li class="in-menu"><a href="/contact/">Contact</a></li>
             ${s.nieuwsbrief?.aanmelden ? '<li><a href="/agenda/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}

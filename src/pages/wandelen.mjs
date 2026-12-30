@@ -1,0 +1,88 @@
+import { esc, html } from '../lib/html.mjs';
+import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
+import { fotoLink } from '../templates/fotos.mjs';
+
+// Wandelroutes van Wandelgids Euregio die je bij Dé Wieëtsjaf kunt beginnen (30-12-2026, nagekeken in de routebeschrijvingen).
+// De teksten, kaarten en routes zijn beschermd (auteursrecht en databankenrecht van de maker): hier dus alleen eigen woorden,
+// afstand en tijd, en links naar zijn bestanden. Neem niets over zonder zijn toestemming.
+// 'punt': het punt in de beschrijving waar je begint als je bij Dé Wieëtsjaf start. Zonder punt begint de route bij de deur.
+const ROUTES = [
+  {
+    nummer: 1820, naam: 'Speurtocht voor kinderen', km: '4,9', tijd: '1 uur en 20 minuten',
+    tekst: 'Met vragen voor onderweg, voor kinderen van de basisschool. Je loopt door het stadspark, langs Kasteel Erenstein en door het Hambos.',
+    pdf: 'https://e.pcloud.link/publink/show?code=XZCtfiZNqS93X5iVHhuXIinjnMEB0yuQ417', kaart: '200002019-67c0667c08/1820',
+  },
+  {
+    nummer: 1760, naam: 'Mijnroute', km: '5', tijd: '1 uur en 15 minuten',
+    tekst: 'Je komt langs Schacht Nulland en het Discovery Museum, en loopt over bospaadjes door het Hambos.',
+    pdf: 'https://e.pcloud.link/publink/show?code=XZD3BiZt3b0at6mJqzQOYHgx5EIl58dlgJX', kaart: '200001959-2885228854/1760',
+  },
+  {
+    nummer: 1651, naam: 'Stuwmeer en Hambos', km: '8,7', tijd: '2 uur', punt: 5,
+    tekst: 'Je loopt door het stadspark, langs Kasteel Erenstein en stuwmeer Cranenweyer, en door het Hambos weer omhoog naar de Markt.',
+    pdf: 'https://e.pcloud.link/publink/show?code=XZGy2iZzuYzFUo9vnpvQKW15jAOO7gFMShk', kaart: '200001847-a30eaa30eb/1651',
+  },
+  {
+    nummer: 1723, naam: 'Anstelvallei en Kasteel Erenstein', km: '10,3', tijd: '2 uur en 25 minuten', punt: 6,
+    tekst: 'De langste route. Je loopt door het Hambos en de Anstelvallei, langs Kasteel Erenstein, Hoeve Nieuw Ehrenstein en stuwmeer Cranenweyer.',
+    pdf: 'https://e.pcloud.link/publink/show?code=XZPiBiZb5RuME7DucFqL1yloG070X08VoMV', kaart: '200001920-03caa03cac/1723',
+  },
+];
+const KAARTEN = 'https://1f6650393b.clvaw-cdnwnd.com/ba8cc7f01bc7c757b29ecfd7029b5ac5/';
+const WANDELGIDS = 'https://www.wandelgidseuregio.nl/';
+
+export default function wandelen(ctx) {
+  const kruimel = [{ label: 'Over ons', href: '/over-ons/' }, { label: 'Wandelen', href: '/wandelen/' }];
+  const inhoud = html`
+${paginakop(ctx, {
+    titel: 'Wandelen in Kerkrade',
+    lead: 'Vier gratis wandelroutes die je bij ons aan de Markt kunt beginnen. Aan het eind ben je weer terug bij Dé Wieëtsjaf.',
+    kruimel,
+  })}
+
+<section class="sectie" aria-labelledby="routes-titel">
+  <div class="container">
+    <h2 id="routes-titel">Kies je route</h2>
+    <ul class="routes">
+      ${ROUTES.map((r) => `<li class="route">
+        <div class="route__tekst">
+          <h3>${esc(r.naam)}</h3>
+          <p class="route__maat"><strong>${r.km} km</strong>, ongeveer ${r.tijd}</p>
+          <p>${esc(r.tekst)}</p>
+          <p>${r.punt ? `Begin bij punt ${r.punt} van de beschrijving: daar sta je bij ons op de Markt.` : 'De route begint bij ons voor de deur.'}</p>
+        </div>
+        <p class="knoppen route__links">
+          <a class="knop" href="${r.pdf}" rel="noopener">Beschrijving<span class="sr-only"> van ${esc(r.naam)} (pdf)</span></a>
+          <a class="knop knop--rand" href="${KAARTEN}${r.kaart}.html" rel="noopener">Kaart<span class="sr-only"> van ${esc(r.naam)}</span></a>
+        </p>
+      </li>`)}
+    </ul>
+    <p class="routes__bron">In alle routes zitten heuvels of trappen. Ze zijn gemaakt door <a href="${WANDELGIDS}" rel="noopener">Wandelgids Euregio</a>. Daar vind je ze ook voor je gps, onder nummer ${ROUTES.slice(0, -1).map((r) => r.nummer).join(', ')} en ${ROUTES.at(-1).nummer}.</p>
+  </div>
+</section>
+
+<section class="sectie vlak" aria-labelledby="pauze-titel">
+  <div class="container raster-7-5">
+    <div class="proza stapel">
+      <h2 id="pauze-titel">Voor en na je wandeling</h2>
+      <p class="lead">Begin met koffie en vlaai, of sluit af met een lunch, een warme maaltijd of een koud speciaalbier.</p>
+      <p>Kijk vooraf even naar onze <a href="/contact/#openingstijden">openingstijden</a> en <a href="/contact/">waar je kunt parkeren</a>. Kom je met een groep? Dan is <a href="/reserveren/">reserveren</a> handig.</p>
+      <div class="kader">
+        <p class="kader__kop">Voordeel voor wandelaars</p>
+        <p>Via Smart Market vind je aanbiedingen voor wandelaars bij Dé Wieëtsjaf.</p>
+        <p style="margin-top:var(--s-3)"><a class="knop knop--rand" href="https://www.smart-market.nl/search?q=wieetsjaf&amp;options%5Bprefix%5D=last" rel="noopener">Bekijk de aanbiedingen</a></p>
+      </div>
+    </div>
+    ${fotoLink('lunchplank', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 22rem, 90vw' })}
+  </div>
+</section>`;
+
+  return pagina(ctx, {
+    pad: '/wandelen/',
+    titel: 'Wandelen in Kerkrade: 4 gratis wandelroutes',
+    omschrijving: 'Vier gratis wandelroutes in Kerkrade, van 4,9 tot 10,3 km, die je op de Markt bij Dé Wieëtsjaf kunt beginnen. Met beschrijving, kaart en een speurtocht.',
+    inhoud,
+    jsonld: [kruimelJsonLd(ctx, kruimel)],
+    bodyKlasse: 'pagina-wandelen',
+  });
+}
