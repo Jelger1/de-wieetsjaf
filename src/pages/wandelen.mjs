@@ -52,7 +52,7 @@ ${paginakop(ctx, {
     <h2 id="routes-titel">Kies je route</h2>
     <div class="routes__vertrek" data-vertrek-keuze hidden>
       <div class="veld"><label for="vertrek">Hoe laat vertrek je?</label>
-        <select class="invoer" id="vertrek">${tijden.map((t) => `<option value="${t}"${t === STANDAARD_VERTREK ? ' selected' : ''}>${t.replace(':', '.')} uur</option>`)}</select></div>
+        <select class="invoer" id="vertrek">${tijden.map((t) => `<option value="${t}"${t === STANDAARD_VERTREK ? ' selected' : ''}>${t.replace(':', '.')}&nbsp;uur</option>`)}</select></div>
       <p class="sr-only" role="status"></p>
     </div>
     <p class="routes__keuken">Bij elke route zie je hoe laat je ongeveer terug bent. ${keukenSamenvatting(ctx.tijden)}.</p>
