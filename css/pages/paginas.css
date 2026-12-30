@@ -662,5 +662,8 @@ li > .fotolink { height: 100%; }
 .route__tekst p { margin: 0; }
 .route__maat { font-size: var(--fs-h4); }
 .route__links { margin: 0; }
+.routes__vertrek { margin-top: var(--s-4); }
+.routes__vertrek .veld { max-width: 14rem; }
+.routes__keuken { margin: var(--s-3) 0 0; }
 .routes__bron { margin-top: var(--s-5); max-width: 42rem; }
 @media (min-width: 48rem) { .route { grid-template-columns: 1fr auto; align-items: center; gap: var(--s-7); } }
