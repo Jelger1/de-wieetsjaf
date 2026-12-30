@@ -176,7 +176,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .navpaneel__lijst { list-style: none; padding: 0; margin-top: var(--s-2); }
 .navpaneel__lijst > li > a {
   display: block; padding: 0.3rem 0; text-decoration: none;
-  font-family: var(--f-display); font-size: clamp(2rem, 8vw, 2.75rem); line-height: 1.1; color: var(--c-creme);
+  font-family: var(--f-display); font-size: min(clamp(2rem, 8vw, 2.75rem), 11vw); line-height: 1.1; color: var(--c-creme); /* 11vw: met extra grote letters breekt Arrangementen niet af */
 }
 .navpaneel__lijst a:is([aria-current="page"], [aria-current="true"]) { color: var(--c-goud); } /* ook Groepen als je op De zaal bent */
 /* Wat je aantikt kleurt goud en blijft zo tot de nieuwe pagina er is */
@@ -184,7 +184,7 @@ html:not(.js) .hoofdnav__groep:hover .submenu, html:not(.js) .hoofdnav__groep:fo
 .navpaneel a:active, .navpaneel a.is-gekozen { color: var(--c-goud); }
 /* Wat eronder valt klapt open met het pijltje, één lijstje tegelijk: zo blijft het menu kort en rustig */
 .navpaneel__groep { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.navpaneel__pijl { display: grid; place-items: center; width: 3.5rem; height: 2.75rem; margin-right: -1rem; padding: 0; border: 0; background: none; color: var(--c-goud); cursor: pointer; }
+.navpaneel__pijl { display: grid; place-items: center; width: min(3.5rem, 17.5vw); height: 2.75rem; margin-right: max(-1rem, -5vw); padding: 0; border: 0; background: none; color: var(--c-goud); cursor: pointer; }
 .navpaneel__pijl svg { width: 1.125rem; height: 1.125rem; transition: rotate var(--duur-scherm) var(--ease-uit); }
 .navpaneel__pijl[aria-expanded="true"] svg { rotate: 180deg; }
 .navpaneel__uitklap { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--duur-scherm) var(--ease-uit), visibility 0s linear var(--duur-scherm); }

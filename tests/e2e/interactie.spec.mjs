@@ -199,6 +199,31 @@ test.describe('navigatie', () => {
     await expect(page.locator('#navpaneel .navpaneel__sub a[aria-current="page"]')).toHaveText('De zaal');
   });
 
+  test('mobiel menu: ook met extra grote letters breekt er geen woord af', async ({ page }) => {
+    await blokkeerExtern(page);
+    for (const breed of [320, 390]) {
+      await page.setViewportSize({ width: breed, height: 780 });
+      await page.goto('/contact/');
+      await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+      await page.locator('.navknop').click();
+      await expect(page.locator('#navpaneel')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const gebroken = await page.locator('#navpaneel').evaluate((paneel) => {
+        const uit = [];
+        const loper = document.createTreeWalker(paneel.querySelector('.navpaneel__lijst'), NodeFilter.SHOW_TEXT);
+        for (let t = loper.nextNode(); t; t = loper.nextNode()) {
+          for (const m of t.data.matchAll(/[^\s-]+/g)) {
+            const stuk = document.createRange();
+            stuk.setStart(t, m.index); stuk.setEnd(t, m.index + m[0].length);
+            if (new Set([...stuk.getClientRects()].map((r) => Math.round(r.top))).size > 1) uit.push(m[0]);
+          }
+        }
+        return uit;
+      });
+      expect(gebroken, `${breed} px`).toEqual([]);
+    }
+  });
+
   test('mobiel menu: blijft staan tot de nieuwe pagina er is, en snel dicht en weer open gaat goed', async ({ page }) => {
     await blokkeerExtern(page);
     await page.setViewportSize({ width: 390, height: 844 });
