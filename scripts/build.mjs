@@ -14,6 +14,7 @@ import { samenvoegen, uitBestand, CHEFSMENU_ID, arrPad } from '../js/lib/arrange
 import { controleerBierkaart, bierenVoorSite } from '../js/lib/bier-regels.js';
 import { MAKER } from '../src/templates/layout.mjs';
 import { metPrinsen } from '../src/lib/proef.mjs';
+import { ROUTEMAP, wandelroutes } from '../src/lib/wandelroute.mjs';
 
 const args = new Set(process.argv.slice(2));
 const productie = args.has('--productie') || process.env.SITE_ENV === 'productie';
@@ -193,6 +194,15 @@ for (const f of fs.existsSync(path.join(root, 'assets/downloads')) ? fs.readdirS
   fs.copyFileSync(path.join(root, pad), path.join(DIST, pad));
 }
 if (fs.existsSync(path.join(root, 'assets/video'))) kopieerMap('assets/video', 'assets/video');
+// Uitgeschreven wandelroutes: kaart en pdf, alleen in een lokale proefbouw (src/lib/wandelroute.mjs)
+const routes = wandelroutes(ctx);
+for (const r of routes) {
+  fs.mkdirSync(path.join(DIST, 'assets/wandelen'), { recursive: true });
+  for (const [van, naar] of [['-kaart.avif', '.avif'], ['-kaart.webp', '.webp'], ['.pdf', '.pdf']]) {
+    const bron = path.join(root, ROUTEMAP, `${r.nummer}${van}`);
+    if (fs.existsSync(bron)) fs.copyFileSync(bron, path.join(DIST, 'assets/wandelen', `${r.slug}${naar}`));
+  }
+}
 for (const f of ['favicon.ico', 'site.webmanifest']) if (fs.existsSync(path.join(root, 'assets/brand', f))) fs.copyFileSync(path.join(root, 'assets/brand', f), path.join(DIST, f));
 
 // -------------------------------------------------------------- Pagina's
@@ -349,7 +359,10 @@ schrijf('_headers', `/*
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
 ${productie ? '  Strict-Transport-Security: max-age=31536000\n' : '  X-Robots-Tag: noindex, nofollow\n'}
-/assets/fonts/*
+${routes.map((r) => `/wandelen/${r.slug}/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+`).join('')}/assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 ${['images', '360', 'video', 'downloads', 'brand', 'og', 'bier'].map((m) => `/assets/${m}/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400`).join('\n')}

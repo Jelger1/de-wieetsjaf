@@ -23,7 +23,7 @@ export function initNavigatie() {
   // beweging' meteen dicht. Tik je tijdens het sluiten weer op de knop, dan vervalt het sluiten (stopSluiten in open).
   let sluitTijd;
   const stopSluiten = () => { clearTimeout(sluitTijd); paneel.classList.remove('is-sluiten'); document.documentElement.classList.remove('nav-sluit'); };
-  const klaar = () => { stopSluiten(); paneel.hidden = true; };
+  const klaar = () => { stopSluiten(); paneel.hidden = true; klapIn(); };
   paneel.addEventListener('animationend', (e) => { if (e.target === paneel && paneel.classList.contains('is-sluiten')) klaar(); });
   const verberg = () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { klaar(); return; }
@@ -68,7 +68,7 @@ export function initNavigatie() {
     if (e.key === 'Escape') { e.preventDefault(); sluit(); return; }
     if (e.key !== 'Tab') return;
     // Zelf de volgende kiezen: Safari slaat links standaard over met Tab, en dan zou de focus het menu uit lopen
-    const items = [...kop.querySelectorAll(FOCUSBAAR), ...paneel.querySelectorAll(FOCUSBAAR)].filter((el) => el.offsetParent !== null);
+    const items = [...kop.querySelectorAll(FOCUSBAAR), ...paneel.querySelectorAll(FOCUSBAAR)].filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden');
     if (!items.length) return;
     e.preventDefault();
     const i = items.indexOf(document.activeElement);
@@ -76,6 +76,10 @@ export function initNavigatie() {
     items[volgende].focus();
   }
   knop.addEventListener('click', () => (isOpen() ? sluit() : open()));
+  // Uitklappen wat er onder een onderdeel valt. Eén lijstje tegelijk; bij het sluiten van het menu klapt alles weer in.
+  const pijlen = [...paneel.querySelectorAll('.navpaneel__pijl')];
+  const klapIn = (behalve) => pijlen.forEach((p) => { if (p !== behalve) p.setAttribute('aria-expanded', 'false'); });
+  for (const p of pijlen) p.addEventListener('click', () => { klapIn(p); p.setAttribute('aria-expanded', String(p.getAttribute('aria-expanded') !== 'true')); });
   // Naar een andere pagina: het menu blijft staan (met je keuze in goud) tot de nieuwe pagina er is, anders flitst de
   // oude er nog even tussendoor. Een sprong op deze pagina, bellen of mailen: het menu gaat dicht.
   let gekozen = null;

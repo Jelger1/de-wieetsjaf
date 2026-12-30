@@ -29,7 +29,11 @@ export function navigatie(ctx) {
       { href: '/de-zaal/', label: 'De zaal', uitleg: `Zaal huren tot ${ctx.site.zaal.maxStaand} personen` },
       { href: '/de-kluis/', label: 'De Kluis', uitleg: `Vergaderen of feest tot ${ctx.site.kluis.maxPersonen} personen` },
     ] },
-    { href: '/over-ons/', label: 'Over ons' },
+    { href: '/over-ons/', label: 'Over ons', sub: [
+      { href: '/over-ons/', label: 'Ons verhaal', uitleg: `Sinds ${ctx.site.sinds} aan de Markt` },
+      { href: '/wandelen/', label: 'Wandelen', uitleg: 'Vier gratis routes vanaf de Markt' },
+      { href: '/prinsen/', label: 'Stadsprinsen', uitleg: 'Wie was prins in jouw geboortejaar?' },
+    ] },
     { href: '/contact/', label: 'Contact' },
   ];
 }
@@ -59,7 +63,12 @@ function kopItem(item, actief) {
   return `<li class="hoofdnav__groep" data-submenu>${navLink(item, actief)}<button class="hoofdnav__pijl" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Toon wat er onder ${esc(item.label)} staat">${PIJL}</button>
         <ul class="submenu" id="${id}">${item.sub.map((x) => `<li${x.vlak ? ' class="submenu__vlak"' : ''}${eind(x)}><a href="${x.href}"${staat(x, actief, item.sub)}><span class="submenu__naam">${esc(x.label)}</span>${x.uitleg ? `<span class="submenu__uitleg">${esc(x.uitleg)}</span>` : ''}</a></li>`).join('')}</ul></li>`;
 }
-const mobielItem = (item, actief, i) => `<li style="--i:${i}">${navLink(item, actief)}${item.sub ? `<ul class="navpaneel__sub">${item.sub.map((x) => `<li${eind(x)}>${navLink(x, actief, item.sub)}</li>`).join('')}</ul>` : ''}</li>`;
+/** Onderdeel in het telefoonmenu: de naam gaat naar de pagina, het pijltje klapt open wat eronder valt (js/modules/navigatie.js) */
+function mobielItem(item, actief, i) {
+  if (!item.sub) return `<li style="--i:${i}">${navLink(item, actief)}</li>`;
+  const id = `uitklap-${item.href.replace(/\W/g, '')}`;
+  return `<li class="navpaneel__groep" style="--i:${i}">${navLink(item, actief)}<button class="navpaneel__pijl" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Toon wat er onder ${esc(item.label)} staat">${PIJL}</button><div class="navpaneel__uitklap" id="${id}"><ul class="navpaneel__sub">${item.sub.map((x) => `<li${eind(x)}>${navLink(x, actief, item.sub)}</li>`).join('')}</ul></div></li>`;
+}
 
 export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'knop', service = null, bron = '', aria = '' } = {}) {
   const g = ctx.integraties.reserveren.guestplan;
@@ -191,7 +200,7 @@ function voet(ctx, pad = '', anker = null) {
             ${ctx.beermonday ? '<li class="in-menu"><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
             <li class="in-menu"><a href="/cadeaukaart/">Cadeaukaart</a></li>
             <li class="in-menu"><a href="/over-ons/">Over ons</a></li>
-            <li><a href="/wandelen/">Wandelen</a></li>
+            <li class="in-menu"><a href="/wandelen/">Wandelen</a></li>
             <li><a href="/cadeaukaart/#punten">Punten sparen</a></li>
             <li class="in-menu"><a href="/contact/">Contact</a></li>
             ${s.nieuwsbrief?.aanmelden ? '<li><a href="/agenda/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}
@@ -308,7 +317,7 @@ export function passendeOmschrijving(lang, kort = lang, max = 155) {
 }
 
 /** Titel van een pagina. beeld: foto naast de titel, alleen op een breed scherm (daar bleef de rechterhelft anders leeg). */
-export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '', beeld = '' }) {
+export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '', beeld = '', beeldOveral = false }) {
   // Een titel met een heel lang woord (zoals 'loyaltyprogramma') krijgt een bredere kop,
   // anders past dat woord niet binnen de 16ch en wordt het midden in het woord afgebroken.
   // Geef zo'n woord ook een zacht afbreekstreepje (&shy;) voor smalle telefoons.
@@ -323,7 +332,7 @@ export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse =
     <h1>${titel}</h1>
     ${lead ? `<p class="lead">${lead}</p>` : ''}
     ${extra}
-    ${beeld ? `</div>${picture(beeld, { klasse: 'foto paginakop__foto', sizes: '30rem' })}` : ''}
+    ${beeld ? `</div>${picture(beeld, { klasse: 'foto paginakop__foto', ...(beeldOveral ? { sizes: '(min-width: 64rem) 30rem, 100vw', laden: 'eager', prioriteit: true } : { sizes: '30rem' }) })}` : ''}
   </div>
 </header>`;
 }

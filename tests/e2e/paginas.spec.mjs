@@ -200,14 +200,32 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('#wandelen a[href="/wandelen/"]')).toBeVisible();
 
   // Wandelroutes: alleen linken naar Wandelgids Euregio (de routes zijn beschermd), elk met een beschrijving en een kaart van hetzelfde nummer
+  // Menu: Wandelen en de stadsprinsen staan onder Over ons, op de computer en op de telefoon
+  await page.goto('/');
+  for (const menu of ['#sub-overons', '#navpaneel']) for (const pad of ['/wandelen/', '/prinsen/']) await expect(page.locator(`${menu} a[href="${pad}"]`), `${menu} ${pad}`).toHaveCount(1);
+  // Homepage: elke route in het wandelblok komt uit bij die route zelf
+  await page.goto('/');
+  const lijst = await page.locator('.wandellijst a').evaluateAll((l) => l.map((a) => [a.getAttribute('href'), a.querySelector('.wandellijst__naam').textContent]));
+  expect(lijst).toHaveLength(4);
+  for (const [href, naam] of lijst) {
+    await page.goto(href);
+    await expect(page.locator(href.includes('#') ? `#${href.split('#')[1]} h3` : 'h1'), href).toContainText(naam.split(' ')[0]);
+  }
   await page.goto('/wandelen/');
   await expect(page.locator('.route')).toHaveCount(4);
-  await expect(page.locator('.route a[href^="https://e.pcloud.link/"]')).toHaveCount(4);
-  await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4);
+  // Elke route heeft een beschrijving en een kaart van de maker, of (nu alleen lokaal) een eigen pagina en een pdf
+  const eigen = await page.locator('.route a[href^="/wandelen/"]').count();
+  await expect(page.locator('.route a[href^="/assets/wandelen/"]')).toHaveCount(eigen);
+  await expect(page.locator('.route a[href^="https://e.pcloud.link/"]')).toHaveCount(4 - eigen);
+  await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4 - eigen);
   await expect(page.locator('main .kader')).toContainText('Voordeel voor wandelaars');
   // Begin je halverwege de beschrijving, dan staat erbij waar je verder loopt. Kies een vertrektijd en de terugkomtijd loopt mee.
-  await expect(page.locator('.route', { hasText: 'Begin bij punt' })).toHaveCount(2);
-  await expect(page.locator('.route', { hasText: 'Loop daar verder met punt 1' })).toHaveCount(2);
+  // Een route met een eigen pagina begint altijd bij de deur.
+  const halverwege = await page.locator('.route', { hasText: 'Begin bij punt' }).count();
+  expect(halverwege).toBe(eigen === 4 ? 0 : 2);
+  await expect(page.locator('.route', { hasText: 'Loop daar verder met punt 1' })).toHaveCount(halverwege);
+  // Waar je begint en eindigt staat één keer bovenaan, niet bij elke route opnieuw
+  await expect(page.locator('main').getByText('Je begint en eindigt bij Dé Wieëtsjaf op de Markt')).toHaveCount(1);
   const terug = page.locator('.route__terug');
   await expect(terug.last()).toHaveText(/Vertrek om 13\.00\suur, terug rond 15\.25\suur/);
   await page.getByLabel('Hoe laat vertrek je?').selectOption('15:30');

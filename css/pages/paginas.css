@@ -662,8 +662,15 @@ li > .fotolink { height: 100%; }
 .route__tekst p { margin: 0; }
 .route__maat { font-size: var(--fs-h4); }
 .route__links { margin: 0; }
-.routes__vertrek { margin-top: var(--s-4); }
-.routes__vertrek .veld { max-width: 14rem; }
-.routes__keuken { margin: var(--s-3) 0 0; }
-.routes__bron { margin-top: var(--s-5); max-width: 42rem; }
+.routes__vertrek:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-2) var(--s-5); margin-top: var(--s-4); }
+.routes__vertrek .veld { width: 11rem; }
+.routes__keuken { margin: 0; padding-bottom: 0.6rem; }
+.routes__foto { margin-top: var(--s-6); }
+/* Wandelen: de foto staat ook op telefoon en tablet, als smalle strook onder de titel */
+@media (max-width: 63.99rem) {
+  .paginakop--wandelen { padding-bottom: 0; border-bottom: 0; }
+  .paginakop--wandelen .paginakop__foto { display: block; aspect-ratio: auto; width: calc(100% + 2 * var(--goot)); max-width: none; margin-inline: calc(var(--goot) * -1); }
+  .paginakop--wandelen .paginakop__foto img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+}
+.paginakop--wandelen .paginakop__foto img { object-position: 50% 12%; } /* het dak blijft in beeld */
 @media (min-width: 48rem) { .route { grid-template-columns: 1fr auto; align-items: center; gap: var(--s-7); } }

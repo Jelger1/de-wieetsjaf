@@ -4,10 +4,11 @@ import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, kaartLatereDag, ka
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { GONDEL_ID, arrPad, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
 import { nieuwOpDeTap } from './bierkaart.mjs';
+import { routesNu, looptijd, FOTOCREDIT } from './wandelen.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
 // wat is het en waar (held + vandaag-band) → de actie van dit seizoen (zolang die loopt, bv. de gondels)
-// → wat eet ik (lunch/diner) → wat maakt het anders (fridge, taps) → wat is er te doen (agenda)
+// → wat eet ik (lunch/diner) → wat maakt het anders (fridge, taps) → wat is er te doen (agenda, wandelen)
 // → met een groep (in de zaak, de zaal, De Kluis). Adres, route, telefoon en tijden staan in de vandaag-band en in de voet,
 // dus niet nog een keer in een eigen blok. Na de einddatum verdwijnt het seizoensblok vanzelf.
 export default function home(ctx) {
@@ -128,7 +129,7 @@ ${seizoen ? html`
       <a class="fotodoel" href="/walk-in-fridge/" tabindex="-1" aria-hidden="true"></a>
     </div>
     <div class="fridgeblok__tekst stapel">
-      <h2 id="fridge-titel">Je bier kies je <span class="accent streep">zelf</span></h2>
+      <h2 id="fridge-titel">Jouw bier kies je <span class="accent streep">zelf</span></h2>
       <p class="lead">Midden in de zaak staat onze walk-in fridge: een koelcel vol wijn en speciaalbier, met veel trappisten. Je loopt er gewoon naar binnen.</p>
       <p>Kijk rond, pak een fles die je nog niet kent, of vraag een van ons om een tip. Wij brengen hem naar je tafel.</p>
       <div class="knoppen">
@@ -159,6 +160,21 @@ ${agenda.length ? html`
     <ol class="agenda" data-agenda data-max="3">${agenda.map((e) => agendaRij(ctx, e))}</ol>
   </div>
 </section>` : ''}
+
+<section class="wandelblok donker" aria-labelledby="wandelen-titel" data-meetzone="home-wandelen">
+  <div class="wandelblok__beeld">
+    ${picture('kasteel-erenstein', { klasse: 'wandelblok__foto', sizes: '100vw' })}
+    <p class="wandelblok__bron">Kasteel Erenstein. Foto: ${FOTOCREDIT}</p>
+  </div>
+  <div class="container wandelblok__binnen">
+    <div class="wandelblok__kaart">
+      <h2 id="wandelen-titel">Wandelen in Kerkrade</h2>
+      <p>Vier gratis routes die bij ons op de Markt beginnen en eindigen. Kies er een en bekijk hoe je loopt.</p>
+      <ul class="wandellijst">${routesNu(ctx).map((r) => `<li><a href="${r.href}"><span class="wandellijst__km">${r.km}&nbsp;km</span><span class="wandellijst__naam">${esc(r.naam)}</span><span class="wandellijst__tijd">ongeveer ${looptijd(r.minuten)}</span></a></li>`)}</ul>
+      <p class="knoppen"><a class="knop" href="/wandelen/">Bekijk de wandelroutes</a></p>
+    </div>
+  </div>
+</section>
 
 <section class="sectie vlak groepenblok" aria-labelledby="groepen-titel" data-meetzone="home-groepen">
   <div class="container">

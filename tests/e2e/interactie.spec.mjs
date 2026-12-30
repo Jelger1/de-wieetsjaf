@@ -173,7 +173,7 @@ test.describe('navigatie', () => {
     await expect(knop).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('mobiel menu: wat onder Arrangementen en Groepen valt staat er meteen bij', async ({ page }) => {
+  test('mobiel menu: wat onder een onderdeel valt klapt open met het pijltje, één lijstje tegelijk', async ({ page }) => {
     await blokkeerExtern(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -181,12 +181,47 @@ test.describe('navigatie', () => {
     // Reserveren staat bovenaan: dat zoeken de meeste mensen, en onderaan viel het op een kleine telefoon buiten beeld
     await expect(page.locator('#navpaneel .navpaneel__lijst > li').first()).toHaveText('Reserveren');
     const sub = page.locator('#navpaneel .navpaneel__sub');
+    const pijl = (naam) => page.locator('#navpaneel').getByRole('button', { name: `onder ${naam} ` });
+    for (const a of await sub.getByRole('link', { includeHidden: true }).all()) await expect(a).toBeHidden();
+    await pijl('Arrangementen').click();
+    await expect(sub.getByRole('link', { name: 'High Wine' })).toBeVisible();
+    await pijl('Groepen').click();
+    await expect(pijl('Groepen')).toHaveAttribute('aria-expanded', 'true');
     await expect(sub.getByRole('link', { name: 'De zaal' })).toBeVisible();
     await expect(sub.getByRole('link', { name: 'De Kluis' })).toBeVisible();
+    await expect(sub.locator('a', { hasText: 'High Wine' })).toBeHidden();
+    await pijl('Groepen').click(); // nog een keer: weer dicht
+    await expect(sub.locator('a', { hasText: 'De zaal' })).toBeHidden();
+    await pijl('Groepen').click();
     await sub.getByRole('link', { name: 'De zaal' }).click();
     await expect(page).toHaveURL(/\/de-zaal\/$/);
     await expect(page.locator('h1')).toHaveText('Zaal huren in Kerkrade');
     await expect(page.locator('#navpaneel .navpaneel__sub a[aria-current="page"]')).toHaveText('De zaal');
+  });
+
+  test('mobiel menu: ook met extra grote letters breekt er geen woord af', async ({ page }) => {
+    await blokkeerExtern(page);
+    for (const breed of [320, 390]) {
+      await page.setViewportSize({ width: breed, height: 780 });
+      await page.goto('/contact/');
+      await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+      await page.locator('.navknop').click();
+      await expect(page.locator('#navpaneel')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const gebroken = await page.locator('#navpaneel').evaluate((paneel) => {
+        const uit = [];
+        const loper = document.createTreeWalker(paneel.querySelector('.navpaneel__lijst'), NodeFilter.SHOW_TEXT);
+        for (let t = loper.nextNode(); t; t = loper.nextNode()) {
+          for (const m of t.data.matchAll(/[^\s-]+/g)) {
+            const stuk = document.createRange();
+            stuk.setStart(t, m.index); stuk.setEnd(t, m.index + m[0].length);
+            if (new Set([...stuk.getClientRects()].map((r) => Math.round(r.top))).size > 1) uit.push(m[0]);
+          }
+        }
+        return uit;
+      });
+      expect(gebroken, `${breed} px`).toEqual([]);
+    }
   });
 
   test('mobiel menu: blijft staan tot de nieuwe pagina er is, en snel dicht en weer open gaat goed', async ({ page }) => {
