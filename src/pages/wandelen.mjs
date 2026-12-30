@@ -1,38 +1,45 @@
 import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
+import { keukenSamenvatting } from '../templates/componenten.mjs';
+import { STANDAARD_VERTREK, terugOm, vertrektijden } from '../../js/lib/wandel-regels.js';
 
 // Wandelroutes van Wandelgids Euregio die je bij Dé Wieëtsjaf kunt beginnen (30-12-2026, nagekeken in de routebeschrijvingen).
 // De teksten, kaarten en routes zijn beschermd (auteursrecht en databankenrecht van de maker): hier dus alleen eigen woorden,
 // afstand en tijd, en links naar zijn bestanden. Neem niets over zonder zijn toestemming.
 // 'punt': het punt in de beschrijving waar je begint als je bij Dé Wieëtsjaf start. Zonder punt begint de route bij de deur.
+// De beschrijving eindigt dan op de parkeerplaats waar hij ook begint ('parkeerplaats'): daar loop je verder met punt 1.
+// 'minuten': de looptijd uit de beschrijving (2.25 uur = 2 uur en 25 minuten).
 const ROUTES = [
   {
-    nummer: 1820, naam: 'Speurtocht voor kinderen', km: '4,9', tijd: '1 uur en 20 minuten',
+    nummer: 1820, naam: 'Speurtocht voor kinderen', km: '4,9', minuten: 80,
     tekst: 'Met vragen voor onderweg, voor kinderen van de basisschool. Je loopt door het stadspark, langs Kasteel Erenstein en door het Hambos.',
     pdf: 'https://e.pcloud.link/publink/show?code=XZCtfiZNqS93X5iVHhuXIinjnMEB0yuQ417', kaart: '200002019-67c0667c08/1820',
   },
   {
-    nummer: 1760, naam: 'Mijnroute', km: '5', tijd: '1 uur en 15 minuten',
+    nummer: 1760, naam: 'Mijnroute', km: '5', minuten: 75,
     tekst: 'Je komt langs Schacht Nulland en het Discovery Museum, en loopt over bospaadjes door het Hambos.',
     pdf: 'https://e.pcloud.link/publink/show?code=XZD3BiZt3b0at6mJqzQOYHgx5EIl58dlgJX', kaart: '200001959-2885228854/1760',
   },
   {
-    nummer: 1651, naam: 'Stuwmeer en Hambos', km: '8,7', tijd: '2 uur', punt: 5,
+    nummer: 1651, naam: 'Stuwmeer en Hambos', km: '8,7', minuten: 120, punt: 5, parkeerplaats: 'bij Hoeve Nieuw Ehrenstein',
     tekst: 'Je loopt door het stadspark, langs Kasteel Erenstein en stuwmeer Cranenweyer, en door het Hambos weer omhoog naar de Markt.',
     pdf: 'https://e.pcloud.link/publink/show?code=XZGy2iZzuYzFUo9vnpvQKW15jAOO7gFMShk', kaart: '200001847-a30eaa30eb/1651',
   },
   {
-    nummer: 1723, naam: 'Anstelvallei en Kasteel Erenstein', km: '10,3', tijd: '2 uur en 25 minuten', punt: 6,
+    nummer: 1723, naam: 'Anstelvallei en Kasteel Erenstein', km: '10,3', minuten: 145, punt: 6, parkeerplaats: 'bij Kasteel Erenstein',
     tekst: 'De langste route. Je loopt door het Hambos en de Anstelvallei, langs Kasteel Erenstein, Hoeve Nieuw Ehrenstein en stuwmeer Cranenweyer.',
     pdf: 'https://e.pcloud.link/publink/show?code=XZPiBiZb5RuME7DucFqL1yloG070X08VoMV', kaart: '200001920-03caa03cac/1723',
   },
 ];
+const looptijd = (m) => `${Math.floor(m / 60)} uur${m % 60 ? ` en ${m % 60} minuten` : ''}`;
+const LANGSTE = Math.max(...ROUTES.map((r) => r.minuten));
 const KAARTEN = 'https://1f6650393b.clvaw-cdnwnd.com/ba8cc7f01bc7c757b29ecfd7029b5ac5/';
 const WANDELGIDS = 'https://www.wandelgidseuregio.nl/';
 
 export default function wandelen(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }, { label: 'Wandelen', href: '/wandelen/' }];
+  const tijden = vertrektijden(ctx.tijden.keuken, LANGSTE);
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Wandelen in Kerkrade',
@@ -43,13 +50,20 @@ ${paginakop(ctx, {
 <section class="sectie" aria-labelledby="routes-titel">
   <div class="container">
     <h2 id="routes-titel">Kies je route</h2>
+    <div class="routes__vertrek" data-vertrek-keuze hidden>
+      <div class="veld"><label for="vertrek">Hoe laat vertrek je?</label>
+        <select class="invoer" id="vertrek">${tijden.map((t) => `<option value="${t}"${t === STANDAARD_VERTREK ? ' selected' : ''}>${t.replace(':', '.')}&nbsp;uur</option>`)}</select></div>
+      <p class="sr-only" role="status"></p>
+    </div>
+    <p class="routes__keuken">Bij elke route zie je hoe laat je ongeveer terug bent. ${keukenSamenvatting(ctx.tijden)}.</p>
     <ul class="routes">
       ${ROUTES.map((r) => `<li class="route">
         <div class="route__tekst">
           <h3>${esc(r.naam)}</h3>
-          <p class="route__maat"><strong>${r.km} km</strong>, ongeveer ${r.tijd}</p>
+          <p class="route__maat"><strong>${r.km} km</strong>, ongeveer ${looptijd(r.minuten)}</p>
+          <p class="route__terug">Vertrek om <span data-vertrek>${STANDAARD_VERTREK.replace(':', '.')}</span>&nbsp;uur, <strong>terug rond <span data-terug="${r.minuten}">${terugOm(STANDAARD_VERTREK, r.minuten)}</span>&nbsp;uur</strong></p>
           <p>${esc(r.tekst)}</p>
-          <p>${r.punt ? `Begin bij punt ${r.punt} van de beschrijving: daar sta je bij ons op de Markt.` : 'De route begint bij ons voor de deur.'}</p>
+          <p>${r.punt ? `Begin bij punt ${r.punt} van de beschrijving: daar sta je bij ons op de Markt. De beschrijving eindigt op de parkeerplaats ${esc(r.parkeerplaats)}. Loop daar verder met punt 1, dan kom je weer bij ons uit.` : 'De route begint bij ons voor de deur.'}</p>
         </div>
         <p class="knoppen route__links">
           <a class="knop" href="${r.pdf}" rel="noopener">Beschrijving<span class="sr-only"> van ${esc(r.naam)} (pdf)</span></a>
@@ -84,5 +98,6 @@ ${paginakop(ctx, {
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-wandelen',
+    modules: ['wandelen'],
   });
 }

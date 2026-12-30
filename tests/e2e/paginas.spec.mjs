@@ -205,6 +205,14 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('.route a[href^="https://e.pcloud.link/"]')).toHaveCount(4);
   await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4);
   await expect(page.locator('main .kader')).toContainText('Voordeel voor wandelaars');
+  // Begin je halverwege de beschrijving, dan staat erbij waar je verder loopt. Kies een vertrektijd en de terugkomtijd loopt mee.
+  await expect(page.locator('.route', { hasText: 'Begin bij punt' })).toHaveCount(2);
+  await expect(page.locator('.route', { hasText: 'Loop daar verder met punt 1' })).toHaveCount(2);
+  const terug = page.locator('.route__terug');
+  await expect(terug.last()).toHaveText(/Vertrek om 13\.00\suur, terug rond 15\.25\suur/);
+  await page.getByLabel('Hoe laat vertrek je?').selectOption('15:30');
+  await expect(terug.first()).toHaveText(/Vertrek om 15\.30\suur, terug rond 16\.50\suur/);
+  await expect(terug.last()).toHaveText(/Vertrek om 15\.30\suur, terug rond 17\.55\suur/);
   for (const oud of ['/wandelingen/', '/wandeltip/']) {
     await page.goto(oud);
     expect(new URL(page.url()).pathname, oud).toBe('/wandelen/');
