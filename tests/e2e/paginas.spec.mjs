@@ -202,8 +202,11 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   // Wandelroutes: alleen linken naar Wandelgids Euregio (de routes zijn beschermd), elk met een beschrijving en een kaart van hetzelfde nummer
   await page.goto('/wandelen/');
   await expect(page.locator('.route')).toHaveCount(4);
-  await expect(page.locator('.route a[href^="https://e.pcloud.link/"]')).toHaveCount(4);
-  await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4);
+  // Elke route heeft een beschrijving en een kaart van de maker, of (nu alleen lokaal) een eigen pagina en een pdf
+  const eigen = await page.locator('.route a[href^="/wandelen/"]').count();
+  await expect(page.locator('.route a[href^="/assets/wandelen/"]')).toHaveCount(eigen);
+  await expect(page.locator('.route a[href^="https://e.pcloud.link/"]')).toHaveCount(4 - eigen);
+  await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4 - eigen);
   await expect(page.locator('main .kader')).toContainText('Voordeel voor wandelaars');
   // Begin je halverwege de beschrijving, dan staat erbij waar je verder loopt. Kies een vertrektijd en de terugkomtijd loopt mee.
   await expect(page.locator('.route', { hasText: 'Begin bij punt' })).toHaveCount(2);
