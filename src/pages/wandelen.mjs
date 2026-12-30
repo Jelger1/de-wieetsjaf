@@ -2,6 +2,7 @@ import { esc, html } from '../lib/html.mjs';
 import { pagina, paginakop, kruimelJsonLd } from '../templates/layout.mjs';
 import { fotoLink } from '../templates/fotos.mjs';
 import { keukenSamenvatting } from '../templates/componenten.mjs';
+import { wandelroutes } from '../lib/wandelroute.mjs';
 import { STANDAARD_VERTREK, terugOm, vertrektijden } from '../../js/lib/wandel-regels.js';
 
 // Wandelroutes van Wandelgids Euregio die je bij Dé Wieëtsjaf kunt beginnen (30-12-2026, nagekeken in de routebeschrijvingen).
@@ -39,6 +40,8 @@ const WANDELGIDS = 'https://www.wandelgidseuregio.nl/';
 
 export default function wandelen(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }, { label: 'Wandelen', href: '/wandelen/' }];
+  // Routes met een eigen pagina en pdf (nu alleen in een lokale proefbouw, tot de maker toestemming geeft)
+  const eigen = new Map(wandelroutes(ctx).map((r) => [r.nummer, r.slug]));
   const tijden = vertrektijden(ctx.tijden.keuken, LANGSTE);
   const inhoud = html`
 ${paginakop(ctx, {
@@ -66,8 +69,9 @@ ${paginakop(ctx, {
           <p>${r.punt ? `Begin bij punt ${r.punt} van de beschrijving: daar sta je bij ons op de Markt. De beschrijving eindigt op de parkeerplaats ${esc(r.parkeerplaats)}. Loop daar verder met punt 1, dan kom je weer bij ons uit.` : 'De route begint bij ons voor de deur.'}</p>
         </div>
         <p class="knoppen route__links">
-          <a class="knop" href="${r.pdf}" rel="noopener">Beschrijving<span class="sr-only"> van ${esc(r.naam)} (pdf)</span></a>
-          <a class="knop knop--rand" href="${KAARTEN}${r.kaart}.html" rel="noopener">Kaart<span class="sr-only"> van ${esc(r.naam)}</span></a>
+          ${eigen.has(r.nummer) ? `<a class="knop" href="/wandelen/${eigen.get(r.nummer)}/">Bekijk de route<span class="sr-only"> ${esc(r.naam)}</span></a>
+          <a class="knop knop--rand" href="/assets/wandelen/${eigen.get(r.nummer)}.pdf" download="Wandelroute ${esc(r.naam)} - Dé Wieëtsjaf.pdf">Download om te printen</a>` : `<a class="knop" href="${r.pdf}" rel="noopener">Beschrijving<span class="sr-only"> van ${esc(r.naam)} (pdf)</span></a>
+          <a class="knop knop--rand" href="${KAARTEN}${r.kaart}.html" rel="noopener">Kaart<span class="sr-only"> van ${esc(r.naam)}</span></a>`}
         </p>
       </li>`)}
     </ul>

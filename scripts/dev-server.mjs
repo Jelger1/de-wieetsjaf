@@ -51,11 +51,14 @@ function bouw() {
   return laatsteBouw;
 }
 
-function globaleHeaders() {
+function globaleHeaders(pad = '/') {
   const f = path.join(DIST, '_headers');
   if (!fs.existsSync(f)) return {};
-  // Eerste blok ('/*') uit dist/_headers: dezelfde beveiligingsheaders als in productie
-  const blok = fs.readFileSync(f, 'utf8').split(/\n(?=\S)/)[0].split('\n').slice(1);
+  // Eerste blok ('/*') uit dist/_headers: dezelfde beveiligingsheaders als in productie. Een wandelroute mag bovendien
+  // naar je locatie vragen: dat staat in een eigen blok, met '! naam' om de algemene regel eerst weg te halen.
+  const [eerste, ...rest] = fs.readFileSync(f, 'utf8').split(/\n(?=\S)/).map((b) => b.split('\n'));
+  const eigen = rest.find(([p]) => p.startsWith('/wandelen/') && pad.startsWith(p.replace(/\*$/, '')))?.slice(1).filter((r) => !r.trim().startsWith('!')) || [];
+  const blok = [...eerste.slice(1), ...eigen];
   return Object.fromEntries(blok.map((r) => r.trim()).filter(Boolean)
     .map((r) => [r.slice(0, r.indexOf(':')), r.slice(r.indexOf(':') + 1).trim()])
     .filter(([k]) => k !== 'X-Robots-Tag')
@@ -167,7 +170,7 @@ async function antwoord(req, res) {
     return res.end(fs.existsSync(nf) ? fs.readFileSync(nf) : 'Niet gevonden');
   }
   const ext = path.extname(bestand);
-  const kopjes = { ...(ext === '.html' ? globaleHeaders() : {}), 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': /\/(assets|css|js)\//.test(p) ? 'public, max-age=31536000, immutable' : 'no-cache', ...(process.env.MEET ? {} : { 'X-Robots-Tag': 'noindex' }) };
+  const kopjes = { ...(ext === '.html' ? globaleHeaders(p) : {}), 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': /\/(assets|css|js)\//.test(p) ? 'public, max-age=31536000, immutable' : 'no-cache', ...(process.env.MEET ? {} : { 'X-Robots-Tag': 'noindex' }) };
   // Comprimeren zoals een echte host (brotli of gzip) voor tekstbestanden
   const tekst = ['.html', '.css', '.js', '.json', '.svg', '.xml', '.txt', '.webmanifest'].includes(ext);
   const acc = String(req.headers['accept-encoding'] || '');
