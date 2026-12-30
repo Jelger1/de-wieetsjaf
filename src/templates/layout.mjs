@@ -38,6 +38,7 @@ const extraLinks = (ctx) => [
   { href: '/', label: 'Home' },
   ...(ctx.beermonday ? [{ href: '/agenda/beermonday/', label: 'Beermonday' }] : []),
   { href: '/cadeaukaart/', label: 'Cadeaukaart' },
+  { href: '/wandelen/', label: 'Wandelen' },
 ];
 
 /** 'page' = deze pagina, 'true' = een pagina die hieronder valt (De Kluis hoort bij Groepen). In een lijstje telt alleen het onderdeel zelf: op
@@ -191,7 +192,7 @@ function voet(ctx, pad = '', anker = null) {
             ${ctx.beermonday ? '<li class="in-menu"><a href="/agenda/beermonday/">Beermonday</a></li>' : ''}
             <li class="in-menu"><a href="/cadeaukaart/">Cadeaukaart</a></li>
             <li class="in-menu"><a href="/over-ons/">Over ons</a></li>
-            <li><a href="/wandelen/">Wandelen</a></li>
+            <li class="in-menu"><a href="/wandelen/">Wandelen</a></li>
             <li><a href="/cadeaukaart/#punten">Punten sparen</a></li>
             <li class="in-menu"><a href="/contact/">Contact</a></li>
             ${s.nieuwsbrief?.aanmelden ? '<li><a href="/agenda/#nieuwsbrief">Nieuwsbrief</a></li>' : ''}

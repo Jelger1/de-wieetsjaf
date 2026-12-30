@@ -200,6 +200,14 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('#wandelen a[href="/wandelen/"]')).toBeVisible();
 
   // Wandelroutes: alleen linken naar Wandelgids Euregio (de routes zijn beschermd), elk met een beschrijving en een kaart van hetzelfde nummer
+  // Homepage: elke route in het wandelblok komt uit bij die route zelf
+  await page.goto('/');
+  const lijst = await page.locator('.wandellijst a').evaluateAll((l) => l.map((a) => [a.getAttribute('href'), a.querySelector('.wandellijst__naam').textContent]));
+  expect(lijst).toHaveLength(4);
+  for (const [href, naam] of lijst) {
+    await page.goto(href);
+    await expect(page.locator(href.includes('#') ? `#${href.split('#')[1]} h3` : 'h1'), href).toContainText(naam.split(' ')[0]);
+  }
   await page.goto('/wandelen/');
   await expect(page.locator('.route')).toHaveCount(4);
   // Elke route heeft een beschrijving en een kaart van de maker, of (nu alleen lokaal) een eigen pagina en een pdf
