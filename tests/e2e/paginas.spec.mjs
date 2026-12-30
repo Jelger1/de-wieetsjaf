@@ -209,8 +209,11 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4 - eigen);
   await expect(page.locator('main .kader')).toContainText('Voordeel voor wandelaars');
   // Begin je halverwege de beschrijving, dan staat erbij waar je verder loopt. Kies een vertrektijd en de terugkomtijd loopt mee.
-  await expect(page.locator('.route', { hasText: 'Begin bij punt' })).toHaveCount(2);
-  await expect(page.locator('.route', { hasText: 'Loop daar verder met punt 1' })).toHaveCount(2);
+  // Een route met een eigen pagina begint altijd bij de deur.
+  const halverwege = await page.locator('.route', { hasText: 'Begin bij punt' }).count();
+  expect(halverwege).toBe(eigen === 4 ? 0 : 2);
+  await expect(page.locator('.route', { hasText: 'Loop daar verder met punt 1' })).toHaveCount(halverwege);
+  await expect(page.locator('.route', { hasText: 'begint bij ons voor de deur' })).toHaveCount(4 - halverwege);
   const terug = page.locator('.route__terug');
   await expect(terug.last()).toHaveText(/Vertrek om 13\.00\suur, terug rond 15\.25\suur/);
   await page.getByLabel('Hoe laat vertrek je?').selectOption('15:30');

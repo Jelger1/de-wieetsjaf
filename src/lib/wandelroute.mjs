@@ -17,5 +17,12 @@ export function wandelroutes(ctx) {
   });
 }
 
-/** **rechts** wordt vet; de rest is gewone tekst */
-export const vet = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+/** **rechts** wordt vet en ‘T-splitsing’ blijft op één regel; de rest is gewone tekst */
+export const vet = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\bT-splitsing/g, '<span class="heel">$&</span>');
+
+/** Vragen bij de stappen (speurtocht): alle vragen op een rij, en per stap de nummers van de vragen */
+export function vragenVan(stappen) {
+  const vragen = [];
+  const bijStap = stappen.map((s) => (s.v || []).map((q) => vragen.push(q)));
+  return { vragen, bijStap };
+}

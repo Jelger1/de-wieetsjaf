@@ -42,6 +42,8 @@ export default function wandelen(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }, { label: 'Wandelen', href: '/wandelen/' }];
   // Routes met een eigen pagina en pdf (nu alleen in een lokale proefbouw, tot de maker toestemming geeft)
   const eigen = new Map(wandelroutes(ctx).map((r) => [r.nummer, r.slug]));
+  // Een eigen pagina begint altijd bij de deur en heeft de afstand van daaruit; dan is ‘begin bij punt 5’ niet meer nodig
+  const routes = ROUTES.map((r) => { const e = wandelroutes(ctx).find((x) => x.nummer === r.nummer); return e ? { ...r, km: e.km, minuten: e.minuten, punt: 0 } : r; });
   const tijden = vertrektijden(ctx.tijden.keuken, LANGSTE);
   const inhoud = html`
 ${paginakop(ctx, {
@@ -60,7 +62,7 @@ ${paginakop(ctx, {
     </div>
     <p class="routes__keuken">Bij elke route zie je hoe laat je ongeveer terug bent. ${keukenSamenvatting(ctx.tijden)}.</p>
     <ul class="routes">
-      ${ROUTES.map((r) => `<li class="route">
+      ${routes.map((r) => `<li class="route">
         <div class="route__tekst">
           <h3>${esc(r.naam)}</h3>
           <p class="route__maat"><strong>${r.km} km</strong>, ongeveer ${looptijd(r.minuten)}</p>
@@ -98,7 +100,7 @@ ${paginakop(ctx, {
   return pagina(ctx, {
     pad: '/wandelen/',
     titel: 'Wandelen in Kerkrade: 4 gratis wandelroutes',
-    omschrijving: 'Vier gratis wandelroutes in Kerkrade, van 4,9 tot 10,3 km, die je op de Markt bij Dé Wieëtsjaf kunt beginnen. Met beschrijving, kaart en een speurtocht.',
+    omschrijving: `Vier gratis wandelroutes in Kerkrade, van ${routes[0].km} tot ${routes.at(-1).km} km, die je op de Markt bij Dé Wieëtsjaf kunt beginnen. Met beschrijving, kaart en een speurtocht.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-wandelen',
