@@ -42,9 +42,12 @@ const zeg = (t) => { stand.hidden = !t; if (stand.textContent !== t) stand.textC
 function leesStap() {
   if (volgt || eigen) return;
   const telefoon = getComputedStyle(el).getPropertyValue('--telefoon').trim() === '1';
-  const lijn = telefoon ? el.getBoundingClientRect().bottom + 90 : innerHeight * 0.4;
+  // Naast de kaart schuift de leeslijn mee van boven naar onder, zodat ook de eerste en de laatste stap aan de beurt komen
+  const kaart = el.getBoundingClientRect(); const lijst = stappen[0].parentElement.getBoundingClientRect();
+  const deelweg = Math.max(0, Math.min(1, (kaart.top - lijst.top) / Math.max(1, lijst.height - kaart.height)));
+  const lijn = telefoon ? kaart.bottom + 90 : kaart.top + 60 + deelweg * (kaart.height - 120);
   // Nog niet bij de stappen: dan staat de hele route in beeld
-  if (telefoon ? el.getBoundingClientRect().top > 8 : stappen[0].getBoundingClientRect().top > lijn) { if (stap !== -1) { kies(-1); heel(); } return; }
+  if (telefoon ? kaart.top > 8 : lijst.top > innerHeight * 0.4) { if (stap !== -1) { kies(-1); heel(); } return; }
   let n = 0; stappen.forEach((s, i) => { if (s.getBoundingClientRect().top <= lijn) n = i; });
   if (n !== stap) kies(n);
 }
