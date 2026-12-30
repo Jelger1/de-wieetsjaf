@@ -197,7 +197,18 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/werken-bij/');
   await page.goto('/over-ons/');
   await expect(page.locator('main a[href="/werken-bij/"]')).toHaveCount(0);
-  await expect(page.locator('#wandelen .kader')).toContainText('Voordeel voor wandelaars');
+  await expect(page.locator('#wandelen a[href="/wandelen/"]')).toBeVisible();
+
+  // Wandelroutes: alleen linken naar Wandelgids Euregio (de routes zijn beschermd), elk met een beschrijving en een kaart van hetzelfde nummer
+  await page.goto('/wandelen/');
+  await expect(page.locator('.route')).toHaveCount(4);
+  await expect(page.locator('.route a[href^="https://e.pcloud.link/"]')).toHaveCount(4);
+  await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4);
+  await expect(page.locator('main .kader')).toContainText('Voordeel voor wandelaars');
+  for (const oud of ['/wandelingen/', '/wandeltip/']) {
+    await page.goto(oud);
+    expect(new URL(page.url()).pathname, oud).toBe('/wandelen/');
+  }
 });
 
 // Per breedte een eigen test: samen zijn het zo'n 175 pagina's, en zo lopen ze naast elkaar

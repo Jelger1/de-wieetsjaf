@@ -64,13 +64,8 @@ ${metPrinsen(ctx) ? html`<section class="sectie" id="prinsen" aria-labelledby="p
   <div class="container raster-7-5">
     <div class="proza stapel">
       <h2 id="wandel-titel">Wandelaars en fietsers</h2>
-      <p class="lead">Veel wandelroutes door Zuid-Limburg komen langs Kerkrade. Begin je tocht met koffie en vlaai, of sluit hem af met een koud speciaalbier of een warme maaltijd op ons terras.</p>
-      <p>Op <a href="https://www.wandelgidseuregio.nl/" rel="noopener">Wandelgids Euregio</a> vind je gratis wandelroutes in de buurt.</p>
-      <div class="kader">
-        <p class="kader__kop">Voordeel voor wandelaars</p>
-        <p>Via Smart Market vind je aanbiedingen voor wandelaars bij Dé Wieëtsjaf.</p>
-        <p style="margin-top:var(--s-3)"><a class="knop knop--rand" href="https://www.smart-market.nl/search?q=wieetsjaf&amp;options%5Bprefix%5D=last" rel="noopener">Bekijk de aanbiedingen</a></p>
-      </div>
+      <p class="lead">Vier gratis wandelroutes kun je bij ons aan de Markt beginnen. Begin je tocht met koffie en vlaai, of sluit hem af met een koud speciaalbier of een warme maaltijd.</p>
+      <div class="knoppen"><a class="knop knop--rand" href="/wandelen/">Bekijk de wandelroutes</a></div>
     </div>
     ${fotoLink('koffie-gebak', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 22rem, 90vw' })}
   </div>

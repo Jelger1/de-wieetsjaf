@@ -654,3 +654,13 @@ li > .fotolink { height: 100%; }
 
 /* Pagina niet gevonden */
 .verdwaald q { display: block; quotes: none; font-family: var(--f-display); font-size: var(--fs-h3); line-height: 1.05; color: var(--c-oker-tekst); }
+
+/* Wandelroutes: rustige rijen met de knoppen rechts, op de telefoon eronder */
+.routes { list-style: none; margin: var(--s-5) 0 0; padding: 0; border-top: 1px solid var(--c-lijn); }
+.route { display: grid; gap: var(--s-4); padding-block: var(--s-5); border-bottom: 1px solid var(--c-lijn); }
+.route__tekst { display: grid; gap: var(--s-2); max-width: 38rem; }
+.route__tekst p { margin: 0; }
+.route__maat { font-size: var(--fs-h4); }
+.route__links { margin: 0; }
+.routes__bron { margin-top: var(--s-5); max-width: 42rem; }
+@media (min-width: 48rem) { .route { grid-template-columns: 1fr auto; align-items: center; gap: var(--s-7); } }

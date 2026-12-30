@@ -11,7 +11,7 @@ const paden = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1])
 const REGELS = [
   [/reserver/, '/reserveren/'],
   [/nieuwe-locatie|verhuizen|markt-nummer-49|markt-47|verbouwing|bereikbaar$|gesloten|afgesloten|zaken-aan/, '/contact/'],
-  [/wandeltip/, '/over-ons/#wandelen'],
+  [/wandeltip/, '/wandelen/'],
   [/10-jaar|trots-op-ons-team|horeca-cafe-top|beste-cafe|bedankt-tom/, '/over-ons/'],
   [/teambuilding/, '/groepen/'],
   [/sjtadsprins|^\/casper-i\//, '/prinsen/'],
