@@ -224,7 +224,8 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   const halverwege = await page.locator('.route', { hasText: 'Begin bij punt' }).count();
   expect(halverwege).toBe(eigen === 4 ? 0 : 2);
   await expect(page.locator('.route', { hasText: 'Loop daar verder met punt 1' })).toHaveCount(halverwege);
-  await expect(page.locator('.route', { hasText: 'begint bij ons voor de deur' })).toHaveCount(4 - halverwege);
+  // Waar je begint en eindigt staat één keer bovenaan, niet bij elke route opnieuw
+  await expect(page.locator('main').getByText('Je begint en eindigt bij Dé Wieëtsjaf op de Markt')).toHaveCount(1);
   const terug = page.locator('.route__terug');
   await expect(terug.last()).toHaveText(/Vertrek om 13\.00\suur, terug rond 15\.25\suur/);
   await page.getByLabel('Hoe laat vertrek je?').selectOption('15:30');
