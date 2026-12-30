@@ -14,7 +14,7 @@ import { STANDAARD_VERTREK, terugOm, vertrektijden } from '../../js/lib/wandel-r
 const ROUTES = [
   {
     nummer: 1820, slug: 'speurtocht', naam: 'Speurtocht voor kinderen', km: '4,9', minuten: 80,
-    tekst: 'Met vragen voor onderweg, voor kinderen van de basisschool. Je loopt door het stadspark, langs Kasteel Erenstein en door het Hambos.',
+    tekst: 'Met vragen voor onderweg, voor kinderen van de basisschool. Je loopt door het stadspark, langs Kasteel Erenstein en door het Hambos, en steekt een beek over via stapstenen.',
     pdf: 'https://e.pcloud.link/publink/show?code=XZCtfiZNqS93X5iVHhuXIinjnMEB0yuQ417', kaart: '200002019-67c0667c08/1820',
   },
   {
@@ -48,6 +48,9 @@ export function routesNu(ctx) {
   });
 }
 
+/** Verplicht bij de foto van Kasteel Erenstein (CC BY 4.0) */
+export const FOTOCREDIT = '<a href="https://commons.wikimedia.org/wiki/File:Kasteel_erenstein_kerkrade.jpg" rel="noopener">Marco Delnoij / EOSfoto.nl</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl" rel="license noopener">CC BY 4.0</a>';
+
 export default function wandelen(ctx) {
   const kruimel = [{ label: 'Over ons', href: '/over-ons/' }, { label: 'Wandelen', href: '/wandelen/' }];
   // Routes met een eigen pagina en pdf (nu alleen in een lokale proefbouw, tot de maker toestemming geeft)
@@ -56,8 +59,11 @@ export default function wandelen(ctx) {
   const inhoud = html`
 ${paginakop(ctx, {
     titel: 'Wandelen in Kerkrade',
-    lead: 'Vier gratis wandelroutes die je bij ons aan de Markt kunt beginnen. Aan het eind ben je weer terug bij Dé Wieëtsjaf.',
+    lead: `Vier gratis wandelroutes van ${routes[0].km} tot ${routes.at(-1).km} km, langs Kasteel Erenstein, stuwmeer Cranenweyer en door het Hambos. Je begint en eindigt bij Dé Wieëtsjaf op de Markt.`,
     kruimel,
+    klasse: 'paginakop--wandelen',
+    beeld: 'kasteel-erenstein',
+    beeldOveral: true, // ook op de telefoon in beeld, dus meteen laden
   })}
 
 <section class="sectie" aria-labelledby="routes-titel">
@@ -66,9 +72,9 @@ ${paginakop(ctx, {
     <div class="routes__vertrek" data-vertrek-keuze hidden>
       <div class="veld"><label for="vertrek">Hoe laat vertrek je?</label>
         <select class="invoer" id="vertrek">${tijden.map((t) => `<option value="${t}"${t === STANDAARD_VERTREK ? ' selected' : ''}>${t.replace(':', '.')}&nbsp;uur</option>`)}</select></div>
+      <p class="routes__keuken">${keukenSamenvatting(ctx.tijden)}</p>
       <p class="sr-only" role="status"></p>
     </div>
-    <p class="routes__keuken">Bij elke route zie je hoe laat je ongeveer terug bent. ${keukenSamenvatting(ctx.tijden)}.</p>
     <ul class="routes">
       ${routes.map((r) => `<li class="route" id="${r.slug}">
         <div class="route__tekst">
@@ -76,17 +82,26 @@ ${paginakop(ctx, {
           <p class="route__maat"><strong>${r.km} km</strong>, ongeveer ${looptijd(r.minuten)}</p>
           <p class="route__terug">Vertrek om <span data-vertrek>${STANDAARD_VERTREK.replace(':', '.')}</span>&nbsp;uur, <strong>terug rond <span data-terug="${r.minuten}">${terugOm(STANDAARD_VERTREK, r.minuten)}</span>&nbsp;uur</strong></p>
           <p>${esc(r.tekst)}</p>
-          <p>${r.punt ? `Begin bij punt ${r.punt} van de beschrijving: daar sta je bij ons op de Markt. De beschrijving eindigt op de parkeerplaats ${esc(r.parkeerplaats)}. Loop daar verder met punt 1, dan kom je weer bij ons uit.` : 'De route begint bij ons voor de deur.'}</p>
+          ${r.punt ? `<p>Begin bij punt ${r.punt} van de beschrijving: daar sta je bij ons op de Markt. De beschrijving eindigt op de parkeerplaats ${esc(r.parkeerplaats)}. Loop daar verder met punt 1, dan kom je weer bij ons uit.</p>` : ''}
         </div>
         <p class="knoppen route__links">
           ${r.eigen ? `<a class="knop" href="${r.href}">Bekijk de route<span class="sr-only"> ${esc(r.naam)}</span></a>
-          <a class="knop knop--rand" href="/assets/wandelen/${r.slug}.pdf" download="Wandelroute ${esc(r.naam)} - Dé Wieëtsjaf.pdf">Download om te printen</a>` : `<a class="knop" href="${r.pdf}" rel="noopener">Beschrijving<span class="sr-only"> van ${esc(r.naam)} (pdf)</span></a>
+          <a class="knop knop--rand" href="/assets/wandelen/${r.slug}.pdf" download="Wandelroute ${esc(r.naam)} - Dé Wieëtsjaf.pdf">Printen (pdf)<span class="sr-only">, ${esc(r.naam)}</span></a>` : `<a class="knop" href="${r.pdf}" rel="noopener">Beschrijving<span class="sr-only"> van ${esc(r.naam)} (pdf)</span></a>
           <a class="knop knop--rand" href="${KAARTEN}${r.kaart}.html" rel="noopener">Kaart<span class="sr-only"> van ${esc(r.naam)}</span></a>`}
         </p>
       </li>`)}
     </ul>
-    <p class="routes__bron">In alle routes zitten heuvels of trappen. Ze zijn gemaakt door <a href="${WANDELGIDS}" rel="noopener">Wandelgids Euregio</a>. Daar vind je ze ook voor je gps, onder nummer ${ROUTES.slice(0, -1).map((r) => r.nummer).join(', ')} en ${ROUTES.at(-1).nummer}.</p>
   </div>
+</section>
+
+<section class="sectie" aria-labelledby="weten-titel">
+  <div class="container"><div class="proza stapel">
+    <h2 id="weten-titel">Goed om te weten</h2>
+    <p><strong>Paden:</strong> je loopt over straten, bospaden en trappen, en het gaat op en neer. Stevige schoenen zijn handig.</p>
+    <p><strong>Kinderwagen of rolstoel:</strong> daarvoor zijn deze routes niet geschikt, omdat er in alle vier trappen zitten.</p>
+    <p><strong>Auto en trein:</strong> parkeren kan op het Kerkplein, 2&nbsp;minuten lopen. Station Kerkrade Centrum is ongeveer 9&nbsp;minuten lopen. <a href="/contact/">Meer over parkeren en de bus</a></p>
+    <p><strong>Gps:</strong> de routes zijn gemaakt door <a href="${WANDELGIDS}" rel="noopener">Wandelgids Euregio</a>. Daar vind je ze ook voor je gps, onder nummer ${ROUTES.slice(0, -1).map((r) => r.nummer).join(', ')} en ${ROUTES.at(-1).nummer}.</p>
+  </div></div>
 </section>
 
 <section class="sectie vlak" aria-labelledby="pauze-titel">
@@ -94,7 +109,7 @@ ${paginakop(ctx, {
     <div class="proza stapel">
       <h2 id="pauze-titel">Voor en na je wandeling</h2>
       <p class="lead">Begin met koffie en vlaai, of sluit af met een lunch, een warme maaltijd of een koud speciaalbier.</p>
-      <p>Kijk vooraf even naar onze <a href="/contact/#openingstijden">openingstijden</a> en <a href="/contact/">waar je kunt parkeren</a>. Kom je met een groep? Dan is <a href="/reserveren/">reserveren</a> handig.</p>
+      <p>Bekijk de <a href="/menukaart/">menukaart</a> en onze <a href="/contact/#openingstijden">openingstijden</a>. Kom je met een groep? Dan is <a href="/reserveren/">reserveren</a> handig.</p>
       <div class="kader">
         <p class="kader__kop">Voordeel voor wandelaars</p>
         <p>Via Smart Market vind je aanbiedingen voor wandelaars bij Dé Wieëtsjaf.</p>
@@ -103,12 +118,13 @@ ${paginakop(ctx, {
     </div>
     ${fotoLink('lunchplank', { klasse: 'foto foto--45', sizes: '(min-width: 48rem) 22rem, 90vw' })}
   </div>
+  <p class="container klein routes__foto">Foto bovenaan: Kasteel Erenstein, ${FOTOCREDIT}</p>
 </section>`;
 
   return pagina(ctx, {
     pad: '/wandelen/',
     titel: 'Wandelen in Kerkrade: 4 gratis wandelroutes',
-    omschrijving: `Vier gratis wandelroutes in Kerkrade, van ${routes[0].km} tot ${routes.at(-1).km} km, die je op de Markt bij Dé Wieëtsjaf kunt beginnen. Met beschrijving, kaart en een speurtocht.`,
+    omschrijving: `Vier gratis wandelroutes in Kerkrade, van ${routes[0].km} tot ${routes.at(-1).km} km: langs Kasteel Erenstein en stuwmeer Cranenweyer. Met een speurtocht voor kinderen.`,
     inhoud,
     jsonld: [kruimelJsonLd(ctx, kruimel)],
     bodyKlasse: 'pagina-wandelen',

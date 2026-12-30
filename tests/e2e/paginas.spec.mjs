@@ -200,6 +200,9 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('#wandelen a[href="/wandelen/"]')).toBeVisible();
 
   // Wandelroutes: alleen linken naar Wandelgids Euregio (de routes zijn beschermd), elk met een beschrijving en een kaart van hetzelfde nummer
+  // Menu: Wandelen en de stadsprinsen staan onder Over ons, op de computer en op de telefoon
+  await page.goto('/');
+  for (const menu of ['#sub-overons', '#navpaneel']) for (const pad of ['/wandelen/', '/prinsen/']) await expect(page.locator(`${menu} a[href="${pad}"]`), `${menu} ${pad}`).toHaveCount(1);
   // Homepage: elke route in het wandelblok komt uit bij die route zelf
   await page.goto('/');
   const lijst = await page.locator('.wandellijst a').evaluateAll((l) => l.map((a) => [a.getAttribute('href'), a.querySelector('.wandellijst__naam').textContent]));

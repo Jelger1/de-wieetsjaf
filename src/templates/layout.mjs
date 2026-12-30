@@ -29,7 +29,11 @@ export function navigatie(ctx) {
       { href: '/de-zaal/', label: 'De zaal', uitleg: `Zaal huren tot ${ctx.site.zaal.maxStaand} personen` },
       { href: '/de-kluis/', label: 'De Kluis', uitleg: `Vergaderen of feest tot ${ctx.site.kluis.maxPersonen} personen` },
     ] },
-    { href: '/over-ons/', label: 'Over ons' },
+    { href: '/over-ons/', label: 'Over ons', sub: [
+      { href: '/over-ons/', label: 'Ons verhaal', uitleg: `Sinds ${ctx.site.sinds} aan de Markt` },
+      { href: '/wandelen/', label: 'Wandelen', uitleg: 'Vier gratis routes vanaf de Markt' },
+      { href: '/prinsen/', label: 'Stadsprinsen', uitleg: 'Wie was prins in jouw geboortejaar?' },
+    ] },
     { href: '/contact/', label: 'Contact' },
   ];
 }
@@ -38,7 +42,6 @@ const extraLinks = (ctx) => [
   { href: '/', label: 'Home' },
   ...(ctx.beermonday ? [{ href: '/agenda/beermonday/', label: 'Beermonday' }] : []),
   { href: '/cadeaukaart/', label: 'Cadeaukaart' },
-  { href: '/wandelen/', label: 'Wandelen' },
 ];
 
 /** 'page' = deze pagina, 'true' = een pagina die hieronder valt (De Kluis hoort bij Groepen). In een lijstje telt alleen het onderdeel zelf: op
@@ -309,7 +312,7 @@ export function passendeOmschrijving(lang, kort = lang, max = 155) {
 }
 
 /** Titel van een pagina. beeld: foto naast de titel, alleen op een breed scherm (daar bleef de rechterhelft anders leeg). */
-export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '', beeld = '' }) {
+export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse = '', beeld = '', beeldOveral = false }) {
   // Een titel met een heel lang woord (zoals 'loyaltyprogramma') krijgt een bredere kop,
   // anders past dat woord niet binnen de 16ch en wordt het midden in het woord afgebroken.
   // Geef zo'n woord ook een zacht afbreekstreepje (&shy;) voor smalle telefoons.
@@ -324,7 +327,7 @@ export function paginakop(ctx, { titel, lead, kruimel = [], extra = '', klasse =
     <h1>${titel}</h1>
     ${lead ? `<p class="lead">${lead}</p>` : ''}
     ${extra}
-    ${beeld ? `</div>${picture(beeld, { klasse: 'foto paginakop__foto', sizes: '30rem' })}` : ''}
+    ${beeld ? `</div>${picture(beeld, { klasse: 'foto paginakop__foto', ...(beeldOveral ? { sizes: '(min-width: 64rem) 30rem, 100vw', laden: 'eager', prioriteit: true } : { sizes: '30rem' }) })}` : ''}
   </div>
 </header>`;
 }

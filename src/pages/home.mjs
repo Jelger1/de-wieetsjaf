@@ -4,7 +4,7 @@ import { gerecht, zoekGerecht, keukenSamenvatting, kaartTijd, kaartLatereDag, ka
 import { restaurantJsonLd, websiteJsonLd } from '../templates/seo.mjs';
 import { GONDEL_ID, arrPad, kopDelen, periodeTekst } from '../../js/lib/arrangement-regels.js';
 import { nieuwOpDeTap } from './bierkaart.mjs';
-import { routesNu, looptijd } from './wandelen.mjs';
+import { routesNu, looptijd, FOTOCREDIT } from './wandelen.mjs';
 
 // Opbouw van de homepage, in de volgorde waarin een bezoeker zijn vragen stelt:
 // wat is het en waar (held + vandaag-band) → de actie van dit seizoen (zolang die loopt, bv. de gondels)
@@ -164,7 +164,7 @@ ${agenda.length ? html`
 <section class="wandelblok donker" aria-labelledby="wandelen-titel" data-meetzone="home-wandelen">
   <div class="wandelblok__beeld">
     ${picture('kasteel-erenstein', { klasse: 'wandelblok__foto', sizes: '100vw' })}
-    <p class="wandelblok__bron">Kasteel Erenstein. Foto: <a href="https://commons.wikimedia.org/wiki/File:Kasteel_erenstein_kerkrade.jpg" rel="noopener">Marco Delnoij / EOSfoto.nl</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl" rel="license noopener">CC BY 4.0</a></p>
+    <p class="wandelblok__bron">Kasteel Erenstein. Foto: ${FOTOCREDIT}</p>
   </div>
   <div class="container wandelblok__binnen">
     <div class="wandelblok__kaart">
