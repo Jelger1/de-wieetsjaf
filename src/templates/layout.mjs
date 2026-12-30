@@ -63,7 +63,12 @@ function kopItem(item, actief) {
   return `<li class="hoofdnav__groep" data-submenu>${navLink(item, actief)}<button class="hoofdnav__pijl" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Toon wat er onder ${esc(item.label)} staat">${PIJL}</button>
         <ul class="submenu" id="${id}">${item.sub.map((x) => `<li${x.vlak ? ' class="submenu__vlak"' : ''}${eind(x)}><a href="${x.href}"${staat(x, actief, item.sub)}><span class="submenu__naam">${esc(x.label)}</span>${x.uitleg ? `<span class="submenu__uitleg">${esc(x.uitleg)}</span>` : ''}</a></li>`).join('')}</ul></li>`;
 }
-const mobielItem = (item, actief, i) => `<li style="--i:${i}">${navLink(item, actief)}${item.sub ? `<ul class="navpaneel__sub">${item.sub.map((x) => `<li${eind(x)}>${navLink(x, actief, item.sub)}</li>`).join('')}</ul>` : ''}</li>`;
+/** Onderdeel in het telefoonmenu: de naam gaat naar de pagina, het pijltje klapt open wat eronder valt (js/modules/navigatie.js) */
+function mobielItem(item, actief, i) {
+  if (!item.sub) return `<li style="--i:${i}">${navLink(item, actief)}</li>`;
+  const id = `uitklap-${item.href.replace(/\W/g, '')}`;
+  return `<li class="navpaneel__groep" style="--i:${i}">${navLink(item, actief)}<button class="navpaneel__pijl" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Toon wat er onder ${esc(item.label)} staat">${PIJL}</button><div class="navpaneel__uitklap" id="${id}"><ul class="navpaneel__sub">${item.sub.map((x) => `<li${eind(x)}>${navLink(x, actief, item.sub)}</li>`).join('')}</ul></div></li>`;
+}
 
 export function reserveerKnop(ctx, { tekst = 'Reserveer een tafel', klasse = 'knop', service = null, bron = '', aria = '' } = {}) {
   const g = ctx.integraties.reserveren.guestplan;
