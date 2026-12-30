@@ -134,7 +134,7 @@ test.describe('popup voor de nieuwsbrief', () => {
 
   test('niet waar je iets invult, een gondel kiest of het formulier al staat', async ({ page }) => {
     await blokkeerExtern(page);
-    for (const pad of ['/reserveren/', '/agenda/', '/de-kluis/', '/de-zaal/', '/groepen/', '/arrangementen/alpine-gondel-dining/', '/privacy/', '/nieuwsbrief/welkom/']) {
+    for (const pad of ['/reserveren/', '/agenda/', '/de-kluis/', '/de-zaal/', '/groepen/', '/arrangementen/alpine-gondel-dining/', '/privacy/', '/nieuwsbrief/welkom/', '/wandelen/mijnroute/']) {
       const r = await page.request.get(pad);
       if (r.status() === 200) expect(await r.text(), pad).not.toContain('data-nb-popup');
     }

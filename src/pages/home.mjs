@@ -169,8 +169,8 @@ ${agenda.length ? html`
   <div class="container wandelblok__binnen">
     <div class="wandelblok__kaart">
       <h2 id="wandelen-titel">Wandelen in Kerkrade</h2>
-      <p>Vier gratis routes die bij ons op de Markt beginnen en eindigen. Kies er een en bekijk hoe je loopt.</p>
-      <ul class="wandellijst">${routesNu(ctx).map((r) => `<li><a href="${r.href}"><span class="wandellijst__km">${r.km}&nbsp;km</span><span class="wandellijst__naam">${esc(r.naam)}</span><span class="wandellijst__tijd">ongeveer ${looptijd(r.minuten)}</span></a></li>`)}</ul>
+      <p>Vier gratis routes die bij ons op de Markt beginnen en eindigen. Volg de route op je telefoon of print hem.</p>
+      <ul class="wandellijst">${routesNu().map((r) => `<li><a href="${r.href}"><span class="wandellijst__km">${r.km}&nbsp;km</span><span class="wandellijst__naam">${esc(r.naam)}</span><span class="wandellijst__tijd">ongeveer ${looptijd(r.minuten)}</span></a></li>`)}</ul>
       <p class="knoppen"><a class="knop" href="/wandelen/">Bekijk de wandelroutes</a></p>
     </div>
   </div>

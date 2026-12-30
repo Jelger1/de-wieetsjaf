@@ -194,13 +194,13 @@ for (const f of fs.existsSync(path.join(root, 'assets/downloads')) ? fs.readdirS
   fs.copyFileSync(path.join(root, pad), path.join(DIST, pad));
 }
 if (fs.existsSync(path.join(root, 'assets/video'))) kopieerMap('assets/video', 'assets/video');
-// Uitgeschreven wandelroutes: kaart en pdf, alleen in een lokale proefbouw (src/lib/wandelroute.mjs)
-const routes = wandelroutes(ctx);
+// Uitgeschreven wandelroutes: kaart en pdf (src/lib/wandelroute.mjs)
+const routes = wandelroutes();
 for (const r of routes) {
   fs.mkdirSync(path.join(DIST, 'assets/wandelen'), { recursive: true });
   for (const [van, naar] of [['-kaart.avif', '.avif'], ['-kaart.webp', '.webp'], ['.pdf', '.pdf']]) {
     const bron = path.join(root, ROUTEMAP, `${r.nummer}${van}`);
-    if (fs.existsSync(bron)) fs.copyFileSync(bron, path.join(DIST, 'assets/wandelen', `${r.slug}${naar}`));
+    fs.copyFileSync(bron, path.join(DIST, 'assets/wandelen', `${r.slug}${naar}`));
   }
 }
 for (const f of ['favicon.ico', 'site.webmanifest']) if (fs.existsSync(path.join(root, 'assets/brand', f))) fs.copyFileSync(path.join(root, 'assets/brand', f), path.join(DIST, f));

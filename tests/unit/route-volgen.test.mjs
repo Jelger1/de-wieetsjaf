@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { afstandTekst, gelopen, opKaart, plekOpRoute, puntNa, stapBij } from '../../js/lib/route-volgen.js';
-import { vet, wandelroutes } from '../../src/lib/wandelroute.mjs';
+import { ROUTEMAP, vet, wandelroutes } from '../../src/lib/wandelroute.mjs';
 
 // Een verzonnen route: 500 m naar rechts, 20 m omlaag en langs een pad ernaast weer terug
 const ROUTE = [[0, 0], [250, 0], [500, 0], [500, 20], [250, 20], [0, 20]]; const M = gelopen(ROUTE);
@@ -36,4 +37,11 @@ test('afstandTekst: meters op 50 rond, daarna kilometers met een komma', () => a
 
 test('vet zet alleen **woorden** om en laat geen html door', () => assert.equal(vet('Ga **links** & <b>'), 'Ga <strong>links</strong> &amp; &lt;b>'));
 
-test('online staan er geen uitgeschreven routes', () => assert.deepEqual(wandelroutes({ proef: false }), []));
+test('elke wandelroute is compleet: oplopende stappen binnen de route, afstand klopt, kaart en pdf aanwezig', () => {
+  const alle = wandelroutes(); assert.deepEqual(alle.map((r) => r.nummer).sort(), [1651, 1723, 1760, 1820]);
+  for (const r of alle) {
+    const i = r.stappen.map((s) => s.i); assert.ok(i.every((n, j) => (j ? n > i[j - 1] : n === 0) && n < r.kaart.route.length), r.slug);
+    assert.ok(Math.abs(r.meters.at(-1) / 1000 - Number(r.km.replace(',', '.'))) < 0.15, `${r.slug}: ${r.meters.at(-1)} m`);
+    for (const f of ['-kaart.avif', '-kaart.webp', '.pdf']) assert.ok(fs.existsSync(`${ROUTEMAP}/${r.nummer}${f}`), `${r.slug}${f}`);
+  }
+});

@@ -199,7 +199,6 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   await expect(page.locator('main a[href="/werken-bij/"]')).toHaveCount(0);
   await expect(page.locator('#wandelen a[href="/wandelen/"]')).toBeVisible();
 
-  // Wandelroutes: alleen linken naar Wandelgids Euregio (de routes zijn beschermd), elk met een beschrijving en een kaart van hetzelfde nummer
   // Menu: Wandelen en de stadsprinsen staan onder Over ons, op de computer en op de telefoon
   await page.goto('/');
   for (const menu of ['#sub-overons', '#navpaneel']) for (const pad of ['/wandelen/', '/prinsen/']) await expect(page.locator(`${menu} a[href="${pad}"]`), `${menu} ${pad}`).toHaveCount(1);
@@ -209,23 +208,20 @@ test('antwoorden van de eigenaar (15-12-2026) staan op de juiste plekken', async
   expect(lijst).toHaveLength(4);
   for (const [href, naam] of lijst) {
     await page.goto(href);
-    await expect(page.locator(href.includes('#') ? `#${href.split('#')[1]} h3` : 'h1'), href).toContainText(naam.split(' ')[0]);
+    await expect(page.locator('h1'), href).toContainText(naam.split(' ')[0]);
   }
   await page.goto('/wandelen/');
   await expect(page.locator('.route')).toHaveCount(4);
-  // Elke route heeft een beschrijving en een kaart van de maker, of (nu alleen lokaal) een eigen pagina en een pdf
-  const eigen = await page.locator('.route a[href^="/wandelen/"]').count();
-  await expect(page.locator('.route a[href^="/assets/wandelen/"]')).toHaveCount(eigen);
-  await expect(page.locator('.route a[href^="https://e.pcloud.link/"]')).toHaveCount(4 - eigen);
-  await expect(page.locator('.route a[href*="clvaw-cdnwnd.com"]')).toHaveCount(4 - eigen);
+  // Elke route heeft een eigen pagina en een pdf om te printen; de maker van de routes staat erbij
+  await expect(page.locator('.route a[href^="/wandelen/"]')).toHaveCount(4);
+  const pdfs = await page.locator('.route a[href^="/assets/wandelen/"]').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  expect(pdfs).toHaveLength(4);
+  for (const pdf of pdfs) { const r = await request.get(pdf); expect(r.status(), pdf).toBe(200); expect((await r.body()).subarray(0, 5).toString(), pdf).toBe('%PDF-'); }
+  await expect(page.locator('main a[href="https://www.wandelgidseuregio.nl/"]')).toHaveCount(1);
   await expect(page.locator('main .kader')).toContainText('Voordeel voor wandelaars');
-  // Begin je halverwege de beschrijving, dan staat erbij waar je verder loopt. Kies een vertrektijd en de terugkomtijd loopt mee.
-  // Een route met een eigen pagina begint altijd bij de deur.
-  const halverwege = await page.locator('.route', { hasText: 'Begin bij punt' }).count();
-  expect(halverwege).toBe(eigen === 4 ? 0 : 2);
-  await expect(page.locator('.route', { hasText: 'Loop daar verder met punt 1' })).toHaveCount(halverwege);
   // Waar je begint en eindigt staat één keer bovenaan, niet bij elke route opnieuw
   await expect(page.locator('main').getByText('Je begint en eindigt bij Dé Wieëtsjaf op de Markt')).toHaveCount(1);
+  // Kies een vertrektijd en de terugkomtijd loopt mee
   const terug = page.locator('.route__terug');
   await expect(terug.last()).toHaveText(/Vertrek om 13\.00\suur, terug rond 15\.25\suur/);
   await page.getByLabel('Hoe laat vertrek je?').selectOption('15:30');
@@ -343,5 +339,34 @@ test('antwoorden van de eigenaar (28-12-2026): zaal, High Wine annuleren en punt
   await punten.getByRole('link', { name: 'voorwaarden' }).click();
   await expect(page).toHaveURL(/\/voorwaarden\/loyaltyprogramma\/$/);
   await expect(page.locator('main').getByRole('link', { name: /Log in bij/ })).toBeVisible();
+  await context.close();
+});
+
+test('wandelroute volgen: je ziet waar je bent, bij welke stap, en wat er gebeurt als je verkeerd loopt', async ({ browser }) => {
+  test.skip(!/chromium|mobiel-webkit/.test(test.info().project.name), 'Firefox geeft in de test geen plek door');
+  const context = await browser.newContext({ storageState: keuzeGemaakt() });
+  const page = await context.newPage();
+  await blokkeerExtern(page);
+  await page.goto('/wandelen/mijnroute/');
+  // De pagina mag om je locatie vragen; de rest van de site niet
+  expect((await page.request.get('/wandelen/mijnroute/')).headers()['permissions-policy']).toContain('geolocation=(self)');
+  expect((await page.request.get('/')).headers()['permissions-policy']).toContain('geolocation=()');
+  await expect(page.locator('[data-proefloop]')).toHaveCount(process.env.SITE_URL ? 0 : 1);
+  const plek = await page.evaluate(() => {
+    const k = JSON.parse(document.querySelector('[data-routegegevens]').textContent);
+    const om = ([x, y]) => ({ longitude: (x + k.x0) / k.kx, latitude: (k.y0 - y) / k.ky });
+    return { stap: om(k.route[k.stappen[9]]), naast: om([k.route[k.stappen[9]][0] + 5000, k.route[k.stappen[9]][1]]) };
+  });
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ ...plek.stap, accuracy: 5 });
+  await page.getByRole('button', { name: 'Waar ben ik?' }).click();
+  const stand = page.locator('.routekaart__stand');
+  await expect(stand).toHaveText('Je bent bij stap 10 van 30.');
+  await expect(page.locator('[data-ik]')).toBeVisible();
+  await expect(page.locator('.routestap[aria-current="step"]')).toHaveAttribute('id', 'stap-10');
+  await context.setGeolocation({ ...plek.naast, accuracy: 5 });
+  await expect(stand).toHaveText(/niet in de buurt van de route/);
+  await page.getByRole('button', { name: 'Stop met volgen' }).click();
+  await expect(page.locator('[data-ik]')).toBeHidden();
   await context.close();
 });

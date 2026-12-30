@@ -68,8 +68,8 @@ export function nieuwsbriefBlok(ctx, { id, lead = `Hoor als eerste over ${ctx.be
 }
 
 // Hier geen popup: waar je iets invult of een keuze maakt (reserveren, een aanvraag, de gondel), waar het formulier al
-// staat, en op pagina's waar je iets naleest of via een persoonlijke link komt.
-const RUSTIG = /^\/(reserveren|privacy|cookies|toegankelijkheid|voorwaarden|werken-bij)\//;
+// staat, op pagina's waar je iets naleest of via een persoonlijke link komt, en bij een wandelroute die je loopt.
+const RUSTIG = /^\/(reserveren|privacy|cookies|toegankelijkheid|voorwaarden|werken-bij|wandelen\/[^/]+)\//;
 const MET_FORMULIER = /data-aanvraag-blok|data-nb-aanmelden|gondel-opties/;
 
 /**
