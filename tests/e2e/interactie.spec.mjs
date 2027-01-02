@@ -199,6 +199,33 @@ test.describe('navigatie', () => {
     await expect(page.locator('#navpaneel .navpaneel__sub a[aria-current="page"]')).toHaveText('De zaal');
   });
 
+  test('menu: elk onderdeel is leesbaar, ook bij aanwijzen en als je al op die pagina bent', async ({ page }) => {
+    test.skip(test.info().project.name !== 'chromium', 'eenmaal is genoeg: het gaat om de kleuren');
+    await blokkeerExtern(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    // Laagste contrast tussen de letters en het vlak erachter (4,5 is de ondergrens van WCAG AA)
+    const contrast = (link) => link.evaluate((a) => {
+      const rgb = (c) => { const v = c.match(/[\d.]+/g).map(Number); return v[3] === 0 ? null : v.slice(0, 3); };
+      const licht = (v) => { const [r, g, b] = v.map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      let el = a; while (!rgb(getComputedStyle(el).backgroundColor)) el = el.parentElement;
+      const vlak = licht(rgb(getComputedStyle(el).backgroundColor));
+      return Math.min(...[a, ...a.querySelectorAll('span')].map((x) => { const t = licht(rgb(getComputedStyle(x).color)); return (Math.max(vlak, t) + 0.05) / (Math.min(vlak, t) + 0.05); }));
+    });
+    await page.goto('/');
+    const paden = await page.locator('.submenu a').evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute('href')).filter((h) => !h.includes('#')))]);
+    for (const pad of paden) {
+      await page.goto(pad);
+      await page.addStyleTag({ content: '*{transition:none!important;animation:none!important}' });
+      const groep = page.locator('.hoofdnav__groep').filter({ has: page.locator(`.submenu a[href="${pad}"]`) }).first();
+      await groep.hover();
+      const link = groep.locator(`.submenu a[href="${pad}"]`);
+      expect(await contrast(link), `${pad} gewoon`).toBeGreaterThanOrEqual(4.5);
+      await link.hover();
+      expect(await contrast(link), `${pad} bij aanwijzen`).toBeGreaterThanOrEqual(4.5);
+      await page.mouse.move(5, 700);
+    }
+  });
+
   test('mobiel menu: ook met extra grote letters breekt er geen woord af', async ({ page }) => {
     await blokkeerExtern(page);
     for (const breed of [320, 390]) {
